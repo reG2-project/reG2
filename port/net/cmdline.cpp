@@ -23,7 +23,7 @@ const char kUsage[] =
     "\n"
     "A dedicated server (headless: no window, no dialog, no sound; errors go to stderr and reG2-server.log):\n"
     "  --server              needs data/fstyle.sty, nyc.gci, a .gxt and its maps' .mmp, .gmp, .sty, .scr\n"
-    "  --port N              UDP port, 27920\n"
+    "  --port N              UDP port; without it the first free one of 27920 to 27929\n"
     "  --map <mmp>           a map: data/<mmp>.mmp, by its file name (ls data/*.mmp)\n"
     "  --maps <mmp>,<mmp>    a rotation: a round on each in turn, the first instead of --map. Without either,\n"
     "                        every map in data/, by name (of the -2p to -6p .mmp of one map, the most players')\n"
@@ -40,6 +40,9 @@ const char kUsage[] =
     "  --packets N           a snapshot's packets at most, 1-8, 4\n"
     "  --interest blocks     how far around a client its snapshots reach, 24 at zoom 0 (27 at -1)\n"
     "  --window              show the server in a window\n"
+    "  --title <name>        the game's name\n"
+    "  --upnp                open the port on the router (UPnP), for as long as the server runs\n"
+    "  --exit-on-eof         end, as on SIGINT, when the standard input closes (the game's host page)\n"
     "  The round flow: --minplayers N (2), --warmup s (60), --results s (15), --votes start,map,kick,\n"
     "  --rounds on|off (on, off with --arena)\n"
     "  Bots on the server itself: --arena brain,brain,... (simple, carhop, rammer, soldier, hunter, nn:<file>),\n"
@@ -72,7 +75,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     static const char* const kServerOnly[] = {"--window", "--port", "--map", "--maps", "--minplayers", "--warmup", "--results",
                                               "--votes", "--rounds", "--players", "--gametype", "--fraglimit", "--timelimit",
                                               "--tickms", "--interest", "--traffic", "--police", "--kit", "--zoom", "--packets", "--arena", "--bots", "--seed",
-                                              "--ticks"};
+                                              "--ticks", "--title", "--upnp", "--exit-on-eof"};
     std::string serverOption;
     bool fragLimitGiven = false, interestGiven = false;
     for (size_t i = 0; i < args.size(); i++)
@@ -91,6 +94,18 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         {
             o.window = true;
         }
+        else if (a == "--exit-on-eof")
+        {
+            o.exitOnEof = true;
+        }
+        else if (a == "--upnp")
+        {
+            o.upnp = true;
+        }
+        else if (a == "--title" && more)
+        {
+            sc.title = args[++i];
+        }
         else if (a == "--connect" && more)
         {
             o.connect = args[++i];
@@ -104,6 +119,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
                 return false;
             }
             sc.port = (uint16_t)port;
+            sc.portTries = 1;
         }
         else if (a == "--map" && more)
         {

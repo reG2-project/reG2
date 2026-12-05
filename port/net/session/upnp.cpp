@@ -1,0 +1,127 @@
+// port/net (port/docs/netcode.md, "Hosting a game"): see upnp.hpp.
+#include "upnp.hpp"
+#include <SDL3/SDL.h>
+#include <stdio.h>
+#include <string>
+
+#if defined(__EMSCRIPTEN__)
+void net::StartUpnp(uint16_t) {}
+void net::StopUpnp() {}
+#else
+#include "miniupnpc.h"
+#include "upnpcommands.h"
+#include "upnperrors.h"
+
+namespace
+{
+const int kLeaseS = 3600;
+const int kOnlyPermanentLeases = 725; // the router's error for a lease other than 0
+SDL_Thread* gThread;
+SDL_Semaphore* gStop;
+uint16_t gPort;
+
+int SDLCALL Run(void*)
+{
+    int error = 0;
+    UPNPDev* devices = upnpDiscover(2000, NULL, NULL, UPNP_LOCAL_PORT_ANY, 0, 2, &error);
+    UPNPUrls urls = {};
+    IGDdatas data = {};
+    char lan[64] = "", wan[64] = "";
+    const int igd = devices ? UPNP_GetValidIGD(devices, &urls, &data, lan, sizeof(lan), wan, sizeof(wan)) : UPNP_NO_IGD;
+    freeUPNPDevlist(devices);
+    const std::string port = std::to_string(gPort);
+    std::string external = port, lease = std::to_string(kLeaseS);
+    auto add = [&] { return UPNP_AddPortMapping(urls.controlURL, data.first.servicetype, external.c_str(), port.c_str(), lan, "reG2", "UDP", NULL, lease.c_str()); };
+    bool mapped = false;
+    if (igd != UPNP_CONNECTED_IGD && igd != UPNP_PRIVATEIP_IGD)
+    {
+        printf("net: upnp: %s\n", igd == UPNP_DISCONNECTED_IGD ? "the router isn't connected to the internet" : "no UPnP router found");
+    }
+    else if (SDL_TryWaitSemaphore(gStop))
+    {
+        SDL_SignalSemaphore(gStop); // stopped during the discovery: nothing to map
+    }
+    else
+    {
+        // A refused port: the same one in each other quarter of the range. A router sharing its public address (Free's)
+        // gives each of its users a quarter, and another machine may have the port
+        int first = 0;
+        for (int quarter = 0; quarter < 4 && !mapped; quarter++)
+        {
+            const int outside = (gPort + quarter * 16384) % 65536;
+            if (outside < 1024)
+            {
+                continue;
+            }
+            external = std::to_string(outside);
+            int result = add();
+            if (result == kOnlyPermanentLeases)
+            {
+                lease = "0";
+                result = add();
+            }
+            mapped = result == UPNPCOMMAND_SUCCESS;
+            first = first ? first : result;
+        }
+        char address[64] = "";
+        if (mapped && (UPNP_GetExternalIPAddress(urls.controlURL, data.first.servicetype, address) != UPNPCOMMAND_SUCCESS || !address[0]))
+        {
+            SDL_strlcpy(address, wan, sizeof(address));
+        }
+        if (!mapped)
+        {
+            printf("net: upnp: the router refused to open the port (%s)\n", strupnperror(first));
+        }
+        else
+        {
+            printf("net: upnp: %s:%s%s\n", address, external.c_str(),
+                   igd == UPNP_PRIVATEIP_IGD ? " (a private address: another router or the provider's NAT is in front)" : "");
+        }
+    }
+    // Renewed at half the lease, until StopUpnp
+    while (!SDL_WaitSemaphoreTimeout(gStop, kLeaseS / 2 * 1000))
+    {
+        const int result = mapped && lease != "0" ? add() : UPNPCOMMAND_SUCCESS;
+        if (result != UPNPCOMMAND_SUCCESS)
+        {
+            printf("net: upnp: renewing the port's lease failed (%s)\n", strupnperror(result));
+        }
+    }
+    if (mapped)
+    {
+        UPNP_DeletePortMapping(urls.controlURL, data.first.servicetype, external.c_str(), "UDP", NULL);
+        printf("net: upnp: port %s closed on the router\n", external.c_str());
+    }
+    if (igd != UPNP_NO_IGD)
+    {
+        FreeUPNPUrls(&urls);
+    }
+    return 0;
+}
+} // namespace
+
+// Winsock (Windows) must be started already: the server's transport (ENet) does it
+void net::StartUpnp(uint16_t port)
+{
+    if (gThread)
+    {
+        return;
+    }
+    gPort = port;
+    gStop = SDL_CreateSemaphore(0);
+    gThread = SDL_CreateThread(Run, "upnp", NULL);
+}
+
+void net::StopUpnp()
+{
+    if (!gThread)
+    {
+        return;
+    }
+    SDL_SignalSemaphore(gStop);
+    SDL_WaitThread(gThread, NULL);
+    gThread = NULL;
+    SDL_DestroySemaphore(gStop);
+    gStop = NULL;
+}
+#endif

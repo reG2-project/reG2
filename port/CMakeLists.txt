@@ -214,7 +214,7 @@ else()
         # dladdr: the network game's random draw log (net/engine/dev/compare.cpp); in libdl before glibc 2.34.
         # pthread_sigmask (the crash report, compat/src/main.cpp): in libpthread before glibc 2.34.
         find_package(Threads REQUIRED)
-        target_link_libraries(gta2 PRIVATE gta2gl gta2setup bink SDL3::SDL3 enet ${CMAKE_DL_LIBS} Threads::Threads)
+        target_link_libraries(gta2 PRIVATE gta2gl gta2setup bink SDL3::SDL3 enet miniupnpc ${CMAKE_DL_LIBS} Threads::Threads)
     endif()
     if(openal_runtime AND NOT APPLE)
         add_custom_command(TARGET gta2 POST_BUILD

@@ -178,7 +178,15 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     }
     else
     {
-        mTransport.reset(CreateServerTransport(config.port, (uint32_t)config.slots + 4, error));
+        for (int i = 0; i < std::max(1, config.portTries) && !mTransport; i++)
+        {
+            mConfig.port = (uint16_t)(config.port + i);
+            mTransport.reset(CreateServerTransport(mConfig.port, (uint32_t)config.slots + 4, error));
+        }
+        if (!mTransport && config.portTries > 1)
+        {
+            *error = "can't listen on ports " + std::to_string(config.port) + " to " + std::to_string(mConfig.port);
+        }
     }
     if (!mTransport)
     {
@@ -238,7 +246,8 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     mPrint.gmp = engine::DataFileCrc(mConfig.game.gmp);
     mPrint.sty = engine::DataFileCrc(mConfig.game.sty);
     mPrint.scr = engine::DataFileCrc(mConfig.game.scr);
-    printf("net: server on port %u, %d player slots, %s, reG2 %s\n", config.port, config.slots, config.game.scr.c_str(), config.build.c_str());
+    printf("net: server on port %u, %d player slots, %s, reG2 %s%s%s\n", mConfig.port, config.slots, config.game.scr.c_str(), config.build.c_str(),
+           config.title.empty() ? "" : ", ", config.title.c_str());
     return true;
 }
 

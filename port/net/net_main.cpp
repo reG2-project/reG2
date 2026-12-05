@@ -8,9 +8,11 @@
 #include "engine/dev/dev.hpp"
 #include "session/client.hpp"
 #include "session/server.hpp"
+#include "session/upnp.hpp"
 #include "port/src/rand/state.hpp" // the sound's and particles' own streams
 #include <SDL3/SDL.h>
 #include <atomic>
+#include <errno.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -197,10 +199,12 @@ void LeaveServer()
     if (gServer)
     {
         gServer->Shutdown();
+        net::StopUpnp();
     }
 }
 
 volatile sig_atomic_t gStopRequested;
+std::atomic<bool> gLeaving; // a hook took the stop request: leaving has 5 s (the router's mapping removed)
 
 // A stop signal's work, from the frame or idle hook: the handler can't leave the server itself, as ENet allocates and
 // frees, and the signal may come in the middle of a malloc (it would wait on that lock for ever)
@@ -211,6 +215,10 @@ void StopIfRequested()
         char line[96];
         snprintf(line, sizeof(line), "reg2: signal %d, leaving the game after %u hook runs\n", (int)gStopRequested, gHookRuns.load());
         Note(line);
+        gLeaving = true;
+#if !defined(_WIN32)
+        alarm(5);
+#endif
         LeaveServer();
         _Exit(0);
     }
@@ -231,17 +239,42 @@ void OnStopSignal(int sig)
     // Neither hook may run soon (a map loading, the frontend): out without leaving after a second
 #if defined(_WIN32)
     SDL_Delay(1000); // the handler has a thread of its own
-    Note("reg2: no hook ran within 1 s of the signal, ending without leaving\n");
+    if (gLeaving)
+    {
+        SDL_Delay(4000);
+    }
+    Note(gLeaving ? "reg2: leaving took over 5 s, ending\n" : "reg2: no hook ran within 1 s of the signal, ending without leaving\n");
     _Exit(0);
 #else
     signal(SIGALRM, [](int) {
         char line[128];
-        snprintf(line, sizeof(line), "reg2: no hook ran within 1 s of the signal (phase %s), ending without leaving\n", gPhase.load());
+        snprintf(line, sizeof(line), gLeaving ? "reg2: leaving took over 5 s (phase %s), ending\n" :
+                                                "reg2: no hook ran within 1 s of the signal (phase %s), ending without leaving\n", gPhase.load());
         Note(line);
         _Exit(0);
     });
     alarm(1);
 #endif
+}
+
+// --exit-on-eof: the game that started this server (the host page) ended, or stopped it, when its end of the pipe closes
+int SDLCALL WatchStdin(void*)
+{
+    char buffer[256];
+#if defined(_WIN32)
+    DWORD n = 0;
+    const HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+    while (ReadFile(in, buffer, sizeof(buffer), &n, NULL) && n > 0)
+    {
+    }
+#else
+    for (ssize_t n; (n = read(0, buffer, sizeof(buffer))) != 0 && (n > 0 || errno == EINTR);)
+    {
+    }
+#endif
+    Note("reg2: stdin closed, stopping as on SIGTERM\n");
+    OnStopSignal(SIGTERM);
+    return 0;
 }
 
 #if defined(_WIN32)
@@ -484,6 +517,14 @@ int NetMain_Init(std::vector<std::string>& args)
 #else
         signal(SIGHUP, OnStopSignal);
 #endif
+        if (o.exitOnEof)
+        {
+            SDL_DetachThread(SDL_CreateThread(WatchStdin, "stdin", NULL));
+        }
+        if (o.upnp)
+        {
+            net::StartUpnp(gServer->Port());
+        }
     }
     else if (!o.replay.empty())
     {

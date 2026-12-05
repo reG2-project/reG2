@@ -28,6 +28,8 @@ struct ServerConfig
 {
     std::string build; // port_BuildId: a client of another build is turned away
     uint16_t port = kDefaultPort;
+    int portTries = 10; // <port> taken: the next ones, this many ports in all (--port: that one only)
+    std::string title; // --title: the game's name
     engine::NetworkGame game; // game.players: <slots>
     int slots = 10; // the players on every map (--players, else NET_MAX_PLAYERS)
     float interestRadius = 24.0f; // at zoom 0 (ParseOptions scales it), blocks around a client's player and its view that its snapshots cover (players: always)
@@ -51,6 +53,7 @@ class Server
     void Frame();
     void Idle(); // between frames: a ping answered at once, the rest kept for the frame
     void Shutdown(); // the server ends: its clients told so (else they wait for the timeout, then try to reconnect)
+    uint16_t Port() const { return mConfig.port; } // the one it listens on (ServerConfig::portTries)
 
   private:
     struct Slot
