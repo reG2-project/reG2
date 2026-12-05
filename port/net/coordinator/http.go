@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
+	"golang.org/x/time/rate"
 )
 
 type httpAPI struct {
@@ -19,6 +20,7 @@ type httpAPI struct {
 	realIPHeader string         // set behind a reverse proxy, e.g. X-Real-IP
 	trusted      []netip.Prefix // the proxies whose realIPHeader is believed
 	writeTimeout time.Duration
+	misses       *rate.Limiter // unknown codes answered, from all IPs, so codes can't be guessed
 
 	listMu   sync.Mutex
 	listAt   time.Time
@@ -101,9 +103,20 @@ func (a *httpAPI) servers(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *httpAPI) code(w http.ResponseWriter, r *http.Request) {
-	e, ok := a.reg.lookup(strings.ToUpper(r.PathValue("code")), time.Now())
+	w.Header().Set("Access-Control-Allow-Origin", "*")
+	code := strings.ToUpper(r.PathValue("code"))
+	if !validCode(code) {
+		http.Error(w, "unknown code", http.StatusNotFound)
+		return
+	}
+	// Once the budget is spent every lookup waits, known code or not, or the answers would still tell them apart.
+	if a.misses.Tokens() < 1 {
+		http.Error(w, "too many unknown codes, try again", http.StatusTooManyRequests)
+		return
+	}
+	e, ok := a.reg.lookup(code, time.Now())
 	if !ok {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
+		a.misses.Allow()
 		http.Error(w, "unknown code", http.StatusNotFound)
 		return
 	}

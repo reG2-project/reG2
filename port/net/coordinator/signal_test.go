@@ -12,13 +12,14 @@ import (
 
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
+	"golang.org/x/time/rate"
 )
 
 func newTestAPI(t *testing.T) (*registry, *hub, string) {
 	reg := newRegistry(testCfg)
 	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, hosts: map[string]*hostConn{},
 		maxPeers: 2, helloWait: time.Second, joinTimeout: time.Minute, msgRate: 20, msgBurst: 50}
-	api := &httpAPI{reg: reg, hub: h, lim: newIPLimiter(100, 100, 100)}
+	api := &httpAPI{reg: reg, hub: h, lim: newIPLimiter(100, 100, 100), misses: rate.NewLimiter(1, 3), writeTimeout: time.Second}
 	srv := httptest.NewServer(api.handler())
 	t.Cleanup(srv.Close)
 	return reg, h, "ws" + strings.TrimPrefix(srv.URL, "http") + "/signal"

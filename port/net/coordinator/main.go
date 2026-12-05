@@ -15,6 +15,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"golang.org/x/time/rate"
 )
 
 type config struct {
@@ -77,7 +79,7 @@ func start(cfg config) (*coordinator, error) {
 	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, hosts: map[string]*hostConn{},
 		maxPeers: 16, helloWait: 10 * time.Second, joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50}
 	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
-		writeTimeout: cfg.WriteTimeout}
+		writeTimeout: cfg.WriteTimeout, misses: rate.NewLimiter(20, 100)}
 	ln := &capListener{Listener: tcp, perIP: &connCounter{max: cfg.MaxConnsIP, m: map[netip.Addr]int{}},
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{

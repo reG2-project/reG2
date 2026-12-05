@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/http"
 	"net/netip"
 	"strings"
 	"syscall"
@@ -112,5 +113,34 @@ func TestListCache(t *testing.T) {
 	}
 	if !strings.Contains(string(a.listJSON(now.Add(time.Second))), `"name":"g"`) {
 		t.Fatal("list not made again after a second")
+	}
+}
+
+// Unknown codes spend a budget shared by every IP; once it is spent, known codes wait too.
+func TestCodeGuessing(t *testing.T) {
+	reg, _, url := newTestAPI(t)
+	base := "http" + strings.TrimSuffix(strings.TrimPrefix(url, "ws"), "/signal")
+	a, _, _ := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Flags: flagUnlisted}, time.Now())
+	status := func(code string) int {
+		resp, err := http.Get(base + "/code/" + code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	if status(a.Code) != http.StatusOK {
+		t.Fatal("known code not found")
+	}
+	for i := 0; i < 3; i++ {
+		if s := status("ZZZZZ" + string(codeAlphabet[i])); s != http.StatusNotFound {
+			t.Fatalf("unknown code: %d", s)
+		}
+	}
+	if status("ZZZZZZ") != http.StatusTooManyRequests || status(a.Code) != http.StatusTooManyRequests {
+		t.Fatal("lookups answered past the budget")
+	}
+	if status("bad") != http.StatusNotFound {
+		t.Fatal("malformed code not refused")
 	}
 }
