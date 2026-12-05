@@ -1,4 +1,4 @@
-// port/net (port/docs/netcode.md, "Setting up games"): see listing.hpp. The wire format is the coordinator's README's.
+// port/net (port/docs/netcode.md, "Hosting a game"): see listing.hpp. The wire format is the coordinator's README's.
 #include "listing.hpp"
 #include "../cmdline.hpp"
 #include <algorithm>

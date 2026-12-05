@@ -1,4 +1,4 @@
-// port/net (port/docs/netcode.md, "Setting up games"): a server's side of the server list. Every server answers the
+// port/net (port/docs/netcode.md, "Hosting a game"): a server's side of the server list. Every server answers the
 // list's info query on its game socket; a public one (--public) also sends heartbeats to the coordinator from it and
 // answers its probes (port/net/coordinator/README.md), and prints its join code and whether players can reach it.
 #pragma once
