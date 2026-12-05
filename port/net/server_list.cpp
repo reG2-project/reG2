@@ -188,10 +188,15 @@ int SDLCALL Ping(void* data)
         {
             break;
         }
-        for (const Uint64 end = SDL_GetTicks() + 1000; SDL_GetTicks() < end;)
+        for (const Uint64 end = SDL_GetTicks() + 1000;;)
         {
+            const Uint64 now = SDL_GetTicks();
+            if (now >= end)
+            {
+                break;
+            }
             enet_uint32 condition = ENET_SOCKET_WAIT_RECEIVE;
-            enet_socket_wait(socket, &condition, (enet_uint32)(end - SDL_GetTicks()));
+            enet_socket_wait(socket, &condition, (enet_uint32)(end - now));
             Receive(socket, *p, sent);
         }
     }
