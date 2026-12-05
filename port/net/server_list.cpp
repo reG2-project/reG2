@@ -25,10 +25,12 @@ struct Job
     }
 };
 
+const char* const kMaxBody = "4194304"; // bytes: about 15000 listings
+
 // With curl, else wget (the update check's way): the coordinator answered (an HTTP error is kNotFound) or not
 net::FetchState HttpGet(const std::string& url, std::string* body)
 {
-    const char* commands[][7] = {{"curl", "-sf", "--max-time", "5", url.c_str(), NULL, NULL},
+    const char* commands[][8] = {{"curl", "-sf", "--max-time", "5", "--max-filesize", kMaxBody, url.c_str(), NULL},
                                  {"wget", "-qO-", "--timeout=5", "--tries=1", url.c_str(), NULL, NULL}};
     for (int i = 0; i < 2; i++)
     {
@@ -45,14 +47,32 @@ net::FetchState HttpGet(const std::string& url, std::string* body)
         {
             continue; // not installed: the other one
         }
-        size_t size = 0;
+        // Read as it comes, so an answer too large or too slow (wget's timeout is per read) is cut short
+        SDL_IOStream* out = SDL_GetProcessOutput(process);
+        const Uint64 end = SDL_GetTicks() + 8000;
+        bool cut = false;
+        char buffer[4096];
+        body->clear();
+        while (out && !cut)
+        {
+            const size_t n = SDL_ReadIO(out, buffer, sizeof(buffer));
+            body->append(buffer, n);
+            cut = body->size() > (size_t)atoi(kMaxBody) || SDL_GetTicks() > end;
+            if (n == 0 && SDL_GetIOStatus(out) != SDL_IO_STATUS_NOT_READY)
+            {
+                break;
+            }
+            SDL_Delay(n == 0 ? 10 : 0);
+        }
+        if (cut)
+        {
+            SDL_KillProcess(process, true);
+        }
         int code = -1;
-        char* out = (char*)SDL_ReadProcess(process, &size, &code);
-        body->assign(out ? out : "", out ? size : 0);
-        SDL_free(out);
+        SDL_WaitProcess(process, true, &code);
         SDL_DestroyProcess(process);
         const int httpError = i == 0 ? 22 : 8;
-        return code == 0 ? net::kFetched : code == httpError ? net::kNotFound : net::kUnreachable;
+        return cut ? net::kUnreachable : code == 0 ? net::kFetched : code == httpError ? net::kNotFound : net::kUnreachable;
     }
     return net::kUnreachable;
 }
