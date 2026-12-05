@@ -3,13 +3,17 @@ package main
 import "testing"
 
 func TestHeartbeatRoundTrip(t *testing.T) {
-	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234",
+		Cookie: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}
 	got, err := parseHeartbeat(append(hb.encode(), 0, 0))
 	if err != nil || got != hb {
 		t.Fatalf("%v %+v", err, got)
 	}
 	b := hb.encode()
-	if _, err := parseHeartbeat(b[:len(b)-1]); err == nil {
+	if got, err := parseHeartbeat(b[:len(b)-1]); err != nil || got.Cookie != [8]byte{} {
+		t.Fatalf("heartbeat without a whole cookie: %v %+v", err, got)
+	}
+	if _, err := parseHeartbeat(b[:len(b)-9]); err == nil {
 		t.Fatal("truncated heartbeat accepted")
 	}
 	long := hb
@@ -40,5 +44,15 @@ func TestAckAndProbe(t *testing.T) {
 	p[4] = msgProbeReply
 	if tok, err := parseProbe(p, msgProbeReply); err != nil || tok != a.Token {
 		t.Fatal("probe reply")
+	}
+}
+
+func TestCookieMessage(t *testing.T) {
+	b := encodeCookie(9, [8]byte{1, 2, 3, 4, 5, 6, 7, 8})
+	if len(b) != cookieSize || cookieSize > ackSize {
+		t.Fatalf("cookie message is %d bytes", len(b))
+	}
+	if n, c, err := parseCookie(b); err != nil || n != 9 || c != [8]byte{1, 2, 3, 4, 5, 6, 7, 8} {
+		t.Fatal("cookie round trip")
 	}
 }

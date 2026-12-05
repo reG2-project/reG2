@@ -33,6 +33,8 @@ func TestIntegration(t *testing.T) {
 	defer game.Close()
 	acks := make(chan ack, 4)
 	probeFrom := make(chan int, 4)
+	hb := heartbeat{Nonce: 42, Players: 1, Max: 6, Name: "Test game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	first := hb.encode()
 	go func() {
 		buf := make([]byte, 1500)
 		for {
@@ -48,12 +50,13 @@ func TestIntegration(t *testing.T) {
 			case msgAck:
 				a, _ := parseAck(buf[:n])
 				acks <- a
+			case msgCookie:
+				_, hb.Cookie, _ = parseCookie(buf[:n])
+				game.WriteToUDP(hb.encode(), coord)
 			}
 		}
 	}()
-
-	hb := heartbeat{Nonce: 42, Players: 1, Max: 6, Name: "Test game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
-	game.WriteToUDP(hb.encode(), coord)
+	game.WriteToUDP(first, coord)
 	var a ack
 	select {
 	case a = <-acks:
@@ -143,6 +146,23 @@ func TestIntegrationPublicPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer mapped.Close()
+	port := mapped.LocalAddr().(*net.UDPAddr).Port
+	hb := heartbeat{Nonce: 1, PublicPort: uint16(port), Max: 6, Name: "Mapped", Map: "downtown-6p", Build: "v0.9.0"}
+	coord := c.udp.conn.LocalAddr().(*net.UDPAddr)
+	first := hb.encode()
+	go func() {
+		buf := make([]byte, 1500)
+		for {
+			n, _, err := heartbeats.ReadFromUDP(buf)
+			if err != nil {
+				return
+			}
+			if packetType(buf[:n]) == msgCookie {
+				_, hb.Cookie, _ = parseCookie(buf[:n])
+				heartbeats.WriteToUDP(hb.encode(), coord)
+			}
+		}
+	}()
 	go func() {
 		buf := make([]byte, 1500)
 		for {
@@ -156,9 +176,7 @@ func TestIntegrationPublicPort(t *testing.T) {
 			}
 		}
 	}()
-	port := mapped.LocalAddr().(*net.UDPAddr).Port
-	hb := heartbeat{Nonce: 1, PublicPort: uint16(port), Max: 6, Name: "Mapped", Map: "downtown-6p", Build: "v0.9.0"}
-	heartbeats.WriteToUDP(hb.encode(), c.udp.conn.LocalAddr().(*net.UDPAddr))
+	heartbeats.WriteToUDP(first, coord)
 	var e Entry
 	for i := 0; i < 20 && !e.Reachable; i++ {
 		time.Sleep(100 * time.Millisecond)

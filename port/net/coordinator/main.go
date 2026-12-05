@@ -65,7 +65,7 @@ func start(cfg config) (*coordinator, error) {
 		maxPeers: 16, helloWait: 10 * time.Second, joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50}
 	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader}
 	c := &coordinator{
-		udp:  &udpServer{reg: reg, lim: udpLim, conn: conn, probe: probeConn, interval: cfg.Heartbeat},
+		udp:  &udpServer{reg: reg, lim: udpLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat},
 		hub:  h,
 		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: time.Minute},
 		ln:   ln,

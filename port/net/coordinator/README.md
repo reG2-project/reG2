@@ -41,18 +41,23 @@ ASCII (anything else becomes `?`).
 
 | Type | Name | Direction | Body after the type byte |
 |---|---|---|---|
-| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted), name (string, 32 at most), map (string, 20), build (string, 40) |
+| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted), name (string, 32 at most), map (string, 20), build (string, 40), cookie (8 bytes, the last cookie message's, zeros before the first) |
 | 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
+| 7 | Cookie | coordinator to server | nonce (u32, the heartbeat's), cookie (8 bytes) |
 | 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |
 | 6 | Info | server to the game | nonce (u32, the request's), players (u8), max players (u8), flags (u8), name, map, build (strings as the heartbeat's); never more bytes than the request |
 
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the
-  build are ignored. A heartbeat shorter than an ack (25 bytes) is dropped: the coordinator never answers with more
-  bytes than it received. The ack's code is the game's join code, its token proves to the signalling that a WebSocket
-  is this server's host.
+  cookie are ignored. A heartbeat shorter than an ack (25 bytes) is dropped. The ack's code is the game's join code,
+  its token proves to the signalling that a WebSocket is this server's host. Heartbeats come from IPv4 only.
+- **The cookie** proves the heartbeat's source address is the server's own, as a source address can be spoofed. A
+  heartbeat whose cookie isn't valid gets a cookie message only, 17 bytes, and changes nothing: no listing, no ack, no
+  probe. The server stores the cookie and sends its heartbeat again at once with it. A cookie is an HMAC of the source
+  IP and port and the minute, under a key drawn at the coordinator's start; it is valid that minute and the next, so
+  every minute or two, or after the coordinator restarts, a heartbeat gets a new cookie and is sent again.
 - **Info** (5 and 6) is between games and servers, not the coordinator: every server answers it, so the server list
   shows a real ping to the servers it lists with an address.
 - **The public port**: a server whose router mapped a port to it (UPnP, or `--public-port` for a port forwarded by
@@ -61,11 +66,15 @@ ASCII (anything else becomes `?`).
 - **The probe** comes from another UDP port than the heartbeats, so the NAT mapping the heartbeats opened doesn't let
   it in: it arrives only when the port is forwarded (UPnP or by hand) or the server has a public address. The first
   goes out with the first heartbeat's ack, then one per probe interval. A listing is reachable while one of its last
-  two probes was answered. The server answers every probe at once, and a few a second at most, as a probe's source can be spoofed. On one IP the check
+  two probes was answered. The server answers every probe at once, and a few a second at most, as a probe's source can be
+  spoofed. On one IP the check
   can't catch an address-restricted NAT, which lets in any port of an IP it has sent to; `-probe` on a second IP can.
 - **STUN**: a Binding request (RFC 5389) gets a Binding success with `XOR-MAPPED-ADDRESS`, 32 bytes for IPv4 and 44
-  for IPv6, also to a bare 20-byte request as browsers and libjuice send: the one answer larger than its request,
-  bounded by the per-IP rate limit (at most 2.2 times the bytes received from an IP, 10 a second).
+  for IPv6, also to a bare 20-byte request as browsers and libjuice send.
+- **Amplification**: to a source not proven by a cookie, the coordinator never answers with more bytes than it got,
+  but for STUN, which the per-IP rate limit bounds (at most 2.2 times the bytes received from an IP, 10 a second). A
+  heartbeat with a valid cookie gets the ack (25 bytes) and sometimes a probe (13 bytes), more than a short heartbeat,
+  but its source has shown it is the one asking.
 
 ## HTTP API
 
@@ -103,7 +112,9 @@ signalling is only needed while connecting.
 
 ## Limits
 
-- UDP: 10 packets a second per IP (bursts of 20), answers no larger than requests but STUN's, 4 listings per IP.
+- UDP: 10 packets a second per IP (bursts of 20), answers to unproven sources no larger than requests but STUN's,
+  4 listings per IP.
 - HTTP: 5 requests a second per IP (bursts of 20); 16 KB per signalling message, 20 a second per connection,
   8 signalling connections per IP, 16 joiners at once per host, 10 s to say `host` or `join`.
-- The rate limiters track 65536 IPs at most, so spoofed sources can't grow them without bound.
+- Every per-IP limit counts an IPv6 /64 as one IP. The rate limiters track 65536 IPs at most, so spoofed sources
+  can't grow them without bound; past that a new IP takes the place of an arbitrary one.
