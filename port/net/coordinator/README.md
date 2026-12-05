@@ -121,6 +121,8 @@ signalling is only needed while connecting.
 - HTTP: 2000 connections, 16 per IP, past which a connection is closed at once; 10 s to read and answer a request
   but the signalling's; the list encoded once a second at most.
 - HTTP: 5 requests a second per IP (bursts of 20); 16 KB per signalling message, 20 a second per connection,
-  8 signalling connections per IP, 16 joiners at once per host, 10 s to say `host` or `join`.
+  500 signalling connections in all and 8 per IP, 16 joiners at once per host and 4 of them from one IP, 10 s to say
+  `host` or `join`. Messages to a connection wait in its own queue; one that doesn't read is dropped once 128 KB wait
+  or a write takes 5 s, without holding up the others.
 - Every per-IP limit counts an IPv6 /64 as one IP. The rate limiters track 65536 IPs at most, so spoofed sources
   can't grow them without bound; past that a new IP takes the place of an arbitrary one.

@@ -4,9 +4,13 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
+	"net"
+	"net/http"
 	"net/http/httptest"
 	"net/netip"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -15,26 +19,44 @@ import (
 	"golang.org/x/time/rate"
 )
 
-func newTestAPI(t *testing.T) (*registry, *hub, string) {
+func newTestAPI(t *testing.T, opts ...func(*hub)) (*registry, *hub, string) {
 	reg := newRegistry(testCfg)
-	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, hosts: map[string]*hostConn{},
-		maxPeers: 2, helloWait: time.Second, joinTimeout: time.Minute, msgRate: 20, msgBurst: 50}
-	api := &httpAPI{reg: reg, hub: h, lim: newIPLimiter(100, 100, 100), misses: rate.NewLimiter(1, 3), writeTimeout: time.Second}
+	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, slots: make(chan struct{}, 8),
+		hosts: map[string]*hostConn{}, maxPeers: 3, maxPeersIP: 2, helloWait: time.Second, joinTimeout: time.Minute,
+		msgRate: 20, msgBurst: 50, maxQueued: 64 << 10, writeTimeout: time.Second}
+	for _, o := range opts {
+		o(h)
+	}
+	api := &httpAPI{reg: reg, hub: h, lim: newIPLimiter(1000, 1000, 100), misses: rate.NewLimiter(1, 3),
+		writeTimeout: time.Second, realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}}
 	srv := httptest.NewServer(api.handler())
 	t.Cleanup(srv.Close)
 	return reg, h, "ws" + strings.TrimPrefix(srv.URL, "http") + "/signal"
 }
 
-func dial(t *testing.T, url string, hello sigMsg) *websocket.Conn {
-	c, _, err := websocket.Dial(context.Background(), url, nil)
+// dialFrom connects as client IP ip (through the trusted proxy's header), "" for the loopback's own.
+func dialFrom(t *testing.T, url, ip string, hello *sigMsg, opts *websocket.DialOptions) *websocket.Conn {
+	if opts == nil {
+		opts = &websocket.DialOptions{}
+	}
+	if ip != "" {
+		opts.HTTPHeader = http.Header{"X-Real-IP": {ip}}
+	}
+	c, _, err := websocket.Dial(context.Background(), url, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { c.CloseNow() })
-	if err := wsjson.Write(context.Background(), c, hello); err != nil {
-		t.Fatal(err)
+	if hello != nil {
+		if err := wsjson.Write(context.Background(), c, *hello); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return c
+}
+
+func dial(t *testing.T, url string, hello sigMsg) *websocket.Conn {
+	return dialFrom(t, url, "", &hello, nil)
 }
 
 func expect(t *testing.T, c *websocket.Conn, typ string) sigMsg {
@@ -87,12 +109,15 @@ func TestSignalling(t *testing.T) {
 		t.Fatalf("leave %+v", m)
 	}
 
-	j2 := dial(t, url, sigMsg{Type: "join", Code: a.Code})
+	join := sigMsg{Type: "join", Code: a.Code}
+	j2 := dialFrom(t, url, "198.51.100.1", &join, nil)
 	expect(t, j2, "ready")
-	j3 := dial(t, url, sigMsg{Type: "join", Code: a.Code})
-	expect(t, j3, "ready")
-	j4 := dial(t, url, sigMsg{Type: "join", Code: a.Code})
-	expect(t, j4, "error")
+	expect(t, dialFrom(t, url, "198.51.100.1", &join, nil), "ready")
+	expect(t, dialFrom(t, url, "198.51.100.1", &join, nil), "error")
+	expect(t, dialFrom(t, url, "198.51.100.2", &join, nil), "ready")
+	if m := expect(t, dialFrom(t, url, "198.51.100.3", &join, nil), "error"); m.Error != "too many players joining" {
+		t.Fatalf("%+v", m)
+	}
 
 	host.Close(websocket.StatusNormalClosure, "")
 	if m := expect(t, j2, "error"); m.Error != "host left" {
@@ -124,5 +149,69 @@ func TestRealIPHeader(t *testing.T) {
 	r.RemoteAddr = "203.0.113.9:5000"
 	if got := a.clientIP(r); got.String() != "203.0.113.9" {
 		t.Fatalf("header from an untrusted address believed: %v", got)
+	}
+}
+
+func TestSignallingGlobalCap(t *testing.T) {
+	_, _, url := newTestAPI(t, func(h *hub) { h.helloWait = time.Minute })
+	for i := 0; i < 8; i++ {
+		dialFrom(t, url, fmt.Sprintf("2001:db8:%d::1", i), nil, nil)
+	}
+	time.Sleep(100 * time.Millisecond)
+	if m := expect(t, dialFrom(t, url, "2001:db8:99::1", nil, nil), "error"); m.Error != "too many connections" {
+		t.Fatalf("%+v", m)
+	}
+}
+
+// A joiner that doesn't read is dropped once its queue fills, and meanwhile the host's answers to other joiners
+// still go out at once.
+func TestSlowJoiner(t *testing.T) {
+	reg, _, url := newTestAPI(t, func(h *hub) { h.msgRate, h.msgBurst = 10000, 10000 })
+	a, _, _ := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:27920"), heartbeat{Name: "g", Max: 6}, time.Now())
+	host := dial(t, url, sigMsg{Type: "host", Code: a.Code, Token: hex.EncodeToString(a.Token[:])})
+	expect(t, host, "ready")
+
+	small := &http.Client{Transport: &http.Transport{DialContext: (&net.Dialer{Control: func(_, _ string, rc syscall.RawConn) error {
+		return rc.Control(func(fd uintptr) { syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_RCVBUF, 4096) })
+	}}).DialContext}}
+	join := sigMsg{Type: "join", Code: a.Code}
+	slow := dialFrom(t, url, "198.51.100.1", &join, &websocket.DialOptions{HTTPClient: small})
+	slow.SetReadLimit(-1)
+	expect(t, slow, "ready")
+	wsjson.Write(context.Background(), slow, sigMsg{Type: "offer"})
+	expect(t, host, "offer")
+	fast := dialFrom(t, url, "198.51.100.2", &join, nil)
+	expect(t, fast, "ready")
+	wsjson.Write(context.Background(), fast, sigMsg{Type: "offer"})
+	expect(t, host, "offer")
+
+	got := make(chan sigMsg, 100)
+	go func() {
+		for {
+			var m sigMsg
+			if wsjson.Read(context.Background(), host, &m) != nil {
+				return
+			}
+			got <- m
+		}
+	}()
+	big := json.RawMessage(`"` + strings.Repeat("x", 12<<10) + `"`)
+	left := false
+	for i := 0; i < 2000 && !left; i++ {
+		wsjson.Write(context.Background(), host, sigMsg{Type: "candidate", Peer: "1", Data: big})
+		select {
+		case m := <-got:
+			left = m.Type == "leave" && m.Peer == "1"
+		default:
+		}
+	}
+	if !left {
+		t.Fatal("slow joiner kept")
+	}
+	start := time.Now()
+	wsjson.Write(context.Background(), host, sigMsg{Type: "answer", Peer: "2", Data: json.RawMessage(`"a"`)})
+	expect(t, fast, "answer")
+	if d := time.Since(start); d > time.Second {
+		t.Fatalf("answer to the other joiner took %v", d)
 	}
 }

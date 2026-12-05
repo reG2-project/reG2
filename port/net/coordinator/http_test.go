@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"net"
@@ -11,6 +12,9 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
 )
 
 func startTest(t *testing.T, cfg config) *coordinator {
@@ -143,4 +147,23 @@ func TestCodeGuessing(t *testing.T) {
 	if status("bad") != http.StatusNotFound {
 		t.Fatal("malformed code not refused")
 	}
+}
+
+// A WebSocket outlives the plain requests' deadlines, and its connection slot is freed when it ends.
+func TestSignalThroughListener(t *testing.T) {
+	cfg := testConfig()
+	cfg.WriteTimeout = 200 * time.Millisecond
+	c := startTest(t, cfg)
+	a, _, _ := c.udp.reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:27920"), heartbeat{Name: "g", Max: 6}, time.Now())
+	url := "ws://" + c.ln.Addr().String() + "/signal"
+	host := dial(t, url, sigMsg{Type: "host", Code: a.Code, Token: hex.EncodeToString(a.Token[:])})
+	expect(t, host, "ready")
+	time.Sleep(500 * time.Millisecond)
+	joiner := dial(t, url, sigMsg{Type: "join", Code: a.Code})
+	expect(t, joiner, "ready")
+	wsjson.Write(context.Background(), joiner, sigMsg{Type: "offer"})
+	expect(t, host, "offer")
+	host.Close(websocket.StatusNormalClosure, "")
+	joiner.CloseNow()
+	waitOpen(t, c.ln, 0, 2*time.Second)
 }
