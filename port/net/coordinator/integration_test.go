@@ -1,0 +1,142 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/pion/stun/v3"
+)
+
+// A fake game server heartbeats over UDP, answers the probe from the same socket and shows up as
+// reachable in the list; once it stops, its listing and code go.
+func TestIntegration(t *testing.T) {
+	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
+		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.run(ctx)
+	coord := c.udp.conn.LocalAddr().(*net.UDPAddr)
+	base := "http://" + c.ln.Addr().String()
+
+	game, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer game.Close()
+	acks := make(chan ack, 4)
+	probeFrom := make(chan int, 4)
+	go func() {
+		buf := make([]byte, 1500)
+		for {
+			n, from, err := game.ReadFromUDP(buf)
+			if err != nil {
+				return
+			}
+			switch packetType(buf[:n]) {
+			case msgProbe:
+				probeFrom <- from.Port
+				buf[4] = msgProbeReply
+				game.WriteToUDP(buf[:probeSize], from)
+			case msgAck:
+				a, _ := parseAck(buf[:n])
+				acks <- a
+			}
+		}
+	}()
+
+	hb := heartbeat{Nonce: 42, GamePort: 27920, Players: 1, Max: 6, Name: "Test game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	game.WriteToUDP(hb.encode(), coord)
+	var a ack
+	select {
+	case a = <-acks:
+	case <-time.After(2 * time.Second):
+		t.Fatal("no ack")
+	}
+	if a.Nonce != 42 || !validCode(a.Code) || a.Interval != 1 {
+		t.Fatalf("ack %+v", a)
+	}
+	if p := <-probeFrom; p == coord.Port {
+		t.Fatal("probe sent from the heartbeat port")
+	}
+
+	var e Entry
+	for i := 0; i < 20 && !e.Reachable; i++ {
+		time.Sleep(100 * time.Millisecond)
+		var list []Entry
+		getJSON(t, base+"/servers", &list)
+		if len(list) == 1 {
+			e = list[0]
+		}
+	}
+	if !e.Reachable || e.Address != game.LocalAddr().String() || e.Code != a.Code || e.Name != "Test game" {
+		t.Fatalf("listing %+v", e)
+	}
+	if getJSON(t, base+"/code/"+a.Code, &e); e.Map != "downtown-6p" {
+		t.Fatalf("lookup %+v", e)
+	}
+
+	stunRequest := func(setters ...stun.Setter) []byte {
+		m := stun.MustBuild(append([]stun.Setter{stun.TransactionID, stun.BindingRequest}, setters...)...)
+		stunConn, _ := net.DialUDP("udp", nil, coord)
+		defer stunConn.Close()
+		stunConn.Write(m.Raw)
+		stunConn.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
+		buf := make([]byte, 1500)
+		n, err := stunConn.Read(buf)
+		if err != nil {
+			return nil
+		}
+		var xor stun.XORMappedAddress
+		resp := &stun.Message{Raw: buf[:n]}
+		if resp.Decode() != nil || xor.GetFrom(resp) != nil || xor.Port != stunConn.LocalAddr().(*net.UDPAddr).Port {
+			t.Fatalf("bad STUN answer")
+		}
+		if n > len(m.Raw) {
+			t.Fatalf("STUN answer of %d bytes to a %d byte request", n, len(m.Raw))
+		}
+		return buf[:n]
+	}
+	if stunRequest() != nil {
+		t.Fatal("bare 20 byte STUN request answered with a larger answer")
+	}
+	if stunRequest(stun.NewSoftware("reG2 v0.9.0")) == nil {
+		t.Fatal("padded STUN request not answered")
+	}
+
+	gone := false
+	for i := 0; i < 50 && !gone; i++ {
+		time.Sleep(100 * time.Millisecond)
+		resp, err := http.Get(base + "/code/" + a.Code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		gone = resp.StatusCode == http.StatusNotFound
+	}
+	if !gone {
+		t.Fatal("listing kept after the heartbeats stopped")
+	}
+}
+
+func getJSON(t *testing.T, url string, v any) {
+	t.Helper()
+	resp, err := http.Get(url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatal(fmt.Sprint(url, ": ", resp.Status))
+	}
+	if err := json.NewDecoder(resp.Body).Decode(v); err != nil {
+		t.Fatal(err)
+	}
+}
