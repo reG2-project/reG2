@@ -7,7 +7,9 @@
 #   destination). Without COMFORT, one bot joins by code and the run says whether it got in; COMFORT=1 runs
 #   comfort.sh's game (MINUTES, LINK...) through the punched path. CLIENT_BIN: the player's binary (a .exe runs under
 #   wine, in WINE_HOST / WINE_PLAYER: two prefixes, as wineserver makes the sockets in its own namespace), HOST_BIN
-#   the host's. TARGET: what the bot joins instead of the code (100.64.0.11:27920, the host directly).
+#   the host's. TARGET: what the bot joins instead of the code (100.64.0.11:27920, the host directly). REPEAT=N: N
+#   joins one after the other, and how many got in. LOSS=N: each router drops N% of the UDP it forwards, either way.
+#   Player NAT "same": the player behind the host's router, which doesn't loop back to its public address.
 set -u
 OUT=$(realpath -m "${1:?out dir}")
 HOST_NAT=${2:-cone}
@@ -53,56 +55,66 @@ ip link add br0 type bridge
 ip addr add 100.64.0.1/24 dev br0
 ip link set br0 up
 
-# router <name> <wan ip> <lan net> <nat> <inside var>: a router namespace and a machine behind it
+# router <name> <wan ip> <lan net> <nat> <machine var>...: a router namespace and machines behind it, .2, .3...
 router() {
-  local name=$1 wan=$2 lan=$3 nat=$4 r m
+  local name=$1 wan=$2 lan=$3 nat=$4 r m i=2
+  shift 4
   newns r
-  newns m
   ip link add "${name}w" type veth peer name "${name}b"
   ip link set "${name}b" master br0 up
   ip link set "${name}w" netns "$r"
-  ip link add "${name}l" type veth peer name "${name}m"
-  ip link set "${name}l" netns "$r"
-  ip link set "${name}m" netns "$m"
   in_ns "$r" sh -e -c "
     ip link set lo up
     ip link set ${name}w name wan; ip addr add $wan/24 dev wan; ip link set wan up
-    ip link set ${name}l name lan; ip addr add $lan.1/24 dev lan; ip link set lan up
+    ip link add lan type bridge; ip addr add $lan.1/24 dev lan; ip link set lan up
     sysctl -qw net.ipv4.ip_forward=1"
-  local masq=masquerade
+  for var in "$@"; do
+    newns m
+    ip link add "${name}l$i" type veth peer name "${name}m$i"
+    ip link set "${name}l$i" netns "$r"
+    ip link set "${name}m$i" netns "$m"
+    in_ns "$r" sh -e -c "ip link set ${name}l$i master lan up"
+    in_ns "$m" sh -e -c "
+      ip link set lo up
+      ip link set ${name}m$i name eth0; ip addr add $lan.$i/24 dev eth0; ip link set eth0 up
+      ip route add default via $lan.1"
+    eval "$var=$m"
+    i=$((i + 1))
+  done
+  local masq=masquerade loss=
   [ "$nat" = symmetric ] && masq="masquerade random"
+  [ "${LOSS:-0}" -gt 0 ] && loss="meta l4proto udp numgen random mod 100 < $LOSS drop;"
   in_ns "$r" nft -f - <<EOF
 table ip nat {
   chain post { type nat hook postrouting priority 100; oifname "wan" $masq; }
 }
 table inet filter {
   chain input { type filter hook input priority 0; policy accept; iifname "wan" ct state != { established, related } drop; }
-  chain forward { type filter hook forward priority 0; policy accept; iifname "wan" ct state != { established, related } drop; }
+  chain forward { type filter hook forward priority 0; policy accept; $loss iifname "wan" ct state != { established, related } drop; }
 }
 EOF
-  in_ns "$m" sh -e -c "
-    ip link set lo up
-    ip link set ${name}m name eth0; ip addr add $lan.2/24 dev eth0; ip link set eth0 up
-    ip route add default via $lan.1"
-  eval "$5=$m"
 }
-router r1 100.64.0.11 10.1.0 "$HOST_NAT" HOST
-router r2 100.64.0.12 10.2.0 "$PLAYER_NAT" PLAYER
+if [ "$PLAYER_NAT" = same ]; then
+  router r1 100.64.0.11 10.1.0 "$HOST_NAT" HOST PLAYER
+else
+  router r1 100.64.0.11 10.1.0 "$HOST_NAT" HOST
+  router r2 100.64.0.12 10.2.0 "$PLAYER_NAT" PLAYER
+fi
 
 "$OUT/coordinator" -udp 100.64.0.1:27900 -http 100.64.0.1:27900 -probe 100.64.0.1:0 -heartbeat 5s > "$OUT/coordinator.log" 2>&1 &
 pids+=($!)
 mkdir -p "$OUT/home" "$OUT/xdg"
 export HOME="$OUT/home" XDG_DATA_HOME="$OUT/xdg" GTA2_NET_RECORD=off GTA2_HEADLESS=1 GTA2_GAMEPAD=none SDL_AUDIODRIVER=dummy
 export GTA2_NO_MESSAGEBOX=1 GTA2_COORDINATOR=100.64.0.1 WINEDEBUG=-all
-run() { # run <ns> <bin> args...: a .exe under wine
+run() { # run <ns> <bin> args... &: a .exe under wine; exec, so that $! is the game's process
   local ns=$1 bin=$2 prefix
   shift 2
   case "$bin" in
     *.exe)
       prefix=${WINE_PLAYER:?a wine prefix for the player}
       [ "$ns" = "$HOST" ] && prefix=${WINE_HOST:?a wine prefix for the host}
-      in_ns "$ns" env WINEPREFIX="$prefix" "${NICE[@]}" wine "$bin" "$@" ;;
-    *) in_ns "$ns" "${NICE[@]}" "$bin" "$@" ;;
+      exec nsenter -t "$ns" -n env WINEPREFIX="$prefix" "${NICE[@]}" wine "$bin" "$@" ;;
+    *) exec nsenter -t "$ns" -n "${NICE[@]}" "$bin" "$@" ;;
   esac
 }
 
@@ -110,7 +122,7 @@ echo "host NAT $HOST_NAT, player NAT $PLAYER_NAT"
 port=27920
 [ -n "${COMFORT:-}" ] && export GTA2_NET_COMFORT=1 GTA2_NET_TESTARM="${ARM-1:99,2:30}"
 run "$HOST" "$HOST_BIN" --data "$DATA" --server --port $port --map "${MAP:-mp1-6p}" --players 6 \
-  --arena "${ARENA:-hunter,soldier,rammer,simple}" ${SEED:+--seed $SEED} --public --coordinator 100.64.0.1 > "$OUT/server.log" 2>&1 &
+  --arena "${ARENA:-$([ "${REPEAT:-1}" -gt 1 ] && echo simple || echo hunter,soldier,rammer,simple)}" ${SEED:+--seed $SEED} --public --coordinator 100.64.0.1 > "$OUT/server.log" 2>&1 &
 pids+=($!)
 unset GTA2_NET_TESTARM
 code=
@@ -123,18 +135,31 @@ done
 echo "code $code"
 
 if [ -z "${COMFORT:-}" ]; then
-  run "$PLAYER" "$CLIENT_BIN" --data "$DATA" --connect "${TARGET:-$code}" --name punch --bot simple > "$OUT/client.log" 2>&1 &
-  pids+=($!)
-  result="no outcome"
-  for _ in $(seq "${WAIT:-40}"); do
-    grep -q "net: joined" "$OUT/client.log" && { result=joined; break; }
-    grep -q "^net: " "$OUT/client.log" && grep -qiE "couldn't|no answer|no game" "$OUT/client.log" && {
-      result="failed: $(grep -iE "couldn't|no answer|no game" "$OUT/client.log" | tail -1)"; break; }
-    sleep 1
+  joined=0
+  repeat=${REPEAT:-1}
+  for i in $(seq "$repeat"); do
+    log="$OUT/client_$i.log"
+    run "$PLAYER" "$CLIENT_BIN" --data "$DATA" --connect "${TARGET:-$code}" --name "punch$i" --bot simple > "$log" 2>&1 &
+    client=$!
+    pids+=($client)
+    result="no outcome"
+    for _ in $(seq "${WAIT:-40}"); do
+      grep -q "net: joined" "$log" && { result=joined; joined=$((joined + 1)); break; }
+      grep -qiE "^net: .*(couldn't|no answer|no game|didn't welcome)" "$log" && {
+        result="failed: $(grep -iE "^net: .*(couldn't|no answer|no game|didn't welcome)" "$log" | tail -1)"; break; }
+      sleep 1
+    done
+    echo "player $i: $result"
+    kill "$client" 2>/dev/null
+    wait "$client" 2>/dev/null
+    for _ in $(seq 15); do # its slot free again, as ENet takes 4 peers at most from one IP
+      [ "$result" != joined ] || grep -q "(punch$i) left" "$OUT/server.log" && break
+      sleep 1
+    done
   done
-  sleep 2
-  echo "player: $result"
-  grep punch "$OUT/coordinator.log"
+  sleep 1
+  echo "joined $joined of $repeat"
+  grep punch "$OUT/coordinator.log" | tail -1
   exit 0
 fi
 
