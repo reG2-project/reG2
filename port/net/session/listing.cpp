@@ -162,11 +162,12 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
     {
         const std::string code((const char*)data + 9, 6);
         mAcks++;
+        mCodeAcks = code == mCode ? mCodeAcks + 1 : 1;
         mUnanswered = 0;
         mInterval = data[16] >= 1 && data[16] <= 120 ? data[16] : 10;
         mNextHeartbeat = std::min(mNextHeartbeat, now + std::chrono::seconds(mInterval));
-        // The first probe goes out with the first ack: until the next one, whether it came back isn't known
-        const int reachable = data[15] & 1 ? 1 : mAcks > 1 ? 0 : -1;
+        // A code's first probe goes out with its first ack: until the next one, whether it came back isn't known
+        const int reachable = data[15] & 1 ? 1 : mCodeAcks > 1 ? 0 : -1;
         if (code != mCode || reachable != mReachable)
         {
             mCode = code;

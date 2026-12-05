@@ -45,12 +45,13 @@ class Listing
     RawAddress mCoordinator;
     std::string mCoordinatorText;
     uint32_t mNonce = 0;
-    Clock::time_point mNextHeartbeat, mLastAck;
+    Clock::time_point mNextHeartbeat;
     int mInterval = 10; // seconds, the ack's
     int mUnanswered = 0; // heartbeats since the last ack
     std::string mCode;
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
+    int mCodeAcks = 0; // since <mCode> was given
     int mProbes = 0, mInfos = 0; // answered this second
     Clock::time_point mProbeSecond, mInfoSecond;
 };
