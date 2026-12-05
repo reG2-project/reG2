@@ -12,6 +12,7 @@ import (
 	"net/netip"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -21,6 +22,7 @@ type config struct {
 	Probe        string
 	HTTP         string
 	RealIPHeader string
+	TrustedProxy []netip.Prefix
 	Heartbeat    time.Duration
 	Registry     registryConfig
 }
@@ -71,7 +73,7 @@ func start(cfg config) (*coordinator, error) {
 	httpLim := newIPLimiter(5, 20, 1<<16)
 	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, hosts: map[string]*hostConn{},
 		maxPeers: 16, helloWait: 10 * time.Second, joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50}
-	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader}
+	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy}
 	c := &coordinator{
 		udp:  &udpServer{reg: reg, lim: udpLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat},
 		hub:  h,
@@ -115,12 +117,27 @@ func main() {
 	flag.StringVar(&cfg.Probe, "probe", ":0", "UDP address probes are sent from (another port, or better another IP)")
 	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API and the WebSocket signalling")
 	flag.StringVar(&cfg.RealIPHeader, "real-ip-header", "", "header holding the client IP behind a reverse proxy (X-Real-IP)")
+	trusted := flag.String("trusted-proxy", "127.0.0.1/32,::1/128", "comma separated addresses or prefixes whose -real-ip-header is believed")
 	flag.DurationVar(&cfg.Heartbeat, "heartbeat", 10*time.Second, "heartbeat interval asked of servers, whole seconds from 1s to 120s")
 	flag.DurationVar(&cfg.Registry.TTL, "ttl", 35*time.Second, "a listing without a heartbeat for this long is dropped")
 	flag.DurationVar(&cfg.Registry.ProbeInterval, "probe-interval", 30*time.Second, "time between probes of a listing")
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")
 	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 5000, "listings in all")
 	flag.Parse()
+	for _, t := range strings.Split(*trusted, ",") {
+		if t = strings.TrimSpace(t); t == "" {
+			continue
+		}
+		p, err := netip.ParsePrefix(t)
+		if err != nil {
+			a, aerr := netip.ParseAddr(t)
+			if aerr != nil {
+				log.Fatalf("-trusted-proxy %s: %v", t, err)
+			}
+			p = netip.PrefixFrom(a, a.BitLen())
+		}
+		cfg.TrustedProxy = append(cfg.TrustedProxy, p)
+	}
 
 	c, err := start(cfg)
 	if err != nil {

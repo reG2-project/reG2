@@ -111,3 +111,17 @@ func TestSignallingExpiry(t *testing.T) {
 		t.Fatalf("%+v", m)
 	}
 }
+
+func TestRealIPHeader(t *testing.T) {
+	a := &httpAPI{realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}}
+	r := httptest.NewRequest("GET", "/servers", nil)
+	r.Header.Set("X-Real-IP", "198.51.100.7")
+	r.RemoteAddr = "127.0.0.1:5000"
+	if got := a.clientIP(r); got.String() != "198.51.100.7" {
+		t.Fatalf("behind the proxy: %v", got)
+	}
+	r.RemoteAddr = "203.0.113.9:5000"
+	if got := a.clientIP(r); got.String() != "203.0.113.9" {
+		t.Fatalf("header from an untrusted address believed: %v", got)
+	}
+}

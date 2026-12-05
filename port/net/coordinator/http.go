@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"net"
 	"net/http"
 	"net/netip"
 	"strings"
@@ -15,7 +14,17 @@ type httpAPI struct {
 	reg          *registry
 	hub          *hub
 	lim          *ipLimiter
-	realIPHeader string // set behind a reverse proxy, e.g. X-Real-IP
+	realIPHeader string         // set behind a reverse proxy, e.g. X-Real-IP
+	trusted      []netip.Prefix // the proxies whose realIPHeader is believed
+}
+
+func (a *httpAPI) isTrusted(ip netip.Addr) bool {
+	for _, p := range a.trusted {
+		if p.Contains(ip) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *httpAPI) handler() http.Handler {
@@ -32,15 +41,19 @@ func (a *httpAPI) handler() http.Handler {
 	})
 }
 
+func remoteIP(r *http.Request) netip.Addr {
+	ap, _ := netip.ParseAddrPort(r.RemoteAddr)
+	return ap.Addr().Unmap()
+}
+
 func (a *httpAPI) clientIP(r *http.Request) netip.Addr {
-	if a.realIPHeader != "" {
+	remote := remoteIP(r)
+	if a.realIPHeader != "" && a.isTrusted(remote) {
 		if ip, err := netip.ParseAddr(strings.TrimSpace(r.Header.Get(a.realIPHeader))); err == nil {
 			return ip.Unmap()
 		}
 	}
-	host, _, _ := net.SplitHostPort(r.RemoteAddr)
-	ip, _ := netip.ParseAddr(host)
-	return ip.Unmap()
+	return remote
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
