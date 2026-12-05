@@ -727,6 +727,8 @@ void PollHost()
         StopHosting("The server didn't start. " + host.ended);
         return;
     }
+    // "code K7Q2MX, <whether players reach it>", or why there is none; on the page as soon as it comes
+    gCode = host.coordinator.compare(0, 5, "code ") ? "" : host.coordinator.substr(5, 6);
     if (!host.port || host.upnp.empty() || (gPublic && host.coordinator.empty()))
     {
         gStatus = firewall + (!host.port            ? "Starting the server..."
@@ -739,8 +741,6 @@ void PollHost()
     const std::string lan = net::LanAddress();
     const std::string port = std::to_string(host.port);
     std::vector<std::string> inGame;
-    // "code K7Q2MX, <whether players reach it>", or why there is none
-    gCode = host.coordinator.compare(0, 5, "code ") ? "" : host.coordinator.substr(5, 6);
     if (!gCode.empty())
     {
         inGame.push_back("Join code: " + gCode);
