@@ -6,6 +6,7 @@
 #include <chrono>
 #include <stdint.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace net
@@ -40,6 +41,7 @@ class Listing
     void OnRaw(const uint8_t* data, size_t size, const RawAddress& from);
     void SendHeartbeat(Clock::time_point now);
     bool Allow(int& count, Clock::time_point& second, int max, Clock::time_point now);
+    bool AllowInfo(const RawAddress& from, Clock::time_point now);
 
     Transport* mTransport = nullptr;
     ListingInfo mInfo;
@@ -55,8 +57,11 @@ class Listing
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
     int mCodeAcks = 0; // since <mCode> was given
-    int mProbes = 0, mInfos = 0; // answered this second
-    Clock::time_point mProbeSecond, mInfoSecond;
+    // Probes answered this second: the coordinator's IP has its own count, so others' can't starve its probe
+    int mProbes = 0, mCoordinatorProbes = 0;
+    Clock::time_point mProbeSecond, mCoordinatorProbeSecond;
+    std::unordered_map<uint64_t, int> mInfoSources; // info answers this second by address
+    Clock::time_point mInfoSecond;
 };
 
 // The server list's info query and its answer: the request is padded, so the answer is never larger

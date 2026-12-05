@@ -161,6 +161,23 @@ bool net::Listing::Allow(int& count, Clock::time_point& second, int max, Clock::
     return count++ < max;
 }
 
+// A few a second per address (a list asks a second apart), and the sources tracked each second bounded
+bool net::Listing::AllowInfo(const RawAddress& from, Clock::time_point now)
+{
+    if (now - mInfoSecond >= std::chrono::seconds(1))
+    {
+        mInfoSecond = now;
+        mInfoSources.clear();
+    }
+    const uint64_t key = (uint64_t)from.host << 16 | from.port;
+    const auto it = mInfoSources.find(key);
+    if (it == mInfoSources.end())
+    {
+        return mInfoSources.size() < 256 && mInfoSources.emplace(key, 1).second;
+    }
+    return it->second++ < 5;
+}
+
 void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& from)
 {
     const Clock::time_point now = Clock::now();
@@ -186,14 +203,16 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
                                     : "checking whether players can reach it");
         }
     }
-    else if (type == kProbe && size >= kProbeSize && Allow(mProbes, mProbeSecond, 4, now))
+    else if (type == kProbe && size >= kProbeSize &&
+             (mPublic && from.host == mCoordinator.host ? Allow(mCoordinatorProbes, mCoordinatorProbeSecond, 4, now)
+                                                        : Allow(mProbes, mProbeSecond, 4, now)))
     {
         uint8_t reply[kProbeSize];
         memcpy(reply, data, kProbeSize);
         reply[4] = kProbeReply;
         mTransport->SendRaw(from, reply, sizeof(reply));
     }
-    else if (type == kInfoRequest && size >= 9 && Allow(mInfos, mInfoSecond, 50, now))
+    else if (type == kInfoRequest && size >= 9)
     {
         std::vector<uint8_t> b;
         Header(b, kInfo);
@@ -204,7 +223,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         PutString(b, mInfo.name, 32);
         PutString(b, mInfo.map, 20);
         PutString(b, mInfo.build, 40);
-        if (b.size() <= size)
+        if (b.size() <= size && AllowInfo(from, now))
         {
             mTransport->SendRaw(from, b.data(), b.size());
         }
