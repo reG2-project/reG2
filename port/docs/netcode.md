@@ -1349,9 +1349,10 @@ Among Us). Entries leave when their heartbeats stop.
 
 **The coordinator** (Go, one binary, a systemd unit, no database): STUN for public addresses, the probe, codes (random,
 in memory, gone with the host), WebSocket signalling (three messages: here I am, my offer, my answer, as the
-signalling examples of libdatachannel and GameNetworkingSockets), the list. Answers smaller than requests and rate
-limits, so it can't amplify (but STUN's: a bare 20-byte request, as browsers send, gets a 32-byte answer, which the
-rate limit bounds). Nakama would cover it with accounts, friends and chat, at the cost of a database: only
+signalling examples of libdatachannel and GameNetworkingSockets), the list. A heartbeat counts only once it echoes a
+stateless cookie sent to its source address (as SYN cookies), so a spoofed one lists nothing and gets no probe. To a
+source not proven that way, answers are no larger than requests, and rate limits apply, so it can't amplify (but
+STUN's: a bare 20-byte request, as browsers send, gets a 32-byte answer, which the rate limit bounds). Nakama would cover it with accounts, friends and chat, at the cost of a database: only
 if we want those one day.
 
 **Platforms**
