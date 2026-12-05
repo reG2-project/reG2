@@ -27,6 +27,17 @@ SDL_Semaphore* gStop;
 uint16_t gPort;
 SDL_AtomicInt gMapped; // UpnpPort's
 
+// StopUpnp called, the semaphore left signalled for the renewal loop
+bool Stopping()
+{
+    if (!SDL_TryWaitSemaphore(gStop))
+    {
+        return false;
+    }
+    SDL_SignalSemaphore(gStop);
+    return true;
+}
+
 int SDLCALL Run(void*)
 {
     int error = 0;
@@ -44,9 +55,9 @@ int SDLCALL Run(void*)
     {
         printf("net: upnp: %s\n", igd == UPNP_DISCONNECTED_IGD ? "the router isn't connected to the internet" : "no UPnP router found");
     }
-    else if (SDL_TryWaitSemaphore(gStop))
+    else if (Stopping())
     {
-        SDL_SignalSemaphore(gStop); // stopped during the discovery: nothing to map
+        // Stopped during the discovery: nothing to map
     }
     else
     {
@@ -60,7 +71,8 @@ int SDLCALL Run(void*)
             mapped = first == UPNPCOMMAND_SUCCESS && reserved[0];
             external = mapped ? reserved : port;
         }
-        for (int attempt = 0; attempt < kAttempts && !mapped; attempt++)
+        // Each attempt can wait seconds on the router: a stop between them ends them (a mapping made is removed below)
+        for (int attempt = 0; attempt < kAttempts && !mapped && !Stopping(); attempt++)
         {
             int result = add();
             if (result == kOnlyPermanentLeases)

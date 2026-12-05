@@ -9,6 +9,7 @@ namespace net
 void StartUpnp(uint16_t port);
 // The router's port mapped to this machine's, 0 until it is (or without UPnP)
 uint16_t UpnpPort();
-// The mapping removed; waits for the discovery if it is still going (a few seconds at most). Any number of times
+// The mapping removed; waits for the router's answer in progress (the discovery's 2 s, or a request's few seconds).
+// Any number of times
 void StopUpnp();
 } // namespace net
