@@ -1281,7 +1281,7 @@ introduces players and lists games, game traffic never goes through it.
 |---|---|---|
 | Game | SDL3 processes | The host page starts the server (the same binary with `--server`) |
 | Game | ENet (as now) | Direct connections: LAN, an address, dedicated servers, hosts whose port is open |
-| Game | miniupnpc, libnatpmp | Open the host's port on the router (UPnP-IGD, NAT-PMP) |
+| Game | miniupnpc | Open the host's port on the router (UPnP-IGD; NAT-PMP and PCP add little at home, Godot and OpenCE skip them too) |
 | Game | libdatachannel (WebRTC; datachannel-wasm in a browser) | Hosts the router keeps closed, and browsers |
 | VPS | A small Go service (pion/stun, coder/websocket, the standard library) | Public list, join codes, reachability check, WebRTC signalling |
 
@@ -1331,7 +1331,7 @@ if we want those one day.
 
 **Steps**
 
-1. The host page, the child server, LAN and an address; UPnP / NAT-PMP. Useful on its own.
+1. The host page, the child server, LAN and an address; UPnP. Useful on its own.
 2. The data check (done: the build, `nyc.gci` and the map's files at the join and at a map change, "Hosting a game").
 3. The coordinator on the VPS: list, codes, probe, the in-game list.
 4. Validate libdatachannel before building on it: it builds on our toolchains (mingw, macOS, Emscripten), and its
