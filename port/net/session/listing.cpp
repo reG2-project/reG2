@@ -18,10 +18,12 @@ enum
     kProbeReply = 4,
     kInfoRequest = 5,
     kInfo = 6,
+    kCookie = 7,
 };
 const uint8_t kWireVersion = 1;
 const size_t kAckSize = 25;
 const size_t kProbeSize = 13;
+const size_t kCookieSize = 17;
 const size_t kInfoRequestSize = 112; // the largest info answer fits: 10 bytes and three strings of 32, 20 and 40
 const int kNoAnswerS = 3; // no ack this long after the first heartbeat: said once, the heartbeats go on
 
@@ -145,6 +147,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     PutString(b, mInfo.name, 32);
     PutString(b, mInfo.map, 20);
     PutString(b, mInfo.build, 40);
+    b.insert(b.end(), mCookie, mCookie + sizeof(mCookie));
     b.resize(std::max(b.size(), kAckSize)); // the coordinator answers no more bytes than it gets
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
     mUnanswered++;
@@ -172,6 +175,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         mAcks++;
         mCodeAcks = code == mCode ? mCodeAcks + 1 : 1;
         mUnanswered = 0;
+        mCookieResent = false;
         mInterval = data[16] >= 1 && data[16] <= 120 ? data[16] : 10;
         mNextHeartbeat = std::min(mNextHeartbeat, now + std::chrono::seconds(mInterval));
         // A code's first probe goes out with its first ack: until the next one, whether it came back isn't known
@@ -184,6 +188,18 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
                    reachable > 0    ? "reachable"
                    : reachable == 0 ? "not reachable from the internet"
                                     : "checking whether players can reach it");
+        }
+    }
+    else if (type == kCookie && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port &&
+             size >= kCookieSize && Get32(data + 5) == mNonce)
+    {
+        // A heartbeat counts only with the cookie of its source address: sent again at once, once per ack
+        memcpy(mCookie, data + 9, sizeof(mCookie));
+        mUnanswered = 0;
+        if (!mCookieResent)
+        {
+            mCookieResent = true;
+            mNextHeartbeat = now;
         }
     }
     else if (type == kProbe && size >= kProbeSize && Allow(mProbes, mProbeSecond, 4, now))
