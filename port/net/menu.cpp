@@ -754,10 +754,11 @@ void PollHost()
         const size_t colon = open.rfind(':');
         const int outside = atoi(open.c_str() + colon + 1);
         const std::string address = open.substr(0, colon) + (outside == net::kDefaultPort ? "" : " port " + std::to_string(outside));
-        gStatus = host.upnp.find("private") != std::string::npos
+        const bool privateAddress = host.upnp.find("private") != std::string::npos;
+        gStatus = privateAddress
                       ? "The router opened the port, but its address " + address + " is private (another router is in front). Players on the internet may not reach you."
                       : "The router opened the port. Players on the internet join at " + address + ".";
-        inGame.push_back("Players join at " + Address(open.substr(0, colon), outside));
+        inGame.push_back((privateAddress ? "Another router may block " : "Players join at ") + Address(open.substr(0, colon), outside));
     }
     else
     {
