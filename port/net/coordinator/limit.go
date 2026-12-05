@@ -8,8 +8,19 @@ import (
 	"golang.org/x/time/rate"
 )
 
+// ipKey is what the per-IP limits count: an IPv4 address, or an IPv6 /64, which one host often gets whole.
+func ipKey(ip netip.Addr) netip.Addr {
+	ip = ip.Unmap()
+	if ip.Is6() {
+		p, _ := ip.WithZone("").Prefix(64)
+		return p.Addr()
+	}
+	return ip
+}
+
 // ipLimiter is a token bucket per source IP. It tracks at most max IPs, so a flood of spoofed
-// sources can't grow it without bound: past that, new IPs are refused until sweep frees room.
+// sources can't grow it without bound: past that, a new IP evicts an arbitrary one, so the flood can't lock out
+// the next real client either.
 type ipLimiter struct {
 	mu    sync.Mutex
 	r     rate.Limit
@@ -23,13 +34,16 @@ func newIPLimiter(perSecond float64, burst, max int) *ipLimiter {
 }
 
 func (l *ipLimiter) allow(ip netip.Addr, now time.Time) bool {
-	ip = ip.Unmap()
+	ip = ipKey(ip)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	lim := l.m[ip]
 	if lim == nil {
-		if len(l.m) >= l.max {
-			return false
+		for k := range l.m {
+			if len(l.m) < l.max {
+				break
+			}
+			delete(l.m, k)
 		}
 		lim = rate.NewLimiter(l.r, l.burst)
 		l.m[ip] = lim
@@ -56,6 +70,7 @@ type connCounter struct {
 }
 
 func (c *connCounter) acquire(ip netip.Addr) bool {
+	ip = ipKey(ip)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.m[ip] >= c.max {
@@ -66,6 +81,7 @@ func (c *connCounter) acquire(ip netip.Addr) bool {
 }
 
 func (c *connCounter) release(ip netip.Addr) {
+	ip = ipKey(ip)
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.m[ip]--; c.m[ip] <= 0 {
