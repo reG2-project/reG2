@@ -6,7 +6,8 @@
 #   NAT: cone (the port kept: one mapping per socket, endpoint-independent) or symmetric (a random port per
 #   destination). Without COMFORT, one bot joins by code and the run says whether it got in; COMFORT=1 runs
 #   comfort.sh's game (MINUTES, LINK...) through the punched path. CLIENT_BIN: the player's binary (a .exe runs under
-#   wine), HOST_BIN the host's. TARGET: what the bot joins instead of the code (100.64.0.11:27920, the host directly).
+#   wine, in WINE_HOST / WINE_PLAYER: two prefixes, as wineserver makes the sockets in its own namespace), HOST_BIN
+#   the host's. TARGET: what the bot joins instead of the code (100.64.0.11:27920, the host directly).
 set -u
 OUT=$(realpath -m "${1:?out dir}")
 HOST_NAT=${2:-cone}
@@ -27,6 +28,9 @@ pids=()
 cleanup() {
   for ((i = ${#pids[@]} - 1; i >= 0; i--)); do
     kill "${pids[$i]}" 2>/dev/null
+  done
+  for prefix in ${WINE_HOST:-} ${WINE_PLAYER:-}; do
+    WINEPREFIX=$prefix wineserver -k 2>/dev/null
   done
   wait 2>/dev/null
 }
@@ -91,10 +95,13 @@ mkdir -p "$OUT/home" "$OUT/xdg"
 export HOME="$OUT/home" XDG_DATA_HOME="$OUT/xdg" GTA2_NET_RECORD=off GTA2_HEADLESS=1 GTA2_GAMEPAD=none SDL_AUDIODRIVER=dummy
 export GTA2_NO_MESSAGEBOX=1 GTA2_COORDINATOR=100.64.0.1 WINEDEBUG=-all
 run() { # run <ns> <bin> args...: a .exe under wine
-  local ns=$1 bin=$2
+  local ns=$1 bin=$2 prefix
   shift 2
   case "$bin" in
-    *.exe) in_ns "$ns" "${NICE[@]}" wine "$bin" "$@" ;;
+    *.exe)
+      prefix=${WINE_PLAYER:?a wine prefix for the player}
+      [ "$ns" = "$HOST" ] && prefix=${WINE_HOST:?a wine prefix for the host}
+      in_ns "$ns" env WINEPREFIX="$prefix" "${NICE[@]}" wine "$bin" "$@" ;;
     *) in_ns "$ns" "${NICE[@]}" "$bin" "$@" ;;
   esac
 }
