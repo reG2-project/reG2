@@ -237,3 +237,14 @@ func getJSON(t *testing.T, url string, v any) {
 		t.Fatal(err)
 	}
 }
+
+func TestHeartbeatFlag(t *testing.T) {
+	for _, d := range []time.Duration{0, 500 * time.Millisecond, 1500 * time.Millisecond, 121 * time.Second, 300 * time.Second} {
+		if _, err := start(config{Heartbeat: d, Registry: registryConfig{TTL: time.Hour}}); err == nil {
+			t.Errorf("heartbeat %v accepted", d)
+		}
+	}
+	if _, err := start(config{Heartbeat: 10 * time.Second, Registry: registryConfig{TTL: 5 * time.Second}}); err == nil {
+		t.Error("ttl shorter than the heartbeat accepted")
+	}
+}

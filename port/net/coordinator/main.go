@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"flag"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -33,6 +34,13 @@ type coordinator struct {
 }
 
 func start(cfg config) (*coordinator, error) {
+	// The ack gives the interval in whole seconds in one byte, and servers take 1 to 120.
+	if cfg.Heartbeat < time.Second || cfg.Heartbeat > 120*time.Second || cfg.Heartbeat%time.Second != 0 {
+		return nil, fmt.Errorf("heartbeat interval %v: whole seconds from 1s to 120s", cfg.Heartbeat)
+	}
+	if cfg.Registry.TTL <= cfg.Heartbeat {
+		return nil, fmt.Errorf("ttl %v: longer than the heartbeat interval", cfg.Registry.TTL)
+	}
 	udpAddr, err := net.ResolveUDPAddr("udp", cfg.UDP)
 	if err != nil {
 		return nil, err
@@ -107,7 +115,7 @@ func main() {
 	flag.StringVar(&cfg.Probe, "probe", ":0", "UDP address probes are sent from (another port, or better another IP)")
 	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API and the WebSocket signalling")
 	flag.StringVar(&cfg.RealIPHeader, "real-ip-header", "", "header holding the client IP behind a reverse proxy (X-Real-IP)")
-	flag.DurationVar(&cfg.Heartbeat, "heartbeat", 10*time.Second, "heartbeat interval asked of servers")
+	flag.DurationVar(&cfg.Heartbeat, "heartbeat", 10*time.Second, "heartbeat interval asked of servers, whole seconds from 1s to 120s")
 	flag.DurationVar(&cfg.Registry.TTL, "ttl", 35*time.Second, "a listing without a heartbeat for this long is dropped")
 	flag.DurationVar(&cfg.Registry.ProbeInterval, "probe-interval", 30*time.Second, "time between probes of a listing")
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")

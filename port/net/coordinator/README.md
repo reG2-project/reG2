@@ -19,7 +19,7 @@ go test ./...
 | `-probe` | `:0` | UDP address probes are sent from; a second IP of the host if it has one (see the probe) |
 | `-http` | `:27900` | TCP: the HTTP API and the WebSocket signalling |
 | `-real-ip-header` | none | Behind a reverse proxy (for TLS): the header holding the client's IP, e.g. `X-Real-IP` |
-| `-heartbeat` | `10s` | The heartbeat interval asked of servers |
+| `-heartbeat` | `10s` | The heartbeat interval asked of servers, whole seconds from 1 s to 120 s |
 | `-ttl` | `35s` | A listing without a heartbeat for this long goes, with its code |
 | `-probe-interval` | `30s` | Time between probes of a listing |
 | `-max-per-ip`, `-max-listings` | 4, 5000 | Listings per public IP, and in all |
