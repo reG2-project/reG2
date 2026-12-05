@@ -41,7 +41,7 @@ ASCII (anything else becomes `?`).
 
 | Type | Name | Direction | Body after the type byte |
 |---|---|---|---|
-| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), game port (u16), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted), name (string, 32 at most), map (string, 20), build (string, 40) |
+| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted), name (string, 32 at most), map (string, 20), build (string, 40) |
 | 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
@@ -55,6 +55,9 @@ ASCII (anything else becomes `?`).
   is this server's host.
 - **Info** (5 and 6) is between games and servers, not the coordinator: every server answers it, so the server list
   shows a real ping to the servers it lists with an address.
+- **The public port**: a server whose router mapped a port to it (UPnP, or `--public-port` for a port forwarded by
+  hand) names it, as its heartbeats leave from whatever port the NAT picks. The coordinator then probes and lists the
+  heartbeat's IP with that port, else the heartbeat's source address; a change of it probes again.
 - **The probe** comes from another UDP port than the heartbeats, so the NAT mapping the heartbeats opened doesn't let
   it in: it arrives only when the port is forwarded (UPnP or by hand) or the server has a public address. The first
   goes out with the first heartbeat's ack, then one per probe interval. A listing is reachable while one of its last

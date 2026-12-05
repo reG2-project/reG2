@@ -116,3 +116,29 @@ func TestUnlisted(t *testing.T) {
 		t.Fatal("unlisted game not found by code")
 	}
 }
+
+// A server whose router mapped another port (UPnP) is probed and listed at that port, its heartbeats' source port
+// being the NAT's; a change of that port probes again and drops the reachability.
+func TestPublicPort(t *testing.T) {
+	r := newRegistry(testCfg)
+	now := time.Unix(1000, 0)
+	src := netip.MustParseAddrPort("203.0.113.5:51234")
+	a, p, _ := r.heartbeat(src, heartbeat{Name: "g", Max: 6, PublicPort: 37641}, now)
+	if p == nil || p.Addr.String() != "203.0.113.5:37641" {
+		t.Fatalf("probe to %v", p)
+	}
+	r.probeReply(netip.MustParseAddrPort("203.0.113.5:37641"), p.Token, now)
+	if e, _ := r.lookup(a.Code, now); !e.Reachable || e.Address != "203.0.113.5:37641" {
+		t.Fatalf("listed %+v", e)
+	}
+	if _, p2, _ := r.heartbeat(src, heartbeat{Name: "g", Max: 6, PublicPort: 37641}, now.Add(time.Second)); p2 != nil {
+		t.Fatal("probed again with the same public port")
+	}
+	_, p3, _ := r.heartbeat(src, heartbeat{Name: "g", Max: 6}, now.Add(2*time.Second))
+	if p3 == nil || p3.Addr != src {
+		t.Fatalf("no probe to the source port once the public port is gone: %v", p3)
+	}
+	if e, _ := r.lookup(a.Code, now.Add(2*time.Second)); e.Reachable || e.Code != a.Code {
+		t.Fatalf("after the port changed %+v", e)
+	}
+}

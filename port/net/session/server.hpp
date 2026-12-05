@@ -31,6 +31,7 @@ struct ServerConfig
     uint16_t port = kDefaultPort;
     int portTries = 10; // <port> taken: the next ones, this many ports in all (--port: that one only)
     std::string title; // --title: the game's name
+    uint16_t publicPort = 0; // --public-port: the port a router forwards to <port>, listed instead of the heartbeats' source port
     std::string coordinator; // --public: the coordinator it lists the game with ("host[:port]"), else empty
     engine::NetworkGame game; // game.players: <slots>
     int slots = 10; // the players on every map (--players, else NET_MAX_PLAYERS)

@@ -2,11 +2,16 @@
 #include "upnp.hpp"
 #include <SDL3/SDL.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string>
 
 #if defined(__EMSCRIPTEN__)
 void net::StartUpnp(uint16_t) {}
 void net::StopUpnp() {}
+uint16_t net::UpnpPort()
+{
+    return 0;
+}
 #else
 #include "miniupnpc.h"
 #include "upnpcommands.h"
@@ -20,6 +25,7 @@ const int kConflict = 718, kActionFailed = 501, kAttempts = 16;
 SDL_Thread* gThread;
 SDL_Semaphore* gStop;
 uint16_t gPort;
+SDL_AtomicInt gMapped; // UpnpPort's
 
 int SDLCALL Run(void*)
 {
@@ -81,6 +87,7 @@ int SDLCALL Run(void*)
         }
         else
         {
+            SDL_SetAtomicInt(&gMapped, atoi(external.c_str()));
             printf("net: upnp: %s:%s%s\n", address, external.c_str(),
                    igd == UPNP_PRIVATEIP_IGD ? " (a private address: another router or the provider's NAT is in front)" : "");
         }
@@ -96,6 +103,7 @@ int SDLCALL Run(void*)
     }
     if (mapped)
     {
+        SDL_SetAtomicInt(&gMapped, 0);
         UPNP_DeletePortMapping(urls.controlURL, data.first.servicetype, external.c_str(), "UDP", NULL);
         printf("net: upnp: port %s closed on the router\n", external.c_str());
     }
@@ -117,6 +125,11 @@ void net::StartUpnp(uint16_t port)
     gPort = port;
     gStop = SDL_CreateSemaphore(0);
     gThread = SDL_CreateThread(Run, "upnp", NULL);
+}
+
+uint16_t net::UpnpPort()
+{
+    return (uint16_t)SDL_GetAtomicInt(&gMapped);
 }
 
 void net::StopUpnp()

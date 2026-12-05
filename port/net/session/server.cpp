@@ -2,6 +2,7 @@
 // every player's input for the next tick, and send each client a snapshot of its area as a delta to the newest one
 // it has acknowledged.
 #include "server.hpp"
+#include "upnp.hpp"
 #include "env.hpp"
 #include "../core/crc32.hpp"
 #include "../maps.hpp"
@@ -248,7 +249,7 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     mPrint.scr = engine::DataFileCrc(mConfig.game.scr);
     printf("net: server on port %u, %d player slots, %s, reG2 %s%s%s\n", mConfig.port, config.slots, config.game.scr.c_str(), config.build.c_str(),
            config.title.empty() ? "" : ", ", config.title.c_str());
-    if (!mReplay && !mListing.Start(mTransport.get(), mConfig.port, mConfig.coordinator, error))
+    if (!mReplay && !mListing.Start(mTransport.get(), mConfig.coordinator, error))
     {
         return false;
     }
@@ -1003,6 +1004,7 @@ void net::Server::UpdateListing()
     info.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
     info.build = mConfig.build;
     info.max = (int)mSlots.size();
+    mListing.SetPublicPort(mConfig.publicPort ? mConfig.publicPort : UpnpPort());
     info.players = 0;
     for (const Slot& s : mSlots)
     {

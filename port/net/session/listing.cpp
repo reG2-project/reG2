@@ -82,10 +82,9 @@ std::string net::CoordinatorAddress(const std::string& option)
     return !option.empty() ? option : env && *env ? env : kCoordinatorHost;
 }
 
-bool net::Listing::Start(Transport* transport, uint16_t gamePort, const std::string& coordinator, std::string* error)
+bool net::Listing::Start(Transport* transport, const std::string& coordinator, std::string* error)
 {
     mTransport = transport;
-    mGamePort = gamePort;
     mPublic = !coordinator.empty();
     if (mPublic)
     {
@@ -118,6 +117,15 @@ void net::Listing::Update(const ListingInfo& info)
     }
 }
 
+void net::Listing::SetPublicPort(uint16_t port)
+{
+    if (port != mPublicPort)
+    {
+        mPublicPort = port;
+        mNextHeartbeat = Clock::now();
+    }
+}
+
 void net::Listing::SendHeartbeat(Clock::time_point now)
 {
     if (mUnanswered == (mAcks == 0 ? 1 : 3))
@@ -129,8 +137,8 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     Header(b, kHeartbeat);
     b.push_back(kWireVersion);
     Put32(b, mNonce);
-    b.push_back((uint8_t)mGamePort);
-    b.push_back((uint8_t)(mGamePort >> 8));
+    b.push_back((uint8_t)mPublicPort);
+    b.push_back((uint8_t)(mPublicPort >> 8));
     b.push_back((uint8_t)std::min(mInfo.players, 255));
     b.push_back((uint8_t)std::min(mInfo.max, 255));
     b.push_back(0); // flags: no password, listed

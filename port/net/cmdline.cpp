@@ -46,6 +46,7 @@ const char kUsage[] =
     "  --exit-on-eof         end, as on SIGINT, when the standard input closes (the game's host page)\n"
     "  --public              list the game on the server list, with a join code (the coordinator, 37.120.165.27)\n"
     "  --coordinator host[:port]  another coordinator (or GTA2_COORDINATOR), its UDP and HTTP port 27900\n"
+    "  --public-port N       the router's port forwarded to this one, if another: the one listed (UPnP's otherwise)\n"
     "  The round flow: --minplayers N (2), --warmup s (60), --results s (15), --votes start,map,kick,\n"
     "  --rounds on|off (on, off with --arena)\n"
     "  Bots on the server itself: --arena brain,brain,... (simple, carhop, rammer, soldier, hunter, nn:<file>),\n"
@@ -78,7 +79,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     static const char* const kServerOnly[] = {"--window", "--port", "--map", "--maps", "--minplayers", "--warmup", "--results",
                                               "--votes", "--rounds", "--players", "--gametype", "--fraglimit", "--timelimit",
                                               "--tickms", "--interest", "--traffic", "--police", "--kit", "--zoom", "--packets", "--arena", "--bots", "--seed",
-                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--coordinator"};
+                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--coordinator", "--public-port"};
     std::string serverOption;
     bool fragLimitGiven = false, interestGiven = false, listed = false;
     std::string coordinator;
@@ -105,6 +106,16 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         else if (a == "--public")
         {
             listed = true;
+        }
+        else if (a == "--public-port" && more)
+        {
+            const int port = atoi(args[++i].c_str());
+            if (port < 1 || port > 65535)
+            {
+                fprintf(stderr, "net: --public-port %s isn't a port (1-65535)\n", args[i].c_str());
+                return false;
+            }
+            sc.publicPort = (uint16_t)port;
         }
         else if (a == "--coordinator" && more)
         {

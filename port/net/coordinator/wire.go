@@ -31,14 +31,14 @@ const (
 )
 
 type heartbeat struct {
-	Nonce    uint32
-	GamePort uint16
-	Players  int
-	Max      int
-	Flags    byte
-	Name     string
-	Map      string
-	Build    string
+	Nonce      uint32
+	PublicPort uint16 // the port players join at (a router's mapping), 0: the heartbeat's source port
+	Players    int
+	Max        int
+	Flags      byte
+	Name       string
+	Map        string
+	Build      string
 }
 
 type ack struct {
@@ -64,7 +64,7 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 		return hb, errBadPacket
 	}
 	hb.Nonce = binary.LittleEndian.Uint32(b[6:])
-	hb.GamePort = binary.LittleEndian.Uint16(b[10:])
+	hb.PublicPort = binary.LittleEndian.Uint16(b[10:])
 	hb.Players, hb.Max, hb.Flags = int(b[12]), int(b[13]), b[14]
 	rest := b[15:]
 	var err error
@@ -104,7 +104,7 @@ func printable(b []byte) string {
 func (hb heartbeat) encode() []byte {
 	b := append(magic[:], msgHeartbeat, wireVersion)
 	b = binary.LittleEndian.AppendUint32(b, hb.Nonce)
-	b = binary.LittleEndian.AppendUint16(b, hb.GamePort)
+	b = binary.LittleEndian.AppendUint16(b, hb.PublicPort)
 	b = append(b, byte(hb.Players), byte(hb.Max), hb.Flags)
 	for _, s := range []string{hb.Name, hb.Map, hb.Build} {
 		b = append(b, byte(len(s)))

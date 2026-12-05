@@ -50,7 +50,8 @@ type registryConfig struct {
 func (c registryConfig) reachableFor() time.Duration { return 2*c.ProbeInterval + 5*time.Second }
 
 type listing struct {
-	Addr       netip.AddrPort // the heartbeat's source: the server's public game address
+	Addr       netip.AddrPort // the heartbeat's source
+	Public     netip.AddrPort // where players join: Addr, or its IP and the heartbeat's public port
 	Code       string
 	Token      [8]byte
 	HB         heartbeat
@@ -95,7 +96,15 @@ func newRegistry(cfg registryConfig) *registry {
 		perIP: map[netip.Addr]int{}}
 }
 
-// heartbeat registers or refreshes the listing of addr. A new listing gets its probe at once.
+func publicAddr(addr netip.AddrPort, hb heartbeat) netip.AddrPort {
+	if hb.PublicPort != 0 {
+		return netip.AddrPortFrom(addr.Addr(), hb.PublicPort)
+	}
+	return addr
+}
+
+// heartbeat registers or refreshes the listing of addr. A new listing, or one whose public address changed, gets its
+// probe at once.
 func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (ack, *probe, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -105,13 +114,17 @@ func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (
 		if r.perIP[addr.Addr()] >= r.cfg.MaxPerIP || len(r.byAddr) >= r.cfg.MaxListings {
 			return ack{}, nil, errTooMany
 		}
-		l = &listing{Addr: addr, Code: newCode()}
+		l = &listing{Addr: addr, Public: publicAddr(addr, hb), Code: newCode()}
 		for r.byCode[l.Code] != nil {
 			l.Code = newCode()
 		}
 		rand.Read(l.Token[:])
 		r.byAddr[addr], r.byCode[l.Code] = l, l
 		r.perIP[addr.Addr()]++
+		p = r.startProbe(l, now)
+	}
+	if pub := publicAddr(addr, hb); pub != l.Public {
+		l.Public, l.LastReply = pub, time.Time{}
 		p = r.startProbe(l, now)
 	}
 	l.HB, l.LastSeen = hb, now
@@ -123,7 +136,7 @@ func (r *registry) startProbe(l *listing, now time.Time) *probe {
 	rand.Read(l.ProbeToken[:])
 	r.byProbe[l.ProbeToken] = l
 	l.ProbeSent = now
-	return &probe{Addr: l.Addr, Token: l.ProbeToken}
+	return &probe{Addr: l.Public, Token: l.ProbeToken}
 }
 
 func (r *registry) reachable(l *listing, now time.Time) bool {
@@ -167,7 +180,7 @@ func (r *registry) entry(l *listing, now time.Time) Entry {
 	e := Entry{Name: l.HB.Name, Map: l.HB.Map, Players: l.HB.Players, Max: l.HB.Max, Version: l.HB.Build,
 		Code: l.Code, Reachable: r.reachable(l, now), Password: l.HB.Flags&flagPassword != 0}
 	if e.Reachable {
-		e.Address = l.Addr.String()
+		e.Address = l.Public.String()
 	}
 	return e
 }

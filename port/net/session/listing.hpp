@@ -28,7 +28,10 @@ class Listing
   public:
     // Takes <transport>'s raw datagrams; heartbeats to <coordinator> ("host[:port]") if it isn't empty. False and
     // <error> if its name can't be looked up
-    bool Start(Transport* transport, uint16_t gamePort, const std::string& coordinator, std::string* error);
+    bool Start(Transport* transport, const std::string& coordinator, std::string* error);
+    // The port players join at when it isn't the one the heartbeats leave from (a router's mapping), 0 if it is:
+    // heartbeated at once when it changes
+    void SetPublicPort(uint16_t port);
     // The game's state for the next heartbeat and info answers, and the heartbeat when it is due
     void Update(const ListingInfo& info);
 
@@ -40,7 +43,7 @@ class Listing
 
     Transport* mTransport = nullptr;
     ListingInfo mInfo;
-    uint16_t mGamePort = 0;
+    uint16_t mPublicPort = 0;
     bool mPublic = false;
     RawAddress mCoordinator;
     std::string mCoordinatorText;

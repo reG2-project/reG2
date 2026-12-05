@@ -3,7 +3,7 @@ package main
 import "testing"
 
 func TestHeartbeatRoundTrip(t *testing.T) {
-	hb := heartbeat{Nonce: 7, GamePort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
 	got, err := parseHeartbeat(append(hb.encode(), 0, 0))
 	if err != nil || got != hb {
 		t.Fatalf("%v %+v", err, got)

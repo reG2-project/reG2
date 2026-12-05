@@ -36,7 +36,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 
 | | Options |
 |---|---|
-| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list, with a join code: the coordinator at 37.120.165.27, or `--coordinator host[:port]`, or `GTA2_COORDINATOR`), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
+| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list, with a join code: the coordinator at 37.120.165.27, or `--coordinator host[:port]`, or `GTA2_COORDINATOR`), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (2), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
 | Client | `--connect host[:port]`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
@@ -142,7 +142,8 @@ a join is turned away otherwise, with what differs on the network page (and prin
 3. **A public game** (the host page's **Public game**, on by default: `--public`) heartbeats to the coordinator from
    its game socket (`session/listing.cpp`, through ENet's `intercept`, which also takes the coordinator's acks and
    probes; `port/net/coordinator/README.md`) and prints `net: coordinator: code <code>, <reachable or not>` or that it
-   had no answer. The host page waits for that line, shows the code in place of **Start** and in its status, and the
+   had no answer. Its heartbeats name the router's port mapped by UPnP (or `--public-port`), which the coordinator
+   probes and lists, as the heartbeats themselves leave from whatever port the NAT picks. The host page waits for that line, shows the code in place of **Start** and in its status, and the
    code also shows over the game. The coordinator's probe tells whether players can reach the game at its address; the
    others need the direct connections still to come (step 5 of the plan below). Without an answer the game is hosted
    all the same, without a code.
@@ -189,7 +190,8 @@ address (`\xFFRG2` type 5, which every server answers, from its own thread and s
 else the host's region when the coordinator knows it; **other version** for another build. Choosing a reachable game
 joins its address; another build's says which it runs, an unreachable one that it needs the direct connections still
 to come. **Refresh** fetches again. A 6-character code in the address field (the coordinator's alphabet) is looked up
-with `GET /code/<code>` and joined the same way. Without the coordinator the page says it couldn't reach the server
+with `GET /code/<code>` and joined the same way; when no game has it, or the coordinator doesn't answer, it is joined as
+a machine's name, so a LAN machine named like a code still works. Without the coordinator the page says it couldn't reach the server
 list.
 
 **The pause menu.** Escape (a pad's Start) in a network game is the client's: it opens single player's pause menu

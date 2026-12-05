@@ -52,7 +52,7 @@ func TestIntegration(t *testing.T) {
 		}
 	}()
 
-	hb := heartbeat{Nonce: 42, GamePort: 27920, Players: 1, Max: 6, Name: "Test game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	hb := heartbeat{Nonce: 42, Players: 1, Max: 6, Name: "Test game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
 	game.WriteToUDP(hb.encode(), coord)
 	var a ack
 	select {
@@ -120,6 +120,56 @@ func TestIntegration(t *testing.T) {
 	}
 	if !gone {
 		t.Fatal("listing kept after the heartbeats stopped")
+	}
+}
+
+// A heartbeat naming a public port (a router's UPnP mapping) gets the probe there, and the list shows that port.
+func TestIntegrationPublicPort(t *testing.T) {
+	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
+		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.run(ctx)
+	heartbeats, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer heartbeats.Close()
+	mapped, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer mapped.Close()
+	go func() {
+		buf := make([]byte, 1500)
+		for {
+			n, from, err := mapped.ReadFromUDP(buf)
+			if err != nil {
+				return
+			}
+			if packetType(buf[:n]) == msgProbe {
+				buf[4] = msgProbeReply
+				mapped.WriteToUDP(buf[:probeSize], from)
+			}
+		}
+	}()
+	port := mapped.LocalAddr().(*net.UDPAddr).Port
+	hb := heartbeat{Nonce: 1, PublicPort: uint16(port), Max: 6, Name: "Mapped", Map: "downtown-6p", Build: "v0.9.0"}
+	heartbeats.WriteToUDP(hb.encode(), c.udp.conn.LocalAddr().(*net.UDPAddr))
+	var e Entry
+	for i := 0; i < 20 && !e.Reachable; i++ {
+		time.Sleep(100 * time.Millisecond)
+		var list []Entry
+		getJSON(t, "http://"+c.ln.Addr().String()+"/servers", &list)
+		if len(list) == 1 {
+			e = list[0]
+		}
+	}
+	if !e.Reachable || e.Address != mapped.LocalAddr().String() {
+		t.Fatalf("listing %+v, want reachable at %v", e, mapped.LocalAddr())
 	}
 }
 
