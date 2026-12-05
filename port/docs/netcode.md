@@ -133,8 +133,8 @@ a join is turned away otherwise, with what differs on the network page (and prin
    on Windows, where nothing shows it, add `--window` (closing the window ends it). From the same folder too: a server
    writes its own log (`reG2-server.log`) and never writes gta2_registry.ini, the client's settings.
 2. **Its network**: the host page's server asks the router to forward a public port to it (UPnP, miniupnpc: a one hour
-   lease, renewed, removed when it ends; the same port in another quarter of the range when the router refuses it,
-   as a router sharing its public address does), and prints `net: upnp: <public address>:<port>` or why not. Without
+   lease, renewed, removed when it ends; an IGDv2 router picks a free public port itself, an IGDv1 router that refuses
+   the port, as one sharing its public address does, is asked for random ports, as libtorrent does), and prints `net: upnp: <public address>:<port>` or why not. Without
    UPnP, the host forwards the port by hand in the router's settings (UDP, 27920, to the machine's LAN address). The
    firewall must let it in too: Windows asks the first time the server starts (allow it on private and, for players
    from the internet, public networks; the page says so before it starts), Linux firewalls need a rule

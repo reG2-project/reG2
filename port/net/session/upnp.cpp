@@ -16,6 +16,7 @@ namespace
 {
 const int kLeaseS = 3600;
 const int kOnlyPermanentLeases = 725; // the router's error for a lease other than 0
+const int kConflict = 718, kActionFailed = 501, kAttempts = 16;
 SDL_Thread* gThread;
 SDL_Semaphore* gStop;
 uint16_t gPort;
@@ -43,17 +44,18 @@ int SDLCALL Run(void*)
     }
     else
     {
-        // A refused port: the same one in each other quarter of the range. A router sharing its public address (Free's)
-        // gives each of its users a quarter, and another machine may have the port
+        // IGDv2 routers pick a free external port themselves (AddAnyPortMapping). On IGDv1, a port taken (718, or
+        // 501 on some routers) is retried at random ports, as libtorrent does
         int first = 0;
-        for (int quarter = 0; quarter < 4 && !mapped; quarter++)
+        if (SDL_strstr(data.first.servicetype, "WANIPConnection:2"))
         {
-            const int outside = (gPort + quarter * 16384) % 65536;
-            if (outside < 1024)
-            {
-                continue;
-            }
-            external = std::to_string(outside);
+            char reserved[6] = "";
+            first = UPNP_AddAnyPortMapping(urls.controlURL, data.first.servicetype, port.c_str(), port.c_str(), lan, "reG2", "UDP", NULL, lease.c_str(), reserved);
+            mapped = first == UPNPCOMMAND_SUCCESS && reserved[0];
+            external = mapped ? reserved : port;
+        }
+        for (int attempt = 0; attempt < kAttempts && !mapped; attempt++)
+        {
             int result = add();
             if (result == kOnlyPermanentLeases)
             {
@@ -62,6 +64,11 @@ int SDLCALL Run(void*)
             }
             mapped = result == UPNPCOMMAND_SUCCESS;
             first = first ? first : result;
+            if (result != kConflict && result != kActionFailed)
+            {
+                break;
+            }
+            external = std::to_string(1024 + SDL_rand(65536 - 1024));
         }
         char address[64] = "";
         if (mapped && (UPNP_GetExternalIPAddress(urls.controlURL, data.first.servicetype, address) != UPNPCOMMAND_SUCCESS || !address[0]))
