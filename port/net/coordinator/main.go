@@ -76,11 +76,13 @@ func start(cfg config) (*coordinator, error) {
 	reg := newRegistry(cfg.Registry)
 	udpLim := newIPLimiter(10, 20, 1<<16)
 	httpLim := newIPLimiter(5, 20, 1<<16)
+	missLim := newIPLimiter(1.0/20, 30, 1<<16)
 	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, slots: make(chan struct{}, 500),
 		hosts: map[string]*hostConn{}, maxPeers: 16, maxPeersIP: 4, helloWait: 10 * time.Second,
 		joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50, maxQueued: 128 << 10, writeTimeout: 5 * time.Second}
 	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
-		writeTimeout: cfg.WriteTimeout, misses: rate.NewLimiter(20, 100)}
+		writeTimeout: cfg.WriteTimeout, ipMisses: missLim,
+		misses: rate.NewLimiter(200, 2000)}
 	ln := &capListener{Listener: tcp, perIP: &connCounter{max: cfg.MaxConnsIP, m: map[netip.Addr]int{}},
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
@@ -88,7 +90,7 @@ func start(cfg config) (*coordinator, error) {
 		hub:  h,
 		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: time.Minute},
 		ln:   ln,
-		lims: []*ipLimiter{udpLim, httpLim},
+		lims: []*ipLimiter{udpLim, httpLim, missLim},
 	}
 	go c.udp.serve()
 	go c.udp.serveProbeReplies()

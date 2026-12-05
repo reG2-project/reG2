@@ -110,9 +110,10 @@ ASCII (anything else becomes `?`).
 Both answer JSON with `Access-Control-Allow-Origin: *`.
 
 - `GET /servers`: the listed games (not the unlisted ones), the fullest first.
-- `GET /code/<code>`: one game, listed or not, or 404. Unknown codes spend a budget shared by every IP, 20 a second
-  (bursts of 100); while it is spent, every lookup gets 429, so that guessing finds an unlisted game's address about
-  once in 2.5 hours at worst (5000 games among 31^6 codes).
+- `GET /code/<code>`: one game, listed or not, or 404. Unknown codes spend a budget per IP (an IPv6 /64), 30 that
+  refill at one per 20 s; an IP past it gets 429 for every lookup, known codes too, so guessing from one IP finds an
+  unlisted game's address about once in 40 days at worst (5000 games among 31^6 codes). A global ceiling of 200 unknown
+  codes a second (bursts of 2000) answers 429 to unknown codes only, so it never stops a player whose code is right.
 
 ```json
 {"name": "Sunday game", "map": "downtown-6p", "players": 3, "max": 6, "version": "v0.9.0-abc1234",

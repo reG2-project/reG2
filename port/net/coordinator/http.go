@@ -20,7 +20,8 @@ type httpAPI struct {
 	realIPHeader string         // set behind a reverse proxy, e.g. X-Real-IP
 	trusted      []netip.Prefix // the proxies whose realIPHeader is believed
 	writeTimeout time.Duration
-	misses       *rate.Limiter // unknown codes answered, from all IPs, so codes can't be guessed
+	ipMisses     *ipLimiter    // unknown codes asked per IP, so codes can't be guessed
+	misses       *rate.Limiter // unknown codes answered from all IPs, a ceiling far above real use
 
 	listMu   sync.Mutex
 	listAt   time.Time
@@ -109,14 +110,19 @@ func (a *httpAPI) code(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unknown code", http.StatusNotFound)
 		return
 	}
-	// Once the budget is spent every lookup waits, known code or not, or the answers would still tell them apart.
-	if a.misses.Tokens() < 1 {
-		http.Error(w, "too many unknown codes, try again", http.StatusTooManyRequests)
+	// An IP past its budget waits for known codes too, or the answers would still tell them apart.
+	ip, now := a.clientIP(r), time.Now()
+	if a.ipMisses.tokens(ip, now) < 1 {
+		http.Error(w, "too many unknown codes, try again later", http.StatusTooManyRequests)
 		return
 	}
-	e, ok := a.reg.lookup(code, time.Now())
+	e, ok := a.reg.lookup(code, now)
 	if !ok {
-		a.misses.Allow()
+		a.ipMisses.allow(ip, now)
+		if !a.misses.Allow() {
+			http.Error(w, "too many unknown codes, try again later", http.StatusTooManyRequests)
+			return
+		}
 		http.Error(w, "unknown code", http.StatusNotFound)
 		return
 	}

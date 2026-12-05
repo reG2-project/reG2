@@ -52,6 +52,16 @@ func (l *ipLimiter) allow(ip netip.Addr, now time.Time) bool {
 	return lim.AllowN(now, 1)
 }
 
+// tokens is what ip has left, without spending any.
+func (l *ipLimiter) tokens(ip netip.Addr, now time.Time) float64 {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if lim := l.m[ipKey(ip)]; lim != nil {
+		return lim.TokensAt(now)
+	}
+	return float64(l.burst)
+}
+
 // sweep forgets the IPs whose bucket is full again: they would start afresh anyway.
 func (l *ipLimiter) sweep(now time.Time) {
 	l.mu.Lock()

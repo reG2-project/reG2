@@ -120,31 +120,43 @@ func TestListCache(t *testing.T) {
 	}
 }
 
-// Unknown codes spend a budget shared by every IP; once it is spent, known codes wait too.
+// Unknown codes spend a budget per IP: past it, that IP waits for known codes too, and other IPs don't. Past the
+// global ceiling, unknown codes wait and known ones are still answered.
 func TestCodeGuessing(t *testing.T) {
 	reg, _, url := newTestAPI(t)
 	base := "http" + strings.TrimSuffix(strings.TrimPrefix(url, "ws"), "/signal")
 	a, _, _ := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Flags: flagUnlisted}, time.Now())
-	status := func(code string) int {
-		resp, err := http.Get(base + "/code/" + code)
+	status := func(ip, code string) int {
+		req, _ := http.NewRequest("GET", base+"/code/"+code, nil)
+		req.Header.Set("X-Real-IP", ip)
+		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
 			t.Fatal(err)
 		}
 		resp.Body.Close()
 		return resp.StatusCode
 	}
-	if status(a.Code) != http.StatusOK {
+	if status("198.51.100.1", a.Code) != http.StatusOK {
 		t.Fatal("known code not found")
 	}
 	for i := 0; i < 3; i++ {
-		if s := status("ZZZZZ" + string(codeAlphabet[i])); s != http.StatusNotFound {
+		if s := status("2001:db8::1", "ZZZZZ"+string(codeAlphabet[i])); s != http.StatusNotFound {
 			t.Fatalf("unknown code: %d", s)
 		}
 	}
-	if status("ZZZZZZ") != http.StatusTooManyRequests || status(a.Code) != http.StatusTooManyRequests {
-		t.Fatal("lookups answered past the budget")
+	if status("2001:db8::2", "ZZZZZZ") != http.StatusTooManyRequests || status("2001:db8::3", a.Code) != http.StatusTooManyRequests {
+		t.Fatal("lookups answered to a /64 past its budget")
 	}
-	if status("bad") != http.StatusNotFound {
+	if status("198.51.100.1", a.Code) != http.StatusOK || status("198.51.100.1", "ZZZZZZ") != http.StatusNotFound {
+		t.Fatal("another IP held up by one past its budget")
+	}
+	if status("198.51.100.2", "ZZZZZY") != http.StatusTooManyRequests {
+		t.Fatal("unknown code answered past the global ceiling")
+	}
+	if status("198.51.100.3", a.Code) != http.StatusOK {
+		t.Fatal("known code held up by the global ceiling")
+	}
+	if status("198.51.100.4", "bad") != http.StatusNotFound {
 		t.Fatal("malformed code not refused")
 	}
 }

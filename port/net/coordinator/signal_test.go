@@ -27,7 +27,8 @@ func newTestAPI(t *testing.T, opts ...func(*hub)) (*registry, *hub, string) {
 	for _, o := range opts {
 		o(h)
 	}
-	api := &httpAPI{reg: reg, hub: h, lim: newIPLimiter(1000, 1000, 100), misses: rate.NewLimiter(1, 3),
+	api := &httpAPI{reg: reg, hub: h, lim: newIPLimiter(1000, 1000, 100), ipMisses: newIPLimiter(0.001, 3, 100),
+		misses:       rate.NewLimiter(0.001, 4),
 		writeTimeout: time.Second, realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}}
 	srv := httptest.NewServer(api.handler())
 	t.Cleanup(srv.Close)
