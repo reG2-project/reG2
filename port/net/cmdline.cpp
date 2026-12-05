@@ -1,5 +1,6 @@
 // port/net (port/docs/netcode.md, "Running"): the netcode's command line; kUsage lists it.
 #include "cmdline.hpp"
+#include "session/listing.hpp"
 #include "core/protocol.hpp"
 #include <algorithm>
 #include <ctype.h>
@@ -43,6 +44,8 @@ const char kUsage[] =
     "  --title <name>        the game's name\n"
     "  --upnp                open the port on the router (UPnP), for as long as the server runs\n"
     "  --exit-on-eof         end, as on SIGINT, when the standard input closes (the game's host page)\n"
+    "  --public              list the game on the server list, with a join code (the coordinator, 37.120.165.27)\n"
+    "  --coordinator host[:port]  another coordinator (or GTA2_COORDINATOR), its UDP and HTTP port 27900\n"
     "  The round flow: --minplayers N (2), --warmup s (60), --results s (15), --votes start,map,kick,\n"
     "  --rounds on|off (on, off with --arena)\n"
     "  Bots on the server itself: --arena brain,brain,... (simple, carhop, rammer, soldier, hunter, nn:<file>),\n"
@@ -75,9 +78,10 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     static const char* const kServerOnly[] = {"--window", "--port", "--map", "--maps", "--minplayers", "--warmup", "--results",
                                               "--votes", "--rounds", "--players", "--gametype", "--fraglimit", "--timelimit",
                                               "--tickms", "--interest", "--traffic", "--police", "--kit", "--zoom", "--packets", "--arena", "--bots", "--seed",
-                                              "--ticks", "--title", "--upnp", "--exit-on-eof"};
+                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--coordinator"};
     std::string serverOption;
-    bool fragLimitGiven = false, interestGiven = false;
+    bool fragLimitGiven = false, interestGiven = false, listed = false;
+    std::string coordinator;
     for (size_t i = 0; i < args.size(); i++)
     {
         const std::string& a = args[i];
@@ -97,6 +101,14 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         else if (a == "--exit-on-eof")
         {
             o.exitOnEof = true;
+        }
+        else if (a == "--public")
+        {
+            listed = true;
+        }
+        else if (a == "--coordinator" && more)
+        {
+            coordinator = args[++i];
         }
         else if (a == "--upnp")
         {
@@ -306,6 +318,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     {
         sc.interestRadius *= ViewScale(sc.game.zoom); // the same margin around a wider view
     }
+    sc.coordinator = listed ? CoordinatorAddress(coordinator) : "";
     args = rest;
     return true;
 }

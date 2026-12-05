@@ -87,6 +87,16 @@ class Conditioner : public net::Transport
         return mInner->RoundTripMs(peer); // includes our delay: ENet measures it on the wire
     }
 
+    void SetRawHandler(const net::RawHandler& handler) override
+    {
+        mInner->SetRawHandler(handler);
+    }
+
+    void SendRaw(const net::RawAddress& to, const void* data, size_t size) override
+    {
+        mInner->SendRaw(to, data, size);
+    }
+
   private:
     struct Held
     {

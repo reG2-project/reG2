@@ -248,6 +248,11 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     mPrint.scr = engine::DataFileCrc(mConfig.game.scr);
     printf("net: server on port %u, %d player slots, %s, reG2 %s%s%s\n", mConfig.port, config.slots, config.game.scr.c_str(), config.build.c_str(),
            config.title.empty() ? "" : ", ", config.title.c_str());
+    if (!mReplay && !mListing.Start(mTransport.get(), mConfig.port, mConfig.coordinator, error))
+    {
+        return false;
+    }
+    UpdateListing();
     return true;
 }
 
@@ -954,6 +959,7 @@ void net::Server::Idle()
     {
         return;
     }
+    mListing.Update(mListingInfo);
     // Nobody connected and no arena bot: the game stands still (no step, its tick kept) until the network has news
     bool waited = false;
     if (Deserted())
@@ -988,6 +994,21 @@ void net::Server::Idle()
             mPending.push_back(e);
         }
     }
+}
+
+void net::Server::UpdateListing()
+{
+    ListingInfo& info = mListingInfo;
+    info.name = mConfig.title.empty() ? "reG2 server" : mConfig.title;
+    info.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
+    info.build = mConfig.build;
+    info.max = (int)mSlots.size();
+    info.players = 0;
+    for (const Slot& s : mSlots)
+    {
+        info.players += s.used && !s.bot && s.peer != kArenaPeer;
+    }
+    mListing.Update(info);
 }
 
 bool net::Server::Deserted() const
@@ -1445,6 +1466,7 @@ void net::Server::Frame()
     StartGameOnce();
     PollTransport();
     RecallArenaBots();
+    UpdateListing();
     mProbe.Tests(mTick, (int)mSlots.size());
     Snapshot world;
     engine::Capture(world);

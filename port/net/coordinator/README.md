@@ -45,12 +45,16 @@ ASCII (anything else becomes `?`).
 | 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
+| 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |
+| 6 | Info | server to the game | nonce (u32, the request's), players (u8), max players (u8), flags (u8), name, map, build (strings as the heartbeat's); never more bytes than the request |
 
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the
   build are ignored. A heartbeat shorter than an ack (25 bytes) is dropped: the coordinator never answers with more
   bytes than it received. The ack's code is the game's join code, its token proves to the signalling that a WebSocket
   is this server's host.
+- **Info** (5 and 6) is between games and servers, not the coordinator: every server answers it, so the server list
+  shows a real ping to the servers it lists with an address.
 - **The probe** comes from another UDP port than the heartbeats, so the NAT mapping the heartbeats opened doesn't let
   it in: it arrives only when the port is forwarded (UPnP or by hand) or the server has a public address. The first
   goes out with the first heartbeat's ack, then one per probe interval. A listing is reachable while one of its last

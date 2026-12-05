@@ -6,6 +6,7 @@
 #include "../transport/transport.hpp"
 #include "../dev/arena.hpp"
 #include "../dev/server_probe.hpp"
+#include "listing.hpp"
 #include "recording.hpp"
 #include "round_flow.hpp"
 #include "session.hpp"
@@ -30,6 +31,7 @@ struct ServerConfig
     uint16_t port = kDefaultPort;
     int portTries = 10; // <port> taken: the next ones, this many ports in all (--port: that one only)
     std::string title; // --title: the game's name
+    std::string coordinator; // --public: the coordinator it lists the game with ("host[:port]"), else empty
     engine::NetworkGame game; // game.players: <slots>
     int slots = 10; // the players on every map (--players, else NET_MAX_PLAYERS)
     float interestRadius = 24.0f; // at zoom 0 (ParseOptions scales it), blocks around a client's player and its view that its snapshots cover (players: always)
@@ -139,6 +141,7 @@ class Server
     bool Fill(Slot& s, const Snapshot& fixed, std::vector<Item>& items, const Snapshot* base, BitWriter& w);
     void Transmit(const Slot& s, const BitWriter& w);
     int SlotOfPeer(uint32_t peer) const;
+    void UpdateListing(); // the game's state for the server list, and the heartbeat when due
 
     ServerConfig mConfig;
     std::unique_ptr<Transport> mTransport;
@@ -161,6 +164,8 @@ class Server
     MapPrint mPrint; // the map being played's files
     int mGeneration = 0; // engine::GameGeneration's, of the game running
     std::mt19937 mRandom; // the session number and the tokens, from the recording's secret
+    Listing mListing;
+    ListingInfo mListingInfo;
     std::unique_ptr<ServerRecorder> mRecorder;
     std::unique_ptr<ServerReplay> mReplay;
     std::vector<TransportEvent> mFrameEvents; // what this frame took, for the recording

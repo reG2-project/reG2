@@ -4,11 +4,14 @@
 #include "transport.hpp"
 #include "../core/protocol.hpp"
 #include <enet/enet.h>
+#include <string.h>
 #include <unordered_map>
 
 namespace
 {
 bool gInitialised;
+class EnetTransport;
+std::unordered_map<ENetHost*, EnetTransport*> gTransports; // the intercept's way back to its host's transport
 
 bool Init(std::string* error)
 {
@@ -27,9 +30,11 @@ class EnetTransport : public net::Transport
     explicit EnetTransport(ENetHost* host) : mHost(host)
     {
         mHost->mtu = (enet_uint32)(net::LinkMtu() - 28); // UDP's payload: the link's IP packets less IP and UDP
+        gTransports[mHost] = this;
     }
     ~EnetTransport() override
     {
+        gTransports.erase(mHost);
         for (size_t i = 0; i < mPeers.size(); i++)
         {
             if (mPeers[i])
@@ -109,6 +114,39 @@ class EnetTransport : public net::Transport
         return peer < mPeers.size() && mPeers[peer] ? mPeers[peer]->roundTripTime : 0;
     }
 
+    void SetRawHandler(const net::RawHandler& handler) override
+    {
+        mRaw = handler;
+    }
+
+    void SendRaw(const net::RawAddress& to, const void* data, size_t size) override
+    {
+        ENetAddress address;
+        address.host = to.host;
+        address.port = to.port;
+        ENetBuffer buffer;
+        buffer.data = (void*)data;
+        buffer.dataLength = size;
+        enet_socket_send(mHost->socket, &address, &buffer, 1);
+    }
+
+    // A datagram ENet received, before it reads it: true if it was a raw one, taken by the handler
+    bool TakeRaw()
+    {
+        if (mHost->receivedDataLength < sizeof(net::kRawMagic) || memcmp(mHost->receivedData, net::kRawMagic, sizeof(net::kRawMagic)) != 0)
+        {
+            return false;
+        }
+        if (mRaw)
+        {
+            net::RawAddress from;
+            from.host = mHost->receivedAddress.host;
+            from.port = mHost->receivedAddress.port;
+            mRaw(mHost->receivedData, mHost->receivedDataLength, from);
+        }
+        return true;
+    }
+
     // A client's connection attempt: its peer becomes 0 once connected
     void Connecting(ENetPeer* peer)
     {
@@ -152,6 +190,7 @@ class EnetTransport : public net::Transport
     }
 
     ENetHost* mHost;
+    net::RawHandler mRaw;
     ENetPeer* mPending = NULL;
     std::vector<ENetPeer*> mPeers;
 };
@@ -167,9 +206,15 @@ void Limit(ENetHost* host)
     host->maximumWaitingData = 4 * net::kMaxPacket;
 }
 
-// Before ENet reads a packet: one address gets at most 4 of a server's peers, the loopback any number (local tests' bots)
+// Before ENet reads a packet: a raw one is the transport's (SetRawHandler); one address gets at most 4 of a server's peers,
+// the loopback any number (local tests' bots)
 int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
 {
+    auto t = gTransports.find(host);
+    if (t != gTransports.end() && t->second->TakeRaw())
+    {
+        return 1; // intercepted: ENet drops it
+    }
     const bool loopback = ENET_NET_TO_HOST_32(host->receivedAddress.host) >> 24 == 127;
     host->duplicatePeers = loopback ? ENET_PROTOCOL_MAXIMUM_PEER_ID : 4;
     return 0; // not intercepted: ENet goes on with the packet

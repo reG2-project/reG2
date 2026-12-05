@@ -1,0 +1,61 @@
+// port/net (port/docs/netcode.md, "Setting up games"): a server's side of the server list. Every server answers the
+// list's info query on its game socket; a public one (--public) also sends heartbeats to the coordinator from it and
+// answers its probes (port/net/coordinator/README.md), and prints its join code and whether players can reach it.
+#pragma once
+#include "../transport/transport.hpp"
+#include <chrono>
+#include <stdint.h>
+#include <string>
+#include <vector>
+
+namespace net
+{
+const char* const kCoordinatorHost = "37.120.165.27";
+const uint16_t kCoordinatorPort = 27900; // its UDP and its HTTP
+
+// What a server tells the list about its game
+struct ListingInfo
+{
+    std::string name, map, build;
+    int players = 0, max = 0;
+};
+
+// The coordinator's "host[:port]": <option> (a server's --coordinator), else GTA2_COORDINATOR, else the official one
+std::string CoordinatorAddress(const std::string& option = "");
+
+class Listing
+{
+  public:
+    // Takes <transport>'s raw datagrams; heartbeats to <coordinator> ("host[:port]") if it isn't empty. False and
+    // <error> if its name can't be looked up
+    bool Start(Transport* transport, uint16_t gamePort, const std::string& coordinator, std::string* error);
+    // The game's state for the next heartbeat and info answers, and the heartbeat when it is due
+    void Update(const ListingInfo& info);
+
+  private:
+    using Clock = std::chrono::steady_clock;
+    void OnRaw(const uint8_t* data, size_t size, const RawAddress& from);
+    void SendHeartbeat(Clock::time_point now);
+    bool Allow(int& count, Clock::time_point& second, int max, Clock::time_point now);
+
+    Transport* mTransport = nullptr;
+    ListingInfo mInfo;
+    uint16_t mGamePort = 0;
+    bool mPublic = false;
+    RawAddress mCoordinator;
+    std::string mCoordinatorText;
+    uint32_t mNonce = 0;
+    Clock::time_point mNextHeartbeat, mLastAck;
+    int mInterval = 10; // seconds, the ack's
+    int mUnanswered = 0; // heartbeats since the last ack
+    std::string mCode;
+    int mReachable = -1; // the last ack's, -1 before the probe could tell
+    int mAcks = 0;
+    int mProbes = 0, mInfos = 0; // answered this second
+    Clock::time_point mProbeSecond, mInfoSecond;
+};
+
+// The server list's info query and its answer: the request is padded, so the answer is never larger
+std::vector<uint8_t> InfoRequest(uint32_t nonce);
+bool ParseInfo(const uint8_t* data, size_t size, uint32_t* nonce, ListingInfo* info);
+} // namespace net
