@@ -192,6 +192,18 @@ bool net::StartHost(const HostSettings& settings, std::string* error)
     gStopMs = 0;
     SDL_UnlockMutex(gLock);
     gReader = SDL_CreateThread(Read, "host server", NULL);
+    if (!gReader)
+    {
+        *error = std::string("couldn't start the server: ") + SDL_GetError();
+        SDL_KillProcess(process, true);
+        SDL_WaitProcess(process, true, NULL);
+        SDL_DestroyProcess(process);
+        Lock();
+        gProcess = NULL;
+        gStatus.running = false;
+        SDL_UnlockMutex(gLock);
+        return false;
+    }
     return true;
 }
 
