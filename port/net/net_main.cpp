@@ -2,6 +2,7 @@
 // frontend's network page, started from the command line (cmdline.cpp) and ended when the game ends.
 #include "net_main.hpp"
 #include "cmdline.hpp"
+#include "host.hpp"
 #include "maps.hpp"
 #include "port/src/build_id.hpp"
 #include "port/src/net_hooks.hpp"
@@ -35,6 +36,7 @@ namespace
 net::Server* gServer;
 net::Client* gClient;
 int gTickMs = 33;
+std::vector<std::string> gInGameLines; // NetMenu_ShowInGame's
 
 void StopIfRequested();
 
@@ -177,6 +179,14 @@ void OnFrame(void*)
     if (gClient)
     {
         gClient->Frame();
+    }
+    if (gClient && net::engine::GameRunning() && !gInGameLines.empty())
+    {
+        for (const std::string& line : gInGameLines)
+        {
+            net::engine::AddChatLine(line);
+        }
+        gInGameLines.clear();
     }
     Phase("game frame");
 }
@@ -345,6 +355,8 @@ int LeaveNetworkGame()
         gClient->Leave(); // its game ended another way: off the server too, and back to the network page
     }
     NetMenu_SetStatus(gClient ? gClient->LeftWhy() : "");
+    net::StopHost();
+    gInGameLines.clear();
     delete gClient; // it left the server already
     gClient = NULL;
     gPortIdleHook = NULL;
@@ -404,6 +416,11 @@ void NetMenu_Cancel()
     gClient = NULL;
 }
 
+void NetMenu_ShowInGame(const std::vector<std::string>& lines)
+{
+    gInGameLines = lines;
+}
+
 const std::string& NetMenu_DefaultName()
 {
     return gMenuConfig.name;
@@ -414,8 +431,9 @@ void NetMain_PrintUsage()
     net::PrintUsage();
 }
 
-int NetMain_Init(std::vector<std::string>& args)
+int NetMain_Init(const char* program, std::vector<std::string>& args)
 {
+    net::SetHostProgram(program);
     gPortLeaveNetworkGame = LeaveNetworkGame;
     const std::vector<std::string> commandLine = args;
     net::NetOptions o;

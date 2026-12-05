@@ -4,8 +4,8 @@
 #include <vector>
 
 // Takes the netcode's options out of <args>. 0: no network game; 1: start the network game (the caller adds the
-// game's -N); -1: an error, already printed
-int NetMain_Init(std::vector<std::string>& args);
+// game's -N); -1: an error, already printed. <program>: argv[0], what the network page's "Host game" starts
+int NetMain_Init(const char* program, std::vector<std::string>& args);
 void NetMain_PrintUsage(); // --help: the command line
 
 // The frontend's network page (port/net/menu.cpp): a join in the background. NetMenu_Poll each frame: 1 welcomed (the
@@ -17,3 +17,4 @@ const std::string& NetMenu_DefaultName(); // --name, if the command line gave on
 void NetMenu_Install(); // the page's hooks in the frontend (port/net/menu.cpp)
 int NetMenu_Page(); // its frontend page
 void NetMenu_SetStatus(const std::string& status); // the line under its options
+void NetMenu_ShowInGame(const std::vector<std::string>& lines); // chat lines once the game it joins runs

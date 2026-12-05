@@ -5,7 +5,11 @@
 // the game's own network start filling in the session (Start_NetworkGame). The page is one of the frontend's
 // unused ones (13); the game draws it, this file takes its input (gPortFrontendInput) and writes its labels. The
 // address and the name are kept in gta2_registry.ini, beside the game's own network settings. The page also links to
-// the GTA MP Discord, where players meet, and says network play is a work in progress.
+// the GTA MP Discord, where players meet, and says network play is a work in progress. Its "Host game" shows the host
+// page on the same frontend page: a server started as a child process (host.cpp), then joined at 127.0.0.1.
+#include "core/player_limit.hpp"
+#include "host.hpp"
+#include "maps.hpp"
 #include "net_main.hpp"
 #include "port/src/menu.hpp"
 #include "port/src/net_hooks.hpp"
@@ -17,6 +21,7 @@
 #include "Source/SoundObject.hpp"
 #include "Source/winmain.hpp"
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <ctype.h>
 #include <dinput.h>
 #include <string>
@@ -36,7 +41,7 @@ const u16 kNoTarget = 268; // an ENTERABLE option's target the game does nothing
 // The status's lines in the small font, under the options down to Discord's line: room for the longest, a refusal
 // naming two builds or no answer from a long address
 const int kStatusLines = 10;
-const s16 kStatusY = 375;
+const s16 kStatusY = 360;
 const s32 kStatusBottom = 452;
 const int kWarning = kStatusLines; // the element after the status's lines
 const char* const kDiscordUrl = "https://discord.gg/BTdbHvQWsd";
@@ -44,17 +49,37 @@ const char* const kDiscordText = "Play with us on Discord";
 // Discord's line at the bottom, left of the Rockstar logo, in the small font: its key, then its text
 const f32 kDiscordX = 300;
 const s16 kDiscordY = 456;
+// The join page's options, then the host page's
 enum
 {
     kAddress,
     kName,
     kJoin,
+    kHost,
     kDiscord,
-    kOptions
+    kJoinOptions
+};
+enum
+{
+    kMap,
+    kPlayers,
+    kBots,
+    kTitle,
+    kStart,
+    kHostOptions
 };
 
 std::string gAddress = "37.120.165.27", gName, gStatus; // the address: the last one joined, the public server the first time
-int gEditing = -1; // the field being typed into (kAddress, kName), or -1
+bool gHostPage;
+std::string gTitle; // the host page's game name
+std::vector<std::string> gMaps; // the host page's: "" (every map in turn), then data/'s maps by name (net::DataMaps)
+std::vector<std::string> gMapTitles;
+std::vector<int> gMapPlayers;
+size_t gMap;
+int gPlayers = 6, gBots;
+bool gStarting; // the host's server started, its port and the router's answer awaited
+bool gHosting; // the server is ours: stopped if the join fails or is cancelled
+int gEditing = -1; // the field being typed into (kAddress, kName, kTitle), or -1
 std::string gBefore; // the field as it was: Esc gives it back
 bool gJoining;
 unsigned gBlink;
@@ -89,6 +114,12 @@ void Save()
     }
     RegSetValueExA(key, "ServerAddress", 0, REG_SZ, (const BYTE*)gAddress.c_str(), (DWORD)gAddress.size() + 1);
     RegSetValueExA(key, "PlayerName", 0, REG_SZ, (const BYTE*)gName.c_str(), (DWORD)gName.size() + 1); // the game's own
+    const std::string host[][2] = {{"HostMap", gMaps.empty() ? "" : gMaps[gMap]}, {"HostPlayers", std::to_string(gPlayers)},
+                                   {"HostBots", std::to_string(gBots)}, {"HostTitle", gTitle}};
+    for (const auto& value : host)
+    {
+        RegSetValueExA(key, value[0].c_str(), 0, REG_SZ, (const BYTE*)value[1].c_str(), (DWORD)value[1].size() + 1);
+    }
     RegCloseKey(key);
 }
 
@@ -156,8 +187,8 @@ std::vector<std::string> StatusLines(const std::string& text, u16 font)
     return lines;
 }
 
-// The character a key types into an address or a name, uppercase as the frontend's fonts draw them: the keyboard
-// layout's (the game's own keyboard table has no shift), the keypad's where the layout gives none
+// The character a key types into a field, uppercase as the frontend's fonts draw them: the keyboard
+// layout's (the game's own keyboard table has no shift), the keypad's and the space bar's where the layout gives none
 char KeyChar(int key)
 {
     const unsigned short typed = port_TypedChar(key);
@@ -177,19 +208,31 @@ char KeyChar(int key)
     {
         return (char)('1' + key - DIK_NUMPAD1);
     }
-    return key == DIK_NUMPAD0 ? '0' : key == DIK_DECIMAL ? '.' : 0;
+    return key == DIK_NUMPAD0 ? '0' : key == DIK_DECIMAL ? '.' : key == DIK_SPACE ? ' ' : 0;
 }
 
 std::string& Field(int f)
 {
-    return f == kAddress ? gAddress : gName;
+    return gHostPage ? gTitle : f == kAddress ? gAddress : gName;
+}
+
+bool IsField(int option)
+{
+    return gHostPage ? option == kTitle : option == kAddress || option == kName;
+}
+
+size_t MaxLength()
+{
+    return gHostPage ? 20 : gEditing == kAddress ? 40 : 15;
 }
 
 // The pad's typing, as the player name's (PortOptionsMenu::UpdateNameEntry): up and down change the last character,
 // right adds one, left (and X) removes one
 void PadKey(int k, std::string& text, size_t maxLength)
 {
-    const std::string set = gEditing == kAddress ? "0123456789.:ABCDEFGHIJKLMNOPQRSTUVWXYZ-" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
+    const std::string set = gHostPage              ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ "
+                            : gEditing == kAddress ? "0123456789.:ABCDEFGHIJKLMNOPQRSTUVWXYZ-"
+                                                   : "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
     if (k == DIK_LEFT || k == DIK_DELETE)
     {
         if (!text.empty())
@@ -216,7 +259,7 @@ void PadKey(int k, std::string& text, size_t maxLength)
 bool Allowed(char c)
 {
     const bool common = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
-    return common || (gEditing == kAddress ? c == '.' || c == ':' : c == '_');
+    return common || (gHostPage ? c == '_' || c == ' ' : gEditing == kAddress ? c == '.' || c == ':' : c == '_');
 }
 
 // The system's clipboard with the platform's shortcut (Ctrl, Cmd on macOS, held as the game's keys) and the C and V of
@@ -253,7 +296,7 @@ bool Clipboard(int k, std::string& text, size_t maxLength)
 void Type(const bool* pressed)
 {
     std::string& text = Field(gEditing);
-    const size_t maxLength = gEditing == kAddress ? 40 : 15;
+    const size_t maxLength = MaxLength();
     for (int k = 0; k < 256; k++)
     {
         if (!pressed[k])
@@ -307,11 +350,25 @@ void Refresh(Frontend* pFrontend)
 {
     MenuPage& page = pFrontend->mMenuPagesArray[kPage];
     ++gBlink; // the cursor's (DrawField)
-    SetText(page.mOptionsArray[kAddress].mOptionNameStr, "Address");
-    SetText(page.mOptionsArray[kName].mOptionNameStr, "Name");
-    SetText(page.mOptionsArray[kJoin].mOptionNameStr, gJoining ? "Connecting..." : "Join game");
-    page.mOptionsArray[kDiscord].mOptionNameStr[0] = 0; // the selected font is the normal one's size: drawn by DrawPage
-    std::string status = gStatus;
+    if (gHostPage)
+    {
+        SetText(page.mOptionsArray[kMap].mOptionNameStr, "Map");
+        SetText(page.mOptionsArray[kPlayers].mOptionNameStr, "Players");
+        SetText(page.mOptionsArray[kBots].mOptionNameStr, "Bots");
+        SetText(page.mOptionsArray[kTitle].mOptionNameStr, "Game name");
+        SetText(page.mOptionsArray[kStart].mOptionNameStr, gStarting || gJoining ? "Starting..." : "Start");
+    }
+    else
+    {
+        SetText(page.mOptionsArray[kAddress].mOptionNameStr, "Address");
+        SetText(page.mOptionsArray[kName].mOptionNameStr, "Name");
+        SetText(page.mOptionsArray[kJoin].mOptionNameStr, gJoining ? "Connecting..." : "Join game");
+        SetText(page.mOptionsArray[kHost].mOptionNameStr, "Host game");
+        page.mOptionsArray[kDiscord].mOptionNameStr[0] = 0; // the selected font is the normal one's size: drawn by DrawPage
+    }
+    const u16 option = page.mCurrentOptionIdx;
+    const bool idle = !gStarting && !gJoining && gEditing < 0 && gStatus.empty();
+    std::string status = idle && gHostPage && option <= kBots ? "Left and right change it" : gStatus;
     for (char& c : status)
     {
         c = c == '-' ? ' ' : c; // the small font has no '-' (as the start menu's version)
@@ -337,6 +394,25 @@ void StartGame(Frontend* pFrontend)
     }
     pFrontend->mMenuScreen = RedBar_16;
     pFrontend->mState = FrontendState::Booting_Map_2;
+}
+
+// The join page's options or the host page's, where the main menu's and the play page's are: right of the picture, on
+// the black. The fields have their value in a box under them (DrawField), the host page's values are right of them
+void Layout(Frontend* pFrontend)
+{
+    MenuPage& page = pFrontend->mMenuPagesArray[kPage];
+    const s16 joinYs[kJoinOptions] = {200, 250, 305, 330, kDiscordY};
+    const s16 hostYs[kHostOptions] = {200, 225, 250, 275, 330};
+    page.mNumberOfOptions = gHostPage ? kHostOptions : kJoinOptions;
+    for (int i = 0; i < page.mNumberOfOptions; i++)
+    {
+        page.mOptionsArray[i].mOptionType = ENTERABLE_1;
+        page.mOptionsArray[i].mXPos = 300;
+        page.mOptionsArray[i].mYPos = gHostPage ? hostYs[i] : joinYs[i];
+        page.mOptionsArray[i].mMenuPageTarget = kNoTarget;
+    }
+    page.mCurrentOptionIdx = gHostPage ? kStart : kJoin;
+    page.mDefaultOptionIdx = page.mCurrentOptionIdx;
 }
 
 void Setup(Frontend* pFrontend)
@@ -367,19 +443,7 @@ void Setup(Frontend* pFrontend)
     beta.mFontPalette = 15; // the small font's yellow
 
     MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    page.mNumberOfOptions = kOptions;
-    // Where the main menu's and the play page's are: right of the picture, on the black
-    // The address and the name have their value in a box under them (DrawField)
-    const s16 ys[kOptions] = {240, 290, 345, kDiscordY};
-    for (int i = 0; i < kOptions; i++)
-    {
-        page.mOptionsArray[i].mOptionType = ENTERABLE_1;
-        page.mOptionsArray[i].mXPos = 300;
-        page.mOptionsArray[i].mYPos = ys[i];
-        page.mOptionsArray[i].mMenuPageTarget = kNoTarget;
-    }
-    page.mCurrentOptionIdx = kJoin;
-    page.mDefaultOptionIdx = kJoin;
+    Layout(pFrontend);
     page.mNumberOfElements = kStatusLines + 1;
     for (int i = 0; i < kStatusLines; i++)
     {
@@ -393,7 +457,7 @@ void Setup(Frontend* pFrontend)
     MenuElement& warning = page.mElementsArray[kWarning];
     warning.mElementType = STRING_TEXT_1;
     warning.mXpos = 300;
-    warning.mYpos = 215;
+    warning.mYpos = 175;
     warning.mFontType = gFrontendFont7;
     warning.mFontPalette = 15; // the small font's yellow
     SetText(warning.mElementNameStr, "Network play is a work in progress");
@@ -477,6 +541,148 @@ void PointerSelects(Frontend* pFrontend, MenuPage& page, u16 option, f32 left, f
     pFrontend->mReturnPressed = pFrontend->mReturnPressed || clicked;
 }
 
+// The join page or the host page; the host page's maps are read the first time it shows, with its saved settings
+void ShowPage(Frontend* pFrontend, bool host)
+{
+    gHostPage = host;
+    gStatus = "";
+    gEditing = -1;
+    if (host && gMaps.empty())
+    {
+        gMaps.push_back("");
+        gMapTitles.push_back("All in turn");
+        gMapPlayers.push_back(1);
+        for (const net::MapFiles& m : net::DataMaps())
+        {
+            gMaps.push_back(m.name);
+            gMapTitles.push_back(net::MapTitle(m.name));
+            gMapPlayers.push_back(std::min(m.players, net::kMaxPlayers));
+            gMapPlayers[0] = std::max(gMapPlayers[0], gMapPlayers.back());
+        }
+        const std::string map = Load("HostMap");
+        for (size_t i = 0; i < gMaps.size(); i++)
+        {
+            gMap = gMaps[i] == map ? i : gMap;
+        }
+        const int players = atoi(Load("HostPlayers").c_str());
+        gPlayers = players >= 1 && players <= net::kMaxPlayers ? players : gMapPlayers[gMap];
+        gBots = std::max(0, std::min(gPlayers - 1, atoi(Load("HostBots").c_str())));
+        gTitle = Load("HostTitle");
+        gTitle = gTitle.empty() ? gName : gTitle;
+    }
+    Layout(pFrontend);
+}
+
+// Left (-1) or right (1) on a host page's value: a map's players are its own, the bots leave the host a place
+void Change(int option, int step)
+{
+    if (option == kMap)
+    {
+        gMap = (gMap + gMaps.size() + step) % gMaps.size();
+        gPlayers = gMapPlayers[gMap];
+    }
+    else if (option == kPlayers)
+    {
+        gPlayers = (gPlayers + net::kMaxPlayers - 1 + step) % net::kMaxPlayers + 1;
+    }
+    else
+    {
+        gBots = (gBots + gPlayers + step) % gPlayers;
+    }
+    gBots = std::min(gBots, gPlayers - 1);
+    snd1.mObjectType = step > 0 ? 2 : 1;
+}
+
+std::string Address(const std::string& host, int port)
+{
+    return port == net::kDefaultPort ? host : host + ":" + std::to_string(port);
+}
+
+void StopHosting(const std::string& status)
+{
+    if (gHosting)
+    {
+        net::StopHost();
+    }
+    gHosting = false;
+    gStarting = false;
+    gStatus = status;
+}
+
+void StartHosting()
+{
+    if (gName.empty())
+    {
+        gStatus = "type a name on the join page";
+        return;
+    }
+    Save();
+    net::HostSettings settings;
+    settings.map = gMaps.empty() ? "" : gMaps[gMap];
+    settings.players = gPlayers;
+    settings.bots = gBots;
+    settings.title = gTitle;
+    std::string error;
+    gHosting = gStarting = net::StartHost(settings, &error);
+    gStatus = gStarting ? "" : error;
+}
+
+// The host's server: its port, then the router's answer, then the join; each step on the page, the addresses to share
+// also over the game once it runs
+void PollHost()
+{
+#if defined(SDL_PLATFORM_WINDOWS)
+    const std::string firewall = "Windows may ask to let reG2 through its firewall. Allow it. ";
+#else
+    const std::string firewall;
+#endif
+    const net::HostStatus host = net::GetHostStatus();
+    if (!host.running)
+    {
+        StopHosting("The server didn't start. " + host.ended);
+        return;
+    }
+    if (!host.port || host.upnp.empty())
+    {
+        gStatus = firewall + (host.port ? "Server started on port " + std::to_string(host.port) + ". Opening the port on the router..." : "Starting the server...");
+        return;
+    }
+    gStarting = false;
+    // The page's font has no ':': "<address> port <port>" there, "<address>:<port>" over the game
+    const std::string lan = net::LanAddress();
+    const std::string port = std::to_string(host.port);
+    std::vector<std::string> inGame;
+    if (isdigit((unsigned char)host.upnp[0]))
+    {
+        const std::string open = host.upnp.substr(0, host.upnp.find(' '));
+        const size_t colon = open.rfind(':');
+        const int outside = atoi(open.c_str() + colon + 1);
+        const std::string address = open.substr(0, colon) + (outside == net::kDefaultPort ? "" : " port " + std::to_string(outside));
+        gStatus = host.upnp.find("private") != std::string::npos
+                      ? "The router opened the port, but its address " + address + " is private (another router is in front). Players on the internet may not reach you."
+                      : "The router opened the port. Players on the internet join at " + address + ".";
+        inGame.push_back("Players join at " + Address(open.substr(0, colon), outside));
+    }
+    else
+    {
+        gStatus = "No port opened on the router (" + host.upnp + "). For the internet, forward UDP port " + port + " to this machine.";
+        inGame.push_back("The router didn't open port " + port);
+    }
+    if (!lan.empty())
+    {
+        gStatus += " On your network they join at " + lan + (host.port == net::kDefaultPort ? "" : " port " + port) + ".";
+        inGame.push_back("On your network: " + Address(lan, host.port));
+    }
+    SDL_Log("Network page: hosting on port %d, %s", host.port, gStatus.c_str());
+    NetMenu_ShowInGame(inGame);
+    std::string error;
+    gJoining = NetMenu_Join(Address("127.0.0.1", host.port), gName, &error);
+    if (!gJoining)
+    {
+        StopHosting(error);
+    }
+}
+
 bool Input(Frontend* pFrontend)
 {
     if (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU)
@@ -488,6 +694,7 @@ bool Input(Frontend* pFrontend)
         {
             // Ours too: the game's page change draws a level's picture for a frame (UpdateMenuScreen)
             pFrontend->ChangeMenuPage(kPage);
+            ShowPage(pFrontend, false);
             pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = gAddress.empty() ? kAddress : kJoin;
             pFrontend->mMenuScreen = Options_0;
             snd1.mObjectType = 5;
@@ -508,37 +715,54 @@ bool Input(Frontend* pFrontend)
         gPrevKeys[k] = pFrontend->mKeys[k];
     }
     MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    if (!gJoining && gEditing < 0)
+    if (!gJoining && !gStarting && gEditing < 0)
     {
-        const DiscordLine line = Discord();
-        PointerSelects(pFrontend, page, kDiscord, kDiscordX - 4, line.mMiddle - 10, line.mRight + 4, line.mMiddle + 10);
-        for (int f = kAddress; f <= kName; f++)
+        if (!gHostPage)
         {
-            const FieldBox box = Box(pFrontend, f);
-            PointerSelects(pFrontend, page, (u16)f, box.mLeft, page.mOptionsArray[f].mYPos, box.mRight, box.mBottom);
+            const DiscordLine line = Discord();
+            PointerSelects(pFrontend, page, kDiscord, kDiscordX - 4, line.mMiddle - 10, line.mRight + 4, line.mMiddle + 10);
+        }
+        for (int f = 0; f < page.mNumberOfOptions; f++)
+        {
+            if (IsField(f))
+            {
+                const FieldBox box = Box(pFrontend, f);
+                PointerSelects(pFrontend, page, (u16)f, box.mLeft, page.mOptionsArray[f].mYPos, box.mRight, box.mBottom);
+            }
         }
     }
     bool handled = true;
-    if (gJoining)
+    const u16 option = page.mCurrentOptionIdx;
+    if (gStarting)
+    {
+        PollHost();
+        if (gStarting && pFrontend->mEscapePressed)
+        {
+            StopHosting("cancelled");
+            snd1.mObjectType = 6;
+        }
+    }
+    else if (gJoining)
     {
         std::string error;
         const int result = NetMenu_Poll(&error);
         if (result > 0)
         {
             gJoining = false;
+            gHosting = false;
             gStatus = "";
             StartGame(pFrontend);
         }
         else if (result < 0)
         {
             gJoining = false;
-            gStatus = error;
+            StopHosting(error);
         }
         else if (pFrontend->mEscapePressed)
         {
             NetMenu_Cancel();
             gJoining = false;
-            gStatus = "cancelled";
+            StopHosting("cancelled");
             snd1.mObjectType = 6;
         }
     }
@@ -546,13 +770,28 @@ bool Input(Frontend* pFrontend)
     {
         Type(pressed);
     }
+    else if (gHostPage && option <= kBots && (pFrontend->mLeftPressed || pFrontend->mRightPressed))
+    {
+        Change(option, pFrontend->mRightPressed ? 1 : -1);
+    }
     else if (pFrontend->mReturnPressed)
     {
-        const u16 option = page.mCurrentOptionIdx;
-        if (option == kAddress || option == kName)
+        if (IsField(option))
         {
             gEditing = option;
             gBefore = Field(option);
+        }
+        else if (gHostPage && option <= kBots)
+        {
+            Change(option, 1);
+        }
+        else if (gHostPage)
+        {
+            StartHosting();
+        }
+        else if (option == kHost)
+        {
+            ShowPage(pFrontend, true);
         }
         else if (option == kDiscord)
         {
@@ -572,6 +811,12 @@ bool Input(Frontend* pFrontend)
         }
         snd1.mObjectType = 5;
     }
+    else if (pFrontend->mEscapePressed && gHostPage)
+    {
+        ShowPage(pFrontend, false);
+        page.mCurrentOptionIdx = kHost;
+        snd1.mObjectType = 6;
+    }
     else if (pFrontend->mEscapePressed)
     {
         pFrontend->ChangeMenuPage(MENUPAGE_START_MENU);
@@ -585,6 +830,7 @@ bool Input(Frontend* pFrontend)
     Refresh(pFrontend);
     return handled;
 }
+
 void Rect(f32 left, f32 top, f32 right, f32 bottom, u32 rgb)
 {
     const f32 xyuv[24] = {left, top, 0, 0, right, top, 0, 0, right, bottom, 0, 0, left, top, 0, 0, right, bottom, 0, 0, left, bottom, 0, 0};
@@ -657,9 +903,22 @@ void DrawPage(Frontend* pFrontend)
     {
         return;
     }
+    DrawPadHints();
+    if (gHostPage)
+    {
+        DrawField(pFrontend, kTitle);
+        const std::string values[3] = {gMaps.empty() ? "" : gMapTitles[gMap], std::to_string(gPlayers), std::to_string(gBots)};
+        for (int i = kMap; i <= kBots; i++)
+        {
+            wchar_t wide[50];
+            SetText(wide, values[i]);
+            const MenuItem& label = pFrontend->mMenuPagesArray[kPage].mOptionsArray[i];
+            DrawStringDefaultPalette(wide, 626 - Frontend::GetMaxTextWidth(wide, pFrontend->mNormalFont), label.mYPos, pFrontend->mNormalFont, 1);
+        }
+        return;
+    }
     DrawField(pFrontend, kAddress);
     DrawField(pFrontend, kName);
-    DrawPadHints();
     DiscordLine line = Discord();
     if (line.mKeySize > 0)
     {

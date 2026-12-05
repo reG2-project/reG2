@@ -1,0 +1,32 @@
+// port/net (port/docs/netcode.md, "Hosting a game"): the server the network page's "Host game" starts, as a child
+// process of the game (the same program with --server), and what it says about itself.
+#pragma once
+#include <string>
+
+namespace net
+{
+struct HostSettings
+{
+    std::string map; // a map's name (data/<map>.mmp), empty for every map in turn
+    int players = 0;
+    int bots = 0;
+    std::string title;
+};
+
+struct HostStatus
+{
+    bool running = false; // started and not ended yet
+    int port = 0; // the port it listens on, 0 until it says
+    std::string upnp; // its "net: upnp:" line's text: "<address>:<port>" or why the port isn't open
+    std::string ended; // why it ended, once it did
+};
+
+void SetHostProgram(const char* argv0); // main()'s argv[0]: the program a host starts
+// The server started; false and <error> if it couldn't be (or the last one hasn't ended yet)
+bool StartHost(const HostSettings& settings, std::string* error);
+HostStatus GetHostStatus();
+// Its stdin closed: the server tells its players and ends (--exit-on-eof). Any number of times
+void StopHost();
+// This machine's address on its network (the one its route to the internet goes from), empty if it has none
+std::string LanAddress();
+} // namespace net
