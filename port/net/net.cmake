@@ -15,6 +15,19 @@ else()
         HAS_GETNAMEINFO=1 HAS_INET_PTON=1 HAS_INET_NTOP=1)
 endif()
 
+# miniupnpc 2.3.5 (miniupnpc_2_3_5), its client library's files, for a server's --upnp (session/upnp.cpp)
+if(NOT EMSCRIPTEN)
+    file(GLOB miniupnpc_src ${NET}/miniupnpc/src/*.c)
+    add_library(miniupnpc STATIC ${miniupnpc_src})
+    target_include_directories(miniupnpc PUBLIC ${NET}/miniupnpc/include)
+    target_compile_options(miniupnpc PRIVATE ${arch_flags} -w)
+    target_compile_definitions(miniupnpc PUBLIC MINIUPNP_STATICLIB PRIVATE MINIUPNPC_SET_SOCKET_TIMEOUT _BSD_SOURCE _DEFAULT_SOURCE)
+    if(WIN32)
+        target_compile_definitions(miniupnpc PRIVATE _WIN32_WINNT=0x0601)
+        target_link_libraries(miniupnpc PUBLIC ws2_32 iphlpapi)
+    endif()
+endif()
+
 file(GLOB net_core_src ${NET}/core/*.cpp)
 file(GLOB net_transport_src ${NET}/transport/*.cpp)
 
@@ -49,4 +62,4 @@ endif()
 # The rest is the game's: built into it with the game's flags (CMakeLists.txt). Its own NetPlay and NetUi stand in for
 # the game's DirectPlay ones (engine/netplay.cpp).
 file(GLOB_RECURSE net_game_src ${NET}/*.cpp)
-list(FILTER net_game_src EXCLUDE REGEX "/(tests|enet)/")
+list(FILTER net_game_src EXCLUDE REGEX "/(tests|enet|miniupnpc)/")
