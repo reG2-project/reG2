@@ -88,10 +88,14 @@ int SDLCALL Read(void*)
     }
     int code = 0;
     SDL_WaitProcess(gProcess, true, &code);
-    SDL_DestroyProcess(gProcess);
+    // Out of StopHost's reach before it is freed
+    Lock();
+    SDL_Process* process = gProcess;
+    gProcess = NULL;
+    SDL_UnlockMutex(gLock);
+    SDL_DestroyProcess(process);
     SDL_Log("Host: the server ended, exit code %d", code);
     Lock();
-    gProcess = NULL;
     gStatus.running = false;
     gStatus.ended = code == 0 || gStatus.ended.empty() ? "the server ended" : gStatus.ended;
     SDL_UnlockMutex(gLock);
