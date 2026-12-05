@@ -4,7 +4,7 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=/usr/local/bin/reg2-coordinator -udp :27900 -http :27900
+ExecStart=/usr/local/bin/reg2-coordinator -udp :27900 -http :27900 -real-ip-header X-Real-IP
 Restart=always
 RestartSec=2
 DynamicUser=yes

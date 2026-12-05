@@ -30,9 +30,36 @@ go test ./...
 
 Copy the binary to `/usr/local/bin/reg2-coordinator` and `reg2-coordinator.service` to `/etc/systemd/system/`, then
 `systemctl enable --now reg2-coordinator`. Open UDP and TCP 27900; probes go out from an ephemeral port, whose
-replies a stateful firewall lets in. Browsers
-on an `https` page need `wss://`: put a reverse proxy with TLS (Caddy, nginx) in front of the HTTP port and pass
-`-real-ip-header X-Real-IP`, or the rate limits see the proxy's address only.
+replies a stateful firewall lets in.
+
+UDP 27900 (STUN, heartbeats) always stays direct: a reverse proxy can't carry it, and the coordinator must see each
+server's own address and port.
+
+### Behind Caddy
+
+Browsers on an `https` page need `wss://`, so the HTTP side goes behind a reverse proxy with TLS. With Caddy on the
+same host and a domain name pointing at it:
+
+```caddyfile
+coordinator.example.org {
+	@api path /servers /code/* /signal
+	handle @api {
+		reverse_proxy 127.0.0.1:27900 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		respond 404
+	}
+}
+```
+
+Caddy gets the certificate, and `reverse_proxy` carries the WebSocket upgrade of `/signal` as is. `header_up`
+replaces any `X-Real-IP` a client sent with the address Caddy sees. The service passes `-real-ip-header X-Real-IP`,
+which the coordinator believes only from `-trusted-proxy` (loopback by default), so the rate limits count each client
+behind Caddy and a client talking to the port directly can't pick its IP. Caddy's connections count in `-max-conns`
+but not per IP. Keep `-http :27900` while games still read the list over plain HTTP on that port, or make it
+`-http 127.0.0.1:27900` once everything goes through Caddy.
 
 ## UDP wire format
 
