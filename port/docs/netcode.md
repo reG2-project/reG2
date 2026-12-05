@@ -197,17 +197,20 @@ list.
 **Hole punching.** A game the coordinator couldn't reach is joined by its code through the coordinator
 (`CreatePunchTransport`, the wire in `port/net/coordinator/README.md`, "Hole punching"): the page says it opens a path
 through the host's router. The client asks the coordinator from its ENet socket; the coordinator tells the host that
-socket's public address, and the client the host's heartbeat address. The host sends three punches from its game
-socket, which opens its router to the client, and the client's ENet connects to that address, its first packets
-opening its own router. Nothing but ENet carries the game, and the coordinator only introduces the two. `--connect
+socket's public address, and the client the host's heartbeat address. The host punches from its game socket every
+150 ms for 3 s, which opens its router to the client, and the client's ENet connects to that address, its first
+packets opening its own router; it asks again every 1.5 s, so the host punches on, and ENet resends its connect from
+100 ms on, doubling, for 9 s. A client with the host's public IP (the same house) also gets the host's LAN address,
+which the host puts in its heartbeats (the one it reaches the coordinator from), and connects to both at once: many
+routers don't loop back to their public address. Nothing but ENet carries the game, and the coordinator only introduces the two. `--connect
 <code>` does the same from the command line, and a client that lost a punched server punches again to reconnect. It
 works when both routers keep one public port per socket (most home routers); a router that picks a new port per
 destination (symmetric NAT: CGNAT, mobile data, some business firewalls) on either side, with the other filtering by
 port as Linux and most routers do, can't be punched without a relay, and the page says "Couldn't connect to this host:
 its router and yours both block the connection. Try a dedicated server." The client tells the coordinator whether it
-got in, which logs and counts it. `port/net/scripts/nat_test.sh` checks it through two emulated routers. ICE
-(libjuice) was weighed and left out: it opens the same NAT cases, and its only gains here, a LAN candidate for two
-machines behind one router that can't loop back and IPv6, cost either a STUN responder with ICE's credentials in the
+got in, which logs and counts it. `port/net/scripts/nat_test.sh` checks it through two emulated routers, with
+loss on them, and two machines behind one router. ICE (libjuice) was weighed and left out: it opens the same NAT
+cases, and its only gains here, more LAN candidates and IPv6, cost either a STUN responder with ICE's credentials in the
 host's ENet socket or every ENet datagram carried through libjuice (as GameNetworkingSockets does with its own
 protocol). A hook for a TURN relay would sit in the coordinator's reply (another address to connect to).
 

@@ -32,6 +32,8 @@ class Listing
     // The port players join at when it isn't the one the heartbeats leave from (a router's mapping), 0 if it is:
     // heartbeated at once when it changes
     void SetPublicPort(uint16_t port);
+    // The port players on our LAN join at (the server's), told the coordinator with our LAN address
+    void SetLanPort(uint16_t port);
     // The game's state for the next heartbeat and info answers, and the heartbeat when it is due
     void Update(const ListingInfo& info);
 
@@ -55,6 +57,14 @@ class Listing
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
     int mCodeAcks = 0; // since <mCode> was given
+    struct PunchTarget
+    {
+        RawAddress to;
+        Clock::time_point next, until;
+    };
+    std::vector<PunchTarget> mPunchTargets;
+    uint32_t mLanHost = 0; // network order, 0: unknown
+    uint16_t mLanPort = 0;
     int mProbes = 0, mInfos = 0, mPunches = 0; // answered this second
     Clock::time_point mProbeSecond, mInfoSecond, mPunchSecond;
 };
