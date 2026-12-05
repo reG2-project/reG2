@@ -419,8 +419,8 @@ void Refresh(Frontend* pFrontend)
         SetText(page.mOptionsArray[kList].mOptionNameStr, "Server list");
         SetText(page.mOptionsArray[kHost].mOptionNameStr, "Host game");
         page.mOptionsArray[kDiscord].mOptionNameStr[0] = 0; // the selected font is the normal one's size: drawn by DrawPage
-#if defined(SDL_PLATFORM_EMSCRIPTEN)
-        page.mOptionsArray[kHost].mOptionNameStr[0] = 0; // a browser has no processes: no server to start (Layout)
+#if defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_ANDROID)
+        page.mOptionsArray[kHost].mOptionNameStr[0] = 0; // no processes for a server to run in (Layout)
 #endif
     }
     for (char& c : status)
@@ -471,7 +471,7 @@ void Layout(Frontend* pFrontend)
         item.mIsUnlocked = 1;
         page.mOptionStates[i].mIsOptionUnlocked = 1;
     }
-#if defined(SDL_PLATFORM_EMSCRIPTEN)
+#if defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_ANDROID)
     if (gPage == kJoinPage)
     {
         page.mOptionsArray[kHost].mIsUnlocked = 0;

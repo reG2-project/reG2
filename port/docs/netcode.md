@@ -183,8 +183,8 @@ error on the page; welcomed, the frontend boots the network game as it boots a l
 conditioner's options apply to a join from the page too. **Play with us on Discord** at the bottom opens the GTA MP
 Discord's invite in the browser, and a line above the address says network play is a work in progress.
 
-**The server list.** The network page's **Server list** fetches the coordinator's `GET /servers` (`server_list.cpp`, curl,
-else wget, in the background, as the update check) and shows four games at a time, scrolled with up and down or the
+**The server list.** The network page's **Server list** fetches the coordinator's `GET /servers` (`server_list.cpp`, miniupnpc's
+`miniwget`, in the background) and shows four games at a time, scrolled with up and down or the
 wheel: the name and players, then the map and, for a game the coordinator reached, the ping of an info query to its
 address (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second apart),
 else the host's region when the coordinator knows it; **other version** for another build. Choosing a reachable game
@@ -996,7 +996,7 @@ port/net/
   cmdline.cpp     the command line            maps.cpp   the .mmp files, the rotation, what a vote chooses from
   menu.cpp        the frontend's network page (game UI, so it includes the game's headers): join, host, the list
   host.cpp        the host page's server, a child process, and what it prints
-  server_list.cpp the coordinator's list and codes (HTTP through curl or wget), the listed servers' pings
+  server_list.cpp the coordinator's list and codes (HTTP through miniupnpc's miniwget), the listed servers' pings
   core/           no game, unit-tested: the bitstream, the protocol, entity states and their delta coding, the
                   round's state, a map's players, the extra players' looks and start blocks
   transport/      the network: an interface, its ENet implementation, a link conditioner for tests
@@ -1292,8 +1292,8 @@ own (`single`) and rollback in scenes with explosions (`explode`).
   against FBI agents with shotguns, 2026-11-25). The `GTA2_PORT` block at the top of `FindBestTargetPed`'s fallback
   ends it for player peds; removing that block restores the original.
 - **Typing on the network page with a gamepad**: the address and name take the keyboard only.
-- **Hosting from a browser** (the web build): SDL has no processes there, so the network page has no Host game; nor
-  can it fetch the server list (curl or wget), which says it couldn't reach it.
+- **Hosting from a browser or Android**: SDL has no processes there, so the network page has no Host game. The web
+  build can't fetch the server list either (no sockets for miniwget), which says it couldn't reach it.
 - **A blast's particles** are drawn only on screen and while the particle pool has room, and they set the debris'
   way: the two ends differ there until the snapshot (it brings the debris). The game's other on-screen tests spawn or
   despawn (traffic, peds, buses, roadblocks): a client runs none of them.
