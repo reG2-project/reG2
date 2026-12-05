@@ -1269,17 +1269,74 @@ own (`single`) and rollback in scenes with explosions (`explode`).
 
 ### Setting up games (plan)
 
-Both ways players know: **classic** (start a server, open a port, tell friends the address) and **central** (a master
-server lists them). One list, several views: the master's list is a public JSON API that a web app, the game and
-anyone's tools read.
+Players host from the menu and friends join with a code, from the public list or by address, from a PC or a browser,
+with nothing to set up on their router. The model is the industry's: a listen server whose port the game opens by
+UPnP (Half-Life, Terraria), NAT traversal through a coordinator when that fails (OpenTTD), WebRTC for browsers. Godot
+ships the same bricks (its `enet`, `upnp` and `webrtc` modules, the last one on libdatachannel). No relay: the VPS
+introduces players and lists games, game traffic never goes through it.
 
-1. **Hosting from the menu**: a "Host game" page that starts a server in the background and joins it; the LAN and
-   public address to share; UPnP / NAT-PMP to open the port, and a reachability test; an optional password;
-   `server.ini` for a server's settings.
-2. **The data check** (done: the build, `nyc.gci` and the map's files at the join and at a map change, "Hosting a game").
-3. **The master**: a heartbeat from `--public` servers over their game socket (so the master sees the address after
-   NAT), verified before listing; the web app's list with join links (`gta2://host:port`).
-4. **In the game**: an info query every server answers outside ENet (name, map, players, version: real pings), LAN
-   games by broadcast, recent servers.
-5. **Connectivity**: NAT punch-through through the master, a relay as the last resort.
-6. Admin (kick, ban, map, say), quick play, a server package (a static Linux build, a Dockerfile).
+**Bricks**
+
+| Where | Brick | Role |
+|---|---|---|
+| Game | SDL3 processes | The host page starts the server (the same binary with `--server`) |
+| Game | ENet (as now) | Direct connections: LAN, an address, dedicated servers, hosts whose port is open |
+| Game | miniupnpc, libnatpmp | Open the host's port on the router (UPnP-IGD, NAT-PMP) |
+| Game | libdatachannel (WebRTC; datachannel-wasm in a browser) | Hosts the router keeps closed, and browsers |
+| VPS | A small Go service (pion/stun, coder/websocket, the standard library) | Public list, join codes, reachability check, WebRTC signalling |
+
+Nothing in our code is per OS: SDL3, ENet and libdatachannel own the sockets, processes and NAT traversal. Both
+transports sit behind `Transport`; a server listens on both, so the rest of the net code never knows how a player came.
+No all-in-one library covers this for free on PC and web: EOS and Steamworks are closed and have no web, RakNet is
+archived, GameNetworkingSockets has no web, no UPnP and no list.
+
+**Hosting**: a "Host game" page (map, players, bots, name, optional password, public or not), then "Start": the game
+starts the server as a child process and joins it on `127.0.0.1`. The server reads its stdin, a pipe, and stops when it
+closes, so it never outlives the game, crash included. Port 27920, then up to 27929 if taken. The game maps the port
+(a lease, renewed, removed at the end), the server registers with the coordinator, which probes it. The page shows
+each step and the result: the code to share (`K7Q2MX`), the address when it is reachable. The host quitting ends the
+game for everyone ("the server closed"), as on any listen server. Windows asks once to let the game through its
+firewall: the page says so just before.
+
+**Joining**: from the list (a click), a code or an address. The game picks the path:
+
+| Case | Path | The VPS |
+|---|---|---|
+| LAN, an address | ENet | Nothing |
+| A dedicated server, a host whose port opened | ENet | The list |
+| A host the router keeps closed | WebRTC: ICE finds a direct path (hole punching) | Signalling only |
+| A browser, to any server | WebRTC (dedicated servers accept it too) | Signalling only |
+| Both behind strict NAT (mobile data, CGNAT) | None without a relay | The game says so plainly |
+
+**The list**: one JSON API the game and the web app read. Each entry has a name, map, players, version, a code, and
+an address when the coordinator could reach it. Dedicated servers and open hosts show a real ping (a direct query, as
+every classic list); closed hosts and every entry seen from a browser show the host's region (as EOS lobbies and
+Among Us). Entries leave when their heartbeats stop.
+
+**The coordinator** (Go, one binary, a systemd unit, no database): STUN for public addresses, the probe, codes (random,
+in memory, gone with the host), WebSocket signalling (three messages: here I am, my offer, my answer, as the
+signalling examples of libdatachannel and GameNetworkingSockets), the list. Answers smaller than requests and rate
+limits, so it can't amplify. Nakama would cover it with accounts, friends and chat, at the cost of a database: only
+if we want those one day.
+
+**Platforms**
+
+| Platform | Host | Join a player's game | Join a dedicated server or LAN |
+|---|---|---|---|
+| Windows, macOS, Linux | Yes | Yes | Yes |
+| Android | Later (a listen server in the process) | Yes | Yes |
+| Web | Later (the server as a second wasm instance in a Worker) | Yes | Yes |
+| 3DS | No | No (no WebRTC) | Yes |
+
+**Steps**
+
+1. The host page, the child server, LAN and an address; UPnP / NAT-PMP. Useful on its own.
+2. The data check (done: the build, `nyc.gci` and the map's files at the join and at a map change, "Hosting a game").
+3. The coordinator on the VPS: list, codes, probe, the in-game list.
+4. Validate libdatachannel before building on it: it builds on our toolchains (mingw, macOS, Emscripten), and its
+   unreliable channels add no delay under loss (`comfort.sh` at 100 ms with loss; OpenCE saw Firefox's SCTP stall
+   for seconds after a loss).
+5. `WebRtcTransport`: closed hosts by code or list, then browsers.
+6. Later: hosting on web and Android, LAN discovery by broadcast, Discord's join button, admin (kick, ban, map,
+   say), quick play, a server package (a static Linux build, a Dockerfile). If the coordinator sees hole punching
+   fail often: IPv6 (a dual stack ENet such as zpl-c/enet).
