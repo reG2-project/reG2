@@ -41,21 +41,21 @@ ASCII (anything else becomes `?`).
 
 | Type | Name | Direction | Body after the type byte |
 |---|---|---|---|
-| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted), name (string, 32 at most), map (string, 20), build (string, 40) |
+| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted), name (string, 32 at most), map (string, 20), build (string, 40), then optionally the server's LAN addresses: a count (u8, 4 at most) and that many IPv4 addresses (4 bytes, port u16) |
 | 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
 | 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |
 | 6 | Info | server to the game | nonce (u32, the request's), players (u8), max players (u8), flags (u8), name, map, build (strings as the heartbeat's); never more bytes than the request |
 | 7 | Punch request | a joining game to coordinator | version (u8, 1), nonce (u32), code (6 ASCII bytes), then zeros to 48 bytes |
-| 8 | Punch reply | coordinator to the joining game | nonce (u32, the request's), status (u8: 0 ok, 1 no such code, 2 not IPv4), the server's address (4 bytes IPv4, port u16) |
+| 8 | Punch reply | coordinator to the joining game | nonce (u32, the request's), status (u8: 0 ok, 1 no such code, 2 not IPv4), the server's address (4 bytes IPv4, port u16), then its LAN addresses as the heartbeat's (count and addresses) when the joining game has the server's public IP |
 | 9 | Punch to | coordinator to server | the joining game's address (4 bytes IPv4, port u16) |
 | 10 | Punch | server to the joining game | nothing |
 | 11 | Punch done | the joining game to coordinator | code (6 ASCII bytes), result (u8: 1 connected, 0 failed) |
 
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the
-  build are ignored. A heartbeat shorter than an ack (25 bytes) is dropped: the coordinator never answers with more
+  LAN addresses are ignored. A heartbeat shorter than an ack (25 bytes) is dropped: the coordinator never answers with more
   bytes than it received. The ack's code is the game's join code, its token proves to the signalling that a WebSocket
   is this server's host.
 - **Info** (5 and 6) is between games and servers, not the coordinator: every server answers it, so the server list
@@ -70,8 +70,11 @@ ASCII (anything else becomes `?`).
   can't catch an address-restricted NAT, which lets in any port of an IP it has sent to; `-probe` on a second IP can.
 - **Hole punching** (7 to 11) joins a server its router keeps closed. The joining game sends the request from the
   socket it will connect from; the coordinator sends the server the joiner's address (9) to its heartbeat address,
-  and the joiner the server's heartbeat address (8). The server sends a few punches (10) from its game socket, which
-  opens its NAT to the joiner, and the joiner connects with ENet to that address. It works when at least one side's
+  and the joiner the server's heartbeat address (8), after the server's LAN addresses when both have the same public
+  IP (players in one house, whose router may not loop back to its public address). The server sends punches (10)
+  from its game socket every 150 ms for 3 s after each request, which opens its NAT to the joiner, and the joiner
+  connects with ENet to each address at once, starting over (and asking again, so the server punches again) every
+  2 s for 9 s. It works when at least one side's
   NAT keeps one mapping per socket (endpoint-independent mapping); two NATs that change ports per destination
   (symmetric NAT, often CGNAT) can't be punched, and there is no relay. The joiner reports the outcome (11), which the
   coordinator only logs and counts.

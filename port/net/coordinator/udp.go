@@ -125,22 +125,26 @@ func (s *udpServer) tick(now time.Time) []string {
 func isClosed(err error) bool { return errors.Is(err, net.ErrClosed) }
 
 // punch has the server of a code send to a joiner's address, so its NAT lets the joiner's packets in, and tells the
-// joiner where to connect: the server's heartbeat address. Both answers are smaller than the request.
+// joiner where to connect: the server's heartbeat address, after its LAN addresses when both share a public IP (a
+// router that doesn't loop back can't take the joiner to the public one). Both answers are smaller than the request.
 func (s *udpServer) punch(b []byte, from netip.AddrPort) {
 	ask, err := parsePunchAsk(b)
 	if err != nil {
 		return
 	}
-	host, ok := s.reg.hostAddr(ask.Code)
+	host, lan, ok := s.reg.hostAddr(ask.Code)
+	if host.Addr() != from.Addr() {
+		lan = nil
+	}
 	switch {
 	case !ok:
-		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, host), from)
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, host, nil), from)
 	case !from.Addr().Is4() || !host.Addr().Is4():
-		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, host), from)
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, host, nil), from)
 	default:
 		s.punches.asked.Add(1)
 		s.conn.WriteToUDPAddrPort(encodePunchTo(from), host)
-		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchOK, host), from)
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchOK, host, lan), from)
 	}
 }
 

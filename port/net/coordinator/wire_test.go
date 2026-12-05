@@ -1,15 +1,20 @@
 package main
 
-import "testing"
+import (
+	"net/netip"
+	"reflect"
+	"testing"
+)
 
 func TestHeartbeatRoundTrip(t *testing.T) {
-	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234",
+		LAN: []netip.AddrPort{netip.MustParseAddrPort("192.168.1.20:27920")}}
 	got, err := parseHeartbeat(append(hb.encode(), 0, 0))
-	if err != nil || got != hb {
+	if err != nil || !reflect.DeepEqual(got, hb) {
 		t.Fatalf("%v %+v", err, got)
 	}
 	b := hb.encode()
-	if _, err := parseHeartbeat(b[:len(b)-1]); err == nil {
+	if _, err := parseHeartbeat(b[:len(b)-8]); err == nil {
 		t.Fatal("truncated heartbeat accepted")
 	}
 	long := hb

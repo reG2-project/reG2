@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"testing"
 	"time"
 
@@ -248,7 +249,8 @@ func TestPunch(t *testing.T) {
 	}
 	game, _ := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
 	defer game.Close()
-	game.WriteToUDP(heartbeat{Nonce: 1, Max: 6, Name: "Punch test", Map: "m", Build: "b"}.encode(), coord)
+	lan := netip.MustParseAddrPort("192.168.1.20:27920")
+	game.WriteToUDP(heartbeat{Nonce: 1, Max: 6, Name: "Punch test", Map: "m", Build: "b", LAN: []netip.AddrPort{lan}}.encode(), coord)
 	a, _ := parseAck(read(game, msgAck))
 
 	joiner, _ := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
@@ -259,7 +261,9 @@ func TestPunch(t *testing.T) {
 		t.Fatalf("punch-to %x, want %x", to, want)
 	}
 	reply := read(joiner, msgPunchReply)
-	if len(reply) > punchAskSize || string(reply) != string(encodePunchReply(7, punchOK, game.LocalAddr().(*net.UDPAddr).AddrPort())) {
+	// The joiner shares the server's IP (127.0.0.1): it gets the LAN address too
+	want := encodePunchReply(7, punchOK, game.LocalAddr().(*net.UDPAddr).AddrPort(), []netip.AddrPort{lan})
+	if len(reply) > punchAskSize || string(reply) != string(want) {
 		t.Fatalf("reply %x", reply)
 	}
 	joiner.WriteToUDP(punchAsk{Nonce: 8, Code: "ZZZZZZ"}.encode(), coord)

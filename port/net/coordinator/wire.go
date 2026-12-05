@@ -41,6 +41,8 @@ const (
 	punchOK      = 0
 	punchNoCode  = 1
 	punchNotIPv4 = 2
+
+	maxLAN = 4
 )
 
 type heartbeat struct {
@@ -52,6 +54,7 @@ type heartbeat struct {
 	Name       string
 	Map        string
 	Build      string
+	LAN        []netip.AddrPort // the server's addresses on its LAN, for players behind the same router
 }
 
 type ack struct {
@@ -87,8 +90,14 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 	if hb.Map, rest, err = readString(rest, maxMap); err != nil {
 		return hb, err
 	}
-	if hb.Build, _, err = readString(rest, maxBuild); err != nil {
+	if hb.Build, rest, err = readString(rest, maxBuild); err != nil {
 		return hb, err
+	}
+	if len(rest) > 0 && int(rest[0]) <= maxLAN && len(rest) >= 1+6*int(rest[0]) {
+		for i := 0; i < int(rest[0]); i++ {
+			a := rest[1+6*i:]
+			hb.LAN = append(hb.LAN, netip.AddrPortFrom(netip.AddrFrom4([4]byte(a[:4])), binary.LittleEndian.Uint16(a[4:])))
+		}
 	}
 	if hb.Players > hb.Max {
 		hb.Players = hb.Max
@@ -122,6 +131,10 @@ func (hb heartbeat) encode() []byte {
 	for _, s := range []string{hb.Name, hb.Map, hb.Build} {
 		b = append(b, byte(len(s)))
 		b = append(b, s...)
+	}
+	b = append(b, byte(len(hb.LAN)))
+	for _, a := range hb.LAN {
+		b = encodeAddr4(b, a)
 	}
 	return b
 }
@@ -188,14 +201,18 @@ func encodeAddr4(b []byte, a netip.AddrPort) []byte {
 	return binary.LittleEndian.AppendUint16(b, a.Port())
 }
 
-func encodePunchReply(nonce uint32, status byte, host netip.AddrPort) []byte {
+func encodePunchReply(nonce uint32, status byte, host netip.AddrPort, lan []netip.AddrPort) []byte {
 	b := append(magic[:], msgPunchReply)
 	b = binary.LittleEndian.AppendUint32(b, nonce)
 	b = append(b, status)
 	if status != punchOK {
 		return append(b, make([]byte, 6)...)
 	}
-	return encodeAddr4(b, host)
+	b = append(encodeAddr4(b, host), byte(len(lan)))
+	for _, a := range lan {
+		b = encodeAddr4(b, a)
+	}
+	return b
 }
 
 func encodePunchTo(joiner netip.AddrPort) []byte {
