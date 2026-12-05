@@ -47,6 +47,11 @@ ASCII (anything else becomes `?`).
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
 | 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |
 | 6 | Info | server to the game | nonce (u32, the request's), players (u8), max players (u8), flags (u8), name, map, build (strings as the heartbeat's); never more bytes than the request |
+| 7 | Punch request | a joining game to coordinator | version (u8, 1), nonce (u32), code (6 ASCII bytes), then zeros to 48 bytes |
+| 8 | Punch reply | coordinator to the joining game | nonce (u32, the request's), status (u8: 0 ok, 1 no such code, 2 not IPv4), the server's address (4 bytes IPv4, port u16) |
+| 9 | Punch to | coordinator to server | the joining game's address (4 bytes IPv4, port u16) |
+| 10 | Punch | server to the joining game | nothing |
+| 11 | Punch done | the joining game to coordinator | code (6 ASCII bytes), result (u8: 1 connected, 0 failed) |
 
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the
@@ -63,6 +68,13 @@ ASCII (anything else becomes `?`).
   goes out with the first heartbeat's ack, then one per probe interval. A listing is reachable while one of its last
   two probes was answered. The server answers every probe at once, and a few a second at most, as a probe's source can be spoofed. On one IP the check
   can't catch an address-restricted NAT, which lets in any port of an IP it has sent to; `-probe` on a second IP can.
+- **Hole punching** (7 to 11) joins a server its router keeps closed. The joining game sends the request from the
+  socket it will connect from; the coordinator sends the server the joiner's address (9) to its heartbeat address,
+  and the joiner the server's heartbeat address (8). The server sends a few punches (10) from its game socket, which
+  opens its NAT to the joiner, and the joiner connects with ENet to that address. It works when at least one side's
+  NAT keeps one mapping per socket (endpoint-independent mapping); two NATs that change ports per destination
+  (symmetric NAT, often CGNAT) can't be punched, and there is no relay. The joiner reports the outcome (11), which the
+  coordinator only logs and counts.
 - **STUN**: a Binding request (RFC 5389) gets a Binding success with `XOR-MAPPED-ADDRESS`, 32 bytes for IPv4 and 44
   for IPv6, also to a bare 20-byte request as browsers and libjuice send: the one answer larger than its request,
   bounded by the per-IP rate limit (at most 2.2 times the bytes received from an IP, 10 a second).
