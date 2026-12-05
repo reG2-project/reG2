@@ -1,0 +1,44 @@
+package main
+
+import "testing"
+
+func TestHeartbeatRoundTrip(t *testing.T) {
+	hb := heartbeat{Nonce: 7, GamePort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	got, err := parseHeartbeat(append(hb.encode(), 0, 0))
+	if err != nil || got != hb {
+		t.Fatalf("%v %+v", err, got)
+	}
+	b := hb.encode()
+	if _, err := parseHeartbeat(b[:len(b)-1]); err == nil {
+		t.Fatal("truncated heartbeat accepted")
+	}
+	long := hb
+	long.Name = "0123456789012345678901234567890123"
+	if _, err := parseHeartbeat(long.encode()); err == nil {
+		t.Fatal("name past 32 bytes accepted")
+	}
+	odd := hb
+	odd.Name = "a\x1bb\xffc"
+	if got, _ := parseHeartbeat(odd.encode()); got.Name != "a?b?c" {
+		t.Fatalf("unprintable bytes kept: %q", got.Name)
+	}
+}
+
+func TestAckAndProbe(t *testing.T) {
+	a := ack{Nonce: 9, Code: "K7Q2MX", Reachable: true, Interval: 10, Token: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}
+	b := a.encode()
+	if len(b) != ackSize {
+		t.Fatalf("ack is %d bytes, want %d", len(b), ackSize)
+	}
+	if got, err := parseAck(b); err != nil || got != a {
+		t.Fatalf("%v %+v", err, got)
+	}
+	p := encodeProbe(msgProbe, a.Token)
+	if len(p) != probeSize {
+		t.Fatal("probe size")
+	}
+	p[4] = msgProbeReply
+	if tok, err := parseProbe(p, msgProbeReply); err != nil || tok != a.Token {
+		t.Fatal("probe reply")
+	}
+}

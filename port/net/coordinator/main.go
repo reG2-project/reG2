@@ -1,0 +1,125 @@
+// Command coordinator lists reG2 games, gives them join codes, checks whether players can reach
+// them and relays WebRTC signalling. See README.md.
+package main
+
+import (
+	"context"
+	"flag"
+	"log"
+	"net"
+	"net/http"
+	"net/netip"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+)
+
+type config struct {
+	UDP          string
+	Probe        string
+	HTTP         string
+	RealIPHeader string
+	Heartbeat    time.Duration
+	Registry     registryConfig
+}
+
+type coordinator struct {
+	udp  *udpServer
+	hub  *hub
+	http *http.Server
+	ln   net.Listener
+	lims []*ipLimiter
+}
+
+func start(cfg config) (*coordinator, error) {
+	udpAddr, err := net.ResolveUDPAddr("udp", cfg.UDP)
+	if err != nil {
+		return nil, err
+	}
+	conn, err := net.ListenUDP("udp", udpAddr)
+	if err != nil {
+		return nil, err
+	}
+	probeAddr, err := net.ResolveUDPAddr("udp", cfg.Probe)
+	if err != nil {
+		conn.Close()
+		return nil, err
+	}
+	probeConn, err := net.ListenUDP("udp", probeAddr)
+	if err != nil {
+		conn.Close()
+		return nil, err
+	}
+	ln, err := net.Listen("tcp", cfg.HTTP)
+	if err != nil {
+		conn.Close()
+		probeConn.Close()
+		return nil, err
+	}
+
+	reg := newRegistry(cfg.Registry)
+	udpLim := newIPLimiter(10, 20, 1<<16)
+	httpLim := newIPLimiter(5, 20, 1<<16)
+	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, hosts: map[string]*hostConn{},
+		maxPeers: 16, helloWait: 10 * time.Second, joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50}
+	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader}
+	c := &coordinator{
+		udp:  &udpServer{reg: reg, lim: udpLim, conn: conn, probe: probeConn, interval: cfg.Heartbeat},
+		hub:  h,
+		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: time.Minute},
+		ln:   ln,
+		lims: []*ipLimiter{udpLim, httpLim},
+	}
+	go c.udp.serve()
+	go c.udp.serveProbeReplies()
+	go c.http.Serve(ln)
+	return c, nil
+}
+
+// run expires listings and sends probes until ctx ends, then shuts everything down.
+func (c *coordinator) run(ctx context.Context) {
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	lastSweep := time.Now()
+	for {
+		select {
+		case <-ctx.Done():
+			c.udp.conn.Close()
+			c.udp.probe.Close()
+			c.http.Close()
+			return
+		case now := <-t.C:
+			c.hub.closeCodes(c.udp.tick(now))
+			if now.Sub(lastSweep) >= time.Minute {
+				for _, l := range c.lims {
+					l.sweep(now)
+				}
+				lastSweep = now
+			}
+		}
+	}
+}
+
+func main() {
+	var cfg config
+	flag.StringVar(&cfg.UDP, "udp", ":27900", "UDP address for STUN and heartbeats")
+	flag.StringVar(&cfg.Probe, "probe", ":0", "UDP address probes are sent from (another port, or better another IP)")
+	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API and the WebSocket signalling")
+	flag.StringVar(&cfg.RealIPHeader, "real-ip-header", "", "header holding the client IP behind a reverse proxy (X-Real-IP)")
+	flag.DurationVar(&cfg.Heartbeat, "heartbeat", 10*time.Second, "heartbeat interval asked of servers")
+	flag.DurationVar(&cfg.Registry.TTL, "ttl", 35*time.Second, "a listing without a heartbeat for this long is dropped")
+	flag.DurationVar(&cfg.Registry.ProbeInterval, "probe-interval", 30*time.Second, "time between probes of a listing")
+	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")
+	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 5000, "listings in all")
+	flag.Parse()
+
+	c, err := start(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Printf("coordinator: UDP %s, probes from %s, HTTP %s", c.udp.conn.LocalAddr(), c.udp.probe.LocalAddr(), c.ln.Addr())
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	c.run(ctx)
+}
