@@ -36,7 +36,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 
 | | Options |
 |---|---|
-| Server | `--port` (27920), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
+| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (2), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
 | Client | `--connect host[:port]`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
@@ -123,15 +123,22 @@ Hosting is running a server; the host plays as a client of it like everyone else
 (version and commit: the 32 and 64-bit builds of one commit play together, whatever the system) and the same game data:
 a join is turned away otherwise, with what differs on the network page (and printed with `--connect`).
 
-1. **The host** starts a server: `./reg2 --server --map downtown-6p` (`--players`, `--maps` and the rest above). It has no
-   window and prints its log; on Windows, where nothing shows it, add `--window` (closing the window ends it) or end it
-   in the Task Manager. The menu can't start one yet. Then it joins it like the others, at `127.0.0.1`. From the same
-   folder too: a server writes its own log (`reG2-server.log`) and never writes gta2_registry.ini, the client's settings.
-2. **Its network**: the server listens on **UDP 27920** (`--port` for another). Over the internet the host's router
-   forwards that port to the host's machine (port forwarding, in the router's settings: UDP, 27920, to the machine's
-   LAN address), and its firewall lets it in: Windows asks the first time the server starts (allow it on private and,
-   for players from the internet, public networks), Linux firewalls need a rule (`ufw allow 27920/udp`). The address to
-   give the others is the router's public address (what a "what is my IP" page shows); no NAT traversal or UPnP yet.
+1. **The host** picks **Host game** on the network page: a map (or all of them in turn), the players, the bots and a
+   name, then **Start**. The game starts a server (itself with `--server --upnp --exit-on-eof`, `port/net/host.cpp`),
+   which takes UDP 27920, or the next free port up to 27929, and joins it at `127.0.0.1`. The page says each step and
+   then the addresses to give the others, also shown over the game for a few seconds. Leaving the game ends the server
+   (its players see "the server closed"), and so does the game ending in any way, a crash included: the server ends when
+   its stdin, a pipe from the game, closes. No password yet: the server has none. A server can also be started by
+   hand, `./reg2 --server --map downtown-6p` (`--players`, `--maps` and the rest above), and joined like any other;
+   on Windows, where nothing shows it, add `--window` (closing the window ends it). From the same folder too: a server
+   writes its own log (`reG2-server.log`) and never writes gta2_registry.ini, the client's settings.
+2. **Its network**: the host page's server asks the router to forward a public port to it (UPnP, miniupnpc: a one hour
+   lease, renewed, removed when it ends; the same port in another quarter of the range when the router refuses it,
+   as a router sharing its public address does), and prints `net: upnp: <public address>:<port>` or why not. Without
+   UPnP, the host forwards the port by hand in the router's settings (UDP, 27920, to the machine's LAN address). The
+   firewall must let it in too: Windows asks the first time the server starts (allow it on private and, for players
+   from the internet, public networks; the page says so before it starts), Linux firewalls need a rule
+   (`ufw allow 27920/udp`). No NAT traversal yet.
 3. **The others** join with the network page (start menu, **Multiplayer**: the address, a name, **Join game**) or
    `./reg2 --connect <address>`, with `:<port>` after the address for another port.
 
@@ -948,7 +955,8 @@ hooks (`port/src/net_hooks.hpp`).
 port/net/
   net_main.cpp    the session's lifetime: a server, a client, a replay, or a join from the frontend
   cmdline.cpp     the command line            maps.cpp   the .mmp files, the rotation, what a vote chooses from
-  menu.cpp        the frontend's network page (game UI, so it includes the game's headers)
+  menu.cpp        the frontend's network page (game UI, so it includes the game's headers): join and host
+  host.cpp        the host page's server, a child process, and what it prints
   core/           no game, unit-tested: the bitstream, the protocol, entity states and their delta coding, the
                   round's state, a map's players, the extra players' looks and start blocks
   transport/      the network: an interface, its ENet implementation, a link conditioner for tests
@@ -973,6 +981,7 @@ port/net/
   tests/          the unit tests (ctest)
   scripts/        the network check, the stress run, the divergence tools, the bots' training
   enet/           ENet 1.3.18, vendored (MIT)
+  miniupnpc/      miniupnpc 2.3.5's client library, vendored (BSD): the port opened on the router (session/upnp.cpp)
 ```
 
 Outside `port/net/`: the hooks (`port/src/net_hooks.hpp`), the random draws' owners and streams (`port/src/rand/`), and
@@ -1241,6 +1250,7 @@ own (`single`) and rollback in scenes with explosions (`explode`).
   against FBI agents with shotguns, 2026-11-25). The `GTA2_PORT` block at the top of `FindBestTargetPed`'s fallback
   ends it for player peds; removing that block restores the original.
 - **Typing on the network page with a gamepad**: the address and name take the keyboard only.
+- **Hosting from a browser** (the web build): SDL has no processes there, the host page says it couldn't start the server.
 - **A blast's particles** are drawn only on screen and while the particle pool has room, and they set the debris'
   way: the two ends differ there until the snapshot (it brings the debris). The game's other on-screen tests spawn or
   despawn (traffic, peds, buses, roadblocks): a client runs none of them.
@@ -1331,7 +1341,7 @@ if we want those one day.
 
 **Steps**
 
-1. The host page, the child server, LAN and an address; UPnP. Useful on its own.
+1. The host page, the child server, LAN and an address; UPnP (done, "Hosting a game").
 2. The data check (done: the build, `nyc.gci` and the map's files at the join and at a map change, "Hosting a game").
 3. The coordinator on the VPS: list, codes, probe, the in-game list.
 4. Validate libdatachannel before building on it: it builds on our toolchains (mingw, macOS, Emscripten), and its
