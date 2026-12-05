@@ -15,8 +15,7 @@ import (
 // A fake game server heartbeats over UDP, answers the probe from the same socket and shows up as
 // reachable in the list; once it stops, its listing and code go.
 func TestIntegration(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
-		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	c, err := start(testConfig())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,8 +127,7 @@ func TestIntegration(t *testing.T) {
 
 // A heartbeat naming a public port (a router's UPnP mapping) gets the probe there, and the list shows that port.
 func TestIntegrationPublicPort(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
-		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	c, err := start(testConfig())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,8 +191,7 @@ func TestIntegrationPublicPort(t *testing.T) {
 
 // STUN answers are larger than a bare request, so the per-IP rate limit is what bounds them.
 func TestStunRateLimit(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
-		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	c, err := start(testConfig())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -221,6 +218,11 @@ func TestStunRateLimit(t *testing.T) {
 	if answers == 0 || answers > 25 {
 		t.Fatalf("%d answers to 60 STUN requests at once", answers)
 	}
+}
+
+func testConfig() config {
+	return config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second, MaxConns: 100,
+		MaxConnsIP: 100, WriteTimeout: 2 * time.Second, Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}}
 }
 
 func getJSON(t *testing.T, url string, v any) {

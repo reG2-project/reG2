@@ -24,6 +24,9 @@ type config struct {
 	RealIPHeader string
 	TrustedProxy []netip.Prefix
 	Heartbeat    time.Duration
+	MaxConns     int
+	MaxConnsIP   int
+	WriteTimeout time.Duration // to read and answer a plain HTTP request
 	Registry     registryConfig
 }
 
@@ -31,7 +34,7 @@ type coordinator struct {
 	udp  *udpServer
 	hub  *hub
 	http *http.Server
-	ln   net.Listener
+	ln   *capListener
 	lims []*ipLimiter
 }
 
@@ -61,7 +64,7 @@ func start(cfg config) (*coordinator, error) {
 		conn.Close()
 		return nil, err
 	}
-	ln, err := net.Listen("tcp", cfg.HTTP)
+	tcp, err := net.Listen("tcp", cfg.HTTP)
 	if err != nil {
 		conn.Close()
 		probeConn.Close()
@@ -73,7 +76,10 @@ func start(cfg config) (*coordinator, error) {
 	httpLim := newIPLimiter(5, 20, 1<<16)
 	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, hosts: map[string]*hostConn{},
 		maxPeers: 16, helloWait: 10 * time.Second, joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50}
-	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy}
+	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
+		writeTimeout: cfg.WriteTimeout}
+	ln := &capListener{Listener: tcp, perIP: &connCounter{max: cfg.MaxConnsIP, m: map[netip.Addr]int{}},
+		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
 		udp:  &udpServer{reg: reg, lim: udpLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat},
 		hub:  h,
@@ -112,13 +118,15 @@ func (c *coordinator) run(ctx context.Context) {
 }
 
 func main() {
-	var cfg config
+	cfg := config{WriteTimeout: 10 * time.Second}
 	flag.StringVar(&cfg.UDP, "udp", ":27900", "UDP address for STUN and heartbeats")
 	flag.StringVar(&cfg.Probe, "probe", ":0", "UDP address probes are sent from (another port, or better another IP)")
 	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API and the WebSocket signalling")
 	flag.StringVar(&cfg.RealIPHeader, "real-ip-header", "", "header holding the client IP behind a reverse proxy (X-Real-IP)")
 	trusted := flag.String("trusted-proxy", "127.0.0.1/32,::1/128", "comma separated addresses or prefixes whose -real-ip-header is believed")
 	flag.DurationVar(&cfg.Heartbeat, "heartbeat", 10*time.Second, "heartbeat interval asked of servers, whole seconds from 1s to 120s")
+	flag.IntVar(&cfg.MaxConns, "max-conns", 2000, "HTTP connections in all")
+	flag.IntVar(&cfg.MaxConnsIP, "max-conns-per-ip", 16, "HTTP connections per IP, but the trusted proxies'")
 	flag.DurationVar(&cfg.Registry.TTL, "ttl", 35*time.Second, "a listing without a heartbeat for this long is dropped")
 	flag.DurationVar(&cfg.Registry.ProbeInterval, "probe-interval", 30*time.Second, "time between probes of a listing")
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")

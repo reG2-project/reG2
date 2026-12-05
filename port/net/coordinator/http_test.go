@@ -1,0 +1,116 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net"
+	"net/netip"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func startTest(t *testing.T, cfg config) *coordinator {
+	c, err := start(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	go c.run(ctx)
+	return c
+}
+
+func waitOpen(t *testing.T, l *capListener, want int, within time.Duration) {
+	t.Helper()
+	for end := time.Now().Add(within); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+		if l.open() == want {
+			return
+		}
+	}
+	t.Fatalf("%d connections open, want %d", l.open(), want)
+}
+
+// A client that asks for a big list and never reads must lose its connection once the write deadline passes.
+func TestSlowReader(t *testing.T) {
+	cfg := testConfig()
+	cfg.WriteTimeout = 300 * time.Millisecond
+	cfg.Registry.MaxListings, cfg.Registry.MaxPerIP = 30000, 30000
+	c := startTest(t, cfg)
+	name := strings.Repeat("n", maxName)
+	for i := 0; i < 30000; i++ {
+		addr := netip.AddrPortFrom(netip.AddrFrom4([4]byte{10, 0, byte(i >> 8), byte(i)}), uint16(i))
+		c.udp.reg.heartbeat(addr, heartbeat{Name: name, Map: strings.Repeat("m", maxMap), Build: strings.Repeat("b", maxBuild)}, time.Now())
+	}
+	d := net.Dialer{Control: func(_, _ string, rc syscall.RawConn) error {
+		return rc.Control(func(fd uintptr) { syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_RCVBUF, 4096) })
+	}}
+	conn, err := d.Dial("tcp", c.ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	fmt.Fprintf(conn, "GET /servers HTTP/1.1\r\nHost: x\r\n\r\n")
+	waitOpen(t, c.ln, 1, time.Second)
+	waitOpen(t, c.ln, 0, 3*time.Second)
+}
+
+func TestConnCaps(t *testing.T) {
+	cfg := testConfig()
+	cfg.MaxConns, cfg.MaxConnsIP = 3, 2
+	c := startTest(t, cfg)
+	dial := func() net.Conn {
+		conn, err := net.Dial("tcp", c.ln.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { conn.Close() })
+		return conn
+	}
+	closed := func(conn net.Conn) bool {
+		conn.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
+		_, err := conn.Read(make([]byte, 1))
+		return err == io.EOF
+	}
+	a, b := dial(), dial()
+	waitOpen(t, c.ln, 2, time.Second)
+	if third := dial(); !closed(third) {
+		t.Fatal("connection past the per-IP cap kept")
+	}
+	if closed(a) || closed(b) {
+		t.Fatal("connections under the cap closed")
+	}
+	a.Close()
+	waitOpen(t, c.ln, 1, time.Second)
+	if closed(dial()) {
+		t.Fatal("closing a connection didn't free its slot")
+	}
+
+	cfg.TrustedProxy = []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}
+	c = startTest(t, cfg)
+	d1, d2, d3 := dial(), dial(), dial()
+	if closed(d1) || closed(d2) || closed(d3) {
+		t.Fatal("proxy connections held to the per-IP cap")
+	}
+	if !closed(dial()) {
+		t.Fatal("connection past the total cap kept")
+	}
+}
+
+func TestListCache(t *testing.T) {
+	reg := newRegistry(testCfg)
+	a := &httpAPI{reg: reg}
+	now := time.Unix(1000, 0)
+	if string(a.listJSON(now)) != "[]\n" {
+		t.Fatal("empty list")
+	}
+	reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6}, now)
+	if string(a.listJSON(now.Add(500*time.Millisecond))) != "[]\n" {
+		t.Fatal("list made again within the second")
+	}
+	if !strings.Contains(string(a.listJSON(now.Add(time.Second))), `"name":"g"`) {
+		t.Fatal("list not made again after a second")
+	}
+}

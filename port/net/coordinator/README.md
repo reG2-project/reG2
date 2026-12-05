@@ -24,6 +24,7 @@ go test ./...
 | `-ttl` | `35s` | A listing without a heartbeat for this long goes, with its code |
 | `-probe-interval` | `30s` | Time between probes of a listing |
 | `-max-per-ip`, `-max-listings` | 4, 5000 | Listings per public IP, and in all |
+| `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`) |
 
 ### Deployment
 
@@ -115,6 +116,8 @@ signalling is only needed while connecting.
 
 - UDP: 10 packets a second per IP (bursts of 20), answers to unproven sources no larger than requests but STUN's,
   4 listings per IP.
+- HTTP: 2000 connections, 16 per IP, past which a connection is closed at once; 10 s to read and answer a request
+  but the signalling's; the list encoded once a second at most.
 - HTTP: 5 requests a second per IP (bursts of 20); 16 KB per signalling message, 20 a second per connection,
   8 signalling connections per IP, 16 joiners at once per host, 10 s to say `host` or `join`.
 - Every per-IP limit counts an IPv6 /64 as one IP. The rate limiters track 65536 IPs at most, so spoofed sources
