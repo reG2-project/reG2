@@ -7,6 +7,9 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <enet/enet.h>
+#if !defined(SDL_PLATFORM_EMSCRIPTEN)
+#include <miniwget.h>
+#endif
 #include <memory>
 #include <stdlib.h>
 #include <string.h>
@@ -25,56 +28,27 @@ struct Job
     }
 };
 
-const char* const kMaxBody = "4194304"; // bytes: about 15000 listings
-
-// With curl, else wget (the update check's way): the coordinator answered (an HTTP error is kNotFound) or not
+// miniupnpc's HTTP client: no curl or wget needed (Android has neither). The coordinator answered (an HTTP error is
+// kNotFound) or not
 net::FetchState HttpGet(const std::string& url, std::string* body)
 {
-    const char* commands[][8] = {{"curl", "-sf", "--max-time", "5", "--max-filesize", kMaxBody, url.c_str(), NULL},
-                                 {"wget", "-qO-", "--timeout=5", "--tries=1", url.c_str(), NULL, NULL}};
-    for (int i = 0; i < 2; i++)
-    {
-        const SDL_PropertiesID props = SDL_CreateProperties();
-        SDL_SetPointerProperty(props, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, commands[i]);
-        SDL_SetNumberProperty(props, SDL_PROP_PROCESS_CREATE_STDOUT_NUMBER, SDL_PROCESS_STDIO_APP);
-#if defined(SDL_PLATFORM_WINDOWS)
-        // Else Windows opens a console window for curl
-        SDL_SetBooleanProperty(props, SDL_PROP_PROCESS_CREATE_BACKGROUND_BOOLEAN, true);
-#endif
-        SDL_Process* process = SDL_CreateProcessWithProperties(props);
-        SDL_DestroyProperties(props);
-        if (!process)
-        {
-            continue; // not installed: the other one
-        }
-        // Read as it comes, so an answer too large or too slow (wget's timeout is per read) is cut short
-        SDL_IOStream* out = SDL_GetProcessOutput(process);
-        const Uint64 end = SDL_GetTicks() + 8000;
-        bool cut = false;
-        char buffer[4096];
-        body->clear();
-        while (out && !cut)
-        {
-            const size_t n = SDL_ReadIO(out, buffer, sizeof(buffer));
-            body->append(buffer, n);
-            cut = body->size() > (size_t)atoi(kMaxBody) || SDL_GetTicks() > end;
-            if (n == 0 && SDL_GetIOStatus(out) != SDL_IO_STATUS_NOT_READY)
-            {
-                break;
-            }
-            SDL_Delay(n == 0 ? 10 : 0);
-        }
-        if (cut)
-        {
-            SDL_KillProcess(process, true);
-        }
-        int code = -1;
-        SDL_WaitProcess(process, true, &code);
-        SDL_DestroyProcess(process);
-        const int httpError = i == 0 ? 22 : 8;
-        return cut ? net::kUnreachable : code == 0 ? net::kFetched : code == httpError ? net::kNotFound : net::kUnreachable;
-    }
+#if defined(SDL_PLATFORM_EMSCRIPTEN)
+    (void)url;
+    (void)body;
     return net::kUnreachable;
+#else
+    if (enet_initialize() != 0) // Windows' sockets
+    {
+        return net::kUnreachable;
+    }
+    int size = 0;
+    int status = -1;
+    char* out = (char*)miniwget(url.c_str(), &size, 0, &status);
+    body->assign(out ? out : "", out ? (size_t)size : 0);
+    free(out);
+    enet_deinitialize();
+    return !out ? net::kUnreachable : status == 200 ? net::kFetched : net::kNotFound;
+#endif
 }
 
 int SDLCALL Run(void* data)
