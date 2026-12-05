@@ -2,6 +2,8 @@
 // (repeating the last few commands), and puts the server's snapshots into its game.
 #include "client.hpp"
 #include "env.hpp"
+#include "listing.hpp"
+#include "../cmdline.hpp"
 #include "../maps.hpp"
 #include <algorithm>
 #include <ctype.h>
@@ -119,23 +121,46 @@ bool net::Client::StartReplay(const char* path, engine::NetworkGame* pGame, std:
 bool net::Client::BeginConnect(const ClientConfig& config, std::string* error)
 {
     mConfig = config;
-    mTransport.reset(CreateClientTransport(config.host.c_str(), config.port, error));
+    mTransport.reset(NewTransport(error));
     if (!mTransport)
     {
         return false;
-    }
-    if (config.link.Any())
-    {
-        mTransport.reset(CreateConditioner(mTransport.release(), config.link));
     }
     mHelloSent = false;
     mJoinWaitMs = NowMs();
     return true;
 }
 
+net::Transport* net::Client::NewTransport(std::string* error) const
+{
+    Transport* t;
+    if (mConfig.code.empty())
+    {
+        t = CreateClientTransport(mConfig.host.c_str(), mConfig.port, error);
+    }
+    else
+    {
+        std::string host;
+        uint16_t port = kCoordinatorPort;
+        ParseAddress(mConfig.coordinator, &host, &port);
+        t = CreatePunchTransport(host.c_str(), port, mConfig.code, error);
+    }
+    return t && mConfig.link.Any() ? CreateConditioner(t, mConfig.link) : t;
+}
+
+std::string net::Client::Where() const
+{
+    return mConfig.code.empty() ? mConfig.host + ":" + std::to_string(mConfig.port) : "game " + mConfig.code;
+}
+
 // With what to check: the port is written out, as a forgotten ":port" is a common cause
 std::string net::Client::NoAnswer() const
 {
+    const std::string why = mTransport ? mTransport->FailReason() : "";
+    if (!mConfig.code.empty())
+    {
+        return why.empty() ? "no answer from game " + mConfig.code : why;
+    }
     const std::string port = std::to_string(mConfig.port);
     return "no answer from " + mConfig.host + ":" + port + ": is the server running, is UDP " + port + " open?";
 }
@@ -170,7 +195,7 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
             return OnWelcome(e, pGame, error) ? 1 : -1;
         }
     }
-    if (NowMs() - mJoinWaitMs > 6000)
+    if (NowMs() - mJoinWaitMs > (mConfig.code.empty() || mHelloSent ? 6000 : 10000)) // a code: the coordinator first
     {
         *error = mHelloSent ? "the server didn't welcome us" : NoAnswer();
         return -1;
@@ -262,7 +287,7 @@ bool net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame,
             printf("net: recording to %s (F12 or the key under Esc marks a moment)\n", path.c_str());
         }
     }
-    printf("net: joined %s:%u as player %d of %d, %s\n", mConfig.host.c_str(), mConfig.port, mSlot, welcome.players, welcome.scr.c_str());
+    printf("net: joined %s as player %d of %d, %s\n", Where().c_str(), mSlot, welcome.players, welcome.scr.c_str());
     return true;
 }
 
@@ -1420,13 +1445,9 @@ void net::Client::Reconnect()
     }
     mReconnectMs = now + kReconnectMs;
     mReconnects++;
-    printf("net: frame %u, connecting to %s:%u again (attempt %d)\n", mFrame, mConfig.host.c_str(), mConfig.port, mReconnects);
+    printf("net: frame %u, connecting to %s again (attempt %d)\n", mFrame, Where().c_str(), mReconnects);
     std::string error;
-    mTransport.reset(CreateClientTransport(mConfig.host.c_str(), mConfig.port, &error));
-    if (mTransport && mConfig.link.Any())
-    {
-        mTransport.reset(CreateConditioner(mTransport.release(), mConfig.link));
-    }
+    mTransport.reset(NewTransport(&error));
 }
 
 // Back in: the same game goes on from the server's next snapshot, if it is the same server's run (a restarted one has

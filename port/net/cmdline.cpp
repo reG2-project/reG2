@@ -55,6 +55,8 @@ const char kUsage[] =
     "\n"
     "A client:\n"
     "  --connect host[:port] [--name <name>] [--bot [brain]]\n"
+    "  --connect <code>      a game's join code: through the coordinator (GTA2_COORDINATOR), which opens a path\n"
+    "                        through the host's router\n"
     "  --replay <file>       a recorded session (recordings/session-<n>.rec), or a server's (server-<n>.rec):\n"
     "                        that server again, headless, its world checked against the recording's\n"
     "\n"

@@ -18,6 +18,8 @@ enum
     kProbeReply = 4,
     kInfoRequest = 5,
     kInfo = 6,
+    kPunchTo = 9,
+    kPunch = 10,
 };
 const uint8_t kWireVersion = 1;
 const size_t kAckSize = 25;
@@ -192,6 +194,22 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         memcpy(reply, data, kProbeSize);
         reply[4] = kProbeReply;
         mTransport->SendRaw(from, reply, sizeof(reply));
+    }
+    else if (type == kPunchTo && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && size >= 11 &&
+             Allow(mPunches, mPunchSecond, 8, now))
+    {
+        // A joiner its router keeps out: sending to it opens ours to its answers (the coordinator's README, "Hole
+        // punching"), a few times as one can be lost
+        RawAddress to;
+        memcpy(&to.host, data + 5, 4);
+        to.port = (uint16_t)(data[9] | data[10] << 8);
+        uint8_t punch[5];
+        memcpy(punch, net::kRawMagic, sizeof(net::kRawMagic));
+        punch[4] = kPunch;
+        for (int i = 0; i < 3; i++)
+        {
+            mTransport->SendRaw(to, punch, sizeof(punch));
+        }
     }
     else if (type == kInfoRequest && size >= 9 && Allow(mInfos, mInfoSecond, 50, now))
     {

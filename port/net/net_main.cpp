@@ -4,6 +4,7 @@
 #include "cmdline.hpp"
 #include "host.hpp"
 #include "maps.hpp"
+#include "server_list.hpp"
 #include "port/src/build_id.hpp"
 #include "port/src/net_hooks.hpp"
 #include "engine/dev/dev.hpp"
@@ -374,11 +375,24 @@ int LeaveNetworkGame()
     return NetMenu_Page();
 }
 
-bool NetMenu_Join(const std::string& address, const std::string& name, std::string* error)
+namespace
+{
+// A join code goes through the coordinator (hole punching), anything else is "host[:port]"
+void JoinTarget(net::ClientConfig& cc, const std::string& address, bool code)
+{
+    cc.code = code ? address : "";
+    cc.coordinator = code ? net::CoordinatorAddress() : "";
+    if (!code)
+    {
+        net::ParseAddress(address, &cc.host, &cc.port);
+    }
+}
+
+bool BeginJoin(const std::string& address, bool code, const std::string& name, std::string* error)
 {
     NetMenu_Cancel();
     net::ClientConfig cc = gMenuConfig;
-    net::ParseAddress(address, &cc.host, &cc.port);
+    JoinTarget(cc, address, code);
     cc.name = name;
     gClient = new net::Client();
     if (!gClient->BeginConnect(cc, error))
@@ -386,8 +400,19 @@ bool NetMenu_Join(const std::string& address, const std::string& name, std::stri
         NetMenu_Cancel();
         return false;
     }
-    printf("net: joining %s:%u as %s\n", cc.host.c_str(), cc.port, name.c_str());
+    printf("net: joining %s as %s\n", code ? ("game " + address).c_str() : address.c_str(), name.c_str());
     return true;
+}
+} // namespace
+
+bool NetMenu_Join(const std::string& address, const std::string& name, std::string* error)
+{
+    return BeginJoin(address, false, name, error);
+}
+
+bool NetMenu_JoinCode(const std::string& code, const std::string& name, std::string* error)
+{
+    return BeginJoin(code, true, name, error);
 }
 
 int NetMenu_Poll(std::string* error)
@@ -560,12 +585,13 @@ int NetMain_Init(const char* program, std::vector<std::string>& args)
     }
     else
     {
-        net::ParseAddress(o.connect, &cc.host, &cc.port);
+        JoinTarget(cc, o.connect, net::IsJoinCode(o.connect));
         gClient = new net::Client();
         net::engine::NetworkGame game;
         if (!gClient->Connect(cc, &game, &error))
         {
             fprintf(stderr, "net: %s\n", error.c_str());
+            NetMenu_Cancel(); // a punch's outcome goes to the coordinator
             return -1;
         }
         StartClientGame(game);
