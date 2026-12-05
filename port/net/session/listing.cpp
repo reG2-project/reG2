@@ -123,6 +123,7 @@ void net::Listing::SetPublicPort(uint16_t port)
     {
         mPublicPort = port;
         mNextHeartbeat = Clock::now();
+        mCodeAcks = 0; // the coordinator probes the new address: unknown until the ack after next
     }
 }
 
