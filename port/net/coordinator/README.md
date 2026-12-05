@@ -57,8 +57,8 @@ ASCII (anything else becomes `?`).
   two probes was answered. The server answers every probe at once, and a few a second at most, as a probe's source can be spoofed. On one IP the check
   can't catch an address-restricted NAT, which lets in any port of an IP it has sent to; `-probe` on a second IP can.
 - **STUN**: a Binding request (RFC 5389) gets a Binding success with `XOR-MAPPED-ADDRESS`, 32 bytes for IPv4 and 44
-  for IPv6. As with every answer, only when the request is at least as long: add a `SOFTWARE` attribute (for example
-  `reG2 <version>`, 8 characters or more) or `PADDING`.
+  for IPv6, also to a bare 20-byte request as browsers and libjuice send: the one answer larger than its request,
+  bounded by the per-IP rate limit (at most 2.2 times the bytes received from an IP, 10 a second).
 
 ## HTTP API
 
@@ -96,7 +96,7 @@ signalling is only needed while connecting.
 
 ## Limits
 
-- UDP: 10 packets a second per IP (bursts of 20), answers no larger than requests, 4 listings per IP.
+- UDP: 10 packets a second per IP (bursts of 20), answers no larger than requests but STUN's, 4 listings per IP.
 - HTTP: 5 requests a second per IP (bursts of 20); 16 KB per signalling message, 20 a second per connection,
   8 signalling connections per IP, 16 joiners at once per host, 10 s to say `host` or `join`.
 - The rate limiters track 65536 IPs at most, so spoofed sources can't grow them without bound.

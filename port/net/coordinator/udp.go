@@ -34,10 +34,11 @@ func (s *udpServer) serve() {
 	}
 }
 
-// Every answer is no larger than its request, so the coordinator can't amplify a spoofed flood.
+// Every answer but STUN's is no larger than its request, so the coordinator can't amplify a spoofed flood. A STUN
+// answer is 32 or 44 bytes to a bare 20-byte request, as browsers and libjuice send: the per-IP rate limit bounds it.
 func (s *udpServer) handle(b []byte, from netip.AddrPort) {
 	if stun.IsMessage(b) {
-		if resp := stunAnswer(b, from); resp != nil && len(resp) <= len(b) {
+		if resp := stunAnswer(b, from); resp != nil {
 			s.conn.WriteToUDPAddrPort(resp, from)
 		}
 		return

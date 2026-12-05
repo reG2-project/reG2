@@ -99,16 +99,13 @@ func TestIntegration(t *testing.T) {
 		if resp.Decode() != nil || xor.GetFrom(resp) != nil || xor.Port != stunConn.LocalAddr().(*net.UDPAddr).Port {
 			t.Fatalf("bad STUN answer")
 		}
-		if n > len(m.Raw) {
-			t.Fatalf("STUN answer of %d bytes to a %d byte request", n, len(m.Raw))
-		}
 		return buf[:n]
 	}
-	if stunRequest() != nil {
-		t.Fatal("bare 20 byte STUN request answered with a larger answer")
+	if stunRequest() == nil {
+		t.Fatal("bare 20 byte STUN request not answered")
 	}
 	if stunRequest(stun.NewSoftware("reG2 v0.9.0")) == nil {
-		t.Fatal("padded STUN request not answered")
+		t.Fatal("STUN request with an attribute not answered")
 	}
 
 	gone := false
@@ -123,6 +120,38 @@ func TestIntegration(t *testing.T) {
 	}
 	if !gone {
 		t.Fatal("listing kept after the heartbeats stopped")
+	}
+}
+
+// STUN answers are larger than a bare request, so the per-IP rate limit is what bounds them.
+func TestStunRateLimit(t *testing.T) {
+	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
+		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.run(ctx)
+	conn, err := net.DialUDP("udp", nil, c.udp.conn.LocalAddr().(*net.UDPAddr))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	for i := 0; i < 60; i++ {
+		conn.Write(stun.MustBuild(stun.TransactionID, stun.BindingRequest).Raw)
+	}
+	answers := 0
+	buf := make([]byte, 1500)
+	for {
+		conn.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
+		if _, err := conn.Read(buf); err != nil {
+			break
+		}
+		answers++
+	}
+	if answers == 0 || answers > 25 {
+		t.Fatalf("%d answers to 60 STUN requests at once", answers)
 	}
 }
 
