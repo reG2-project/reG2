@@ -119,7 +119,7 @@ if [ -z "${COMFORT:-}" ]; then
   run "$PLAYER" "$CLIENT_BIN" --data "$DATA" --connect "${TARGET:-$code}" --name punch --bot simple > "$OUT/client.log" 2>&1 &
   pids+=($!)
   result="no outcome"
-  for _ in $(seq 40); do
+  for _ in $(seq "${WAIT:-40}"); do
     grep -q "net: joined" "$OUT/client.log" && { result=joined; break; }
     grep -q "^net: " "$OUT/client.log" && grep -qiE "couldn't|no answer|no game" "$OUT/client.log" && {
       result="failed: $(grep -iE "couldn't|no answer|no game" "$OUT/client.log" | tail -1)"; break; }
