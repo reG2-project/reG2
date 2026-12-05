@@ -2,20 +2,12 @@
 // API (port/net/coordinator/README.md) is read in the background with curl or wget, as the update check does
 // (port/src/options_menu.cpp), and the servers listed with an address answer an info query: their ping.
 #pragma once
+#include "core/list_json.hpp"
 #include <string>
 #include <vector>
 
 namespace net
 {
-struct ListedGame
-{
-    std::string name, map, version, code, address, region;
-    int players = 0, max = 0;
-    bool reachable = false; // the coordinator's probe got through: <address> is joined directly
-    bool sameBuild = false; // its version is this build's
-    int pingMs = -1; // the info query's round trip, -1 until it is answered
-};
-
 enum FetchState
 {
     kFetching,

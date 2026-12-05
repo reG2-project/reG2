@@ -103,122 +103,10 @@ net::FetchState State(const std::shared_ptr<Job>& job, std::string* body)
     return state;
 }
 
-// The coordinator's JSON, an object or an array of flat objects: their strings, numbers and booleans by key
-struct Json
-{
-    const char* p;
-
-    void Space()
-    {
-        while (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t')
-        {
-            p++;
-        }
-    }
-
-    bool String(std::string* out)
-    {
-        Space();
-        if (*p != '"')
-        {
-            return false;
-        }
-        for (p++; *p && *p != '"'; p++)
-        {
-            if (*p == '\\' && p[1])
-            {
-                p++;
-                out->push_back(*p == 'u' ? '?' : *p == 'n' || *p == 't' || *p == 'r' ? ' ' : *p);
-                p += *p == 'u' ? strnlen(p + 1, 4) : 0;
-            }
-            else
-            {
-                out->push_back(*p);
-            }
-        }
-        return *p == '"' && p++;
-    }
-
-    // One value as text: a string's contents, a number's or a literal's characters
-    bool Value(std::string* out)
-    {
-        Space();
-        if (*p == '"')
-        {
-            return String(out);
-        }
-        while (*p && *p != ',' && *p != '}' && *p != ']' && *p != ' ' && *p != '\n')
-        {
-            out->push_back(*p++);
-        }
-        return !out->empty();
-    }
-
-    bool Object(net::ListedGame* g)
-    {
-        Space();
-        if (*p++ != '{')
-        {
-            return false;
-        }
-        for (;;)
-        {
-            Space();
-            if (*p == '}')
-            {
-                p++;
-                return true;
-            }
-            std::string key, value;
-            if (!String(&key) || (Space(), *p++ != ':') || !Value(&value))
-            {
-                return false;
-            }
-            std::string* text[] = {&g->name, &g->map, &g->version, &g->code, &g->address, &g->region};
-            const char* keys[] = {"name", "map", "version", "code", "address", "region"};
-            for (int i = 0; i < 6; i++)
-            {
-                *text[i] = key == keys[i] ? value : *text[i];
-            }
-            g->players = key == "players" ? atoi(value.c_str()) : g->players;
-            g->max = key == "max" ? atoi(value.c_str()) : g->max;
-            g->reachable = key == "reachable" ? value == "true" : g->reachable;
-            Space();
-            if (*p == ',')
-            {
-                p++;
-            }
-        }
-    }
-};
-
 void Finish(net::ListedGame& g)
 {
     g.sameBuild = g.version == std::string(port_BuildId()).substr(0, 40);
     g.map = net::MapTitle(g.map); // the name players know it by, if this game has the map
-}
-
-std::vector<net::ListedGame> Parse(const std::string& body, bool* ok)
-{
-    std::vector<net::ListedGame> games;
-    Json json = {body.c_str()};
-    json.Space();
-    *ok = *json.p == '[';
-    for (json.p++; *ok;)
-    {
-        json.Space();
-        if (*json.p == ']')
-        {
-            break;
-        }
-        net::ListedGame g;
-        *ok = json.Object(&g);
-        Finish(g);
-        games.push_back(g);
-        json.Space();
-        json.p += *json.p == ',';
-    }
-    return games;
 }
 
 std::shared_ptr<Job> gListJob, gCodeJob;
@@ -375,12 +263,16 @@ const std::vector<net::ListedGame>& net::ServerList()
 void net::PollServerList()
 {
     std::string body;
-    if (gListState == kFetching && gListJob && State(gListJob, &body) != kFetching)
+    const FetchState state = gListState == kFetching && gListJob ? State(gListJob, &body) : kFetching;
+    if (state != kFetching)
     {
-        bool ok = false;
-        gGames = State(gListJob, &body) == kFetched ? Parse(body, &ok) : std::vector<ListedGame>();
-        gListState = ok ? kFetched : kUnreachable;
+        const bool ok = state == kFetched && ParseListedGames(body, &gGames);
         gGames = ok ? gGames : std::vector<ListedGame>();
+        gListState = ok ? kFetched : kUnreachable;
+        for (ListedGame& g : gGames)
+        {
+            Finish(g);
+        }
         gGames.resize(std::min<size_t>(gGames.size(), 256)); // a query's nonce has a byte for the index
         SDL_Log("Network page: %s, %d games", ok ? "server list fetched" : "couldn't fetch the server list", (int)gGames.size());
         StartPings();
@@ -412,9 +304,7 @@ net::FetchState net::CodeState(ListedGame* game)
     {
         return state;
     }
-    Json json = {body.c_str()};
-    *game = ListedGame();
-    if (!json.Object(game))
+    if (!ParseListedGame(body, game))
     {
         return kUnreachable;
     }

@@ -3,6 +3,7 @@
 #include "../core/bitstream.hpp"
 #include "../core/car_order.hpp"
 #include "../core/crc32.hpp"
+#include "../core/list_json.hpp"
 #include "../core/map_players.hpp"
 #include "../core/protocol.hpp"
 #include "../core/snapshot.hpp"
@@ -817,6 +818,44 @@ void TestCdScripts()
     }
 }
 
+// The coordinator's answers, and every truncation and corruption of them: refused, never read past their end (ASan)
+void TestListJson()
+{
+    const std::string list = "[{\"name\": \"Sunday \\\"game\\\"\", \"map\": \"downtown-6p\", \"players\": 3, \"max\": 6, "
+                             "\"version\": \"v0.9.0-abc1234\", \"code\": \"K7Q2MX\", \"address\": \"203.0.113.5:27920\", "
+                             "\"region\": \"\", \"reachable\": true, \"password\": false},\n {\"name\":\"B\",\"reachable\":false}]";
+    std::vector<net::ListedGame> games;
+    CHECK(net::ParseListedGames(list, &games) && games.size() == 2);
+    CHECK(games[0].name == "Sunday \"game\"" && games[0].map == "downtown-6p" && games[0].players == 3 && games[0].max == 6);
+    CHECK(games[0].code == "K7Q2MX" && games[0].address == "203.0.113.5:27920" && games[0].reachable && !games[1].reachable);
+    CHECK(net::ParseListedGames("[]", &games) && games.empty());
+    CHECK(net::ParseListedGames(" [ ] ", &games) && games.empty());
+    net::ListedGame g;
+    CHECK(net::ParseListedGame(list.substr(1, list.find('}')), &g) && g.version == "v0.9.0-abc1234");
+    for (size_t n = 0; n < list.size(); n++)
+    {
+        // Each truncation in a buffer of its own size, so reading past its end is caught
+        const std::string cut = list.substr(0, n);
+        CHECK(!net::ParseListedGames(cut, &games));
+        net::ParseListedGame(cut.empty() ? cut : cut.substr(1), &g);
+    }
+    const char* bad[] = {"", "[", "[{", "[{\"", "[{\"a\"", "[{\"a\":", "[{\"a\":\"", "[{\"a\":1", "[{\"a\":1,", "{", "<html>",
+                         "[1]", "[{\"a\\", "[{\"a\":\"\\u12"};
+    for (const char* b : bad)
+    {
+        CHECK(!net::ParseListedGames(b, &games));
+        CHECK(!net::ParseListedGame(b, &g));
+    }
+    for (int i = 0; i < 20000; i++)
+    {
+        std::string noisy = list;
+        noisy[Rand() % noisy.size()] = (char)(Rand() % 128);
+        noisy.resize(Rand() % (noisy.size() + 1));
+        net::ParseListedGames(noisy, &games);
+        net::ParseListedGame(noisy, &g);
+    }
+}
+
 int main()
 {
     TestBits();
@@ -838,6 +877,7 @@ int main()
     TestSpawnSpots();
     TestCarOrder();
     TestCdScripts();
+    TestListJson();
     printf("messages ok\n");
     printf("net core tests passed\n");
     return 0;
