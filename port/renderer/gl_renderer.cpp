@@ -308,6 +308,33 @@ const char* kPresentFS =
     "    oShadow = vec4(0.0, 0.0, 0.0, c.a);\n"
     "}\n";
 
+const char* kStereoFS =
+    "uniform sampler2D uLeftEye;\n"
+    "uniform sampler2D uRightEye;\n"
+    "uniform vec3 uGamma;\n"
+    "uniform int uStereoMode;\n"
+    "uniform int uSwapEyes;\n"
+    "uniform float uConvergence;\n"
+    "uniform int uHeight;\n" // the drawable's
+    "in vec2 vUV;\n"
+    "out vec4 oColor;\n"
+    "void main()\n"
+    "{\n"
+    "    vec2 uv = vec2(vUV.x, 1.0 - vUV.y);\n"
+    // The camera offsets move left-eye features right and right-eye features left. Sample oppositely to converge.
+    "    vec3 leftEye = texture(uLeftEye, vec2(clamp(uv.x + uConvergence * 0.5, 0.0, 1.0), uv.y)).rgb;\n"
+    "    vec3 rightEye = texture(uRightEye, vec2(clamp(uv.x - uConvergence * 0.5, 0.0, 1.0), uv.y)).rgb;\n"
+    "    if (uSwapEyes != 0) { vec3 temp = leftEye; leftEye = rightEye; rightEye = temp; }\n"
+    "    vec3 color;\n"
+    // Lines and columns counted from the top left one, the left eye's, as passive 3D TVs show them.
+    "    if (uStereoMode == 3) color = ((uHeight - 1 - int(gl_FragCoord.y)) & 1) == 0 ? leftEye : rightEye;\n"
+    "    else if (uStereoMode == 4) color = (int(gl_FragCoord.x) & 1) == 0 ? leftEye : rightEye;\n"
+    // Anaglyphs: red or green to the left eye, the other two to the right.
+    "    else if (uStereoMode == 2) color = vec3(rightEye.r, leftEye.g, rightEye.b);\n"
+    "    else color = vec3(leftEye.r, rightEye.g, rightEye.b);\n"
+    "    oColor = vec4(pow(color, 1.0 / uGamma), 1.0);\n"
+    "}\n";
+
 // Bloom: 4x4 box downsample (four bilinear taps), separable 9 tap gaussian, additive compose.
 const char* kDownFS =
     "uniform sampler2D uTex;\n"
@@ -473,7 +500,10 @@ void Downsample(const u32* src, s32 sw, s32 sh, u32* dst, s32 dw, s32 dh, bool a
 GLRenderer::GLRenderer()
     : mReady(false), mLogicalW(640), mLogicalH(480), mTargetW(640), mTargetH(480), mDrawableW(0), mDrawableH(0), mFbo(0), mFboTex(0), mBloomSrcTex(0), mShadowTex(0), mPostFbo(0), mPostTex(0), mBlurW(0),
       mBlurH(0), mTargetsTrueColour(false), mTargetsBloom(false), mTargetsShadows(false), mPostValid(false), mFrameFence(0), mMsFbo(0), mTargetsSamples(0), mMaxSamples(0), mProgram(0), mPresentProgram(0),
-      mDownProgram(0), mBlurProgram(0), mComposeProgram(0), mVao(0), mVbo(0), mLightUbo(0), mSamplerNearest(0), mSamplerLinear(0),
+      mDownProgram(0), mBlurProgram(0), mComposeProgram(0), mStereoTex{0, 0}, mStereoW(0), mStereoH(0), mStereoProgram(0),
+      mUniStereoLeft(-1), mUniStereoRight(-1), mUniStereoGamma(-1), mUniStereoMode(-1), mUniStereoSwap(-1), mUniStereoConvergence(-1),
+      mUniStereoHeight(-1), mStereoMode(0), mStereoConvergence(0.0f), mStereoSwapEyes(false), mStereoLeftSaved(false),
+      mStereoFrameValid(false), mVao(0), mVbo(0), mLightUbo(0), mSamplerNearest(0), mSamplerLinear(0),
       mSamplerMip(0), mMaxAnisotropy(1.0f), mWhiteTex(0), mSurfaceTex(0), mSurfaceW(0), mSurfaceH(0), mBatchTex(0), mBatchState(0), mAppliedState(0), mStateValid(false),
       mOffsetX(0.5f - 1.0f / 2048.0f), mOffsetY(0.5f - 1.0f / 2048.0f), mSampleShift(1.0f / 1024.0f), mNumLights(0),
       mAmbient{255.0f, 255.0f, 255.0f}, mUnlitAmbient(0.0f), mOccTex(0), mAoTex{0, 0}, mAoFbo(0), mAoGrid{1, 1, 1}, mAoStrength(0.0f),
@@ -595,8 +625,9 @@ bool GLRenderer::Init(GLFuncs::Loader loader, const char** ppError)
     mDownProgram = mPresentProgram ? CompileProgram(kPresentVS, kDownFS, ppError) : 0;
     mBlurProgram = mDownProgram ? CompileProgram(kPresentVS, kBlurFS, ppError) : 0;
     mComposeProgram = mBlurProgram ? CompileProgram(kPresentVS, kComposeFS, ppError) : 0;
+    mStereoProgram = mComposeProgram ? CompileProgram(kPresentVS, kStereoFS, ppError) : 0;
     mAoBakeProgram = mComposeProgram ? CompileProgram(kPresentVS, kAoBakeFS, ppError) : 0;
-    if (!mAoBakeProgram)
+    if (!mAoBakeProgram || !mStereoProgram)
     {
         return false;
     }
@@ -624,6 +655,13 @@ bool GLRenderer::Init(GLFuncs::Loader loader, const char** ppError)
     mUniDownTexel = gl.glGetUniformLocation(mDownProgram, "uTexel");
     mUniBlurStep = gl.glGetUniformLocation(mBlurProgram, "uStep");
     mUniBloomIntensity = gl.glGetUniformLocation(mComposeProgram, "uIntensity");
+    mUniStereoLeft = gl.glGetUniformLocation(mStereoProgram, "uLeftEye");
+    mUniStereoRight = gl.glGetUniformLocation(mStereoProgram, "uRightEye");
+    mUniStereoGamma = gl.glGetUniformLocation(mStereoProgram, "uGamma");
+    mUniStereoMode = gl.glGetUniformLocation(mStereoProgram, "uStereoMode");
+    mUniStereoSwap = gl.glGetUniformLocation(mStereoProgram, "uSwapEyes");
+    mUniStereoConvergence = gl.glGetUniformLocation(mStereoProgram, "uConvergence");
+    mUniStereoHeight = gl.glGetUniformLocation(mStereoProgram, "uHeight");
     if (mProgram)
     {
         gl.glUseProgram(mProgram);
@@ -645,6 +683,9 @@ bool GLRenderer::Init(GLFuncs::Loader loader, const char** ppError)
         gl.glUniform1i(gl.glGetUniformLocation(posts[i], "uTex"), 0);
     }
     gl.glUniform1i(gl.glGetUniformLocation(mComposeProgram, "uBloom"), 1);
+    gl.glUseProgram(mStereoProgram);
+    gl.glUniform1i(mUniStereoLeft, 0);
+    gl.glUniform1i(mUniStereoRight, 1);
     gl.glUseProgram(mAoBakeProgram);
     gl.glUniform1i(gl.glGetUniformLocation(mAoBakeProgram, "uOcc"), kOcclusionUnit);
     mUniBakeOccScale = gl.glGetUniformLocation(mAoBakeProgram, "uOccScale");
@@ -806,6 +847,8 @@ void GLRenderer::Shutdown()
     gl.glDeleteProgram(mDownProgram);
     gl.glDeleteProgram(mBlurProgram);
     gl.glDeleteProgram(mComposeProgram);
+    gl.glDeleteProgram(mStereoProgram);
+    FreeStereoTextures();
     FreeHaze();
     mReady = false;
 }
@@ -1738,6 +1781,129 @@ void GLRenderer::FinishFrame()
     mStateValid = false;
 }
 
+void GLRenderer::SetStereoMode(s32 mode)
+{
+    mStereoMode = mode;
+    if (mode == 0)
+    {
+        mStereoLeftSaved = false;
+        mStereoFrameValid = false;
+        if (mReady)
+        {
+            FreeStereoTextures();
+        }
+    }
+}
+
+void GLRenderer::EnsureStereoTextures()
+{
+    if (mStereoTex[0] && mStereoW == mTargetW && mStereoH == mTargetH)
+    {
+        return;
+    }
+    if (!mStereoTex[0])
+    {
+        gl.glGenTextures(2, mStereoTex);
+    }
+    for (s32 eye = 0; eye < 2; eye++)
+    {
+        gl.glBindTexture(GL_TEXTURE_2D, mStereoTex[eye]);
+        gl.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, mTargetW, mTargetH, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    }
+    mStereoW = mTargetW;
+    mStereoH = mTargetH;
+    mStereoLeftSaved = false;
+    mStereoFrameValid = false;
+    mStateValid = false;
+}
+
+void GLRenderer::FreeStereoTextures()
+{
+    if (mStereoTex[0])
+    {
+        gl.glDeleteTextures(2, mStereoTex);
+        mStereoTex[0] = mStereoTex[1] = 0;
+    }
+    mStereoW = mStereoH = 0;
+    mStereoLeftSaved = false;
+    mStereoFrameValid = false;
+}
+
+void GLRenderer::SaveStereoEye(s32 eye)
+{
+    if (!mReady || !mStereoProgram || eye < 0 || eye > 1)
+    {
+        return;
+    }
+    Flush();
+    EnsureStereoTextures();
+    // A blit, not glCopyTexSubImage2D: OpenGL ES can't copy the 16-bit RGB565 frame into an RGBA texture.
+    BlitColour(mPostValid ? mPostTex : mFboTex, false, mStereoTex[eye], 0, 0, mTargetW, mTargetH);
+    gl.glBindFramebuffer(GL_FRAMEBUFFER, mFbo);
+    mStateValid = false;
+    if (eye == 0)
+    {
+        mStereoLeftSaved = true;
+        mStereoFrameValid = false;
+    }
+    else
+    {
+        mStereoFrameValid = mStereoLeftSaved;
+        mStereoLeftSaved = false;
+    }
+}
+
+void GLRenderer::PresentStereo(s32 drawableW, s32 drawableH)
+{
+    if (!mReady || !mStereoProgram || !mStereoFrameValid || mStereoMode == 0)
+    {
+        Present(drawableW, drawableH);
+        return;
+    }
+    Flush();
+    gl.glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    gl.glViewport(0, 0, drawableW, drawableH);
+    gl.glClearColor(0, 0, 0, 1);
+    gl.glClear(GL_COLOR_BUFFER_BIT);
+    s32 w = drawableW;
+    s32 h = (s32)((long long)drawableW * mLogicalH / mLogicalW);
+    if (h > drawableH)
+    {
+        h = drawableH;
+        w = (s32)((long long)drawableH * mLogicalW / mLogicalH);
+    }
+    gl.glViewport((drawableW - w) / 2, (drawableH - h) / 2, w, h);
+    gl.glUseProgram(mStereoProgram);
+    gl.glUniform3f(mUniStereoGamma, mGamma[0], mGamma[1], mGamma[2]);
+    gl.glUniform1i(mUniStereoMode, mStereoMode);
+    gl.glUniform1i(mUniStereoSwap, mStereoSwapEyes ? 1 : 0);
+    gl.glUniform1f(mUniStereoConvergence, mStereoConvergence);
+    gl.glUniform1i(mUniStereoHeight, drawableH);
+    // Convergence shifts are often fractional pixels; nearest sampling would quantize them away.
+    const GLint sampler = mSamplerLinear;
+    gl.glActiveTexture(GL_TEXTURE0);
+    gl.glBindTexture(GL_TEXTURE_2D, mStereoTex[0]);
+    gl.glBindSampler(0, sampler);
+    gl.glActiveTexture(GL_TEXTURE1);
+    gl.glBindTexture(GL_TEXTURE_2D, mStereoTex[1]);
+    gl.glBindSampler(1, sampler);
+    gl.glDisable(GL_BLEND);
+    DrawFullscreen();
+    gl.glBindSampler(1, 0);
+    gl.glActiveTexture(GL_TEXTURE0);
+    mStateValid = false;
+    if (drawableW != mDrawableW || drawableH != mDrawableH)
+    {
+        mDrawableW = drawableW;
+        mDrawableH = drawableH;
+        UpdateTargetSize();
+    }
+}
+
 void GLRenderer::SetGamma(f32 r, f32 g, f32 b)
 {
     mGamma[0] = r > 0.05f ? r : 0.05f;
@@ -1751,6 +1917,9 @@ void GLRenderer::Present(s32 drawableW, s32 drawableH)
     {
         return;
     }
+    // A frame shown alone ends the stereo one: presenting again shows it, not the eyes' images.
+    mStereoLeftSaved = false;
+    mStereoFrameValid = false;
     Flush();
     gl.glBindFramebuffer(GL_FRAMEBUFFER, 0);
     gl.glViewport(0, 0, drawableW, drawableH);
@@ -1790,6 +1959,8 @@ void GLRenderer::PresentImage(const u8* pRgba, s32 width, s32 height, s32 drawab
     {
         return;
     }
+    mStereoLeftSaved = false;
+    mStereoFrameValid = false;
     Flush();
     gl.glBindTexture(GL_TEXTURE_2D, mSurfaceTex);
     if (mSurfaceW != width || mSurfaceH != height)

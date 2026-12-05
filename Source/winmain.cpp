@@ -65,7 +65,7 @@
 #include "sprite.hpp"
 #include "TextTable.hpp"
 #if defined(GTA2_PORT)
-// Port: AUTOSAVE, the places explored, the frame loop, the MINIMAP, the settings menu, RETRY JOBS and INFINITE LIVES.
+// Port: AUTOSAVE, the places explored, the frame loop, the MINIMAP, the settings menu, RETRY JOBS, INFINITE LIVES and STEREO.
 #include "../port/src/autosave.hpp"
 #include "../port/src/explored.hpp"
 #include "../port/src/frame_loop.hpp"
@@ -74,6 +74,7 @@
 #include "../port/src/options_menu.hpp"
 #include "../port/src/retry.hpp"
 #include "../port/src/settings.hpp"
+#include "../port/src/stereo.hpp"
 #endif
 
 DEFINE_STATIC_GLOBAL(u8, sNetDisconnectPlayersBits, 0x6F56B8);
@@ -1055,7 +1056,13 @@ EXPORT bool ExecuteGameTimed()
 MATCH_FUNC(0x4DA7B0)
 void __stdcall DrawAndFlip()
 {
-    gGame_0x40->Draw();
+#if defined(GTA2_PORT_SDL)
+    // Port: STEREO draws the frame once for each eye (port/src/stereo.cpp).
+    if (!PortStereo::Draw())
+#endif
+    {
+        gGame_0x40->Draw();
+    }
     pVid_FlipBuffers(gVidSys);
     if (bSkip_lid || bSkip_top || bSkip_bottom || bSkip_left || bSkip_right)
     {

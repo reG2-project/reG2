@@ -4,6 +4,7 @@
 #include "../../net/eval/sim_bench.hpp"
 #include "../../renderer/gl_context.hpp"
 #include "../../renderer/vid_system.hpp"
+#include "../../src/settings.hpp" // STEREO MODE, for the renderer at each flip
 #include <stdlib.h>
 #include <vector>
 
@@ -87,6 +88,33 @@ void port_SetRenderOptions(bool trueColour, int bloomTenths, bool perPixelLighti
     if (sVidSystem)
     {
         sVidSystem->SetConfiguredOptions(sGameOptions);
+    }
+}
+
+// STEREO (src/stereo.cpp): each eye's frame drawn on a cleared target, the left one kept after its post effects; the
+// flip keeps the right one and shows both.
+void port_StereoBeginEye()
+{
+    if (sVidSystem)
+    {
+        sVidSystem->Renderer().Clear(0, 0, 0, 0, 0, 0, 0);
+    }
+}
+
+void port_SetStereoOptions(f32 convergenceFraction, bool swapEyes)
+{
+    if (sVidSystem)
+    {
+        sVidSystem->Renderer().SetStereoOptions(convergenceFraction, swapEyes);
+    }
+}
+
+void port_StereoSaveEye(s32 eye)
+{
+    if (sVidSystem)
+    {
+        sVidSystem->Renderer().FinishFrame();
+        sVidSystem->Renderer().SaveStereoEye(eye);
     }
 }
 
@@ -586,6 +614,7 @@ VID_EXPORT void GTA2_CC Vid_FlipBuffers(SVideo* pVideo)
     if (pSys)
     {
         pSys->SetTestFrame(sTestFrame);
+        pSys->Renderer().SetStereoMode(PortSettings::StereoMode());
         pSys->Renderer().SetSmoothMagnify(port_FrontendActive());
         PollToggleKey(pSys);
         // In game nothing writes the CPU surface (movies play outside games); scanning it is costly on the 3DS.

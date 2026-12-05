@@ -55,6 +55,22 @@ class GLRenderer : public IRenderer
 
     // Post effects of the finished frame (bloom); call once before capture and Present.
     void FinishFrame();
+    // STEREO: the finished frame kept as an eye's image (0 left, 1 right), after FinishFrame. The right eye's completes
+    // a stereo frame, which PresentStereo shows in place of Present until a frame is presented otherwise.
+    void SaveStereoEye(s32 eye);
+    bool HasStereoLeftEye() const { return mStereoLeftSaved; }
+    bool HasStereoFrame() const { return mStereoFrameValid; }
+    // 0 off (the eyes' images are freed), 1 red-cyan, 2 green-magenta, 3 interlaced rows, 4 interlaced columns.
+    void SetStereoMode(s32 mode);
+    s32 StereoMode() const { return mStereoMode; }
+    // convergenceFraction: the screen width's fraction to shift the eyes' images together by.
+    void SetStereoOptions(f32 convergenceFraction, bool swapEyes)
+    {
+        mStereoConvergence = convergenceFraction < 0.0f ? 0.0f : convergenceFraction;
+        mStereoSwapEyes = swapEyes;
+    }
+    // The last stereo frame's eyes combined into the default framebuffer, letterboxed as Present's.
+    void PresentStereo(s32 drawableW, s32 drawableH);
     // Draws the finished frame into the default framebuffer, letterboxed.
     void Present(s32 drawableW, s32 drawableH);
     // Draws RGBA rows, top first, into the default framebuffer instead of the frame: as large as fits
@@ -114,6 +130,8 @@ class GLRenderer : public IRenderer
     void CreateMultisampleTarget(GLenum colourFormat);
     void ResolveMultisample();
     void BlitColour(GLuint src, bool srcRenderbuffer, GLuint dstTex, s32 x0, s32 y0, s32 x1, s32 y1);
+    void EnsureStereoTextures();
+    void FreeStereoTextures();
     void SetDrawBuffers();
     void ApplyShadows();
     void ApplyTextureFilter();
@@ -190,6 +208,17 @@ class GLRenderer : public IRenderer
     GLint mUniBlurStep;
     GLuint mComposeProgram;
     GLint mUniBloomIntensity;
+    // STEREO: the eyes' images, allocated on the first one saved at the target's size, freed with the mode off.
+    GLuint mStereoTex[2];
+    s32 mStereoW, mStereoH;
+    GLuint mStereoProgram;
+    GLint mUniStereoLeft, mUniStereoRight, mUniStereoGamma;
+    GLint mUniStereoMode, mUniStereoSwap, mUniStereoConvergence, mUniStereoHeight;
+    s32 mStereoMode;
+    f32 mStereoConvergence;
+    bool mStereoSwapEyes;
+    bool mStereoLeftSaved;
+    bool mStereoFrameValid;
     GLuint mVao;
     GLuint mVbo;
     GLuint mLightUbo;

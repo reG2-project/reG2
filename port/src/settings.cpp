@@ -64,16 +64,16 @@ const Id kGraphicsSettings[] = {kPreset,
 // On the web the page owns full screen, there are no display modes, the frames follow the browser's and
 // there is no OpenAL for 3D sound.
 #if defined(__EMSCRIPTEN__)
-const Id kDisplaySettings[] = {kScreenGroup, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
+const Id kDisplaySettings[] = {kScreenGroup, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kStereoGroup, kHudGroup, kHudScale, kSafeArea,
                                kMinimap, kMinimapSkin, kMinimapOnly};
 #elif defined(__ANDROID__)
 // Android: always full screen at the display's mode, and no OpenAL for 3D sound.
-const Id kDisplaySettings[] = {kScreenGroup, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
+const Id kDisplaySettings[] = {kScreenGroup, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kStereoGroup,
                                kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly,
                                kTouchGroup, kTouchControls, kTouchSize, kTouchOpacity};
 #else
 const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kVsync, kFrameLimit, kShowFps,
-                               kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin,
+                               kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kStereoGroup, kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin,
                                kMinimapOnly};
 #endif
 #else
@@ -81,6 +81,8 @@ const Id kGraphicsSettings[] = {kHeadlights, kLightEffects};
 const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale,
                                kSafeArea};
 #endif
+const Id kStereoSettings[] = {kStereoMode, kStereoStrength, kStereoZeroDistance, kStereoZeroToPlayer, kStereoSwapEyes};
+const s32 kNumStereoSettings = sizeof(kStereoSettings) / sizeof(kStereoSettings[0]);
 const s32 kNumGraphicsSettings = sizeof(kGraphicsSettings) / sizeof(kGraphicsSettings[0]);
 const s32 kNumDisplaySettings = sizeof(kDisplaySettings) / sizeof(kDisplaySettings[0]);
 #if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
@@ -95,8 +97,8 @@ namespace
 const wchar_t* const kNames[kCount] = {L"SOUND EFFECTS", L"MUSIC", L"3D SOUND", L"TEXT SPEED", L"LANGUAGE",
                                        L"FULL SCREEN", L"BRIGHTNESS", L"LIGHTING", L"EXPLODING SCORES", L"FRAME LIMIT",
                                        L"TRUE COLOUR", L"BLOOM", L"PIXEL LIGHTING", L"CAR HEADLIGHTS",
-                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY"};
-const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN"};
+                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"STEREO MODE", L"STEREO STRENGTH", L"ZERO SEPARATION DISTANCE", L"ZERO SEPARATION TO PLAYER", L"SWAP EYES"};
+const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN", L"STEREO"};
 
 struct Language
 {
@@ -119,6 +121,11 @@ const s32 kNumMinimapSkins = sizeof(kMinimapSkins) / sizeof(kMinimapSkins[0]);
 // In the order of PortCarCameraMode.
 const wchar_t* const kCarCameras[] = {L"ORIGINAL", L"CENTRED", L"LOCKED"};
 const s32 kNumCarCameras = sizeof(kCarCameras) / sizeof(kCarCameras[0]);
+// STEREO MODE's, in StereoMode()'s order.
+const wchar_t* const kStereoModes[] = {L"OFF", L"RED-CYAN", L"GREEN-MAGENTA", L"INTERLACED ROWS", L"INTERLACED COLUMNS"};
+const s32 kNumStereoModes = sizeof(kStereoModes) / sizeof(kStereoModes[0]);
+// STEREO STRENGTH in percent, set in tens.
+const s32 kMaxStereoStrength = 200;
 const s32 kMsaaValues[] = {0, 2, 4, 8};
 const s32 kNumMsaaValues = sizeof(kMsaaValues) / sizeof(kMsaaValues[0]);
 
@@ -495,6 +502,43 @@ const Translation kTranslations[] = {
     {L"A PLAIN ROUND RADAR, AS IN GTA3", NULL,
      {L"UN SIMPLE RADAR ROND, COMME DANS GTA3", L"EIN SCHLICHTES RUNDES RADAR, WIE IN GTA3", L"UN SEMPLICE RADAR ROTONDO, COME IN GTA3",
       L"UN RADAR REDONDO SENCILLO, COMO EN GTA3"}},
+    {L"STEREO MODE", NULL, {L"MODE STEREO", L"STEREO-MODUS", L"MODALITÀ STEREO", L"MODO ESTÉREO"}},
+    {L"STEREO", NULL, {L"STEREO", L"STEREO", L"STEREO", L"ESTÉREO"}},
+    {L"STEREO STRENGTH", NULL, {L"FORCE STEREO", L"STEREO-STÄRKE", L"INTENSITÀ STEREO", L"INTENSIDAD ESTÉREO"}},
+    {L"ZERO SEPARATION DISTANCE", NULL,
+     {L"DISTANCE DE CONVERGENCE", L"KONVERGENZABSTAND", L"DISTANZA DI CONVERGENZA", L"DISTANCIA DE CONVERGENCIA"}},
+    {L"ZERO SEPARATION TO PLAYER", NULL,
+     {L"CONVERGENCE SUR LE JOUEUR", L"KONVERGENZ AUF SPIELER", L"CONVERGENZA SUL GIOCATORE", L"CONVERGENCIA EN EL JUGADOR"}},
+    {L"SWAP EYES", NULL, {L"INVERSER LES YEUX", L"AUGEN TAUSCHEN", L"INVERTI OCCHI", L"INTERCAMBIAR OJOS"}},
+    {L"INTERLACED ROWS", NULL, {L"LIGNES ENTRELACEES", L"ZEILEN-INTERLACE", L"RIGHE INTERLACCIATE", L"LÍNEAS ENTRELAZADAS"}},
+    {L"INTERLACED COLUMNS", NULL, {L"COLONNES ENTRELACEES", L"SPALTEN-INTERLACE", L"COLONNE INTERLACCIATE", L"COLUMNAS ENTRELAZADAS"}},
+    {L"RED-CYAN", NULL, {L"ROUGE-CYAN", L"ROT-CYAN", L"ROSSO-CIANO", L"ROJO-CIAN"}},
+    {L"GREEN-MAGENTA", NULL, {L"VERT-MAGENTA", L"GRÜN-MAGENTA", L"VERDE-MAGENTA", L"VERDE-MAGENTA"}},
+    {L"3D FOR COLOURED GLASSES OR A PASSIVE 3D TV", NULL,
+     {L"3D POUR LUNETTES COLOREES OU TV 3D PASSIVE", L"3D FÜR FARBBRILLEN ODER PASSIVE 3D-FERNSEHER",
+      L"3D PER OCCHIALI COLORATI O TV 3D PASSIVA", L"3D PARA GAFAS DE COLORES O TV 3D PASIVA"}},
+    {L"FOR GREEN-MAGENTA GLASSES, GREEN OVER THE LEFT EYE", NULL,
+     {L"POUR LUNETTES VERT-MAGENTA, LE VERT SUR L'OEIL GAUCHE", L"FÜR GRÜN-MAGENTA-BRILLEN, GRÜN VOR DEM LINKEN AUGE",
+      L"PER OCCHIALI VERDE-MAGENTA, IL VERDE SULL'OCCHIO SINISTRO", L"PARA GAFAS VERDE-MAGENTA, EL VERDE EN EL OJO IZQUIERDO"}},
+    {L"FOR RED-CYAN GLASSES, RED OVER THE LEFT EYE", NULL,
+     {L"POUR LUNETTES ROUGE-CYAN, LE ROUGE SUR L'OEIL GAUCHE", L"FÜR ROT-CYAN-BRILLEN, ROT VOR DEM LINKEN AUGE",
+      L"PER OCCHIALI ROSSO-CIANO, IL ROSSO SULL'OCCHIO SINISTRO", L"PARA GAFAS ROJO-CIAN, EL ROJO EN EL OJO IZQUIERDO"}},
+    {L"FOR A PASSIVE 3D TV, FULL SCREEN AT ITS RESOLUTION", NULL,
+     {L"POUR TV 3D PASSIVE, EN PLEIN ECRAN A SA RESOLUTION", L"FÜR PASSIVE 3D-FERNSEHER, VOLLBILD IN IHRER AUFLÖSUNG",
+      L"PER TV 3D PASSIVA, A SCHERMO INTERO ALLA SUA RISOLUZIONE", L"PARA TV 3D PASIVA, A PANTALLA COMPLETA EN SU RESOLUCIÓN"}},
+    {L"THE EYES' SEPARATION, IN PERCENT OF THE DEFAULT", NULL,
+     {L"L'ECART DES YEUX, EN POUR CENT DU DEFAUT", L"DER AUGENABSTAND, IN PROZENT DES STANDARDS",
+      L"LA DISTANZA TRA GLI OCCHI, IN PERCENTUALE DEL PREDEFINITO", L"LA SEPARACIÓN DE LOS OJOS, EN PORCENTAJE DE LA PREDETERMINADA"}},
+    {L"THE DEPTH AT THE SCREEN: 8 IS THE PLAYER'S, MORE IS DEEPER", NULL,
+     {L"LA PROFONDEUR A L'ECRAN : 8 CELLE DU JOUEUR, PLUS EST PLUS LOIN", L"DIE TIEFE AM BILDSCHIRM: 8 DIE DES SPIELERS, MEHR IST TIEFER",
+      L"LA PROFONDITÀ SULLO SCHERMO: 8 QUELLA DEL GIOCATORE, DI PIÙ È PIÙ LONTANO",
+      L"LA PROFUNDIDAD EN LA PANTALLA: 8 LA DEL JUGADOR, MÁS ES MÁS LEJOS"}},
+    {L"ALIGN THE EYES AT THE PLAYER'S DEPTH", NULL,
+     {L"LES YEUX ALIGNES A LA PROFONDEUR DU JOUEUR", L"AUGEN IN DER TIEFE DES SPIELERS AUSGERICHTET",
+      L"OCCHI ALLINEATI ALLA PROFONDITÀ DEL GIOCATORE", L"OJOS ALINEADOS A LA PROFUNDIDAD DEL JUGADOR"}},
+    {L"REVERSE THE LEFT AND RIGHT EYE IMAGES", NULL,
+     {L"INVERSE LES IMAGES DES YEUX GAUCHE ET DROIT", L"VERTAUSCHT DIE BILDER DES LINKEN UND RECHTEN AUGES",
+      L"INVERTE LE IMMAGINI DELL'OCCHIO SINISTRO E DESTRO", L"INVIERTE LAS IMÁGENES DE LOS OJOS IZQUIERDO Y DERECHO"}},
     {L"VIBRATION", NULL, {L"VIBRATIONS", L"VIBRATION", L"VIBRAZIONE", L"VIBRACIÓN"}},
     {L"TWIN STICK", NULL, {L"DOUBLE STICK", L"TWIN-STICK", L"DOPPIO STICK", L"DOBLE STICK"}},
     {L"DEFAULT KEYS", NULL, {L"CONTROLES PAR DEFAUT", L"STANDARDSTEUERUNG", L"COMANDI PREDEFINITI", L"CONTROLES PREDETERMINADOS"}},
@@ -665,6 +709,16 @@ const char* ScreenName(Id id)
             return "port_car_camera";
         case kCarZoom:
             return "port_car_zoom";
+        case kStereoMode:
+            return "port_stereo_mode";
+        case kStereoStrength:
+            return "port_stereo_strength";
+        case kStereoZeroDistance:
+            return "port_stereo_zero_distance";
+        case kStereoZeroToPlayer:
+            return "port_stereo_zero_to_player";
+        case kStereoSwapEyes:
+            return "port_stereo_swap_eyes";
         default:
             return "car_headlights";
     }
@@ -715,6 +769,18 @@ s32 ScreenDefault(Id id)
         return 18;
     }
     if (id == kVibration)
+    {
+        return 1;
+    }
+    if (id == kStereoStrength)
+    {
+        return 100;
+    }
+    if (id == kStereoZeroDistance)
+    {
+        return 8; // the player's, under a camera not raised
+    }
+    if (id == kStereoZeroToPlayer)
     {
         return 1;
     }
@@ -1109,6 +1175,10 @@ f32 SafeArea()
 Id Requirement(Id id)
 {
 #if defined(GTA2_PORT_SDL)
+    if (id == kStereoStrength || id == kStereoZeroDistance || id == kStereoZeroToPlayer || id == kStereoSwapEyes)
+    {
+        return kStereoMode;
+    }
     if (id == kHeadlights || id == kLightEffects)
     {
         return kPerPixelLighting;
@@ -1127,6 +1197,10 @@ Id Requirement(Id id)
 
 bool Enabled(Id id)
 {
+    if (id == kStereoZeroDistance && StereoZeroToPlayer())
+    {
+        return false;
+    }
     const Id requirement = Requirement(id);
     return requirement == kCount || (requirement == kLighting ? DayNightCycle() : Screen(requirement) != 0);
 }
@@ -1208,6 +1282,31 @@ bool MinimapOnly()
 s32 MinimapSkin()
 {
     return Clamp(Screen(kMinimapSkin), 0, kNumMinimapSkins - 1);
+}
+
+s32 StereoMode()
+{
+    return Clamp(Screen(kStereoMode), 0, kNumStereoModes - 1);
+}
+
+s32 StereoStrength()
+{
+    return Clamp(Screen(kStereoStrength), 0, kMaxStereoStrength);
+}
+
+s32 StereoZeroDistance()
+{
+    return Clamp(Screen(kStereoZeroDistance), 1, 64);
+}
+
+bool StereoZeroToPlayer()
+{
+    return Screen(kStereoZeroToPlayer) != 0;
+}
+
+bool StereoSwapEyes()
+{
+    return Screen(kStereoSwapEyes) != 0;
 }
 
 bool Retry()
@@ -1300,6 +1399,27 @@ const wchar_t* Help(Id id)
                                                    L"THE CAR STAYS AT THE CENTRE, THE VIEW AT ONE HEIGHT"};
             return kHelp[CarCamera()];
         }
+        case kStereoMode:
+            switch (StereoMode())
+            {
+                case 1:
+                    return L"FOR RED-CYAN GLASSES, RED OVER THE LEFT EYE";
+                case 2:
+                    return L"FOR GREEN-MAGENTA GLASSES, GREEN OVER THE LEFT EYE";
+                case 3:
+                case 4:
+                    return L"FOR A PASSIVE 3D TV, FULL SCREEN AT ITS RESOLUTION";
+                default:
+                    return L"3D FOR COLOURED GLASSES OR A PASSIVE 3D TV";
+            }
+        case kStereoStrength:
+            return L"THE EYES' SEPARATION, IN PERCENT OF THE DEFAULT";
+        case kStereoZeroDistance:
+            return L"THE DEPTH AT THE SCREEN: 8 IS THE PLAYER'S, MORE IS DEEPER";
+        case kStereoZeroToPlayer:
+            return L"ALIGN THE EYES AT THE PLAYER'S DEPTH";
+        case kStereoSwapEyes:
+            return L"REVERSE THE LEFT AND RIGHT EYE IMAGES";
 #if defined(GTA2_PORT_SDL)
         case kPreset:
         {
@@ -1438,6 +1558,18 @@ bool Range(Id id, s32* pMin, s32* pMax, s32* pValue)
             *pMax = 23;
             *pValue = StartTime();
             return true;
+#if defined(GTA2_PORT_SDL)
+        case kStereoStrength:
+            *pMin = 0;
+            *pMax = kMaxStereoStrength / 10;
+            *pValue = StereoStrength() / 10;
+            return true;
+        case kStereoZeroDistance:
+            *pMin = 1;
+            *pMax = 64;
+            *pValue = StereoZeroDistance();
+            return true;
+#endif
         default:
             return false;
     }
@@ -1578,6 +1710,19 @@ void Value(Id id, wchar_t* pOut)
             }
             break;
 #if defined(GTA2_PORT_SDL)
+        case kStereoStrength:
+            swprintf(pOut, L"%d%%", StereoStrength());
+            break;
+        case kStereoZeroDistance:
+            swprintf(pOut, L"%d", StereoZeroDistance());
+            break;
+        case kStereoZeroToPlayer:
+        case kStereoSwapEyes:
+            wcscpy(pOut, Translate(Screen(id) ? L"ON" : L"OFF"));
+            break;
+        case kStereoMode:
+            wcscpy(pOut, Translate(kStereoModes[StereoMode()]));
+            break;
         case kTextureFilter:
             wcscpy(pOut, Translate(kTextureFilters[TextureFilterIndex()]));
             if (TextureFilterIndex() == 0)
@@ -1755,6 +1900,19 @@ void Change(Id id, s32 delta)
             break;
         }
 #if defined(GTA2_PORT_SDL)
+        case kStereoMode:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(StereoMode() + delta, kNumStereoModes));
+            break;
+        case kStereoStrength:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(StereoStrength() / 10 * 10 + delta * 10, 0, kMaxStereoStrength));
+            break;
+        case kStereoZeroDistance:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(StereoZeroDistance() + delta, 1, 64));
+            break;
+        case kStereoZeroToPlayer:
+        case kStereoSwapEyes:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);
+            break;
         case kVsync:
             gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);
             port_ApplyVsync();

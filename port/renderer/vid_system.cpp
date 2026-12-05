@@ -343,7 +343,15 @@ void VidSystem::Flip(bool scanSurface)
 
     int w = 0, h = 0;
     mContext->GetDrawableSize(&w, &h);
-    mRenderer.Present(w, h);
+    if (mRenderer.StereoMode() != 0 && mRenderer.HasStereoLeftEye())
+    {
+        mRenderer.SaveStereoEye(1);
+        mRenderer.PresentStereo(w, h);
+    }
+    else
+    {
+        mRenderer.Present(w, h);
+    }
     mContext->SwapBuffers();
     const double tw = mStatsInterval ? Now() : 0.0;
     mRenderer.ThrottleFrames();
@@ -413,7 +421,15 @@ void VidSystem::Represent()
     int w = 0, h = 0;
     mContext->GetDrawableSize(&w, &h);
     PresentLog::Repeat();
-    mRenderer.Present(w, h);
+    // A stereo frame again as both eyes, not the right one alone.
+    if (mRenderer.StereoMode() != 0 && mRenderer.HasStereoFrame())
+    {
+        mRenderer.PresentStereo(w, h);
+    }
+    else
+    {
+        mRenderer.Present(w, h);
+    }
     mContext->SwapBuffers();
     mRenderer.ThrottleFrames();
 }
