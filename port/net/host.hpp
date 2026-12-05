@@ -11,6 +11,7 @@ struct HostSettings
     int players = 0;
     int bots = 0;
     std::string title;
+    bool listed = true; // --public: on the server list, with a join code
 };
 
 struct HostStatus
@@ -18,6 +19,7 @@ struct HostStatus
     bool running = false; // started and not ended yet
     int port = 0; // the port it listens on, 0 until it says
     std::string upnp; // its "net: upnp:" line's text: "<address>:<port>" or why the port isn't open
+    std::string coordinator; // its last "net: coordinator:" line's text: "code <code>, <reachable or not>" or no answer
     std::string ended; // why it ended, once it did
 };
 

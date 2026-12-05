@@ -31,6 +31,7 @@ void Line(const std::string& line)
     SDL_Log("server: %s", line.c_str());
     const char kPort[] = "net: server on port ";
     const char kUpnp[] = "net: upnp: ";
+    const char kCoordinator[] = "net: coordinator: ";
     Lock();
     if (!line.compare(0, sizeof(kPort) - 1, kPort))
     {
@@ -39,6 +40,10 @@ void Line(const std::string& line)
     else if (!line.compare(0, sizeof(kUpnp) - 1, kUpnp) && gStatus.upnp.empty())
     {
         gStatus.upnp = line.substr(sizeof(kUpnp) - 1);
+    }
+    else if (!line.compare(0, sizeof(kCoordinator) - 1, kCoordinator))
+    {
+        gStatus.coordinator = line.substr(sizeof(kCoordinator) - 1);
     }
     else if (!line.compare(0, 5, "net: "))
     {
@@ -141,6 +146,10 @@ bool net::StartHost(const HostSettings& settings, std::string* error)
     if (!settings.title.empty())
     {
         args.insert(args.end(), {"--title", settings.title});
+    }
+    if (settings.listed)
+    {
+        args.push_back("--public");
     }
     std::vector<const char*> argv;
     std::string line;
