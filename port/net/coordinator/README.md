@@ -74,9 +74,9 @@ ASCII (anything else becomes `?`).
 | 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
-| 7 | Cookie | coordinator to server | nonce (u32, the heartbeat's), cookie (8 bytes) |
 | 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |
 | 6 | Info | server to the game | nonce (u32, the request's), players (u8), max players (u8), flags (u8), name, map, build (strings as the heartbeat's); never more bytes than the request |
+| 12 | Cookie | coordinator to server | nonce (u32, the heartbeat's), cookie (8 bytes) |
 
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the

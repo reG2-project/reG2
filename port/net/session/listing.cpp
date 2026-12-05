@@ -18,7 +18,7 @@ enum
     kProbeReply = 4,
     kInfoRequest = 5,
     kInfo = 6,
-    kCookie = 7,
+    kCookie = 12,
 };
 const uint8_t kWireVersion = 1;
 const size_t kAckSize = 25;

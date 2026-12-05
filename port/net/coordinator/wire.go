@@ -15,7 +15,7 @@ const (
 	msgAck        = 2
 	msgProbe      = 3
 	msgProbeReply = 4
-	msgCookie     = 7
+	msgCookie     = 12
 
 	wireVersion = 1
 
