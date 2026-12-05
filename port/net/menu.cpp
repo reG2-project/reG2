@@ -906,7 +906,14 @@ bool Input(Frontend* pFrontend)
                       : state == net::kUnreachable ? "Couldn't reach the server list to look up the code."
                                                    : "";
         }
-        if (state == net::kFetched)
+        if (state == net::kNotFound || state == net::kUnreachable)
+        {
+            // Not a game's code: a machine's name, as on a LAN
+            std::string error;
+            gJoining = NetMenu_Join(gAddress, gName, &error);
+            gStatus = gJoining ? "" : gStatus;
+        }
+        else if (state == net::kFetched)
         {
             SDL_Log("Network page: code %s is %s's game at %s", gAddress.c_str(), game.name.c_str(), game.address.c_str());
             JoinListed(game);
