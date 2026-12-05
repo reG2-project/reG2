@@ -1296,7 +1296,8 @@ closes, so it never outlives the game, crash included. Port 27920, then up to 27
 (a lease, renewed, removed at the end), the server registers with the coordinator, which probes it. The page shows
 each step and the result: the code to share (`K7Q2MX`), the address when it is reachable. The host quitting ends the
 game for everyone ("the server closed"), as on any listen server. Windows asks once to let the game through its
-firewall: the page says so just before.
+firewall: the page says so just before. Linux firewalls (ufw, firewalld) never ask: when one drops incoming packets,
+the probe fails and the host is joined by code, since ICE sends first and the firewall lets the answers in.
 
 **Joining**: from the list (a click), a code or an address. The game picks the path:
 
@@ -1304,7 +1305,7 @@ firewall: the page says so just before.
 |---|---|---|
 | LAN, an address | ENet | Nothing |
 | A dedicated server, a host whose port opened | ENet | The list |
-| A host the router keeps closed | WebRTC: ICE finds a direct path (hole punching) | Signalling only |
+| A host the router or its firewall keeps closed | WebRTC: ICE finds a direct path (hole punching) | Signalling only |
 | A browser, to any server | WebRTC (dedicated servers accept it too) | Signalling only |
 | Both behind strict NAT (mobile data, CGNAT) | None without a relay | The game says so plainly |
 
