@@ -94,9 +94,10 @@ ASCII (anything else becomes `?`).
 - **The cookie** proves the heartbeat's source address is the server's own, as a source address can be spoofed. A
   heartbeat whose cookie isn't valid gets a cookie message only, 17 bytes, and changes nothing: no listing, no ack, no
   probe. The server stores the cookie and sends its heartbeat again at once with it. A cookie is an HMAC of the source
-  IP and port and the minute, under a key drawn at the coordinator's start; it is valid that minute and the next, so
-  every minute or two, or after the coordinator restarts, a heartbeat gets a new cookie and is sent again. A punch
-  request needs one the same way, as the server's punches go to the address asking.
+  IP and port and the minute, under a key drawn at the coordinator's start; it is valid that minute and the next. The
+  ack to a heartbeat with the previous minute's is followed by the new cookie, so only a coordinator restart takes a
+  heartbeat without a valid one. A punch request needs one the same way, as the server's punches go to the address
+  asking. Packets with a valid cookie have their own per-IP rate limit, which spoofed ones can't spend.
 - **Info** (5 and 6) is between games and servers, not the coordinator: every server answers it, so the server list
   shows a real ping to the servers it lists with an address.
 - **The public port**: a server whose router mapped a port to it (UPnP, or `--public-port` for a port forwarded by

@@ -13,7 +13,8 @@ import (
 
 type udpServer struct {
 	reg      *registry
-	lim      *ipLimiter
+	lim      *ipLimiter // per IP, for what has no valid cookie: its source may be spoofed
+	proven   *ipLimiter // per IP, for heartbeats and punch requests with a valid cookie
 	cookies  *cookieJar
 	conn     *net.UDPConn // heartbeats and punch requests
 	probe    *net.UDPConn // probes, from another port so the server's NAT mapping toward conn doesn't let them in
@@ -47,38 +48,51 @@ func (s *udpServer) serve() {
 			}
 			continue
 		}
-		from = netip.AddrPortFrom(from.Addr().Unmap(), from.Port())
-		if s.lim.allow(from.Addr(), time.Now()) {
-			s.handle(buf[:n], from)
-		}
+		s.handle(buf[:n], netip.AddrPortFrom(from.Addr().Unmap(), from.Port()))
 	}
+}
+
+// allow spends from's budget: the proven one with a valid cookie, which spoofed packets can't spend, so a flood from a
+// server's IP can't starve its heartbeats.
+func (s *udpServer) allow(from netip.AddrPort, cookie [8]byte, now time.Time) (proven, ok bool) {
+	if s.cookies.valid(from, cookie, now) {
+		return true, s.proven.allow(from.Addr(), now)
+	}
+	return false, s.lim.allow(from.Addr(), now)
 }
 
 // To an unproven source, every answer is no larger than its request, so the coordinator can't amplify a spoofed
 // flood. A heartbeat without a valid cookie only gets one; the ack and probe go to proven sources.
 func (s *udpServer) handle(b []byte, from netip.AddrPort) {
+	now := time.Now()
 	switch packetType(b) {
+	case msgHeartbeat:
 	case msgPunchAsk:
-		s.punch(b, from)
+		s.punch(b, from, now)
 		return
-	case msgPunchDone:
-		s.punchDone(b)
-		return
-	case msgGoodbye:
-		if token, err := parseGoodbye(b); err == nil {
+	default:
+		if !s.lim.allow(from.Addr(), now) {
+			return
+		}
+		if packetType(b) == msgPunchDone {
+			s.punchDone(b)
+		} else if token, err := parseGoodbye(b); err == nil {
 			s.reg.goodbye(from, token)
 		}
 		return
 	}
-	if packetType(b) != msgHeartbeat || len(b) < ackSize || !from.Addr().Is4() {
+	if len(b) < ackSize || !from.Addr().Is4() {
 		return
 	}
 	hb, err := parseHeartbeat(b)
 	if err != nil {
 		return
 	}
-	now := time.Now()
-	if !s.cookies.valid(from, hb.Cookie, now) {
+	proven, ok := s.allow(from, hb.Cookie, now)
+	if !ok {
+		return
+	}
+	if !proven {
 		s.conn.WriteToUDPAddrPort(encodeCookie(hb.Nonce, s.cookies.cookie(from, now)), from)
 		return
 	}
@@ -88,6 +102,10 @@ func (s *udpServer) handle(b []byte, from netip.AddrPort) {
 	}
 	a.Interval = byte(s.interval / time.Second)
 	s.conn.WriteToUDPAddrPort(a.encode(), from)
+	if !s.cookies.current(from, hb.Cookie, now) {
+		// The next cookie before this one runs out, so a server never needs the unproven budget a flood can spend
+		s.conn.WriteToUDPAddrPort(encodeCookie(hb.Nonce, s.cookies.cookie(from, now)), from)
+	}
 	if p != nil {
 		s.sendProbe(*p)
 	}
@@ -107,10 +125,8 @@ func (s *udpServer) serveProbeReplies() {
 			}
 			continue
 		}
+		// No rate limit: nothing is sent back, and a reply counts only with its probe's random token
 		from = netip.AddrPortFrom(from.Addr().Unmap(), from.Port())
-		if !s.lim.allow(from.Addr(), time.Now()) {
-			continue
-		}
 		if token, err := parseProbe(buf[:n], msgProbeReply); err == nil {
 			s.reg.probeReply(from, token, time.Now())
 		}
@@ -131,14 +147,17 @@ func isClosed(err error) bool { return errors.Is(err, net.ErrClosed) }
 // joiner where to connect: the server's heartbeat address, after its LAN addresses when both share a public IP (a
 // router that doesn't loop back can't take the joiner to the public one). Then the server also punches the joiner's
 // LAN addresses, which its own firewall would otherwise drop. The joiner's answer is smaller than its request.
-func (s *udpServer) punch(b []byte, from netip.AddrPort) {
+func (s *udpServer) punch(b []byte, from netip.AddrPort, now time.Time) {
 	ask, err := parsePunchAsk(b)
 	if err != nil {
 		return
 	}
 	// A proven source only: the server's punches go to the address asking
-	now := time.Now()
-	if !s.cookies.valid(from, ask.Cookie, now) {
+	proven, ok := s.allow(from, ask.Cookie, now)
+	if !ok {
+		return
+	}
+	if !proven {
 		s.conn.WriteToUDPAddrPort(encodeCookie(ask.Nonce, s.cookies.cookie(from, now)), from)
 		return
 	}
