@@ -182,14 +182,13 @@ std::string RouterLine(const net::HostStatus& host, const std::string& code, std
     }
     if (host.upnp == "open")
     {
-        return "Port " + host.publicAddress.substr(host.publicAddress.rfind(':') + 1) + " open: anyone can join";
+        return "Your router opened port " + host.publicAddress.substr(host.publicAddress.rfind(':') + 1);
     }
     if (code.empty() && lan.empty())
     {
         lan = net::LanAddress();
     }
-    const std::string others = !code.empty() ? "friends join with the code" : "your network joins at " + lan;
-    return (host.upnp == "private" ? "Another router in front: " : "Router closed: ") + others;
+    return !code.empty() ? "Friends join with the code" : "Your network joins at " + lan;
 }
 
 void OnFrame(void*)
