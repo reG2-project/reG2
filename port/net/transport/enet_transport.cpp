@@ -19,6 +19,7 @@ const int kPunchAsks = 6; // a request every kPunchAskMs, then the coordinator i
 const enet_uint32 kPunchAskMs = 500;
 const enet_uint32 kPunchAgainMs = 1500; // the host asked to punch again, while connecting
 const enet_uint32 kPunchGiveUpMs = 9000; // after the coordinator's reply
+const enet_uint32 kJoinTimeoutMs = 12000; // past Client's welcome wait, so that its message is the one given
 class EnetTransport;
 std::unordered_map<ENetHost*, EnetTransport*> gTransports; // the intercept's way back to its host's transport
 
@@ -94,6 +95,14 @@ class EnetTransport : public net::Transport
                         continue;
                     }
                     Configure(e.peer);
+                    if (mClient)
+                    {
+                        // Until the server's first reliable message (a welcome or refusal): ENet's 5 s, counted from
+                        // the connect's resends, would end a join before Client's welcome wait
+                        enet_peer_timeout(e.peer, 0, kJoinTimeoutMs, kJoinTimeoutMs);
+                        e.peer->earliestTimeout = 0;
+                        mJoining = true;
+                    }
                     event.type = net::TransportEvent::kConnect;
                     event.peer = Add(e.peer);
                     return true;
@@ -110,6 +119,11 @@ class EnetTransport : public net::Transport
                     {
                         enet_packet_destroy(e.packet);
                         continue;
+                    }
+                    if (mJoining && e.channelID == net::kChannelReliable)
+                    {
+                        mJoining = false;
+                        Configure(e.peer, false);
                     }
                     event.type = net::TransportEvent::kReceive;
                     event.peer = (uint32_t)(uintptr_t)e.peer->data - 1;
@@ -381,9 +395,12 @@ class EnetTransport : public net::Transport
         mPunchCode.clear();
     }
 
-    void Configure(ENetPeer* peer)
+    void Configure(ENetPeer* peer, bool throttle = true)
     {
-        enet_peer_throttle_configure(peer, 5000, ENET_PEER_PACKET_THROTTLE_SCALE, 0); // never drop unreliable sends
+        if (throttle)
+        {
+            enet_peer_throttle_configure(peer, 5000, ENET_PEER_PACKET_THROTTLE_SCALE, 0); // never drop unreliable sends
+        }
         enet_peer_timeout(peer, 0, 5000, 10000);
     }
 
@@ -431,6 +448,7 @@ class EnetTransport : public net::Transport
         kConnecting, // to the host's addresses
     } mPunch = kNoPunch;
     bool mFailed = false; // a kDisconnect to give
+    bool mJoining = false; // a client's: connected, no reliable message received yet
     int mAsks = 0;
     enet_uint32 mNextAskMs = 0, mGiveUpMs = 0;
     std::vector<ENetAddress> mTargets;
