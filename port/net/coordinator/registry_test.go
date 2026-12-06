@@ -160,36 +160,6 @@ func TestCodeKept(t *testing.T) {
 	}
 }
 
-// A server whose heartbeats come from a new address (its NAT's mapping or public IP changed) keeps its code and token
-// when it names both; the code alone doesn't move it.
-func TestCodeMoves(t *testing.T) {
-	r := newRegistry(testCfg)
-	now := time.Unix(1000, 0)
-	a, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6}, now)
-	b, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:2"), heartbeat{Name: "g", Max: 6, Code: a.Code}, now)
-	if b.Code == a.Code {
-		t.Fatal("a code taken without its token")
-	}
-	c, p, err := r.heartbeat(netip.MustParseAddrPort("198.51.100.7:9"), heartbeat{Name: "g", Max: 6, Code: a.Code, Token: a.Token}, now)
-	if err != nil || c.Code != a.Code || c.Token != a.Token || p == nil {
-		t.Fatalf("moved: %v %+v %v", err, c, p)
-	}
-	if l := r.list(now); len(l) != 2 {
-		t.Fatalf("the old address still listed: %+v", l)
-	}
-	if exp, _ := r.tick(now); len(exp) != 0 {
-		t.Fatalf("a moved code expired: %v", exp)
-	}
-	// At the per-IP and total caps, a move from that IP still goes through
-	if _, _, err := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:4"), heartbeat{Name: "g", Max: 6}, now); err != nil {
-		t.Fatal(err)
-	}
-	d, _, err := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:3"), heartbeat{Name: "g", Max: 6, Code: b.Code, Token: b.Token}, now)
-	if err != nil || d.Code != b.Code {
-		t.Fatalf("move at the cap: %v %s", err, d.Code)
-	}
-}
-
 // A goodbye with the listing's token removes it at once and its code comes out of the next tick; a wrong token or
 // source does nothing.
 func TestGoodbye(t *testing.T) {

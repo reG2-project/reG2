@@ -89,10 +89,6 @@ func TestHeartbeatCode(t *testing.T) {
 	if got, _ := parseHeartbeat(hb.encode()); got.Code != "K7Q2MX" {
 		t.Fatalf("code without LAN addresses: %+v", got)
 	}
-	hb.Token = [8]byte{9, 8, 7}
-	if got, _ := parseHeartbeat(hb.encode()); got.Code != "K7Q2MX" || got.Token != hb.Token {
-		t.Fatalf("token %v", got.Token)
-	}
 	hb.Code = "K7Q2M0"
 	if got, _ := parseHeartbeat(hb.encode()); got.Code != "" {
 		t.Fatalf("invalid code kept: %q", got.Code)

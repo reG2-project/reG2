@@ -70,7 +70,7 @@ ASCII (anything else becomes `?`).
 
 | Type | Name | Direction | Body after the type byte |
 |---|---|---|---|
-| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted, bits 2-3 the game type: 1 frags, 2 points, 3 tag), name (string, 32 at most), map (string, 20), build (string, 40), cookie (8 bytes, the last cookie message's, zeros before the first), then optionally the server's LAN addresses: a count (u8, 4 at most) and that many IPv4 addresses (4 bytes, port u16), then optionally the code it has (6 ASCII bytes) and the acks' host token (8 bytes) |
+| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: 1 password, 2 unlisted, bits 2-3 the game type: 1 frags, 2 points, 3 tag), name (string, 32 at most), map (string, 20), build (string, 40), cookie (8 bytes, the last cookie message's, zeros before the first), then optionally the server's LAN addresses: a count (u8, 4 at most) and that many IPv4 addresses (4 bytes, port u16), then optionally the code it has (6 ASCII bytes) |
 | 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
@@ -87,8 +87,7 @@ ASCII (anything else becomes `?`).
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the
   LAN addresses and the code are ignored. A new listing gets the code its heartbeat names when no other listing has
-  it, so a game keeps its code across a coordinator restart, or when the listing that has it has the heartbeat's host
-  token: a server whose NAT mapping or public IP changed keeps its code, and its old address goes. A server that ends sends a goodbye, which drops its
+  it, so a game keeps its code across a coordinator restart. A server that ends sends a goodbye, which drops its
   listing at once. A heartbeat shorter than an ack (25 bytes) is dropped. The ack's code is the game's join
   code, its token proves to the signalling that a WebSocket is this server's host. Heartbeats come from IPv4 only.
 - **The cookie** proves the heartbeat's source address is the server's own, as a source address can be spoofed. A
