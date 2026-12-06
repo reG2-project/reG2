@@ -143,6 +143,7 @@ class Server
     bool Fill(Slot& s, const Snapshot& fixed, std::vector<Item>& items, const Snapshot* base, BitWriter& w);
     void Transmit(const Slot& s, const BitWriter& w);
     int SlotOfPeer(uint32_t peer) const;
+    void UpdateStatus();
     void UpdateListing(); // the game's state for the server list, and the heartbeat when due
 
     ServerConfig mConfig;

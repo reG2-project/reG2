@@ -961,6 +961,7 @@ void net::Server::Idle()
     {
         return;
     }
+    UpdateStatus();
     mListing.Update(mListingInfo);
     // Nobody connected and no arena bot: the game stands still (no step, its tick kept) until the network has news
     bool waited = false;
@@ -998,15 +999,9 @@ void net::Server::Idle()
     }
 }
 
-void net::Server::UpdateListing()
+// Every frame, also while nobody plays: the router's port for the heartbeats, and the status line
+void net::Server::UpdateStatus()
 {
-    ListingInfo& info = mListingInfo;
-    info.name = mConfig.title.empty() ? "reG2 server" : mConfig.title;
-    info.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
-    info.build = mConfig.build;
-    info.max = (int)mSlots.size();
-    info.gameType = mConfig.game.gameType;
-    info.unlisted = mConfig.unlisted;
     mListing.SetPublicPort(mConfig.publicPort ? mConfig.publicPort : UpnpPort());
     // One line whenever it changes, for the game that started this server (port/net/host.cpp) to read
     std::string publicAddress;
@@ -1019,6 +1014,17 @@ void net::Server::UpdateListing()
         mStatusLine = status;
         printf("%s\n", status);
     }
+}
+
+void net::Server::UpdateListing()
+{
+    ListingInfo& info = mListingInfo;
+    info.name = mConfig.title.empty() ? "reG2 server" : mConfig.title;
+    info.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
+    info.build = mConfig.build;
+    info.max = (int)mSlots.size();
+    info.gameType = mConfig.game.gameType;
+    info.unlisted = mConfig.unlisted;
     info.players = 0;
     for (const Slot& s : mSlots)
     {
