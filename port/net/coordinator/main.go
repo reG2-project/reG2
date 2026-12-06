@@ -176,6 +176,7 @@ func main() {
 	if err := loadKey(*keyFile, &cfg.Registry.CodeKey); err != nil {
 		log.Fatalf("-key-file: %v", err)
 	}
+	log.SetOutput(newLogWriter(os.Stderr, 1024))
 	for _, t := range strings.Split(*trusted, ",") {
 		if t = strings.TrimSpace(t); t == "" {
 			continue
