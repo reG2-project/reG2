@@ -462,8 +462,12 @@ void Limit(ENetHost* host)
     host->maximumWaitingData = 4 * net::kMaxPacket;
 }
 
-// Before ENet reads a packet: a raw one is the transport's (SetRawHandler); one IP gets the most players a game has and
-// two more peers (a house or LAN party behind one router, reconnects in flight), the loopback any number
+// One IP's peers on a server: a household of six behind one router (the original game's most players), or half the
+// players and one; a server has at least two such shares and two more peers, so it takes three IPs to fill
+const size_t kPeersPerIP = std::max(6, net::kMaxPlayers / 2 + 1);
+
+// Before ENet reads a packet: a raw one is the transport's (SetRawHandler); one IP gets kPeersPerIP, the loopback any
+// number
 int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
 {
     auto t = gTransports.find(host);
@@ -472,7 +476,7 @@ int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
         return 1; // intercepted: ENet drops it
     }
     const bool loopback = ENET_NET_TO_HOST_32(host->receivedAddress.host) >> 24 == 127;
-    host->duplicatePeers = loopback ? ENET_PROTOCOL_MAXIMUM_PEER_ID : net::kMaxPlayers + 2;
+    host->duplicatePeers = loopback ? ENET_PROTOCOL_MAXIMUM_PEER_ID : kPeersPerIP;
     return 0; // not intercepted: ENet goes on with the packet
 }
 } // namespace
@@ -505,7 +509,7 @@ net::Transport* net::CreateServerTransport(uint16_t port, uint32_t maxPeers, std
     ENetAddress address;
     address.host = ENET_HOST_ANY;
     address.port = port;
-    ENetHost* host = enet_host_create(&address, maxPeers, kChannelCount, 0, 0);
+    ENetHost* host = enet_host_create(&address, std::max<size_t>(maxPeers, 2 * kPeersPerIP + 2), kChannelCount, 0, 0);
     if (!host)
     {
         *error = "can't listen on port " + std::to_string(port);
