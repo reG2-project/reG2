@@ -41,18 +41,7 @@ bool net::Listing::Start(Transport* transport, const std::string& coordinator, s
         mCoordinator.host = address.host;
         mCoordinator.port = port;
         mCoordinatorText = host + ":" + std::to_string(port);
-        // Our address on the LAN: the one the system sends to the coordinator from (a UDP connect sends nothing)
-        ENetSocket probe = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
-        ENetAddress local;
-        address.port = port;
-        if (probe != ENET_SOCKET_NULL && enet_socket_connect(probe, &address) == 0 && enet_socket_get_address(probe, &local) == 0)
-        {
-            mLanHost = local.host;
-        }
-        if (probe != ENET_SOCKET_NULL)
-        {
-            enet_socket_destroy(probe);
-        }
+        mLanHost = LocalAddressToward(mCoordinator);
         mNonce = std::random_device()();
         mNextHeartbeat = Clock::now();
     }
@@ -135,7 +124,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     PutString(b, mInfo.map, 20);
     PutString(b, mInfo.build, 40);
     PutBytes(b, mCookie, sizeof(mCookie));
-    const bool lan = mLanHost && mLanPort && (ENET_NET_TO_HOST_32(mLanHost) >> 24) != 127;
+    const bool lan = mLanHost && mLanPort;
     b.push_back(lan); // our LAN addresses, for players behind our router (the coordinator's README, "Hole punching")
     if (lan)
     {

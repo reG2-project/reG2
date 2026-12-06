@@ -31,6 +31,8 @@ struct RawAddress // IPv4, the host in network order (as ENet's)
     uint32_t host = 0;
     uint16_t port = 0;
 };
+// Our address the system sends to <to> from (a UDP connect sends nothing), in network order; 0 if unknown or loopback
+uint32_t LocalAddressToward(const RawAddress& to);
 // A datagram on a server host's socket that starts with kRawMagic, outside ENet's protocol: the coordinator's and the
 // server list's (session/listing.hpp)
 using RawHandler = std::function<void(const uint8_t* data, size_t size, const RawAddress& from)>;

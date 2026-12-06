@@ -203,18 +203,7 @@ class EnetTransport : public net::Transport
         mPunchCode = code;
         mPunchNonce = std::random_device()();
         mPunch = kAsking;
-        // The LAN address the system sends to the coordinator from (a UDP connect sends nothing), our socket's port
-        ENetSocket probe = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
-        ENetAddress local;
-        if (probe != ENET_SOCKET_NULL && enet_socket_connect(probe, &coordinator) == 0 && enet_socket_get_address(probe, &local) == 0 &&
-            ENET_NET_TO_HOST_32(local.host) >> 24 != 127)
-        {
-            mLan.host = local.host;
-        }
-        if (probe != ENET_SOCKET_NULL)
-        {
-            enet_socket_destroy(probe);
-        }
+        mLan.host = net::LocalAddressToward(net::RawAddress{coordinator.host, coordinator.port});
         mNextAskMs = enet_time_get();
     }
 
@@ -456,6 +445,25 @@ int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
     return 0; // not intercepted: ENet goes on with the packet
 }
 } // namespace
+
+uint32_t net::LocalAddressToward(const RawAddress& to)
+{
+    ENetAddress address, local;
+    address.host = to.host;
+    address.port = to.port;
+    uint32_t host = 0;
+    const ENetSocket probe = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
+    if (probe != ENET_SOCKET_NULL && enet_socket_connect(probe, &address) == 0 && enet_socket_get_address(probe, &local) == 0 &&
+        ENET_NET_TO_HOST_32(local.host) >> 24 != 127)
+    {
+        host = local.host;
+    }
+    if (probe != ENET_SOCKET_NULL)
+    {
+        enet_socket_destroy(probe);
+    }
+    return host;
+}
 
 net::Transport* net::CreateServerTransport(uint16_t port, uint32_t maxPeers, std::string* error)
 {
