@@ -116,7 +116,9 @@ struct InputCmd
 const uint32_t kKeyDownBit = 0x200000; // a key event's press (Source/input_bits.hpp)
 
 const size_t kMaxName = 15; // the game's player names (Player::mPlayerName)
-// <asked> as a player's name: printable ASCII, at most kMaxName, "PLAYER" if that leaves nothing, and with a number
+// <utf8> with the Latin letters' accents taken off (e for é, ss for ß), other non-ASCII characters dropped
+std::string FoldAccents(const std::string& utf8);
+// <asked> as a player's name: accents folded, printable ASCII, at most kMaxName, "PLAYER" if that leaves nothing, and with a number
 // ("PLAYER 2") if a name in <taken> is the same but for case
 std::string PlayerName(const std::string& asked, const std::vector<std::string>& taken);
 

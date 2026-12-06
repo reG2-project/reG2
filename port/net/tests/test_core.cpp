@@ -421,6 +421,9 @@ void TestNames()
     CHECK(net::PlayerName("", {"PLAYER", "PLAYER 2"}) == "PLAYER 3");
     CHECK(net::PlayerName("ABCDEFGHIJKLMNO", {"abcdefghijklmno"}) == "ABCDEFGHIJKLM 2");
     CHECK(net::PlayerName("bob", {"alice"}) == "bob");
+    CHECK(net::PlayerName("J\xc3\xa9r\xc3\xb4me\x1b[2J", none) == "Jerome[2J");
+    CHECK(net::FoldAccents("\xc3\x86sop \xc5\x81\xc3\xb3" "d\xc5\xba stra\xc3\x9f\x65") == "AEsop Lodz strasse");
+    CHECK(net::FoldAccents("a\xe2\x82\xac\xf0\x9f\x98\x80\xc3\xd7\xc3\x97" "b") == "ab");
 }
 
 // File names from the network: a bare name in data/ with its extension, nothing that could be a path

@@ -43,10 +43,49 @@ static bool SameName(const std::string& a, const std::string& b)
     return true;
 }
 
+std::string net::FoldAccents(const std::string& utf8)
+{
+    // U+00C0 to U+017F, '?' for the few that aren't one letter
+    static const char kLatin[] = "AAAAAA?CEEEEIIIIDNOOOOO?OUUUUY??aaaaaa?ceeeeiiiidnooooo?ouuuuy?yAaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIi"
+                                 "??JjKkkLlLlLlLlLlNnNnNnnNnOoOoOo??RrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs";
+    static const struct
+    {
+        unsigned code;
+        const char* text;
+    } kTwoLetters[] = {{0xC6, "AE"}, {0xDE, "TH"}, {0xDF, "ss"}, {0xE6, "ae"}, {0xFE, "th"}, {0x132, "IJ"}, {0x133, "ij"}, {0x152, "OE"}, {0x153, "oe"}};
+    std::string out;
+    for (size_t i = 0; i < utf8.size(); i++)
+    {
+        const unsigned char c = (unsigned char)utf8[i];
+        if (c < 0x80)
+        {
+            out += (char)c;
+            continue;
+        }
+        const size_t length = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : c >= 0xC0 ? 2 : 1;
+        if (length == 2 && i + 1 < utf8.size() && ((unsigned char)utf8[i + 1] & 0xC0) == 0x80)
+        {
+            const unsigned code = (c & 0x1F) << 6 | ((unsigned char)utf8[i + 1] & 0x3F);
+            const char letter = code >= 0xC0 && code < 0x180 ? kLatin[code - 0xC0] : 0;
+            const char* text = letter && letter != '?' ? NULL : "";
+            for (const auto& two : kTwoLetters)
+            {
+                text = two.code == code ? two.text : text;
+            }
+            out += text ? text : std::string(1, letter);
+        }
+        while (length > 1 && i + 1 < utf8.size() && ((unsigned char)utf8[i + 1] & 0xC0) == 0x80)
+        {
+            i++;
+        }
+    }
+    return out;
+}
+
 std::string net::PlayerName(const std::string& asked, const std::vector<std::string>& taken)
 {
     std::string base;
-    for (char c : asked)
+    for (char c : FoldAccents(asked))
     {
         if (c >= ' ' && c <= '~' && base.size() < kMaxName && !(c == ' ' && base.empty()))
         {
