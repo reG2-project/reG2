@@ -33,7 +33,11 @@ func parseDeny(r io.Reader) (*denyList, error) {
 			continue
 		}
 		if p, err := netip.ParsePrefix(line); err == nil {
-			d.prefixes = append(d.prefixes, p.Masked())
+			// Sources are unmapped before the check, so an IPv4-mapped prefix must be too
+			if p = p.Masked(); p.Addr().Is4In6() && p.Bits() >= 96 {
+				p = netip.PrefixFrom(p.Addr().Unmap(), p.Bits()-96)
+			}
+			d.prefixes = append(d.prefixes, p)
 		} else if a, err := netip.ParseAddr(line); err == nil {
 			d.prefixes = append(d.prefixes, netip.PrefixFrom(a.Unmap(), a.Unmap().BitLen()))
 		} else {
