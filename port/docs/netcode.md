@@ -121,12 +121,17 @@ freeware's (`port/src/cd_scripts.cpp`, one table of the five files).
 
 Hosting is running a server; the host plays as a client of it like everyone else. Both ends need the same reG2 build
 (version and commit: the 32 and 64-bit builds of one commit play together, whatever the system) and the same game data:
-a join is turned away otherwise, with what differs on the network page (and printed with `--connect`).
+a join is turned away otherwise, with what differs on the multiplayer page (and printed with `--connect`).
 
-1. **The host** picks **Host game** on the network page: a map (or all of them in turn), the players, the bots and a
-   name, then **Start**. The game starts a server (itself with `--server --upnp --exit-on-eof`, `port/net/host.cpp`),
-   which takes UDP 27920, or the next free port up to 27929, and joins it at `127.0.0.1`. The page says each step and
-   then the addresses to give the others, also shown over the game for a few seconds. Leaving the game ends the server
+1. **The host** picks **HOST A GAME** on the multiplayer page: who it is open to (ANYONE: listed, or CODE ONLY:
+   `--unlisted`), the mode (`--gametype`, its default limits), a map (or all of them in turn), the players, the bots and
+   a name, all kept for the next time, then **START**. The game starts a server (itself with `--server --upnp
+   --exit-on-eof`, `port/net/host.cpp`), which takes UDP 27920, or the next free port up to 27929, and joins it at
+   `127.0.0.1` as soon as the coordinator gave its code (or didn't answer), without waiting for the router. The server
+   prints `status: port=N upnp=pending|open|private|closed|off public=<ip:port>|- code=<code>|pending|none|off
+   reachable=0|1` whenever that changes, the only line the game reads for its state. In the warmup a card at the top
+   right shows the code and a line at the bottom the router's state; the code stays in the pause menu (INVITE, Enter
+   copies it) and the scoreboard's header. Leaving the game ends the server
    (its players see "the server closed"), and so does the game ending in any way, a crash included: the server ends when
    its stdin, a pipe from the game, closes. No password yet: the server has none. A server can also be started by
    hand, `./reg2 --server --map downtown-6p` (`--players`, `--maps` and the rest above), and joined like any other;
@@ -139,21 +144,22 @@ a join is turned away otherwise, with what differs on the network page (and prin
    firewall must let it in too: Windows asks the first time the server starts (allow it on private and, for players
    from the internet, public networks; the page says so before it starts), Linux firewalls need a rule
    (`ufw allow 27920/udp`). No NAT traversal yet.
-3. **A public game** (the host page's **Public game**, on by default: `--public`) heartbeats to the coordinator from
+3. **A listed game** (`--public`, or `--unlisted` for a code without a place on the list) heartbeats to the coordinator from
    its game socket (`session/listing.cpp`, through ENet's `intercept`, which also takes the coordinator's acks and
    probes; `port/net/coordinator/README.md`) and prints `net: coordinator: code <code>, <reachable or not>` or that it
    had no answer. Its heartbeats name the router's port mapped by UPnP (or `--public-port`), which the coordinator
-   probes and lists, as the heartbeats themselves leave from whatever port the NAT picks. The host page waits for that line, shows the code in place of **Start** and in its status, and the
-   code also shows over the game. The coordinator's probe tells whether players can reach the game at its address; the
+   probes and lists, as the heartbeats themselves leave from whatever port the NAT picks; they also carry the game's
+   code, which a restarted coordinator gives back, and the game's mode. A server that ends sends a goodbye: its listing
+   goes at once. The coordinator's probe tells whether players can reach the game at its address; the
    others need the direct connections still to come (step 5 of the plan below). Without an answer the game is hosted
    all the same, without a code.
-4. **The others** join with the network page (start menu, **Multiplayer**: the address or the game's code, a name,
-   **Join game**), its **Server list**, or `./reg2 --connect <address>`, with `:<port>` after the address for another port.
+4. **The others** join with the multiplayer page (QUICK PLAY, JOIN A FRIEND with the code or an address, BROWSE
+   GAMES), or `./reg2 --connect <code or address>`, with `:<port>` after an address for another port.
 
 On a LAN nobody forwards anything: the others join at the host's LAN address (`ip addr`, `ipconfig`: 192.168.x.y), the
 host's firewall still letting UDP 27920 in. A player whose name is taken, empty or longer than 15 characters plays under
 one the server gives ("PLAYER 2"). A server that ends (its window closed, Ctrl-C, a stop signal) tells its players, who
-go back to the network page with "the server closed"; one started again starts a new game, which they join again.
+go back to the multiplayer page, which says the host ended the game; one started again starts a new game, which they join again.
 
 ### A dedicated server
 
@@ -176,23 +182,27 @@ the port to open, the settings and troubleshooting. The details behind it:
 
 ## Playing
 
-**Joining from the frontend.** The start menu has **Multiplayer**, tagged BETA (`port/net/menu.cpp`, frontend page 13): an address or a game's code
-(`host[:port]`, empty until one is typed, then the last one), a name and **Join game**, kept in gta2_registry.ini
-(`Network`). The join runs in the background with "Connecting..." and any
-error on the page; welcomed, the frontend boots the network game as it boots a level. `--name` and the link
-conditioner's options apply to a join from the page too. **Play with us on Discord** at the bottom opens the GTA MP
-Discord's invite in the browser, and a line above the address says network play is a work in progress.
+**Joining from the frontend.** The start menu has **Multiplayer**, tagged BETA (`port/net/menu.cpp`, frontend page 13):
+QUICK PLAY, JOIN A FRIEND, BROWSE GAMES, HOST A GAME (not on Android) and the player's NAME, kept in gta2_registry.ini
+(`Network`) with the last address and the host page's settings; a yellow line at the bottom describes the selected
+entry. QUICK PLAY joins the game of this build with room and the most players, then the lowest ping; with none it shows
+the list. JOIN A FRIEND takes a code in six cells (typed or pasted, characters outside the code alphabet ignored) and
+joins at the sixth (`GET /code/<code>`); ENTER AN ADDRESS a page further takes `host[:port]`. A join shows its steps
+(found the game, reaching the host, joining) and CANCEL; welcomed, the frontend boots the network game as it boots a
+level. `--name` and the link conditioner's options apply to a join from the page too. A failure shows one sentence and
+what to do next: an unknown code, a punch that failed (the host can open the port), a host that didn't start, a full
+game, another version (GET THE UPDATE opens the release page when the other is newer), and back from a game, the
+connection lost (RECONNECT) or the host ending the game. The web build's page says online play needs the desktop or
+Android version for now.
 
-**The server list.** The network page's **Server list** fetches the coordinator's `GET /servers` (`server_list.cpp`, HTTP/1.0
-on miniupnpc's connect in the background, the browser's fetch on the web) and shows four games at a time, scrolled with up and down or the
-wheel: the name and players, then the map and, for a game the coordinator reached, the ping of an info query to its
-address (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second apart),
-else the host's region when the coordinator knows it; **other version** for another build. Choosing a reachable game
-joins its address; another build's says which it runs. An unreachable one (its router keeps the port closed) is
-joined by hole punching, below. **Refresh** fetches again. A 6-character code in the address field (the coordinator's alphabet) is looked up
-with `GET /code/<code>` and joined the same way; when no game has it, or the coordinator doesn't answer, it is joined as
-a machine's name, so a LAN machine named like a code still works. Without the coordinator the page says it couldn't reach the server
-list.
+**The server list.** BROWSE GAMES fetches the coordinator's `GET /servers` (`server_list.cpp`, HTTP/1.0 on miniupnpc's
+connect in the background) and shows six games at a time, scrolled with up and down or the wheel: the name and players,
+then the map, the mode and, for a game the coordinator reached at a public address, the ping of an info query to it
+(`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second apart), coloured
+green, yellow or red; "?" when it can't be measured. FULL and OTHER VERSION take the ping's place, dim the row and
+put it last. Choosing a reachable game joins its address, an unreachable one (its router keeps the port closed) is
+joined by hole punching, below. F5 fetches again. An empty list, or one the coordinator didn't give, offers HOST A
+GAME, JOIN A FRIEND and REFRESH (TRY AGAIN). On a touch screen a tap selects a row and a second one joins it.
 
 **Hole punching.** A game the coordinator couldn't reach is joined by its code through the coordinator
 (`CreatePunchTransport`, the wire in `port/net/coordinator/README.md`, "Hole punching"): the page says it opens a path
@@ -220,7 +230,7 @@ receiving and simulating, and sends no controls while the menu shows, so its pla
 the game nor the server. It has RESUME, READY or NOT READY in a warmup (`/ready`), VOTE YES and VOTE NO under an open
 vote's question (`/yes`, `/no`), PLAYERS (the scoreboard, below, with "Esc: back"), GRAPHICS, DISPLAY, SOUND and CONTROLS (TWIN STICK and MINIMAP with their settings and ZOOM greyed: they are off in
 a network game), and LEAVE GAME, whose question LEAVE (Enter, Y, a pad's A) or CANCEL (N, Escape) answers. A round's
-fresh game closes it. Leaving leaves the server and goes back to the network page
+fresh game closes it. Leaving leaves the server and goes back to the multiplayer page
 as a single player again. So does a client that lost the server for good, was kicked, or hasn't the next map's files,
 with why on the page; without the map's files a join fails the same way.
 
@@ -994,7 +1004,7 @@ hooks (`port/src/net_hooks.hpp`).
 port/net/
   net_main.cpp    the session's lifetime: a server, a client, a replay, or a join from the frontend
   cmdline.cpp     the command line            maps.cpp   the .mmp files, the rotation, what a vote chooses from
-  menu.cpp        the frontend's network page (game UI, so it includes the game's headers): join, host, the list
+  menu.cpp        the frontend's multiplayer pages (game UI, so it includes the game's headers): join, host, the list
   host.cpp        the host page's server, a child process, and what it prints
   server_list.cpp the coordinator's list and codes (HTTP, the browser's fetch on the web), the listed servers' pings
   core/           no game, unit-tested: the bitstream, the protocol, entity states and their delta coding, the
@@ -1045,8 +1055,8 @@ The netcode's hooks, declared in `port/src/net_hooks.hpp`; those in `Source/` ar
 | `Game.cpp`, `sound_obj.cpp` | `gPortWorldStill` | the results: nothing runs but the players' tick and the HUD; the world's sounds stop |
 | `Game.cpp` | `gPortDrawOverlay` | drawn last: the status, the round's panel, chat completion |
 | `Car.cpp`, `Char_Pool.cpp` | `PortTrafficLimit()`, `gPortSpawnPlayers` | the spawn limits times the players |
-| `port/src/options_menu.cpp` | `gPortFrontendSetup`, `gPortFrontendInput` | the network page, beside reG2's options |
-| `winmain.cpp` | `gPortNextNetworkGame`, `gPortLeaveNetworkGame`, `gPortNetFrameLoop`, `gPortNoDraw` | a map change goes to the next game; a client that left goes to the network page; a client runs reG2's frame loop; a headless server draws nothing |
+| `port/src/options_menu.cpp` | `gPortFrontendSetup`, `gPortFrontendInput` | the multiplayer page, beside reG2's options |
+| `winmain.cpp` | `gPortNextNetworkGame`, `gPortLeaveNetworkGame`, `gPortNetFrameLoop`, `gPortNoDraw` | a map change goes to the next game; a client that left goes to the multiplayer page; a client runs reG2's frame loop; a headless server draws nothing |
 | `map_0x370.cpp` | a file static in port builds | the restart zones' turn, a function's static in the original: registered from the start, so rolled back and sent |
 | `sprite.cpp` | `gPortSpriteMovedHook` | a sprite moved: the grid check (`GTA2_NET_CHECKGRID`) |
 | `sprite.cpp` | `gPortSpriteFreedHook` | a sprite freed: the stale link check (`GTA2_NET_CHECKSTALE`) |
@@ -1291,10 +1301,9 @@ own (`single`) and rollback in scenes with explosions (`explode`).
   lock took every shot or none, and firing behind you was impossible while someone near shot at you (checked in solo
   against FBI agents with shotguns, 2026-11-25). The `GTA2_PORT` block at the top of `FindBestTargetPed`'s fallback
   ends it for player peds; removing that block restores the original.
-- **Typing on the network page with a gamepad**: the address and name take the keyboard only.
-- **Hosting from a browser or Android**: SDL has no processes there, so the network page has no Host game. The web
-  build fetches the list over plain HTTP: a page served over https can only reach a coordinator behind https
-  (coordinator README, "Behind Caddy").
+- **Hosting from Android**: SDL has no processes there, so the multiplayer page has no HOST A GAME.
+- **Online play from a browser**: no game transport there yet, and a page served over https can't fetch the
+  coordinator's plain HTTP; the web build's multiplayer page says so.
 - **A blast's particles** are drawn only on screen and while the particle pool has room, and they set the debris'
   way: the two ends differ there until the snapshot (it brings the debris). The game's other on-screen tests spawn or
   despawn (traffic, peds, buses, roadblocks): a client runs none of them.
