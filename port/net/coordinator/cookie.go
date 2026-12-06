@@ -40,7 +40,15 @@ func slice(now time.Time) int64 { return now.Unix() / int64(cookieSlice/time.Sec
 func (j *cookieJar) cookie(addr netip.AddrPort, now time.Time) [8]byte { return j.at(addr, slice(now)) }
 
 func (j *cookieJar) valid(addr netip.AddrPort, c [8]byte, now time.Time) bool {
-	n := slice(now)
-	cur, prev := j.at(addr, n), j.at(addr, n-1)
-	return hmac.Equal(c[:], cur[:]) || hmac.Equal(c[:], prev[:])
+	return j.current(addr, c, now) || j.previous(addr, c, now)
+}
+
+func (j *cookieJar) current(addr netip.AddrPort, c [8]byte, now time.Time) bool {
+	cur := j.at(addr, slice(now))
+	return hmac.Equal(c[:], cur[:])
+}
+
+func (j *cookieJar) previous(addr netip.AddrPort, c [8]byte, now time.Time) bool {
+	prev := j.at(addr, slice(now)-1)
+	return hmac.Equal(c[:], prev[:])
 }

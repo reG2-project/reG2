@@ -42,7 +42,8 @@ func testUDP(t *testing.T) (*udpServer, *net.UDPConn) {
 	}
 	t.Cleanup(func() { conn.Close(); probe.Close(); victim.Close() })
 	s := &udpServer{reg: newRegistry(registryConfig{TTL: time.Minute, ProbeInterval: time.Minute, MaxPerIP: 4, MaxListings: 5000}),
-		lim: newIPLimiter(10, 20, 1<<16), cookies: newCookieJar(), conn: conn, probe: probe, interval: 10 * time.Second}
+		lim: newIPLimiter(10, 20, 1<<16), proven: newIPLimiter(10, 20, 1<<16), lastPunch: map[punchKey]time.Time{}, punchEvery: 2 * time.Second,
+		misses: newMissBudget(), cookies: newCookieJar(), conn: conn, probe: probe, interval: 10 * time.Second}
 	return s, victim
 }
 
@@ -64,7 +65,7 @@ func received(c *net.UDPConn) [][]byte {
 func TestSpoofedHeartbeat(t *testing.T) {
 	s, victim := testUDP(t)
 	va := victim.LocalAddr().(*net.UDPAddr).AddrPort()
-	hb := heartbeat{Nonce: 5, PublicPort: va.Port(), Max: 6, Name: "Fake", Build: "x"}
+	hb := heartbeat{Nonce: 5, PublicPort: va.Port(), Max: 6, Name: "Fake game", Build: "v0.9.0"}
 	b := hb.encode()
 	s.handle(b, va)
 	hb.Cookie = [8]byte{1, 2, 3, 4, 5, 6, 7, 8}
@@ -110,5 +111,34 @@ func TestIPv6HeartbeatRefused(t *testing.T) {
 	s.handle(hb.encode(), from)
 	if len(s.reg.byAddr) != 0 {
 		t.Fatal("IPv6 heartbeat listed")
+	}
+}
+
+// Junk "from" a server's IP spends that IP's unproven budget only: heartbeats with a valid cookie keep their own, and
+// get the next cookie while theirs is still valid, so the flood never stops them.
+func TestFloodFromServerIP(t *testing.T) {
+	s, victim := testUDP(t)
+	va := victim.LocalAddr().(*net.UDPAddr).AddrPort()
+	hb := heartbeat{Nonce: 5, Max: 6, Name: "Alice", Build: "x", Cookie: s.cookies.cookie(va, time.Now().Add(-cookieSlice))}
+	junk := netip.AddrPortFrom(va.Addr(), 9)
+	for i := 0; i < 1000; i++ {
+		s.handle([]byte{0}, junk)
+		s.handle(heartbeat{Name: "junk"}.encode(), junk)
+	}
+	s.handle(hb.encode(), va)
+	got := received(victim)
+	var fresh [8]byte
+	types := map[int]int{}
+	for _, d := range got {
+		types[packetType(d)]++
+		if packetType(d) == msgCookie {
+			_, fresh, _ = parseCookie(d)
+		}
+	}
+	if len(got) != 3 || types[msgAck] != 1 || types[msgProbe] != 1 {
+		t.Fatalf("victim got % x", got)
+	}
+	if !s.cookies.current(va, fresh, time.Now()) {
+		t.Fatal("no fresh cookie with the ack of a previous minute's")
 	}
 }

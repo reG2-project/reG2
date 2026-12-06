@@ -7,10 +7,9 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"strings"
 	"testing"
 	"time"
-
-	"github.com/pion/stun/v3"
 )
 
 // A fake game server heartbeats over UDP, answers the probe from the same socket and shows up as
@@ -84,31 +83,6 @@ func TestIntegration(t *testing.T) {
 	}
 	if getJSON(t, base+"/code/"+a.Code, &e); e.Map != "downtown-6p" {
 		t.Fatalf("lookup %+v", e)
-	}
-
-	stunRequest := func(setters ...stun.Setter) []byte {
-		m := stun.MustBuild(append([]stun.Setter{stun.TransactionID, stun.BindingRequest}, setters...)...)
-		stunConn, _ := net.DialUDP("udp", nil, coord)
-		defer stunConn.Close()
-		stunConn.Write(m.Raw)
-		stunConn.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
-		buf := make([]byte, 1500)
-		n, err := stunConn.Read(buf)
-		if err != nil {
-			return nil
-		}
-		var xor stun.XORMappedAddress
-		resp := &stun.Message{Raw: buf[:n]}
-		if resp.Decode() != nil || xor.GetFrom(resp) != nil || xor.Port != stunConn.LocalAddr().(*net.UDPAddr).Port {
-			t.Fatalf("bad STUN answer")
-		}
-		return buf[:n]
-	}
-	if stunRequest() == nil {
-		t.Fatal("bare 20 byte STUN request not answered")
-	}
-	if stunRequest(stun.NewSoftware("reG2 v0.9.0")) == nil {
-		t.Fatal("STUN request with an attribute not answered")
 	}
 
 	gone := false
@@ -190,40 +164,9 @@ func TestIntegrationPublicPort(t *testing.T) {
 	}
 }
 
-// STUN answers are larger than a bare request, so the per-IP rate limit is what bounds them.
-func TestStunRateLimit(t *testing.T) {
-	c, err := start(testConfig())
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	go c.run(ctx)
-	conn, err := net.DialUDP("udp", nil, c.udp.conn.LocalAddr().(*net.UDPAddr))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer conn.Close()
-	for i := 0; i < 60; i++ {
-		conn.Write(stun.MustBuild(stun.TransactionID, stun.BindingRequest).Raw)
-	}
-	answers := 0
-	buf := make([]byte, 1500)
-	for {
-		conn.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
-		if _, err := conn.Read(buf); err != nil {
-			break
-		}
-		answers++
-	}
-	if answers == 0 || answers > 25 {
-		t.Fatalf("%d answers to 60 STUN requests at once", answers)
-	}
-}
-
 func testConfig() config {
 	return config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second, MaxConns: 100,
-		MaxConnsIP: 100, WriteTimeout: 2 * time.Second, Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}}
+		MaxConnsIP: 100, Timeout: 2 * time.Second, Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}}
 }
 
 func getJSON(t *testing.T, url string, v any) {
@@ -255,7 +198,7 @@ func TestHeartbeatFlag(t *testing.T) {
 // A joiner's punch request: the server of the code is told the joiner's address, the joiner the server's; an unknown
 // code gets a refusal, and no answer is larger than the request.
 func TestPunch(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
+	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second, PunchEvery: time.Nanosecond,
 		Registry: registryConfig{TTL: 5 * time.Second, ProbeInterval: time.Minute, MaxPerIP: 4, MaxListings: 10}})
 	if err != nil {
 		t.Fatal(err)
@@ -297,7 +240,7 @@ func TestPunch(t *testing.T) {
 	}
 	joiner.WriteToUDP(punchAsk{Nonce: 7, Code: a.Code, Cookie: cookie}.encode(), coord)
 	to := read(game, msgPunchTo)
-	if want := encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), nil); string(to) != string(want) {
+	if want := encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), nil, 1, a.Token); string(to) != string(want) {
 		t.Fatalf("punch-to %x, want %x", to, want)
 	}
 	reply := read(joiner, msgPunchReply)
@@ -313,7 +256,7 @@ func TestPunch(t *testing.T) {
 	// The joiner's LAN address goes to the server when both have the same public IP (here 127.0.0.1), not to another
 	joinerLAN := []netip.AddrPort{netip.MustParseAddrPort("192.168.1.30:40000")}
 	joiner.WriteToUDP(punchAsk{Nonce: 10, Code: a.Code, Cookie: cookie, LAN: joinerLAN}.encode(), coord)
-	if to, want := read(game, msgPunchTo), encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), joinerLAN); string(to) != string(want) {
+	if to, want := read(game, msgPunchTo), encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), joinerLAN, 2, a.Token); string(to) != string(want) {
 		t.Fatalf("punch-to with the LAN %x, want %x", to, want)
 	}
 	read(joiner, msgPunchReply)
@@ -323,17 +266,34 @@ func TestPunch(t *testing.T) {
 		other.WriteToUDP(punchAsk{Nonce: 11, Code: a.Code, LAN: joinerLAN}.encode(), coord)
 		_, otherCookie, _ := parseCookie(read(other, msgCookie))
 		other.WriteToUDP(punchAsk{Nonce: 11, Code: a.Code, Cookie: otherCookie, LAN: joinerLAN}.encode(), coord)
-		if to, want := read(game, msgPunchTo), encodePunchTo(other.LocalAddr().(*net.UDPAddr).AddrPort(), nil); string(to) != string(want) {
+		if to, want := read(game, msgPunchTo), encodePunchTo(other.LocalAddr().(*net.UDPAddr).AddrPort(), nil, 3, a.Token); string(to) != string(want) {
 			t.Fatalf("another IP's LAN passed on: %x", to)
 		}
 	}
 	// Unknown codes spend the HTTP lookups' budget: past it, a known code gets no answer either
-	for c.udp.ipMisses.tokens(netip.MustParseAddr("127.0.0.1"), time.Now()) >= 1 {
-		c.udp.ipMisses.allow(netip.MustParseAddr("127.0.0.1"), time.Now())
+	for c.udp.misses.open(netip.MustParseAddr("127.0.0.1"), time.Now()) {
+		c.udp.misses.miss(netip.MustParseAddr("127.0.0.1"), time.Now())
 	}
 	joiner.WriteToUDP(punchAsk{Nonce: 9, Code: a.Code, Cookie: cookie}.encode(), coord)
 	joiner.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
 	if n, _, err := joiner.ReadFromUDP(make([]byte, 64)); err == nil {
 		t.Fatalf("answered past the budget (%d bytes)", n)
+	}
+}
+
+// A punch's outcome is only counted, as anyone can send one: a summary line when the counts changed, none for a flood.
+func TestPunchDoneSummary(t *testing.T) {
+	s := &udpServer{}
+	done := append(magic[:], msgPunchDone, 'A', 'B', 'C', 'D', 'E', 'F', 1)
+	for i := 0; i < 1000; i++ {
+		s.punchDone(done)
+	}
+	done[11] = 0
+	s.punchDone(done)
+	if line := s.punches.line(); !strings.Contains(line, "connected 1000, failed 1") {
+		t.Fatalf("summary %q", line)
+	}
+	if line := s.punches.line(); line != "" {
+		t.Fatalf("summary again without a change: %q", line)
 	}
 }

@@ -1,6 +1,8 @@
 // port/net (port/docs/netcode.md, "Hosting a game"): see listing.hpp. The wire format is the coordinator's README's.
 #include "listing.hpp"
+#include "coordinator_wire.hpp"
 #include "../cmdline.hpp"
+#include "../core/hmac_sha256.hpp"
 #include <algorithm>
 #include <enet/enet.h>
 #include <random>
@@ -10,83 +12,17 @@
 
 namespace
 {
-enum
-{
-    kHeartbeat = 1,
-    kAck = 2,
-    kProbe = 3,
-    kProbeReply = 4,
-    kInfoRequest = 5,
-    kInfo = 6,
-    kPunchTo = 9,
-    kPunch = 10,
-    kCookie = 12,
-    kGoodbye = 13,
-};
-const uint8_t kWireVersion = 1;
-const size_t kAckSize = 25;
-const size_t kProbeSize = 13;
-const size_t kCookieSize = 17;
-const size_t kInfoRequestSize = 112; // the largest info answer fits: 10 bytes and three strings of 32, 20 and 40
+using namespace net::wire;
 const int kNoAnswerS = 3; // no ack this long after the first heartbeat: said once, the heartbeats go on
 const int kPunchEveryMs = 150, kPunchForMs = 3000; // a joiner's punches, renewed by each of its requests
 const size_t kPunchTargets = 16;
-
-void Header(std::vector<uint8_t>& b, uint8_t type)
-{
-    b.assign(net::kRawMagic, net::kRawMagic + sizeof(net::kRawMagic));
-    b.push_back(type);
-}
-
-void Put32(std::vector<uint8_t>& b, uint32_t v)
-{
-    for (int i = 0; i < 4; i++)
-    {
-        b.push_back((uint8_t)(v >> (8 * i)));
-    }
-}
-
-uint32_t Get32(const uint8_t* p)
-{
-    return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-// A length byte and the text, cut to <max>, printable ASCII
-void PutString(std::vector<uint8_t>& b, const std::string& s, size_t max)
-{
-    const size_t n = std::min(s.size(), max);
-    b.push_back((uint8_t)n);
-    for (size_t i = 0; i < n; i++)
-    {
-        b.push_back(s[i] >= 0x20 && s[i] <= 0x7E ? (uint8_t)s[i] : '?');
-    }
-}
-
-bool GetString(const uint8_t*& p, const uint8_t* end, std::string* s)
-{
-    if (p >= end || end - p < 1 + p[0])
-    {
-        return false;
-    }
-    s->clear();
-    for (int i = 1; i <= p[0]; i++)
-    {
-        s->push_back(p[i] >= 0x20 && p[i] <= 0x7E ? (char)p[i] : '?');
-    }
-    p += 1 + p[0];
-    return true;
-}
-
-int Type(const uint8_t* data, size_t size)
-{
-    return size > sizeof(net::kRawMagic) && !memcmp(data, net::kRawMagic, sizeof(net::kRawMagic)) ? data[4] : 0;
-}
+const int kPunchTargetsPerIP = 2;
 } // namespace
 
-std::string net::CoordinatorAddress(const std::string& option)
+std::string net::CoordinatorAddress()
 {
     const char* env = getenv("GTA2_COORDINATOR");
-    return !option.empty() ? option : env && *env ? env : kCoordinatorHost;
+    return env && *env ? env : kCoordinatorHost;
 }
 
 bool net::Listing::Start(Transport* transport, const std::string& coordinator, std::string* error)
@@ -107,18 +43,7 @@ bool net::Listing::Start(Transport* transport, const std::string& coordinator, s
         mCoordinator.host = address.host;
         mCoordinator.port = port;
         mCoordinatorText = host + ":" + std::to_string(port);
-        // Our address on the LAN: the one the system sends to the coordinator from (a UDP connect sends nothing)
-        ENetSocket probe = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
-        ENetAddress local;
-        address.port = port;
-        if (probe != ENET_SOCKET_NULL && enet_socket_connect(probe, &address) == 0 && enet_socket_get_address(probe, &local) == 0)
-        {
-            mLanHost = local.host;
-        }
-        if (probe != ENET_SOCKET_NULL)
-        {
-            enet_socket_destroy(probe);
-        }
+        mLanHost = LocalAddressToward(mCoordinator);
         mNonce = std::random_device()();
         mNextHeartbeat = Clock::now();
     }
@@ -136,9 +61,8 @@ void net::Listing::Update(const ListingInfo& info)
     }
     // To a joiner its router keeps out: sending to it opens ours to its answers, again and again over a few seconds
     // as a punch can be lost and a router can be slow to map
-    uint8_t punch[5];
-    memcpy(punch, net::kRawMagic, sizeof(net::kRawMagic));
-    punch[4] = kPunch;
+    std::vector<uint8_t> punch;
+    Header(punch, kPunch);
     for (size_t i = 0; i < mPunchTargets.size();)
     {
         PunchTarget& t = mPunchTargets[i];
@@ -149,7 +73,7 @@ void net::Listing::Update(const ListingInfo& info)
         }
         if (now >= t.next)
         {
-            mTransport->SendRaw(t.to, punch, sizeof(punch));
+            mTransport->SendRaw(t.to, punch.data(), punch.size());
             t.next = now + std::chrono::milliseconds(kPunchEveryMs);
         }
         i++;
@@ -169,7 +93,7 @@ void net::Listing::Goodbye()
     }
     std::vector<uint8_t> b;
     Header(b, kGoodbye);
-    b.insert(b.end(), mToken, mToken + sizeof(mToken));
+    PutBytes(b, mToken, sizeof(mToken));
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
 }
 
@@ -196,30 +120,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
         mNoAnswer = true;
         mReachable = -2; // its next ack is said again
     }
-    std::vector<uint8_t> b;
-    Header(b, kHeartbeat);
-    b.push_back(kWireVersion);
-    Put32(b, mNonce);
-    b.push_back((uint8_t)mPublicPort);
-    b.push_back((uint8_t)(mPublicPort >> 8));
-    b.push_back((uint8_t)std::min(mInfo.players, 255));
-    b.push_back((uint8_t)std::min(mInfo.max, 255));
-    b.push_back((uint8_t)((mInfo.unlisted ? 2 : 0) | (mInfo.gameType & 3) << 2)); // the coordinator's README
-    PutString(b, mInfo.name, 32);
-    PutString(b, mInfo.map, 20);
-    PutString(b, mInfo.build, 40);
-    b.insert(b.end(), mCookie, mCookie + sizeof(mCookie));
-    const bool lan = mLanHost && mLanPort && (ENET_NET_TO_HOST_32(mLanHost) >> 24) != 127;
-    b.push_back(lan); // our LAN addresses, for players behind our router (the coordinator's README, "Hole punching")
-    if (lan)
-    {
-        const uint8_t* ip = (const uint8_t*)&mLanHost;
-        b.insert(b.end(), ip, ip + 4);
-        b.push_back((uint8_t)mLanPort);
-        b.push_back((uint8_t)(mLanPort >> 8));
-    }
-    b.insert(b.end(), mCode.begin(), mCode.end());
-    b.resize(std::max(b.size(), kAckSize)); // the coordinator answers no more bytes than it gets
+    const std::vector<uint8_t> b = HeartbeatMessage(mNonce, mPublicPort, mInfo, mCookie, RawAddress{mLanHost, mLanPort}, mCode, mProof);
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
     mUnanswered++;
     mNextHeartbeat = now + std::chrono::seconds(mAcks == 0 && mUnanswered == 1 ? kNoAnswerS : mInterval);
@@ -256,20 +157,30 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
 {
     const Clock::time_point now = Clock::now();
     const int type = Type(data, size);
-    if (type == kAck && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && size >= kAckSize &&
-        Get32(data + 5) == mNonce)
+    const bool coordinator = mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port;
+    Ack ack;
+    uint32_t nonce;
+    uint8_t cookie[8];
+    std::vector<RawAddress> punchTo;
+    uint32_t seq;
+    if (coordinator && ParseAck(data, size, &ack) && ack.nonce == mNonce)
     {
-        const std::string code((const char*)data + 9, 6);
-        memcpy(mToken, data + 17, sizeof(mToken));
+        const std::string& code = ack.code;
+        if (memcmp(mToken, ack.token, sizeof(mToken)) != 0)
+        {
+            memcpy(mToken, ack.token, sizeof(mToken));
+            mPunchSeq = 0; // a new listing's punch-tos count from 1
+        }
+        memcpy(mProof, ack.proof, sizeof(mProof));
         mAcks++;
         mNoAnswer = false;
         mCodeAcks = code == mCode ? mCodeAcks + 1 : 1;
         mUnanswered = 0;
         mCookieResent = false;
-        mInterval = data[16] >= 1 && data[16] <= 120 ? data[16] : 10;
+        mInterval = ack.interval >= 1 && ack.interval <= 120 ? ack.interval : 10;
         mNextHeartbeat = std::min(mNextHeartbeat, now + std::chrono::seconds(mInterval));
         // A code's first probe goes out with its first ack: until the next one, whether it came back isn't known
-        const int reachable = data[15] & 1 ? 1 : mCodeAcks > 1 ? 0 : -1;
+        const int reachable = ack.reachable ? 1 : mCodeAcks > 1 ? 0 : -1;
         if (code != mCode || reachable != mReachable)
         {
             mCode = code;
@@ -280,43 +191,56 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
                                     : "checking whether players can reach it");
         }
     }
-    else if (type == kCookie && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port &&
-             size >= kCookieSize && Get32(data + 5) == mNonce)
+    else if (coordinator && ParseCookie(data, size, &nonce, cookie) && nonce == mNonce)
     {
-        // A heartbeat counts only with the cookie of its source address: sent again at once, once per ack
-        memcpy(mCookie, data + 9, sizeof(mCookie));
+        // A heartbeat counts only with the cookie of its source address: sent again at once, once per ack, unless
+        // acked already (the next cookie, sent before ours runs out)
+        memcpy(mCookie, cookie, sizeof(mCookie));
+        const bool acked = mUnanswered == 0;
         mUnanswered = 0;
-        if (!mCookieResent)
+        if (!acked && !mCookieResent)
         {
             mCookieResent = true;
             mNextHeartbeat = now;
         }
     }
-    else if (type == kProbe && size >= kProbeSize &&
-             (mPublic && from.host == mCoordinator.host ? Allow(mCoordinatorProbes, mCoordinatorProbeSecond, 4, now)
-                                                        : Allow(mProbes, mProbeSecond, 4, now)))
+    else if (type == kProbe && size >= kProbeSize && Allow(mProbes, mProbeSecond, 4, now))
     {
         uint8_t reply[kProbeSize];
         memcpy(reply, data, kProbeSize);
         reply[4] = kProbeReply;
         mTransport->SendRaw(from, reply, sizeof(reply));
     }
-    else if (type == kPunchTo && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && size >= 11 &&
-             Allow(mPunches, mPunchSecond, 8, now))
+    else if (coordinator && mAcks && ParsePunchTo(data, size, mToken, mPunchSeq, &punchTo, &seq))
     {
-        // The joiner's address, then its LAN addresses when it is behind our router
-        const size_t lan = size > 11 && data[11] <= 4 && size >= 12 + 6 * (size_t)data[11] ? data[11] : 0;
-        for (size_t i = 0; i <= lan; i++)
+        mPunchSeq = seq;
+        if (!Allow(mPunches, mPunchSecond, 8, now))
         {
-            const uint8_t* a = i == 0 ? data + 5 : data + 12 + 6 * (i - 1);
-            RawAddress to;
-            memcpy(&to.host, a, 4);
-            to.port = (uint16_t)(a[4] | a[5] << 8);
+            return;
+        }
+        // The joiner's address, then its LAN addresses when it is behind our router
+        for (const RawAddress& to : punchTo)
+        {
             auto t = std::find_if(mPunchTargets.begin(), mPunchTargets.end(),
                                   [&](const PunchTarget& p) { return p.to.host == to.host && p.to.port == to.port; });
-            if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)
+            // A few ports per IP (two players of one house), so that one IP can't take every target: its oldest goes
+            auto oldest = mPunchTargets.end();
+            int sameIP = 0;
+            for (auto p = mPunchTargets.begin(); p != mPunchTargets.end(); ++p)
             {
-                mPunchTargets.push_back(PunchTarget{to, now, now});
+                if (p->to.host == to.host && (sameIP++, oldest == mPunchTargets.end() || p->since < oldest->since))
+                {
+                    oldest = p;
+                }
+            }
+            if (t == mPunchTargets.end() && sameIP >= kPunchTargetsPerIP)
+            {
+                *oldest = PunchTarget{to, now, now, now};
+                t = oldest;
+            }
+            else if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)
+            {
+                mPunchTargets.push_back(PunchTarget{to, now, now, now});
                 t = mPunchTargets.end() - 1;
             }
             if (t != mPunchTargets.end())
@@ -329,20 +253,56 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
     }
     else if (type == kInfoRequest && size >= 9)
     {
-        std::vector<uint8_t> b;
-        Header(b, kInfo);
-        Put32(b, Get32(data + 5));
-        b.push_back((uint8_t)std::min(mInfo.players, 255));
-        b.push_back((uint8_t)std::min(mInfo.max, 255));
-        b.push_back(0);
-        PutString(b, mInfo.name, 32);
-        PutString(b, mInfo.map, 20);
-        PutString(b, mInfo.build, 40);
+        const std::vector<uint8_t> b = InfoMessage(Get32(data + 5), mInfo);
         if (b.size() <= size && AllowInfo(from, now))
         {
             mTransport->SendRaw(from, b.data(), b.size());
         }
     }
+}
+
+std::vector<uint8_t> net::HeartbeatMessage(uint32_t nonce, uint16_t publicPort, const ListingInfo& info, const uint8_t cookie[8],
+                                           const RawAddress& lan, const std::string& code, const uint8_t proof[8])
+{
+    std::vector<uint8_t> b;
+    Header(b, kHeartbeat);
+    b.push_back(kVersion);
+    Put32(b, nonce);
+    Put16(b, publicPort);
+    b.push_back((uint8_t)std::min(info.players, 255));
+    b.push_back((uint8_t)std::min(info.max, 255));
+    b.push_back((uint8_t)((info.unlisted ? 2 : 0) | (info.gameType & 3) << 2));
+    PutString(b, info.name, 32);
+    PutString(b, info.map, 20);
+    PutString(b, info.build, 40);
+    PutBytes(b, cookie, 8);
+    const bool any = IsPrivate(lan.host) && lan.port;
+    b.push_back(any); // our LAN addresses, for players behind our router (the coordinator's README, "Hole punching")
+    if (any)
+    {
+        PutAddress(b, lan);
+    }
+    if (!code.empty())
+    {
+        PutBytes(b, code.data(), code.size());
+        PutBytes(b, proof, 8);
+    }
+    b.resize(std::max(b.size(), kAckSize)); // the coordinator answers no more bytes than it gets
+    return b;
+}
+
+std::vector<uint8_t> net::InfoMessage(uint32_t nonce, const ListingInfo& info)
+{
+    std::vector<uint8_t> b;
+    Header(b, kInfo);
+    Put32(b, nonce);
+    b.push_back((uint8_t)std::min(info.players, 255));
+    b.push_back((uint8_t)std::min(info.max, 255));
+    b.push_back(0);
+    PutString(b, info.name, 32);
+    PutString(b, info.map, 20);
+    PutString(b, info.build, 40);
+    return b;
 }
 
 std::vector<uint8_t> net::InfoRequest(uint32_t nonce)

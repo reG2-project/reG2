@@ -23,8 +23,8 @@ struct ListingInfo
     bool unlisted = false; // a join code, but not on the list
 };
 
-// The coordinator's "host[:port]": <option> (a server's --coordinator), else GTA2_COORDINATOR, else the official one
-std::string CoordinatorAddress(const std::string& option = "");
+// The coordinator's "host[:port]": GTA2_COORDINATOR, else the official one
+std::string CoordinatorAddress();
 
 class Listing
 {
@@ -66,20 +66,22 @@ class Listing
     int mInterval = 10; // seconds, the ack's
     int mUnanswered = 0; // heartbeats since the last ack
     bool mNoAnswer = false; // said so, no ack since
-    std::string mCode; // sent back in the heartbeats: the coordinator keeps it across its restart
-    uint8_t mToken[8] = {}; // the acks', proves a goodbye is ours
+    std::string mCode; // sent back in the heartbeats with its proof: kept across a coordinator restart or a new address
+    uint8_t mProof[8] = {}; // the acks', for <mCode>
+    uint8_t mToken[8] = {}; // the acks', proves a goodbye is ours and keys the punch-tos' MAC
+    uint32_t mPunchSeq = 0; // the last punch-to's: one is taken once
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
     int mCodeAcks = 0; // since <mCode> was given
-    // Probes answered this second: the coordinator's IP has its own count, so others' can't starve its probe
-    int mProbes = 0, mCoordinatorProbes = 0;
-    Clock::time_point mProbeSecond, mCoordinatorProbeSecond;
+    // Probes answered this second, from anyone: a probe may come from another IP than the coordinator's (-probe)
+    int mProbes = 0;
+    Clock::time_point mProbeSecond;
     std::unordered_map<uint64_t, int> mInfoSources; // info answers this second by address
     Clock::time_point mInfoSecond;
     struct PunchTarget
     {
         RawAddress to;
-        Clock::time_point next, until;
+        Clock::time_point next, until, since;
     };
     std::vector<PunchTarget> mPunchTargets;
     uint32_t mLanHost = 0; // network order, 0: unknown
@@ -88,7 +90,11 @@ class Listing
     Clock::time_point mPunchSecond;
 };
 
+// A heartbeat (the coordinator's README): <lan> host 0 for none, <code> empty for none
+std::vector<uint8_t> HeartbeatMessage(uint32_t nonce, uint16_t publicPort, const ListingInfo& info, const uint8_t cookie[8],
+                                      const RawAddress& lan, const std::string& code, const uint8_t proof[8]);
 // The server list's info query and its answer: the request is padded, so the answer is never larger
 std::vector<uint8_t> InfoRequest(uint32_t nonce);
+std::vector<uint8_t> InfoMessage(uint32_t nonce, const ListingInfo& info);
 bool ParseInfo(const uint8_t* data, size_t size, uint32_t* nonce, ListingInfo* info);
 } // namespace net

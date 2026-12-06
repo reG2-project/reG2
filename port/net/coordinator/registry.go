@@ -1,7 +1,9 @@
 package main
 
 import (
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"errors"
 	"net/netip"
 	"sort"
@@ -44,6 +46,7 @@ type registryConfig struct {
 	ProbeInterval time.Duration
 	MaxPerIP      int
 	MaxListings   int
+	CodeKey       [32]byte // the key of the codes' proofs, kept across restarts (-key-file)
 }
 
 // A listing is reachable while one of its last two probes was answered.
@@ -59,6 +62,7 @@ type listing struct {
 	ProbeSent  time.Time
 	ProbeToken [8]byte
 	LastReply  time.Time
+	PunchSeq   uint32 // the last punch-to's
 }
 
 // Entry is a listing as the HTTP API shows it.
@@ -70,9 +74,7 @@ type Entry struct {
 	Version   string `json:"version"`
 	Code      string `json:"code"`
 	Address   string `json:"address,omitempty"`
-	Region    string `json:"region"`
 	Reachable bool   `json:"reachable"`
-	Password  bool   `json:"password"`
 	Mode      string `json:"mode,omitempty"`
 }
 
@@ -90,7 +92,6 @@ type registry struct {
 	byCode  map[string]*listing
 	byProbe map[[8]byte]*listing
 	perIP   map[netip.Addr]int
-	gone    []string // codes of listings ended by a goodbye since the last tick
 }
 
 func newRegistry(cfg registryConfig) *registry {
@@ -105,24 +106,46 @@ func publicAddr(addr netip.AddrPort, hb heartbeat) netip.AddrPort {
 	return addr
 }
 
-// heartbeat registers or refreshes the listing of addr. A new listing, or one whose public address changed, gets its
-// probe at once.
+// codeProof is what the acks give a code's server: a heartbeat naming the code with it is that server's.
+func (r *registry) codeProof(code string) [8]byte {
+	m := hmac.New(sha256.New, r.cfg.CodeKey[:])
+	m.Write([]byte("reG2 code " + code))
+	return [8]byte(m.Sum(nil))
+}
+
+// heartbeat registers or refreshes the listing of addr. A heartbeat naming a code with its proof gets it back, or takes
+// its listing over from another address (the server's NAT mapping or public IP changed). A new listing, or one whose
+// public address changed, gets its probe at once.
 func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (ack, *probe, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	l := r.byAddr[addr]
 	var p *probe
+	proof := r.codeProof(hb.Code)
+	owned := hb.Code != "" && hmac.Equal(hb.Proof[:], proof[:])
+	if old := r.byCode[hb.Code]; l == nil && owned && old != nil {
+		if old.Addr.Addr() != addr.Addr() && r.perIP[addr.Addr()] >= r.cfg.MaxPerIP {
+			return ack{}, nil, errTooMany
+		}
+		r.unindexAddr(old)
+		old.Addr = addr
+		r.indexAddr(old)
+		l = old
+	}
 	if l == nil {
 		if r.perIP[addr.Addr()] >= r.cfg.MaxPerIP || len(r.byAddr) >= r.cfg.MaxListings {
 			return ack{}, nil, errTooMany
 		}
-		l = &listing{Addr: addr, Public: publicAddr(addr, hb), Code: hb.Code}
+		l = &listing{Addr: addr, Public: publicAddr(addr, hb)}
+		if owned {
+			l.Code = hb.Code
+		}
 		for l.Code == "" || r.byCode[l.Code] != nil {
 			l.Code = newCode()
 		}
 		rand.Read(l.Token[:])
-		r.byAddr[addr], r.byCode[l.Code] = l, l
-		r.perIP[addr.Addr()]++
+		r.byCode[l.Code] = l
+		r.indexAddr(l)
 		p = r.startProbe(l, now)
 	}
 	if pub := publicAddr(addr, hb); pub != l.Public {
@@ -130,7 +153,7 @@ func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (
 		p = r.startProbe(l, now)
 	}
 	l.HB, l.LastSeen = hb, now
-	return ack{Nonce: hb.Nonce, Code: l.Code, Reachable: r.reachable(l, now), Token: l.Token}, p, nil
+	return ack{Nonce: hb.Nonce, Code: l.Code, Reachable: r.reachable(l, now), Token: l.Token, Proof: r.codeProof(l.Code)}, p, nil
 }
 
 func (r *registry) startProbe(l *listing, now time.Time) *probe {
@@ -158,13 +181,22 @@ func (r *registry) probeReply(from netip.AddrPort, token [8]byte, now time.Time)
 	return true
 }
 
-func (r *registry) remove(l *listing) {
+func (r *registry) indexAddr(l *listing) {
+	r.byAddr[l.Addr] = l
+	r.perIP[l.Addr.Addr()]++
+}
+
+func (r *registry) unindexAddr(l *listing) {
 	delete(r.byAddr, l.Addr)
-	delete(r.byCode, l.Code)
-	delete(r.byProbe, l.ProbeToken)
 	if r.perIP[l.Addr.Addr()]--; r.perIP[l.Addr.Addr()] <= 0 {
 		delete(r.perIP, l.Addr.Addr())
 	}
+}
+
+func (r *registry) remove(l *listing) {
+	r.unindexAddr(l)
+	delete(r.byCode, l.Code)
+	delete(r.byProbe, l.ProbeToken)
 }
 
 // goodbye drops the listing of addr at once when token is the one its acks carry.
@@ -176,15 +208,13 @@ func (r *registry) goodbye(addr netip.AddrPort, token [8]byte) bool {
 		return false
 	}
 	r.remove(l)
-	r.gone = append(r.gone, l.Code)
 	return true
 }
 
-// tick drops listings whose heartbeats stopped and returns their codes and those of goodbyes, with the probes now due.
+// tick drops listings whose heartbeats stopped and returns their codes, with the probes now due.
 func (r *registry) tick(now time.Time) (expired []string, probes []probe) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	expired, r.gone = r.gone, nil
 	for _, l := range r.byAddr {
 		if now.Sub(l.LastSeen) >= r.cfg.TTL {
 			r.remove(l)
@@ -198,7 +228,7 @@ func (r *registry) tick(now time.Time) (expired []string, probes []probe) {
 
 func (r *registry) entry(l *listing, now time.Time) Entry {
 	e := Entry{Name: l.HB.Name, Map: l.HB.Map, Players: l.HB.Players, Max: l.HB.Max, Version: l.HB.Build,
-		Code: l.Code, Reachable: r.reachable(l, now), Password: l.HB.Flags&flagPassword != 0,
+		Code: l.Code, Reachable: r.reachable(l, now),
 		Mode: [4]string{"", "frags", "points", "tag"}[l.HB.Flags>>flagModeShift&3]}
 	if e.Reachable {
 		e.Address = l.Public.String()
@@ -235,22 +265,22 @@ func (r *registry) lookup(code string, now time.Time) (Entry, bool) {
 	return r.entry(l, now), true
 }
 
-// hostAllowed tells whether token is the one the coordinator gave the server of code.
-func (r *registry) hostAllowed(code string, token [8]byte) bool {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	l := r.byCode[code]
-	return l != nil && l.Token == token
+// host is what a punch needs of the server of a code.
+type host struct {
+	Addr  netip.AddrPort   // where it sends its heartbeats from: the mapping its NAT keeps open
+	LAN   []netip.AddrPort // its LAN addresses
+	Token [8]byte          // its listing's, the key of the punch-to's MAC
+	Seq   uint32           // the next punch-to's sequence number
 }
 
-// hostAddr returns where the server of code sends its heartbeats from (the mapping its NAT keeps open) and its LAN
-// addresses.
-func (r *registry) hostAddr(code string) (netip.AddrPort, []netip.AddrPort, bool) {
+// hostAddr returns the server of code, and spends a punch-to sequence number of its listing.
+func (r *registry) hostAddr(code string) (host, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	l := r.byCode[code]
 	if l == nil {
-		return netip.AddrPort{}, nil, false
+		return host{}, false
 	}
-	return l.Addr, l.HB.LAN, true
+	l.PunchSeq++
+	return host{Addr: l.Addr, LAN: l.HB.LAN, Token: l.Token, Seq: l.PunchSeq}, true
 }

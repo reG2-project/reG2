@@ -126,7 +126,8 @@ EOF
 fi
 
 "$OUT/coordinator" -udp 100.64.0.1:27900 -http 100.64.0.1:27900 -probe 100.64.0.1:0 -heartbeat 5s > "$OUT/coordinator.log" 2>&1 &
-pids+=($!)
+coordinator=$!
+pids+=($coordinator)
 mkdir -p "$OUT/home" "$OUT/xdg"
 export HOME="$OUT/home" XDG_DATA_HOME="$OUT/xdg" GTA2_NET_RECORD=off GTA2_HEADLESS=1 GTA2_GAMEPAD=none SDL_AUDIODRIVER=dummy
 export GTA2_NO_MESSAGEBOX=1 GTA2_COORDINATOR=100.64.0.1 WINEDEBUG=-all
@@ -146,7 +147,7 @@ echo "host NAT $HOST_NAT, player NAT $PLAYER_NAT"
 port=27920
 [ -n "${COMFORT:-}" ] && export GTA2_NET_COMFORT=1 GTA2_NET_TESTARM="${ARM-1:99,2:30}"
 run "$HOST" "$HOST_BIN" --data "$DATA" --server --port $port --map "${MAP:-mp1-6p}" --players 6 \
-  --arena "${ARENA:-$([ "${REPEAT:-1}" -gt 1 ] && echo simple || echo hunter,soldier,rammer,simple)}" ${SEED:+--seed $SEED} --public --coordinator 100.64.0.1 > "$OUT/server.log" 2>&1 &
+  --arena "${ARENA:-$([ "${REPEAT:-1}" -gt 1 ] && echo simple || echo hunter,soldier,rammer,simple)}" ${SEED:+--seed $SEED} --public > "$OUT/server.log" 2>&1 &
 pids+=($!)
 unset GTA2_NET_TESTARM
 code=
@@ -183,7 +184,8 @@ if [ -z "${COMFORT:-}" ]; then
   done
   sleep 1
   echo "joined $joined of $repeat"
-  grep punch "$OUT/coordinator.log" | tail -1
+  kill "$coordinator" && wait "$coordinator" # its punch totals at its end
+  grep punches "$OUT/coordinator.log" | tail -1
   exit 0
 fi
 
@@ -197,5 +199,5 @@ done
 sleep $((${MINUTES:-3} * 60))
 cleanup
 pids=()
-grep punch "$OUT/coordinator.log"
+grep punches "$OUT/coordinator.log" | tail -1
 python3 "$HERE/comfort.py" "$OUT"

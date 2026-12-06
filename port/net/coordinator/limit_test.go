@@ -73,7 +73,7 @@ func TestIPKey(t *testing.T) {
 }
 
 func TestConnCounter(t *testing.T) {
-	c := &connCounter{max: 2, m: map[netip.Addr]int{}}
+	c := newConnCounter(2, 3)
 	ip := netip.MustParseAddr("192.0.2.1")
 	if !c.acquire(ip) || !c.acquire(ip) || c.acquire(ip) {
 		t.Fatal("cap not applied")
@@ -82,8 +82,16 @@ func TestConnCounter(t *testing.T) {
 	if !c.acquire(ip) {
 		t.Fatal("release didn't free a slot")
 	}
-	v6 := &connCounter{max: 1, m: map[netip.Addr]int{}}
+	v6 := newConnCounter(1, 3)
 	if !v6.acquire(netip.MustParseAddr("2001:db8::1")) || v6.acquire(netip.MustParseAddr("2001:db8::2")) {
 		t.Fatal("one IPv6 /64 not counted as one IP")
+	}
+	if !v6.acquire(netip.MustParseAddr("2001:db8:0:1::1")) || !v6.acquire(netip.MustParseAddr("2001:db8:0:2::1")) ||
+		v6.acquire(netip.MustParseAddr("2001:db8:0:3::1")) {
+		t.Fatal("one IPv6 /48's /64s not capped together")
+	}
+	v6.release(netip.MustParseAddr("2001:db8::1"))
+	if !v6.acquire(netip.MustParseAddr("2001:db8:0:3::1")) || len(v6.m) != 4 {
+		t.Fatalf("release didn't free the /48's slot: %v", v6.m)
 	}
 }

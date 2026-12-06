@@ -1,11 +1,14 @@
 // Command coordinator lists reG2 games, gives them join codes, checks whether players can reach
-// them and relays WebRTC signalling. See README.md.
+// them and introduces players to hosts their router keeps closed. See README.md.
 package main
 
 import (
 	"context"
+	"crypto/rand"
+	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -15,8 +18,6 @@ import (
 	"strings"
 	"syscall"
 	"time"
-
-	"golang.org/x/time/rate"
 )
 
 type config struct {
@@ -28,13 +29,13 @@ type config struct {
 	Heartbeat    time.Duration
 	MaxConns     int
 	MaxConnsIP   int
-	WriteTimeout time.Duration // to read and answer a plain HTTP request
+	Timeout      time.Duration // to read and answer an HTTP request
+	PunchEvery   time.Duration // one punch-to per joiner IP and code this often, 2 s if 0
 	Registry     registryConfig
 }
 
 type coordinator struct {
 	udp  *udpServer
-	hub  *hub
 	http *http.Server
 	ln   *capListener
 	lims []*ipLimiter
@@ -73,25 +74,25 @@ func start(cfg config) (*coordinator, error) {
 		return nil, err
 	}
 
+	if cfg.PunchEvery == 0 {
+		cfg.PunchEvery = 2 * time.Second
+	}
 	reg := newRegistry(cfg.Registry)
 	udpLim := newIPLimiter(10, 20, 1<<16)
-	httpLim := newIPLimiter(5, 20, 1<<16)
-	missLim := newIPLimiter(1.0/20, 30, 1<<16)
-	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, slots: make(chan struct{}, 500),
-		hosts: map[string]*hostConn{}, maxPeers: 16, maxPeersIP: 4, helloWait: 10 * time.Second,
-		joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50, maxQueued: 128 << 10, writeTimeout: 5 * time.Second}
-	misses := rate.NewLimiter(200, 2000)
-	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
-		writeTimeout: cfg.WriteTimeout, ipMisses: missLim, misses: misses}
-	ln := &capListener{Listener: tcp, perIP: &connCounter{max: cfg.MaxConnsIP, m: map[netip.Addr]int{}},
+	provenLim := newStrictLimiter(10, 20, 1<<16, 64)
+	httpLim := newStrictLimiter(5, 20, 1<<16, 64)
+	misses := newMissBudget()
+	api := &httpAPI{reg: reg, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
+		misses: misses}
+	ln := &capListener{Listener: tcp, perIP: newConnCounter(cfg.MaxConnsIP, 4*cfg.MaxConnsIP),
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
-		udp: &udpServer{reg: reg, lim: udpLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,
-			ipMisses: missLim, misses: misses},
-		hub:  h,
-		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: time.Minute},
+		udp: &udpServer{reg: reg, lim: udpLim, proven: provenLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,
+			misses: misses, lastPunch: map[punchKey]time.Time{}, punchEvery: cfg.PunchEvery},
+		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: cfg.Timeout,
+			WriteTimeout: cfg.Timeout, IdleTimeout: time.Minute},
 		ln:   ln,
-		lims: []*ipLimiter{udpLim, httpLim, missLim},
+		lims: []*ipLimiter{udpLim, provenLim, httpLim, misses.perIP, misses.per48},
 	}
 	go c.udp.serve()
 	go c.udp.serveProbeReplies()
@@ -110,24 +111,55 @@ func (c *coordinator) run(ctx context.Context) {
 			c.udp.conn.Close()
 			c.udp.probe.Close()
 			c.http.Close()
+			c.udp.punches.summary()
 			return
 		case now := <-t.C:
-			c.hub.closeCodes(c.udp.tick(now))
+			c.udp.tick(now)
 			if now.Sub(lastSweep) >= time.Minute {
 				for _, l := range c.lims {
 					l.sweep(now)
 				}
+				c.udp.punches.summary()
 				lastSweep = now
 			}
 		}
 	}
 }
 
+// loadKey reads the key at path, or makes it there when there is none yet; without a path, a key for this run only.
+func loadKey(path string, key *[32]byte) error {
+	if path == "" {
+		rand.Read(key[:])
+		return nil
+	}
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		rand.Read(key[:])
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			return err
+		}
+		if _, err := f.Write(key[:]); err != nil {
+			f.Close()
+			return err
+		}
+		return f.Close()
+	}
+	if err != nil {
+		return err
+	}
+	if len(b) != len(key) {
+		return fmt.Errorf("%s: %d bytes, want %d", path, len(b), len(key))
+	}
+	copy(key[:], b)
+	return nil
+}
+
 func main() {
-	cfg := config{WriteTimeout: 10 * time.Second}
-	flag.StringVar(&cfg.UDP, "udp", ":27900", "UDP address for STUN and heartbeats")
+	cfg := config{Timeout: 10 * time.Second}
+	flag.StringVar(&cfg.UDP, "udp", ":27900", "UDP address for heartbeats and punch requests")
 	flag.StringVar(&cfg.Probe, "probe", ":0", "UDP address probes are sent from (another port, or better another IP)")
-	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API and the WebSocket signalling")
+	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API")
 	flag.StringVar(&cfg.RealIPHeader, "real-ip-header", "", "header holding the client IP behind a reverse proxy (X-Real-IP)")
 	trusted := flag.String("trusted-proxy", "127.0.0.1/32,::1/128", "comma separated addresses or prefixes whose -real-ip-header is believed")
 	flag.DurationVar(&cfg.Heartbeat, "heartbeat", 10*time.Second, "heartbeat interval asked of servers, whole seconds from 1s to 120s")
@@ -137,7 +169,11 @@ func main() {
 	flag.DurationVar(&cfg.Registry.ProbeInterval, "probe-interval", 30*time.Second, "time between probes of a listing")
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")
 	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 5000, "listings in all")
+	keyFile := flag.String("key-file", "", "the key of the codes' proofs, made at the first start; none: a new one each start")
 	flag.Parse()
+	if err := loadKey(*keyFile, &cfg.Registry.CodeKey); err != nil {
+		log.Fatalf("-key-file: %v", err)
+	}
 	for _, t := range strings.Split(*trusted, ",") {
 		if t = strings.TrimSpace(t); t == "" {
 			continue

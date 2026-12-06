@@ -8,20 +8,14 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/coder/websocket"
-	"golang.org/x/time/rate"
 )
 
 type httpAPI struct {
 	reg          *registry
-	hub          *hub
 	lim          *ipLimiter
 	realIPHeader string         // set behind a reverse proxy, e.g. X-Real-IP
 	trusted      []netip.Prefix // the proxies whose realIPHeader is believed
-	writeTimeout time.Duration
-	ipMisses     *ipLimiter    // unknown codes asked per IP, so codes can't be guessed
-	misses       *rate.Limiter // unknown codes answered from all IPs, a ceiling far above real use
+	misses       *missBudget    // unknown codes asked, so codes can't be guessed
 
 	listMu   sync.Mutex
 	listAt   time.Time
@@ -39,9 +33,8 @@ func (a *httpAPI) isTrusted(ip netip.Addr) bool {
 
 func (a *httpAPI) handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /servers", a.deadline(a.servers))
-	mux.HandleFunc("GET /code/{code}", a.deadline(a.code))
-	mux.HandleFunc("GET /signal", a.signal)
+	mux.HandleFunc("GET /servers", a.servers)
+	mux.HandleFunc("GET /code/{code}", a.code)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !a.lim.allow(a.clientIP(r), time.Now()) {
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
@@ -64,18 +57,6 @@ func (a *httpAPI) clientIP(r *http.Request) netip.Addr {
 		}
 	}
 	return remote
-}
-
-// deadline bounds the time to read and answer a plain request, so a client that doesn't read can't hold its answer.
-// Not for /signal: the deadlines would outlive the request on the WebSocket's connection.
-func (a *httpAPI) deadline(h http.HandlerFunc) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		rc := http.NewResponseController(w)
-		t := time.Now().Add(a.writeTimeout)
-		rc.SetReadDeadline(t)
-		rc.SetWriteDeadline(t)
-		h(w, r)
-	}
 }
 
 func writeJSON(w http.ResponseWriter, v any) {
@@ -110,30 +91,16 @@ func (a *httpAPI) code(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unknown code", http.StatusNotFound)
 		return
 	}
-	// An IP past its budget waits for known codes too, or the answers would still tell them apart.
 	ip, now := a.clientIP(r), time.Now()
-	if a.ipMisses.tokens(ip, now) < 1 {
+	if !a.misses.open(ip, now) {
 		http.Error(w, "too many unknown codes, try again later", http.StatusTooManyRequests)
 		return
 	}
 	e, ok := a.reg.lookup(code, now)
 	if !ok {
-		a.ipMisses.allow(ip, now)
-		if !a.misses.Allow() {
-			http.Error(w, "too many unknown codes, try again later", http.StatusTooManyRequests)
-			return
-		}
+		a.misses.miss(ip, now)
 		http.Error(w, "unknown code", http.StatusNotFound)
 		return
 	}
 	writeJSON(w, e)
-}
-
-func (a *httpAPI) signal(w http.ResponseWriter, r *http.Request) {
-	// Any origin: the signalling carries no cookie or credential a foreign page could abuse.
-	c, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
-	if err != nil {
-		return
-	}
-	a.hub.serve(c, a.clientIP(r))
 }

@@ -36,7 +36,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 
 | | Options |
 |---|---|
-| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list, with a join code: the coordinator at 37.120.165.27, or `--coordinator host[:port]`, or `GTA2_COORDINATOR`), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
+| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list, with a join code: the coordinator at 37.120.165.27, or `GTA2_COORDINATOR`), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (2), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
 | Client | `--connect host[:port]` or `--connect <code>` (through the coordinator: hole punching), `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
@@ -855,7 +855,17 @@ What a network game trusts, and what it doesn't:
   multiplayer map whose script makes some).
 - **Text** a peer sent goes to the terminal and the log as printable ASCII, anything else a `?` (`Printable`).
 - **The transport**: 64 KB packets at most (ENet's `maximumPacketSize`, 32 MB by default), and a connection that
-  says no hello within 10 s is dropped.
+  says no hello within 10 s is dropped. One IP gets six of a server's peers, and a server has at least 14, so three
+  IPs are needed to fill it. A joiner's transport takes packets only from the addresses it connects to, and once
+  connected only from its server.
+- **The coordinator** (its README, `port/net/coordinator/README.md`): heartbeats and punch requests count only with a
+  cookie proving their source address, and have a rate limit of their own that spoofed packets can't spend. A code
+  is taken back after a restart, or over from a new address, only with the acks' proof of it (an HMAC under a key
+  kept in `-key-file`). A server takes a punch-to only with the MAC of its listing's token and a new sequence
+  number, keeps two punch targets per IP, and every LAN address list keeps only a LAN's addresses (RFC 1918,
+  100.64/10, link-local), so nobody can make a server punch others. Lookups of unknown codes, over HTTP or by punch
+  request, spend budgets per IP, per IPv6 /48 and in all, past which every lookup waits. The game reads the list's
+  JSON with caps (256 games, 64 bytes a string, printable ASCII) and an ack's code only in the code alphabet.
 
 ## Bots
 
@@ -1204,7 +1214,7 @@ off by default:
 
 | Variable | Where | Effect |
 |---|---|---|
-| `GTA2_COORDINATOR=host[:port]` | both | another coordinator than 37.120.165.27:27900 (UDP and HTTP), for tests: the server list, codes, and a `--public` server without `--coordinator` |
+| `GTA2_COORDINATOR=host[:port]` | both | another coordinator than 37.120.165.27:27900 (UDP and HTTP), for tests: the server list, codes, and a `--public` server |
 | `GTA2_NET_RECORD=<file>\|on\|off` | both | records the session (off by default): `on` to `recordings/session-<n>.rec`, a server's `recordings/server-<n>.rec`, or to `<file>` |
 | `GTA2_NET_DUMPWORLD=<tick>[,<tick>...]` | server | every entity of the world at those ticks, with its fields (live or in a replay) |
 | `GTA2_NET_REPLAYON=<frames>` | replay | the game runs on that many frames after the recording ends, nothing arriving |
@@ -1347,7 +1357,7 @@ introduces players and lists games, game traffic never goes through it.
 | Game | miniupnpc | Open the host's port on the router (UPnP-IGD; NAT-PMP and PCP add little at home, Godot and OpenCE skip them too) |
 | Game | ENet hole punching through the coordinator | Hosts the router keeps closed (done: "Playing") |
 | Game | libdatachannel (WebRTC; datachannel-wasm in a browser) | Browsers |
-| VPS | A small Go service (pion/stun, coder/websocket, the standard library) | Public list, join codes, reachability check, WebRTC signalling |
+| VPS | A small Go service (the standard library) | Public list, join codes, reachability check, hole punching; WebRTC signalling with the browser transport |
 
 Nothing in our code is per OS: SDL3, ENet and libdatachannel own the sockets, processes and NAT traversal. Both
 transports sit behind `Transport`; a server listens on both, so the rest of the net code never knows how a player came.
@@ -1378,12 +1388,12 @@ an address when the coordinator could reach it. Dedicated servers and open hosts
 every classic list); closed hosts and every entry seen from a browser show the host's region (as EOS lobbies and
 Among Us). Entries leave when their heartbeats stop.
 
-**The coordinator** (Go, one binary, a systemd unit, no database): STUN for public addresses, the probe, codes (random,
-in memory, gone with the host), WebSocket signalling (three messages: here I am, my offer, my answer, as the
-signalling examples of libdatachannel and GameNetworkingSockets), the list. A heartbeat counts only once it echoes a
-stateless cookie sent to its source address (as SYN cookies), so a spoofed one lists nothing and gets no probe. To a
-source not proven that way, answers are no larger than requests, and rate limits apply, so it can't amplify (but
-STUN's: a bare 20-byte request, as browsers send, gets a 32-byte answer, which the rate limit bounds). Nakama would cover it with accounts, friends and chat, at the cost of a database: only
+**The coordinator** (Go, one binary, a systemd unit, no database): the probe, codes (random, in memory, gone with the
+host), hole punching, the list. A heartbeat counts only once it echoes a stateless cookie sent to its source address
+(as SYN cookies), so a spoofed one lists nothing and gets no probe. To a source not proven that way, answers are no
+larger than requests, and rate limits apply, so it can't amplify. STUN and WebSocket signalling (three messages: here
+I am, my offer, my answer, as the signalling examples of libdatachannel and GameNetworkingSockets) come with the
+browser transport. Nakama would cover it with accounts, friends and chat, at the cost of a database: only
 if we want those one day.
 
 **Platforms**
