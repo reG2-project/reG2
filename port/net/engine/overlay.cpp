@@ -339,7 +339,7 @@ void net::engine::DrawOverlay()
     if (!gInviteCode.empty() && !board && !MenuOpen())
     {
         wchar_t invite[64];
-        Widen("INVITE CODE " + gInviteCode + "   MULTIPLAYER / JOIN A FRIEND", invite, sizeof(invite) / sizeof(invite[0]));
+        Widen("INVITE CODE " + gInviteCode, invite, sizeof(invite) / sizeof(invite[0]));
         panelY = DrawCentredWrapped(invite, w, panelY + kLine / 2, kLine);
     }
 #endif
