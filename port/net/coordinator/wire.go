@@ -23,7 +23,7 @@ const (
 	msgPunchDone  = 11
 	msgGoodbye    = 13
 
-	wireVersion = 1
+	wireVersion = 1 // the lowest taken: a later version only appends fields
 
 	flagPassword  = 1 << 0
 	flagUnlisted  = 1 << 1
@@ -84,7 +84,7 @@ func packetType(b []byte) int {
 
 func parseHeartbeat(b []byte) (heartbeat, error) {
 	var hb heartbeat
-	if packetType(b) != msgHeartbeat || len(b) < 5+1+4+2+3+3 || b[5] != wireVersion {
+	if packetType(b) != msgHeartbeat || len(b) < 5+1+4+2+3+3 || b[5] < wireVersion {
 		return hb, errBadPacket
 	}
 	hb.Nonce = binary.LittleEndian.Uint32(b[6:])
@@ -101,10 +101,11 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 	if hb.Build, rest, err = readString(rest, maxBuild); err != nil {
 		return hb, err
 	}
-	if len(rest) >= len(hb.Cookie) {
-		hb.Cookie = [8]byte(rest)
-		rest = rest[len(hb.Cookie):]
+	if len(rest) < len(hb.Cookie) {
+		return hb, errBadPacket
 	}
+	hb.Cookie = [8]byte(rest)
+	rest = rest[len(hb.Cookie):]
 	hb.LAN = parseLAN(rest, maxLAN)
 	if len(rest) > 0 {
 		if at := 1 + 6*int(rest[0]); len(rest) >= at+codeLen && validCode(string(rest[at:at+codeLen])) {
@@ -232,7 +233,7 @@ func parseLAN(b []byte, max int) []netip.AddrPort {
 }
 
 func parsePunchAsk(b []byte) (punchAsk, error) {
-	if packetType(b) != msgPunchAsk || len(b) < punchAskSize || b[5] != wireVersion {
+	if packetType(b) != msgPunchAsk || len(b) < punchAskSize || b[5] < wireVersion {
 		return punchAsk{}, errBadPacket
 	}
 	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: strings.ToUpper(string(b[10:16])), Cookie: [8]byte(b[16:24]),

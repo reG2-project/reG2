@@ -17,11 +17,17 @@ func TestHeartbeatRoundTrip(t *testing.T) {
 	if got, err := parseHeartbeat(b[:len(b)-7]); err != nil || got.Cookie != hb.Cookie || got.LAN != nil {
 		t.Fatalf("heartbeat without LAN addresses: %v %+v", err, got)
 	}
-	if got, err := parseHeartbeat(b[:len(b)-8]); err != nil || got.Cookie != [8]byte{} {
-		t.Fatalf("heartbeat without a whole cookie: %v %+v", err, got)
+	if _, err := parseHeartbeat(b[:len(b)-8]); err == nil {
+		t.Fatal("heartbeat without a whole cookie accepted")
 	}
-	if _, err := parseHeartbeat(b[:len(b)-16]); err == nil {
-		t.Fatal("truncated heartbeat accepted")
+	later := append([]byte(nil), b...)
+	later[5] = wireVersion + 1
+	if got, err := parseHeartbeat(append(later, 1, 2, 3)); err != nil || got.Name != hb.Name {
+		t.Fatalf("a later version's heartbeat: %v %+v", err, got)
+	}
+	later[5] = 0
+	if _, err := parseHeartbeat(later); err == nil {
+		t.Fatal("version 0 accepted")
 	}
 	long := hb
 	long.Name = "0123456789012345678901234567890123"

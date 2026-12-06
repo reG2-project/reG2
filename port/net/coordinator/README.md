@@ -63,7 +63,8 @@ but not per IP. Keep `-http :27900` while games still read the list over plain H
 
 ## UDP wire format
 
-Little-endian. Every message starts with the 4 bytes `FF 52 47 32` (`\xFFRG2`) and a type byte.
+Little-endian, append-only for good: a later wire version only adds fields at the end of a message, so a version
+field (1 here) is a minimum and the bytes past the known fields are ignored. Every message starts with the 4 bytes `FF 52 47 32` (`\xFFRG2`) and a type byte.
 ENet would read peer id 0xF52 from those bytes, beyond any peer count the game uses, so the game's ENet `intercept`
 callback can claim every packet that starts with them. Strings are a length byte and that many bytes, printable
 ASCII (anything else becomes `?`).
