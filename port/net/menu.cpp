@@ -242,6 +242,12 @@ s32 Right()
 #endif
 }
 
+// From one code cell to the next: 46, less where the panel is narrower (Android's touch BACK and OK)
+s32 CellStep()
+{
+    return std::min(46, (Right() - kLeft + 6) / 6);
+}
+
 // <text> in lines no wider than <width> in <font>, a word wider than a line (an address) cut where it stops fitting
 std::vector<std::string> Wrap(const std::string& text, u16 font, s32 width)
 {
@@ -609,7 +615,15 @@ void Layout(Frontend* pFrontend)
         item.mMenuPageTarget = kNoTarget;
         item.mIsUnlocked = 1;
         page.mOptionStates[i].mIsOptionUnlocked = 1;
-        SetText(item.mOptionNameStr, s.options[i].label);
+        std::string label = s.options[i].label;
+#if defined(SDL_PLATFORM_ANDROID)
+        // A label too wide for the panel, short of the touch BACK and OK, says less
+        if (Width(label, pFrontend->mSelectedFont) > Right() - kLeft)
+        {
+            label = label.compare(0, 4, "Back") == 0 ? "Back" : label == "Enter an address" ? "Address" : label;
+        }
+#endif
+        SetText(item.mOptionNameStr, label);
     }
     page.mCurrentOptionIdx = std::min<u16>(page.mCurrentOptionIdx, (u16)(s.options.size() - 1));
 }
@@ -1336,7 +1350,7 @@ bool Input(Frontend* pFrontend)
         }
         else if (id == kCells)
         {
-            PointerSelects(pFrontend, (u16)i, kLeft - 4.0f, y - 12, kLeft + 6 * 46.0f, y + 28, false);
+            PointerSelects(pFrontend, (u16)i, kLeft - 4.0f, y - 12, (f32)(kLeft + 6 * CellStep()), y + 28, false);
         }
         else if (id == kAddressField)
         {
@@ -1481,7 +1495,8 @@ void DrawCells(Frontend* pFrontend, s32 y, bool selected)
     const u16 font = pFrontend->mNormalFont;
     for (int i = 0; i < 6; i++)
     {
-        const f32 left = kLeft + i * 46.0f, right = left + 40, top = (f32)y, bottom = top + 40;
+        const s32 size = CellStep() - 6;
+        const f32 left = (f32)(kLeft + i * CellStep()), right = left + size, top = (f32)y, bottom = top + size;
         const bool next = (size_t)i == std::min<size_t>(gCode.size(), 5);
         Rect(left, top, right, bottom, next && (selected || gEditing == kCells) ? 0xFFFFFF : 0x686868);
         Rect(left + 1, top + 1, right - 1, bottom - 1, 0x141414);
@@ -1492,7 +1507,7 @@ void DrawCells(Frontend* pFrontend, s32 y, bool selected)
         if ((size_t)i < gCode.size())
         {
             const std::string c(1, gCode[i]);
-            Normal(c, (s32)(left + (40 - Width(c, font)) / 2), y + 8, font);
+            Normal(c, (s32)(left + (size - Width(c, font)) / 2), y + size / 2 - 12, font);
         }
     }
 }
