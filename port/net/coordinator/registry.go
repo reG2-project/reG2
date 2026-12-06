@@ -1,7 +1,9 @@
 package main
 
 import (
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"errors"
 	"net/netip"
 	"sort"
@@ -44,6 +46,7 @@ type registryConfig struct {
 	ProbeInterval time.Duration
 	MaxPerIP      int
 	MaxListings   int
+	CodeKey       [32]byte // the key of the codes' proofs, kept across restarts (-key-file)
 }
 
 // A listing is reachable while one of its last two probes was answered.
@@ -102,24 +105,46 @@ func publicAddr(addr netip.AddrPort, hb heartbeat) netip.AddrPort {
 	return addr
 }
 
-// heartbeat registers or refreshes the listing of addr. A new listing, or one whose public address changed, gets its
-// probe at once.
+// codeProof is what the acks give a code's server: a heartbeat naming the code with it is that server's.
+func (r *registry) codeProof(code string) [8]byte {
+	m := hmac.New(sha256.New, r.cfg.CodeKey[:])
+	m.Write([]byte("reG2 code " + code))
+	return [8]byte(m.Sum(nil))
+}
+
+// heartbeat registers or refreshes the listing of addr. A heartbeat naming a code with its proof gets it back, or takes
+// its listing over from another address (the server's NAT mapping or public IP changed). A new listing, or one whose
+// public address changed, gets its probe at once.
 func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (ack, *probe, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	l := r.byAddr[addr]
 	var p *probe
+	proof := r.codeProof(hb.Code)
+	owned := hb.Code != "" && hmac.Equal(hb.Proof[:], proof[:])
+	if old := r.byCode[hb.Code]; l == nil && owned && old != nil {
+		if old.Addr.Addr() != addr.Addr() && r.perIP[addr.Addr()] >= r.cfg.MaxPerIP {
+			return ack{}, nil, errTooMany
+		}
+		r.unindexAddr(old)
+		old.Addr = addr
+		r.indexAddr(old)
+		l = old
+	}
 	if l == nil {
 		if r.perIP[addr.Addr()] >= r.cfg.MaxPerIP || len(r.byAddr) >= r.cfg.MaxListings {
 			return ack{}, nil, errTooMany
 		}
-		l = &listing{Addr: addr, Public: publicAddr(addr, hb), Code: hb.Code}
+		l = &listing{Addr: addr, Public: publicAddr(addr, hb)}
+		if owned {
+			l.Code = hb.Code
+		}
 		for l.Code == "" || r.byCode[l.Code] != nil {
 			l.Code = newCode()
 		}
 		rand.Read(l.Token[:])
-		r.byAddr[addr], r.byCode[l.Code] = l, l
-		r.perIP[addr.Addr()]++
+		r.byCode[l.Code] = l
+		r.indexAddr(l)
 		p = r.startProbe(l, now)
 	}
 	if pub := publicAddr(addr, hb); pub != l.Public {
@@ -127,7 +152,7 @@ func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (
 		p = r.startProbe(l, now)
 	}
 	l.HB, l.LastSeen = hb, now
-	return ack{Nonce: hb.Nonce, Code: l.Code, Reachable: r.reachable(l, now), Token: l.Token}, p, nil
+	return ack{Nonce: hb.Nonce, Code: l.Code, Reachable: r.reachable(l, now), Token: l.Token, Proof: r.codeProof(l.Code)}, p, nil
 }
 
 func (r *registry) startProbe(l *listing, now time.Time) *probe {
@@ -155,13 +180,22 @@ func (r *registry) probeReply(from netip.AddrPort, token [8]byte, now time.Time)
 	return true
 }
 
-func (r *registry) remove(l *listing) {
+func (r *registry) indexAddr(l *listing) {
+	r.byAddr[l.Addr] = l
+	r.perIP[l.Addr.Addr()]++
+}
+
+func (r *registry) unindexAddr(l *listing) {
 	delete(r.byAddr, l.Addr)
-	delete(r.byCode, l.Code)
-	delete(r.byProbe, l.ProbeToken)
 	if r.perIP[l.Addr.Addr()]--; r.perIP[l.Addr.Addr()] <= 0 {
 		delete(r.perIP, l.Addr.Addr())
 	}
+}
+
+func (r *registry) remove(l *listing) {
+	r.unindexAddr(l)
+	delete(r.byCode, l.Code)
+	delete(r.byProbe, l.ProbeToken)
 }
 
 // goodbye drops the listing of addr at once when token is the one its acks carry.

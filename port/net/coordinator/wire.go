@@ -33,7 +33,7 @@ const (
 	maxMap   = 20
 	maxBuild = 40
 
-	ackSize     = 5 + 4 + 6 + 1 + 1 + 8
+	ackSize     = 5 + 4 + 6 + 1 + 1 + 8 + 8
 	probeSize   = 5 + 8
 	cookieSize  = 5 + 4 + 8
 	goodbyeSize = 5 + 8
@@ -61,7 +61,8 @@ type heartbeat struct {
 	Build      string
 	Cookie     [8]byte          // the last cookie message's, zeros before the first
 	LAN        []netip.AddrPort // the server's addresses on its LAN, for players behind the same router
-	Code       string           // the code it had, kept across a coordinator restart if free; "" for none
+	Code       string           // the code it had, with Proof; "" for none
+	Proof      [8]byte          // the ack's for Code: it takes the code back after a restart, or over from another address
 }
 
 type ack struct {
@@ -70,6 +71,7 @@ type ack struct {
 	Reachable bool
 	Interval  byte
 	Token     [8]byte
+	Proof     [8]byte // proves the code is this server's (codeProof)
 }
 
 var errBadPacket = errors.New("bad packet")
@@ -107,8 +109,8 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 	rest = rest[len(hb.Cookie):]
 	hb.LAN = parseLAN(rest, maxLAN)
 	if len(rest) > 0 {
-		if at := 1 + 6*int(rest[0]); len(rest) >= at+codeLen && validCode(string(rest[at:at+codeLen])) {
-			hb.Code = string(rest[at : at+codeLen])
+		if at := 1 + 6*int(rest[0]); len(rest) >= at+codeLen+8 && validCode(string(rest[at:at+codeLen])) {
+			hb.Code, hb.Proof = string(rest[at:at+codeLen]), [8]byte(rest[at+codeLen:])
 		}
 	}
 	if hb.Players > hb.Max {
@@ -144,7 +146,8 @@ func (a ack) encode() []byte {
 		flags |= flagReachable
 	}
 	b = append(b, flags, a.Interval)
-	return append(b, a.Token[:]...)
+	b = append(b, a.Token[:]...)
+	return append(b, a.Proof[:]...)
 }
 
 func encodeProbe(typ byte, token [8]byte) []byte {

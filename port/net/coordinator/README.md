@@ -24,6 +24,7 @@ go test ./...
 | `-ttl` | `35s` | A listing without a heartbeat for this long goes, with its code |
 | `-probe-interval` | `30s` | Time between probes of a listing |
 | `-max-per-ip`, `-max-listings` | 4, 5000 | Listings per public IP, and in all |
+| `-key-file` | none | The key of the codes' proofs, made at the first start; without it, a new key each start and every game gets a new code after a restart |
 | `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`) |
 
 ### Deployment
@@ -71,8 +72,8 @@ ASCII (anything else becomes `?`).
 
 | Type | Name | Direction | Body after the type byte |
 |---|---|---|---|
-| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: bit 0 unused, 2 unlisted, bits 2-3 the game type: 1 frags, 2 points, 3 tag), name (string, 32 at most), map (string, 20), build (string, 40), cookie (8 bytes, the last cookie message's, zeros before the first), then optionally the server's LAN addresses: a count (u8, 4 at most) and that many IPv4 addresses (4 bytes, port u16), then optionally the code it has (6 ASCII bytes) |
-| 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes) |
+| 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8), flags (u8: bit 0 unused, 2 unlisted, bits 2-3 the game type: 1 frags, 2 points, 3 tag), name (string, 32 at most), map (string, 20), build (string, 40), cookie (8 bytes, the last cookie message's, zeros before the first), then optionally the server's LAN addresses: a count (u8, 4 at most) and that many IPv4 addresses (4 bytes, port u16), then optionally the code it has (6 ASCII bytes) and the acks' proof of it (8 bytes) |
+| 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes), the code's proof (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
 | 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |
@@ -87,10 +88,13 @@ ASCII (anything else becomes `?`).
 
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the
-  LAN addresses and the code are ignored. A new listing gets the code its heartbeat names when no other listing has
-  it, so a game keeps its code across a coordinator restart. A server that ends sends a goodbye, which drops its
-  listing at once. A heartbeat shorter than an ack (25 bytes) is dropped. The ack's code is the game's join
-  code, its token proves a goodbye is this server's. Heartbeats come from IPv4 only.
+  LAN addresses, the code and its proof are ignored. A server that ends sends a goodbye, which drops its listing at
+  once. A heartbeat shorter than an ack (33 bytes) is dropped. The ack's code is the game's join code, its token
+  proves a goodbye is this server's. Heartbeats come from IPv4 only.
+- **The proof** of a code is an HMAC of it under the `-key-file` key, which the server echoes after the code in its
+  heartbeats. A heartbeat naming a code with its proof gets that code back after a coordinator restart, or takes its
+  listing over from another address (the server's NAT mapping or public IP changed). Without the proof, a code a
+  heartbeat names is ignored, so nobody else can claim a game's code once its listing is gone.
 - **The cookie** proves the heartbeat's source address is the server's own, as a source address can be spoofed. A
   heartbeat whose cookie isn't valid gets a cookie message only, 17 bytes, and changes nothing: no listing, no ack, no
   probe. The server stores the cookie and sends its heartbeat again at once with it. A cookie is an HMAC of the source

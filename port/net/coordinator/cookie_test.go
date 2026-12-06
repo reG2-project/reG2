@@ -64,7 +64,7 @@ func received(c *net.UDPConn) [][]byte {
 func TestSpoofedHeartbeat(t *testing.T) {
 	s, victim := testUDP(t)
 	va := victim.LocalAddr().(*net.UDPAddr).AddrPort()
-	hb := heartbeat{Nonce: 5, PublicPort: va.Port(), Max: 6, Name: "Fake", Build: "x"}
+	hb := heartbeat{Nonce: 5, PublicPort: va.Port(), Max: 6, Name: "Fake game", Build: "v0.9.0"}
 	b := hb.encode()
 	s.handle(b, va)
 	hb.Cookie = [8]byte{1, 2, 3, 4, 5, 6, 7, 8}

@@ -4,8 +4,11 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -122,6 +125,35 @@ func (c *coordinator) run(ctx context.Context) {
 	}
 }
 
+// loadKey reads the key at path, or makes it there when there is none yet; without a path, a key for this run only.
+func loadKey(path string, key *[32]byte) error {
+	if path == "" {
+		rand.Read(key[:])
+		return nil
+	}
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		rand.Read(key[:])
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			return err
+		}
+		if _, err := f.Write(key[:]); err != nil {
+			f.Close()
+			return err
+		}
+		return f.Close()
+	}
+	if err != nil {
+		return err
+	}
+	if len(b) != len(key) {
+		return fmt.Errorf("%s: %d bytes, want %d", path, len(b), len(key))
+	}
+	copy(key[:], b)
+	return nil
+}
+
 func main() {
 	cfg := config{Timeout: 10 * time.Second}
 	flag.StringVar(&cfg.UDP, "udp", ":27900", "UDP address for heartbeats and punch requests")
@@ -136,7 +168,11 @@ func main() {
 	flag.DurationVar(&cfg.Registry.ProbeInterval, "probe-interval", 30*time.Second, "time between probes of a listing")
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")
 	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 5000, "listings in all")
+	keyFile := flag.String("key-file", "", "the key of the codes' proofs, made at the first start; none: a new one each start")
 	flag.Parse()
+	if err := loadKey(*keyFile, &cfg.Registry.CodeKey); err != nil {
+		log.Fatalf("-key-file: %v", err)
+	}
 	for _, t := range strings.Split(*trusted, ",") {
 		if t = strings.TrimSpace(t); t == "" {
 			continue

@@ -143,20 +143,52 @@ func TestPublicPort(t *testing.T) {
 	}
 }
 
-// A server sends the code it had: after a coordinator restart (a fresh registry) it gets it back if nobody took it.
+// A server sends the code it had with the ack's proof: after a coordinator restart (a fresh registry with the same
+// key) it gets it back. Without the proof, nobody gets a code they name.
 func TestCodeKept(t *testing.T) {
+	cfg := testCfg
+	cfg.CodeKey[0] = 1
+	r := newRegistry(cfg)
+	now := time.Unix(1000, 0)
+	a, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6}, now)
+	r = newRegistry(cfg)
+	if b, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.6:1"), heartbeat{Name: "h", Max: 6, Code: a.Code}, now); b.Code == a.Code {
+		t.Fatal("a code taken without its proof")
+	}
+	if b, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.6:2"), heartbeat{Name: "h", Max: 6, Code: a.Code, Proof: [8]byte{1}}, now); b.Code == a.Code {
+		t.Fatal("a code taken with a wrong proof")
+	}
+	if b, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Code: a.Code, Proof: a.Proof}, now); b.Code != a.Code {
+		t.Fatalf("code %s, want the server's %s", b.Code, a.Code)
+	}
+	if newRegistry(testCfg).codeProof(a.Code) == a.Proof {
+		t.Fatal("another key's proof matches")
+	}
+	other, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.7:1"), heartbeat{Name: "i", Max: 6}, now)
+	if again, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Code: other.Code, Proof: other.Proof}, now); again.Code != a.Code {
+		t.Fatalf("a listing's code changed to %s", again.Code)
+	}
+}
+
+// A heartbeat from a new address (NAT rebinding, a new public IP) with the code and its proof takes the listing over,
+// with its token; the old address's listing is gone and its IP's count given back.
+func TestListingTakeover(t *testing.T) {
 	r := newRegistry(testCfg)
 	now := time.Unix(1000, 0)
-	a, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Code: "K7Q2MX"}, now)
-	if a.Code != "K7Q2MX" {
-		t.Fatalf("code %s, want the server's", a.Code)
+	old, moved := netip.MustParseAddrPort("203.0.113.5:1"), netip.MustParseAddrPort("198.51.100.9:7")
+	a, _, _ := r.heartbeat(old, heartbeat{Name: "g", Max: 6}, now)
+	b, p, err := r.heartbeat(moved, heartbeat{Name: "g", Max: 6, Code: a.Code, Proof: a.Proof}, now)
+	if err != nil || b.Code != a.Code || b.Token != a.Token || p == nil || p.Addr != moved {
+		t.Fatalf("takeover: %v %+v %+v", err, b, p)
 	}
-	b, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.6:1"), heartbeat{Name: "h", Max: 6, Code: "K7Q2MX"}, now)
-	if b.Code == "K7Q2MX" || !validCode(b.Code) {
-		t.Fatalf("a taken code given again: %s", b.Code)
+	if len(r.byAddr) != 1 || r.byAddr[old] != nil || r.perIP[old.Addr()] != 0 || r.perIP[moved.Addr()] != 1 {
+		t.Fatal("the old address still holds the listing")
 	}
-	if again, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Code: "ABCDEF"}, now); again.Code != "K7Q2MX" {
-		t.Fatalf("a listing's code changed to %s", again.Code)
+	if host, _, _ := r.hostAddr(a.Code); host != moved {
+		t.Fatalf("punches go to %v", host)
+	}
+	if c, _, _ := r.heartbeat(old, heartbeat{Name: "x", Max: 6, Code: a.Code}, now); c.Code == a.Code {
+		t.Fatal("the old address took the code back without the proof")
 	}
 }
 
