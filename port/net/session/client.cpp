@@ -195,7 +195,8 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
             return OnWelcome(e, pGame, error) ? 1 : -1;
         }
     }
-    if (NowMs() - mJoinWaitMs > (mConfig.code.empty() || mHelloSent ? 6000 : 13000)) // a code: the coordinator first
+    // A code's connection gives up by itself, at the punch transport's deadlines
+    if ((mConfig.code.empty() || mHelloSent) && NowMs() - mJoinWaitMs > 6000)
     {
         *error = mHelloSent ? "the server didn't welcome us" : NoAnswer();
         return -1;
