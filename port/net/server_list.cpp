@@ -7,10 +7,12 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <enet/enet.h>
-#if !defined(SDL_PLATFORM_EMSCRIPTEN)
+#if defined(SDL_PLATFORM_EMSCRIPTEN)
+    #include <emscripten/fetch.h>
+#else
 extern "C"
 {
-#include "miniupnpc/src/connecthostport.h"
+    #include "miniupnpc/src/connecthostport.h"
 }
 #endif
 #include <memory>
@@ -37,18 +39,12 @@ struct Job
 const size_t kMaxBody = 4 << 20; // bytes: about 15000 listings
 const Uint64 kFetchMs = 8000;
 
+#if !defined(SDL_PLATFORM_EMSCRIPTEN)
 // HTTP/1.0 on a socket from miniupnpc's connect (no curl or wget, which Android lacks): the body comes unchunked until
 // the connection closes, read as it comes so an answer too large or too slow is cut short. The coordinator answered
 // (an HTTP error is kNotFound) or not
 net::FetchState HttpGet(const std::string& host, uint16_t port, const std::string& path, std::string* body)
 {
-#if defined(SDL_PLATFORM_EMSCRIPTEN)
-    (void)host;
-    (void)port;
-    (void)path;
-    (void)body;
-    return net::kUnreachable;
-#else
     if (enet_initialize() != 0) // Windows' sockets
     {
         return net::kUnreachable;
@@ -94,7 +90,6 @@ net::FetchState HttpGet(const std::string& host, uint16_t port, const std::strin
     }
     body->assign(answer, headers + 4, std::string::npos);
     return status == 200 ? net::kFetched : net::kNotFound;
-#endif
 }
 
 int SDLCALL Run(void* data)
@@ -123,6 +118,21 @@ int SDLCALL Run(void* data)
     return 0;
 }
 
+#else
+// The browser's fetch, which the coordinator allows from any page (Access-Control-Allow-Origin); its callbacks run
+// between frames. A name isn't looked up: the page has no resolver, the join takes the name as it is
+void Fetched(emscripten_fetch_t* fetch)
+{
+    std::shared_ptr<Job>* job = (std::shared_ptr<Job>*)fetch->userData;
+    const bool ok = fetch->status == 200 && fetch->numBytes <= kMaxBody;
+    (*job)->body.assign(fetch->data ? fetch->data : "", ok ? (size_t)fetch->numBytes : 0);
+    (*job)->state = ok ? net::kFetched : fetch->status && fetch->status != 200 ? net::kNotFound : net::kUnreachable;
+    (*job)->machine = (*job)->name;
+    delete job;
+    emscripten_fetch_close(fetch);
+}
+#endif
+
 std::shared_ptr<Job> Start(const std::string& path, const std::string& name = "")
 {
     std::shared_ptr<Job> job = std::make_shared<Job>();
@@ -130,7 +140,19 @@ std::shared_ptr<Job> Start(const std::string& path, const std::string& name = ""
     job->port = net::kCoordinatorPort;
     net::ParseAddress(net::CoordinatorAddress(), &job->host, &job->port);
     job->path = path;
-    SDL_Log("Network page: fetching http://%s:%d%s", job->host.c_str(), job->port, path.c_str());
+    const std::string url = "http://" + job->host + ":" + std::to_string(job->port) + path;
+    SDL_Log("Network page: fetching %s", url.c_str());
+#if defined(SDL_PLATFORM_EMSCRIPTEN)
+    emscripten_fetch_attr_t attr;
+    emscripten_fetch_attr_init(&attr);
+    strcpy(attr.requestMethod, "GET");
+    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY;
+    attr.timeoutMSecs = kFetchMs;
+    attr.onsuccess = Fetched;
+    attr.onerror = Fetched;
+    attr.userData = new std::shared_ptr<Job>(job);
+    emscripten_fetch(&attr, url.c_str());
+#else
     SDL_Thread* thread = SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job));
     if (thread)
     {
@@ -140,6 +162,7 @@ std::shared_ptr<Job> Start(const std::string& path, const std::string& name = ""
     {
         job->state = net::kUnreachable;
     }
+#endif
     return job;
 }
 
