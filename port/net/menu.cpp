@@ -60,6 +60,9 @@ const s32 kHintY = 405, kHintWidth = 250;
 const s32 kOptionStep = 23, kSmallStep = 15;
 const int kRows = 6; // games shown at once
 const s32 kRowStep = 32; // a game's two lines: its name and players in the normal font, its map, mode and ping in the small one
+const char* const kDiscordUrl = "https://discord.gg/BTdbHvQWsd";
+const char* const kDiscordText = "Play with us on Discord";
+const s32 kDiscordY = 456; // Discord's line at the bottom, left of the Rockstar logo, in the small font
 
 enum Page
 {
@@ -100,6 +103,7 @@ enum Id
     kTryAnotherCode,
     kRetryHost,
     kBackToMain,
+    kDiscord,
     kRow, // kRow + n: the nth game shown
 };
 
@@ -415,10 +419,12 @@ Screen Build(const MenuPage& page)
                 s.options.push_back({kHost, "Host a game", ""});
             }
             s.options.push_back({kName, "Name", gName});
+            s.options.push_back({kDiscord, "", ""});
             s.hint = selected == kJoinFriend ? "Type the code on your friend's screen, or an address."
                      : selected == kBrowse   ? "Every public game, with its map, mode and ping."
                      : selected == kHost     ? "Starts a game on this computer. Friends join with its code."
                      : selected == kName     ? (gEditing == kName ? "Enter keeps it. Esc cancels." : "Your name in the game. Enter changes it.")
+                     : selected == kDiscord  ? "Opens our Discord, where players meet and report bugs."
                                              : "Jumps into the public game with the most players and room left.";
             break;
         case kCodePage:
@@ -601,8 +607,8 @@ void Layout(Frontend* pFrontend)
     {
         const int id = s.options[i].id;
         y += id == kName ? 10 : 0; // set apart from the pages it leads to
-        const s32 at = id == kCells ? s.blockY + 12 : id >= kRow ? s.blockY + (id - kRow) * kRowStep : y;
-        y += id == kCells || id >= kRow ? 0 : id == kAddressField ? 34 : kOptionStep;
+        const s32 at = id == kCells ? s.blockY + 12 : id >= kRow ? s.blockY + (id - kRow) * kRowStep : id == kDiscord ? kDiscordY : y;
+        y += id == kCells || id >= kRow || id == kDiscord ? 0 : id == kAddressField ? 34 : kOptionStep;
         s.ys.push_back(at);
         MenuItem& item = page.mOptionsArray[i];
         item.mOptionType = ENTERABLE_1;
@@ -1030,6 +1036,23 @@ void PollJoin(Frontend* pFrontend)
     }
 }
 
+// --- Discord's line: its key where there are pictures, then its text
+
+struct DiscordLine
+{
+    f32 keySize;
+    s32 textX, right;
+};
+
+DiscordLine Discord()
+{
+    DiscordLine line;
+    line.keySize = PortPrompts::Available() ? PortPrompts::Size(10) : 0;
+    line.textX = kLeft + (line.keySize > 0 ? (s32)PortPrompts::Width(PortPrompts::kDiscord, line.keySize) + 5 : 0);
+    line.right = line.textX + Width(kDiscordText, gFrontendFont7);
+    return line;
+}
+
 // --- Input
 
 // Pointing in a box selects its option, a click enters it, as the other options (OriginalPageMouse); with <again>
@@ -1168,6 +1191,9 @@ void Enter(Frontend* pFrontend, int id)
             break;
         case kBackToMain:
             ShowPage(pFrontend, kMainPage);
+            break;
+        case kDiscord:
+            SDL_OpenURL(kDiscordUrl);
             break;
         case kBack:
             if (gPage == kMainPage)
@@ -1314,6 +1340,11 @@ bool Input(Frontend* pFrontend)
         else if (id == kAddressField)
         {
             PointerSelects(pFrontend, (u16)i, kLeft - 4.0f, y, (f32)Right(), y + 24, false);
+        }
+        else if (id == kDiscord)
+        {
+            // The small font's letters are 4 to 12 under its y
+            PointerSelects(pFrontend, (u16)i, kLeft - 4.0f, y - 2, Discord().right + 4.0f, y + 18, false);
         }
     }
     bool handled = true;
@@ -1624,6 +1655,15 @@ void DrawPage(Frontend* pFrontend)
         {
             DrawField(pFrontend, s.ys[i], selected);
         }
+        else if (o.id == kDiscord)
+        {
+            const DiscordLine line = Discord();
+            if (line.keySize > 0)
+            {
+                PortPrompts::Draw(PortPrompts::kDiscord, kLeft, kDiscordY + 8.0f, line.keySize, 0xFFFFFF, false);
+            }
+            Small(kDiscordText, line.textX, kDiscordY, false, selected ? 10 : -1);
+        }
         else if (o.id == kName || o.id == kGameName || !o.value.empty())
         {
             // A value too wide beside its label in the normal font goes in the small one
@@ -1647,13 +1687,17 @@ void DrawPage(Frontend* pFrontend)
     if (gEditing >= 0 && PortMenu::PadMode())
     {
         DrawPadHints();
-        return;
     }
-    s32 hintY = kHintY;
-    for (const std::string& line : Wrap(s.hint, gFrontendFont7, std::min(kHintWidth, Right() - kLeft)))
+    else
     {
-        Small(line, kLeft, hintY, false, 15);
-        hintY += kSmallStep;
+        // Above Discord's line on the main page, however many lines it takes
+        const std::vector<std::string> hint = Wrap(s.hint, gFrontendFont7, std::min(kHintWidth, Right() - kLeft));
+        s32 hintY = gPage == kMainPage ? std::min(kHintY, kDiscordY - 6 - kSmallStep * (s32)hint.size()) : kHintY;
+        for (const std::string& line : hint)
+        {
+            Small(line, kLeft, hintY, false, 15);
+            hintY += kSmallStep;
+        }
     }
 }
 
