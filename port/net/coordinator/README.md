@@ -76,12 +76,12 @@ ASCII (anything else becomes `?`).
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
 | 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |
 | 6 | Info | server to the game | nonce (u32, the request's), players (u8), max players (u8), flags (u8), name, map, build (strings as the heartbeat's); never more bytes than the request |
-| 7 | Punch request | a joining game to coordinator | version (u8, 1), nonce (u32), code (6 ASCII bytes), then zeros to 48 bytes |
+| 7 | Punch request | a joining game to coordinator | version (u8, 1), nonce (u32), code (6 ASCII bytes), cookie (8 bytes, as the heartbeat's), then zeros to 48 bytes |
 | 8 | Punch reply | coordinator to the joining game | nonce (u32, the request's), status (u8: 0 ok, 1 no such code, 2 not IPv4), the server's address (4 bytes IPv4, port u16), then its LAN addresses as the heartbeat's (count and addresses) when the joining game has the server's public IP |
 | 9 | Punch to | coordinator to server | the joining game's address (4 bytes IPv4, port u16) |
 | 10 | Punch | server to the joining game | nothing |
 | 11 | Punch done | the joining game to coordinator | code (6 ASCII bytes), result (u8: 1 connected, 0 failed) |
-| 12 | Cookie | coordinator to server | nonce (u32, the heartbeat's), cookie (8 bytes) |
+| 12 | Cookie | coordinator to server or joining game | nonce (u32, the heartbeat's or punch request's), cookie (8 bytes) |
 
 - **The server** sends its heartbeats from its game socket, so the coordinator sees its public address and port (and
   its NAT keeps the mapping alive). It sends one at its start and then every interval the ack gives; bytes after the
@@ -91,7 +91,8 @@ ASCII (anything else becomes `?`).
   heartbeat whose cookie isn't valid gets a cookie message only, 17 bytes, and changes nothing: no listing, no ack, no
   probe. The server stores the cookie and sends its heartbeat again at once with it. A cookie is an HMAC of the source
   IP and port and the minute, under a key drawn at the coordinator's start; it is valid that minute and the next, so
-  every minute or two, or after the coordinator restarts, a heartbeat gets a new cookie and is sent again.
+  every minute or two, or after the coordinator restarts, a heartbeat gets a new cookie and is sent again. A punch
+  request needs one the same way, as the server's punches go to the address asking.
 - **Info** (5 and 6) is between games and servers, not the coordinator: every server answers it, so the server list
   shows a real ping to the servers it lists with an address.
 - **The public port**: a server whose router mapped a port to it (UPnP, or `--public-port` for a port forwarded by
@@ -129,7 +130,7 @@ Both answer JSON with `Access-Control-Allow-Origin: *`.
   refill at one per 20 s; an IP past it gets 429 for every lookup, known codes too, so guessing from one IP finds an
   unlisted game's address about once in 40 days at worst (5000 games among 31^6 codes). A global ceiling of 200 unknown
   codes a second (bursts of 2000) answers 429 to unknown codes only, so it never stops a player whose code is right.
-  Punch requests (7) spend the same budgets: past an IP's, they get no answer.
+  Punch requests (7) with a valid cookie spend the same budgets: past an IP's, they get no answer.
 
 ```json
 {"name": "Sunday game", "map": "downtown-6p", "players": 3, "max": 6, "version": "v0.9.0-abc1234",

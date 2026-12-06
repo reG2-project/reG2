@@ -289,7 +289,13 @@ func TestPunch(t *testing.T) {
 
 	joiner, _ := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
 	defer joiner.Close()
+	// Without its address's cookie, a request gets the cookie only, and the server isn't told
 	joiner.WriteToUDP(punchAsk{Nonce: 7, Code: a.Code}.encode(), coord)
+	nonce, cookie, err := parseCookie(read(joiner, msgCookie))
+	if err != nil || nonce != 7 {
+		t.Fatalf("cookie %v, nonce %d", err, nonce)
+	}
+	joiner.WriteToUDP(punchAsk{Nonce: 7, Code: a.Code, Cookie: cookie}.encode(), coord)
 	to := read(game, msgPunchTo)
 	if want := encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort()); string(to) != string(want) {
 		t.Fatalf("punch-to %x, want %x", to, want)
@@ -300,7 +306,7 @@ func TestPunch(t *testing.T) {
 	if len(reply) > punchAskSize || string(reply) != string(want) {
 		t.Fatalf("reply %x", reply)
 	}
-	joiner.WriteToUDP(punchAsk{Nonce: 8, Code: "ZZZZZZ"}.encode(), coord)
+	joiner.WriteToUDP(punchAsk{Nonce: 8, Code: "ZZZZZZ", Cookie: cookie}.encode(), coord)
 	if r := read(joiner, msgPunchReply); r[9] != punchNoCode {
 		t.Fatalf("unknown code answered %x", r)
 	}
@@ -308,7 +314,7 @@ func TestPunch(t *testing.T) {
 	for c.udp.ipMisses.tokens(netip.MustParseAddr("127.0.0.1"), time.Now()) >= 1 {
 		c.udp.ipMisses.allow(netip.MustParseAddr("127.0.0.1"), time.Now())
 	}
-	joiner.WriteToUDP(punchAsk{Nonce: 9, Code: a.Code}.encode(), coord)
+	joiner.WriteToUDP(punchAsk{Nonce: 9, Code: a.Code, Cookie: cookie}.encode(), coord)
 	joiner.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
 	if n, _, err := joiner.ReadFromUDP(make([]byte, 64)); err == nil {
 		t.Fatalf("answered past the budget (%d bytes)", n)

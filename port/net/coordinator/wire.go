@@ -196,21 +196,23 @@ func parseCookie(b []byte) (nonce uint32, cookie [8]byte, err error) {
 }
 
 type punchAsk struct {
-	Nonce uint32
-	Code  string
+	Nonce  uint32
+	Code   string
+	Cookie [8]byte // the last cookie message's, zeros before the first
 }
 
 func parsePunchAsk(b []byte) (punchAsk, error) {
 	if packetType(b) != msgPunchAsk || len(b) < punchAskSize || b[5] != wireVersion {
 		return punchAsk{}, errBadPacket
 	}
-	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: string(b[10:16])}, nil
+	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: string(b[10:16]), Cookie: [8]byte(b[16:24])}, nil
 }
 
 func (p punchAsk) encode() []byte {
 	b := append(magic[:], msgPunchAsk, wireVersion)
 	b = binary.LittleEndian.AppendUint32(b, p.Nonce)
 	b = append(b, p.Code...)
+	b = append(b, p.Cookie[:]...)
 	return append(b, make([]byte, punchAskSize-len(b))...)
 }
 

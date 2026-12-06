@@ -19,6 +19,7 @@ enum
     kPunchReply = 8,
     kPunch = 10,
     kPunchDone = 11,
+    kCookie = 12,
 };
 const size_t kPunchAskSize = 48;
 const int kPunchAsks = 6; // a request every kPunchAskMs, then the coordinator is taken as unreachable
@@ -253,6 +254,7 @@ class EnetTransport : public net::Transport
         b[5] = 1; // the wire's version
         memcpy(b + 6, &mPunchNonce, 4);
         memcpy(b + 10, mPunchCode.data(), 6);
+        memcpy(b + 16, mPunchCookie, sizeof(mPunchCookie));
         SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b, sizeof(b));
     }
 
@@ -304,6 +306,17 @@ class EnetTransport : public net::Transport
     void PunchReply(const uint8_t* data, size_t size)
     {
         uint32_t nonce;
+        if (mPunch != kNoPunch && size >= 17 && data[4] == kCookie && (memcpy(&nonce, data + 5, 4), nonce == mPunchNonce))
+        {
+            // The coordinator wants its cookie for our address first (its README, "The cookie"): asked again at once,
+            // once per new cookie
+            if (memcmp(mPunchCookie, data + 9, sizeof(mPunchCookie)) != 0)
+            {
+                memcpy(mPunchCookie, data + 9, sizeof(mPunchCookie));
+                Ask();
+            }
+            return;
+        }
         if (mPunch != kAsking || size < 16 || data[4] != kPunchReply || (memcpy(&nonce, data + 5, 4), nonce != mPunchNonce))
         {
             return;
@@ -391,6 +404,7 @@ class EnetTransport : public net::Transport
     ENetAddress mCoordinator = {};
     std::string mPunchCode, mFailReason; // the code while its punch's outcome isn't sent
     uint32_t mPunchNonce = 0;
+    uint8_t mPunchCookie[8] = {};
     enum
     {
         kNoPunch,

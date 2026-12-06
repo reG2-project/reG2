@@ -139,9 +139,17 @@ func isClosed(err error) bool { return errors.Is(err, net.ErrClosed) }
 // router that doesn't loop back can't take the joiner to the public one). Both answers are smaller than the request.
 func (s *udpServer) punch(b []byte, from netip.AddrPort) {
 	ask, err := parsePunchAsk(b)
+	if err != nil {
+		return
+	}
+	// A proven source only: the server's punches go to the address asking
 	now := time.Now()
+	if !s.cookies.valid(from, ask.Cookie, now) {
+		s.conn.WriteToUDPAddrPort(encodeCookie(ask.Nonce, s.cookies.cookie(from, now)), from)
+		return
+	}
 	// The same budget for unknown codes as GET /code, or codes could be guessed here; past it no answer
-	if err != nil || s.ipMisses.tokens(from.Addr(), now) < 1 {
+	if s.ipMisses.tokens(from.Addr(), now) < 1 {
 		return
 	}
 	host, lan, ok := s.reg.hostAddr(ask.Code)
