@@ -406,12 +406,6 @@ Screen Build(const MenuPage& page)
     {
         case kMainPage:
             s.title = "Multiplayer";
-#if defined(SDL_PLATFORM_EMSCRIPTEN)
-            // No game transport in a browser yet, and an https page can't fetch the coordinator's plain HTTP
-            s.text = "Online play needs the desktop or Android version for now.";
-            s.options = {{kBack, "Back", ""}};
-            break;
-#endif
             s.options = {{kQuickPlay, "Quick play", ""}, {kJoinFriend, "Join a friend", ""}, {kBrowse, "Browse games", ""}};
             if (kCanHost)
             {
@@ -1757,7 +1751,10 @@ bool NetMenu_Typing()
 
 void NetMenu_Install()
 {
+    // No game transport in a browser yet: there the main menu keeps the game's three options
+#if !defined(SDL_PLATFORM_EMSCRIPTEN)
     gPortFrontendSetup = Setup;
     gPortFrontendInput = Input;
     gPortFrontendDraw = DrawPage;
+#endif
 }
