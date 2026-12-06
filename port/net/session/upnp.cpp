@@ -12,6 +12,10 @@ uint16_t net::UpnpPort()
 {
     return 0;
 }
+const char* net::UpnpState(std::string*)
+{
+    return "";
+}
 #else
 #include "miniupnpc.h"
 #include "upnpcommands.h"
@@ -34,6 +38,10 @@ SDL_AtomicInt* gPhase; // the thread's; freed by the thread once abandoned
 SDL_Semaphore* gStop;
 uint16_t gPort;
 SDL_AtomicInt gMapped; // UpnpPort's
+// UpnpState's: 0 no UPnP, then one of kStates; gPublic written before the state says it is there
+const char* const kStates[] = {"", "pending", "open", "private", "closed"};
+SDL_AtomicInt gState;
+char gPublic[96];
 
 // StopUpnp called, the semaphore left signalled for the renewal loop
 bool Stopping()
@@ -71,6 +79,7 @@ int SDLCALL Run(void* phase)
     if (igd != UPNP_CONNECTED_IGD && igd != UPNP_PRIVATEIP_IGD)
     {
         printf("net: upnp: %s\n", igd == UPNP_DISCONNECTED_IGD ? "the router isn't connected to the internet" : "no UPnP router found");
+        SDL_SetAtomicInt(&gState, 4);
     }
     else if (Stopping())
     {
@@ -113,10 +122,13 @@ int SDLCALL Run(void* phase)
         if (!mapped)
         {
             printf("net: upnp: the router refused to open the port (%s)\n", strupnperror(first));
+            SDL_SetAtomicInt(&gState, 4);
         }
         else
         {
             SDL_SetAtomicInt(&gMapped, atoi(external.c_str()));
+            SDL_snprintf(gPublic, sizeof(gPublic), "%s:%s", address, external.c_str());
+            SDL_SetAtomicInt(&gState, igd == UPNP_PRIVATEIP_IGD ? 3 : 2);
             printf("net: upnp: %s:%s%s\n", address, external.c_str(),
                    igd == UPNP_PRIVATEIP_IGD ? " (a private address: another router or the provider's NAT is in front)" : "");
         }
@@ -133,6 +145,7 @@ int SDLCALL Run(void* phase)
     if (mapped)
     {
         SDL_SetAtomicInt(&gMapped, 0);
+        SDL_SetAtomicInt(&gState, 4);
         UPNP_DeletePortMapping(urls.controlURL, data.first.servicetype, external.c_str(), "UDP", NULL);
         printf("net: upnp: port %s closed on the router\n", external.c_str());
     }
@@ -154,9 +167,11 @@ void net::StartUpnp(uint16_t port)
     gPort = port;
     gStop = SDL_CreateSemaphore(0);
     gPhase = new SDL_AtomicInt();
+    SDL_SetAtomicInt(&gState, 1);
     gThread = SDL_CreateThread(Run, "upnp", gPhase);
     if (!gThread)
     {
+        SDL_SetAtomicInt(&gState, 4);
         delete gPhase;
         gPhase = NULL;
         SDL_DestroySemaphore(gStop);
@@ -167,6 +182,13 @@ void net::StartUpnp(uint16_t port)
 uint16_t net::UpnpPort()
 {
     return (uint16_t)SDL_GetAtomicInt(&gMapped);
+}
+
+const char* net::UpnpState(std::string* publicAddress)
+{
+    const int state = SDL_GetAtomicInt(&gState);
+    *publicAddress = state == 2 || state == 3 ? gPublic : "";
+    return kStates[state];
 }
 
 void net::StopUpnp()

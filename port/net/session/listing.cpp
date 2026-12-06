@@ -156,6 +156,11 @@ void net::Listing::Update(const ListingInfo& info)
     }
 }
 
+std::string net::Listing::Code() const
+{
+    return !mPublic ? "off" : !mCode.empty() ? mCode : mNoAnswer ? "none" : "pending";
+}
+
 void net::Listing::Goodbye()
 {
     if (!mPublic || !mAcks)
@@ -188,6 +193,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     if (mUnanswered == (mAcks == 0 ? 1 : 3))
     {
         printf("net: coordinator: no answer from %s\n", mCoordinatorText.c_str());
+        mNoAnswer = true;
         mReachable = -2; // its next ack is said again
     }
     std::vector<uint8_t> b;
@@ -256,6 +262,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         const std::string code((const char*)data + 9, 6);
         memcpy(mToken, data + 17, sizeof(mToken));
         mAcks++;
+        mNoAnswer = false;
         mCodeAcks = code == mCode ? mCodeAcks + 1 : 1;
         mUnanswered = 0;
         mCookieResent = false;

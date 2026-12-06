@@ -2,6 +2,7 @@
 #include "host.hpp"
 #include <SDL3/SDL.h>
 #include <enet/enet.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
@@ -24,26 +25,22 @@ void Lock()
     SDL_LockMutex(gLock);
 }
 
-// One of the server's lines: the port it got, the router's answer, and the last line it printed for its end's reason.
-// Every line also goes to the game's log
+// One of the server's lines: its status line, and the last line it printed for its end's reason. Only a line that
+// starts with "status: " is the status: the others may hold what players typed (their names). Every line also goes to
+// the game's log
 void Line(const std::string& line)
 {
     SDL_Log("server: %s", line.c_str());
-    const char kPort[] = "net: server on port ";
-    const char kUpnp[] = "net: upnp: ";
-    const char kCoordinator[] = "net: coordinator: ";
+    int port = 0, reachable = 0;
+    char upnp[16], address[64], code[16];
     Lock();
-    if (!line.compare(0, sizeof(kPort) - 1, kPort))
+    if (sscanf(line.c_str(), "status: port=%d upnp=%15s public=%63s code=%15s reachable=%d", &port, upnp, address, code, &reachable) == 5)
     {
-        gStatus.port = atoi(line.c_str() + sizeof(kPort) - 1);
-    }
-    else if (!line.compare(0, sizeof(kUpnp) - 1, kUpnp) && gStatus.upnp.empty())
-    {
-        gStatus.upnp = line.substr(sizeof(kUpnp) - 1);
-    }
-    else if (!line.compare(0, sizeof(kCoordinator) - 1, kCoordinator))
-    {
-        gStatus.coordinator = line.substr(sizeof(kCoordinator) - 1);
+        gStatus.port = port;
+        gStatus.upnp = upnp;
+        gStatus.publicAddress = address;
+        gStatus.code = code;
+        gStatus.reachable = reachable != 0;
     }
     else if (!line.compare(0, 5, "net: "))
     {

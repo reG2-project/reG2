@@ -168,6 +168,7 @@ class Server
     std::mt19937 mRandom; // the session number and the tokens, from the recording's secret
     Listing mListing;
     ListingInfo mListingInfo;
+    std::string mStatusLine; // the last "status:" line
     std::unique_ptr<ServerRecorder> mRecorder;
     std::unique_ptr<ServerReplay> mReplay;
     std::vector<TransportEvent> mFrameEvents; // what this frame took, for the recording

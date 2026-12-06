@@ -18,9 +18,12 @@ struct HostSettings
 struct HostStatus
 {
     bool running = false; // started and not ended yet
-    int port = 0; // the port it listens on, 0 until it says
-    std::string upnp; // its "net: upnp:" line's text: "<address>:<port>" or why the port isn't open
-    std::string coordinator; // its last "net: coordinator:" line's text: "code <code>, <reachable or not>" or no answer
+    // From its last "status:" line (session/server.cpp): its port (0 until it says), the router's state ("pending",
+    // "open", "private", "closed", "off"), the router's public address ("-" for none), the join code (or "pending",
+    // "none" when the coordinator doesn't answer, "off") and whether the coordinator's probe reached it
+    int port = 0;
+    std::string upnp, publicAddress, code;
+    bool reachable = false;
     std::string ended; // why it ended, once it did
 };
 

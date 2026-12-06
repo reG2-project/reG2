@@ -1008,6 +1008,17 @@ void net::Server::UpdateListing()
     info.gameType = mConfig.game.gameType;
     info.unlisted = mConfig.unlisted;
     mListing.SetPublicPort(mConfig.publicPort ? mConfig.publicPort : UpnpPort());
+    // One line whenever it changes, for the game that started this server (port/net/host.cpp) to read
+    std::string publicAddress;
+    const char* upnp = UpnpState(&publicAddress);
+    char status[192];
+    snprintf(status, sizeof(status), "status: port=%u upnp=%s public=%s code=%s reachable=%d", mConfig.port, *upnp ? upnp : "off",
+             publicAddress.empty() ? "-" : publicAddress.c_str(), mListing.Code().c_str(), mListing.Reachable() ? 1 : 0);
+    if (mStatusLine != status)
+    {
+        mStatusLine = status;
+        printf("%s\n", status);
+    }
     info.players = 0;
     for (const Slot& s : mSlots)
     {

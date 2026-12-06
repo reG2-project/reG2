@@ -41,6 +41,10 @@ class Listing
     void Update(const ListingInfo& info);
     // The server ends: off the list at once rather than when its heartbeats stop
     void Goodbye();
+    // For the status line: the join code, "pending" until the coordinator answers, "none" if it doesn't, "off" when
+    // not listed; and whether its probe got through
+    std::string Code() const;
+    bool Reachable() const { return mReachable > 0; }
 
   private:
     using Clock = std::chrono::steady_clock;
@@ -61,6 +65,7 @@ class Listing
     Clock::time_point mNextHeartbeat;
     int mInterval = 10; // seconds, the ack's
     int mUnanswered = 0; // heartbeats since the last ack
+    bool mNoAnswer = false; // said so, no ack since
     std::string mCode; // sent back in the heartbeats: the coordinator keeps it across its restart
     uint8_t mToken[8] = {}; // the acks', proves a goodbye is ours
     int mReachable = -1; // the last ack's, -1 before the probe could tell

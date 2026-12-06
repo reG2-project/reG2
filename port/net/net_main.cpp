@@ -40,6 +40,7 @@ net::Client* gClient;
 int gTickMs = 33;
 std::string gInvite; // NetMenu_SetInvite's
 bool gInviteHost;
+std::string gLan; // RouterLine's
 
 void StopIfRequested();
 
@@ -167,28 +168,28 @@ void WatchExits()
     SDL_DetachThread(SDL_CreateThread(Watchdog, "reg2 watchdog", NULL));
 }
 
-// The host's router as its players see it in the warmup: open, or how friends get in without it
-std::string RouterLine(const net::HostStatus& host, const std::string& code)
+// The host's router as its players see it in the warmup: open, or how friends get in without it. <lan>: this
+// machine's address, looked up once per hosted game
+std::string RouterLine(const net::HostStatus& host, const std::string& code, std::string& lan)
 {
-    const std::string others = !code.empty() ? "friends join with the code" : "your network joins at " + net::LanAddress();
-    if (!host.running || !host.port)
+    if (!host.running || !host.port || host.upnp == "off")
     {
         return "";
     }
-    if (host.upnp.empty())
+    if (host.upnp == "pending")
     {
         return "Opening your router...";
     }
-    if (!isdigit((unsigned char)host.upnp[0]))
+    if (host.upnp == "open")
     {
-        return "Router closed: " + others;
+        return "Port " + host.publicAddress.substr(host.publicAddress.rfind(':') + 1) + " open: anyone can join";
     }
-    if (host.upnp.find("private") != std::string::npos)
+    if (code.empty() && lan.empty())
     {
-        return "Another router in front: " + others;
+        lan = net::LanAddress();
     }
-    const size_t colon = host.upnp.find(':');
-    return "Port " + host.upnp.substr(colon + 1, host.upnp.find(' ') - colon - 1) + " open: anyone can join";
+    const std::string others = !code.empty() ? "friends join with the code" : "your network joins at " + lan;
+    return (host.upnp == "private" ? "Another router in front: " : "Router closed: ") + others;
 }
 
 void OnFrame(void*)
@@ -213,8 +214,8 @@ void OnFrame(void*)
         if (gInviteHost)
         {
             const net::HostStatus host = net::GetHostStatus();
-            code = host.coordinator.compare(0, 5, "code ") ? "" : host.coordinator.substr(5, 6);
-            router = RouterLine(host, code);
+            code = host.code.size() == 6 ? host.code : "";
+            router = RouterLine(host, code, gLan);
         }
         gClient->SetInvite(code, router);
     }
@@ -411,6 +412,10 @@ namespace
 void JoinTarget(net::ClientConfig& cc, const std::string& address, bool code)
 {
     cc.code = code ? address : "";
+    for (char& c : cc.code)
+    {
+        c = (char)toupper((unsigned char)c); // the coordinator's codes are capitals
+    }
     cc.coordinator = code ? net::CoordinatorAddress() : "";
     if (!code)
     {
@@ -475,6 +480,7 @@ void NetMenu_SetInvite(const std::string& code, bool host)
 {
     gInvite = code;
     gInviteHost = host;
+    gLan.clear();
 }
 
 int NetMenu_JoinStep()
