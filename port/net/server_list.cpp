@@ -8,7 +8,10 @@
 #include <algorithm>
 #include <enet/enet.h>
 #if !defined(SDL_PLATFORM_EMSCRIPTEN)
-#include <miniwget.h>
+extern "C"
+{
+#include "miniupnpc/src/connecthostport.h"
+}
 #endif
 #include <memory>
 #include <stdlib.h>
@@ -20,7 +23,8 @@ namespace
 struct Job
 {
     SDL_Mutex* lock = SDL_CreateMutex();
-    std::string url, body;
+    std::string host, path, body;
+    uint16_t port = 0;
     net::FetchState state = net::kFetching;
     ~Job()
     {
@@ -28,12 +32,18 @@ struct Job
     }
 };
 
-// miniupnpc's HTTP client: no curl or wget needed (Android has neither). The coordinator answered (an HTTP error is
-// kNotFound) or not
-net::FetchState HttpGet(const std::string& url, std::string* body)
+const size_t kMaxBody = 4 << 20; // bytes: about 15000 listings
+const Uint64 kFetchMs = 8000;
+
+// HTTP/1.0 on a socket from miniupnpc's connect (no curl or wget, which Android lacks): the body comes unchunked until
+// the connection closes, read as it comes so an answer too large or too slow is cut short. The coordinator answered
+// (an HTTP error is kNotFound) or not
+net::FetchState HttpGet(const std::string& host, uint16_t port, const std::string& path, std::string* body)
 {
 #if defined(SDL_PLATFORM_EMSCRIPTEN)
-    (void)url;
+    (void)host;
+    (void)port;
+    (void)path;
     (void)body;
     return net::kUnreachable;
 #else
@@ -41,13 +51,47 @@ net::FetchState HttpGet(const std::string& url, std::string* body)
     {
         return net::kUnreachable;
     }
-    int size = 0;
-    int status = -1;
-    char* out = (char*)miniwget(url.c_str(), &size, 0, &status);
-    body->assign(out ? out : "", out ? (size_t)size : 0);
-    free(out);
+    const Uint64 end = SDL_GetTicks() + kFetchMs;
+    const ENetSocket s = connecthostport(host.c_str(), port, 0);
+    std::string answer;
+    bool done = false;
+    if (!ISINVALID(s))
+    {
+        const std::string request = "GET " + path + " HTTP/1.0\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
+        ENetBuffer buffer;
+        buffer.data = (void*)request.data();
+        buffer.dataLength = request.size();
+        char data[4096];
+        bool failed = enet_socket_send(s, NULL, &buffer, 1) != (int)request.size();
+        for (Uint64 now; !failed && !done && (now = SDL_GetTicks()) < end && answer.size() <= kMaxBody + sizeof(data);)
+        {
+            enet_uint32 condition = ENET_SOCKET_WAIT_RECEIVE;
+            if (enet_socket_wait(s, &condition, (enet_uint32)(end - now)) != 0)
+            {
+                break;
+            }
+            if (condition & ENET_SOCKET_WAIT_RECEIVE)
+            {
+                buffer.data = data;
+                buffer.dataLength = sizeof(data);
+                const int n = enet_socket_receive(s, NULL, &buffer, 1);
+                answer.append(data, n > 0 ? (size_t)n : 0);
+                done = n == 0; // readable with nothing to read: closed
+                failed = n < 0;
+            }
+        }
+        done = done && !failed;
+        enet_socket_destroy(s);
+    }
     enet_deinitialize();
-    return !out ? net::kUnreachable : status == 200 ? net::kFetched : net::kNotFound;
+    const size_t headers = answer.find("\r\n\r\n");
+    int status = 0;
+    if (!done || headers == std::string::npos || sscanf(answer.c_str(), "HTTP/%*d.%*d %d", &status) != 1)
+    {
+        return net::kUnreachable;
+    }
+    body->assign(answer, headers + 4, std::string::npos);
+    return status == 200 ? net::kFetched : net::kNotFound;
 #endif
 }
 
@@ -55,7 +99,7 @@ int SDLCALL Run(void* data)
 {
     std::shared_ptr<Job>* job = (std::shared_ptr<Job>*)data;
     std::string body;
-    const net::FetchState state = HttpGet((*job)->url, &body);
+    const net::FetchState state = HttpGet((*job)->host, (*job)->port, (*job)->path, &body);
     SDL_LockMutex((*job)->lock);
     (*job)->body = body;
     (*job)->state = state;
@@ -66,12 +110,11 @@ int SDLCALL Run(void* data)
 
 std::shared_ptr<Job> Start(const std::string& path)
 {
-    std::string host;
-    uint16_t port = net::kCoordinatorPort;
-    net::ParseAddress(net::CoordinatorAddress(), &host, &port);
     std::shared_ptr<Job> job = std::make_shared<Job>();
-    job->url = "http://" + host + ":" + std::to_string(port) + path;
-    SDL_Log("Network page: fetching %s", job->url.c_str());
+    job->port = net::kCoordinatorPort;
+    net::ParseAddress(net::CoordinatorAddress(), &job->host, &job->port);
+    job->path = path;
+    SDL_Log("Network page: fetching http://%s:%d%s", job->host.c_str(), job->port, path.c_str());
     SDL_Thread* thread = SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job));
     if (thread)
     {
