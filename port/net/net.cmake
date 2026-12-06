@@ -43,6 +43,7 @@ add_executable(test_rounds ${NET}/tests/test_rounds.cpp ${NET}/session/round_flo
 add_executable(test_link_warning ${NET}/tests/test_link_warning.cpp ${NET}/session/link_warning.cpp)
 add_executable(test_pacing ${NET}/tests/test_pacing.cpp ${NET}/session/pacing.cpp)
 target_compile_definitions(test_core PRIVATE NET_TESTDATA="${NET}/testdata")
+target_compile_definitions(test_coordinator PRIVATE NET_TESTDATA="${NET}/testdata")
 set(net_tests test_core test_encoder test_transport test_coordinator test_bot test_rounds test_link_warning test_pacing)
 foreach(t ${net_tests})
     target_compile_options(${t} PRIVATE ${arch_flags})

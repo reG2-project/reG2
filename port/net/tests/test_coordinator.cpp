@@ -7,6 +7,9 @@
 #include "../transport/transport.hpp"
 #include <enet/enet.h>
 #include <chrono>
+#include <fstream>
+#include <map>
+#include <sstream>
 #include <memory>
 #include <stdio.h>
 #include <string.h>
@@ -118,7 +121,7 @@ struct Server
     }
 };
 
-std::vector<uint8_t> Ack(uint32_t nonce, const char* code, const uint8_t token[8])
+std::vector<uint8_t> AckMessage(uint32_t nonce, const char* code, const uint8_t token[8])
 {
     std::vector<uint8_t> b;
     Header(b, kAck);
@@ -142,7 +145,7 @@ uint16_t List(Server& server, Udp& coord, const uint8_t token[8])
         {
             if (Type(d.first.data(), d.first.size()) == kHeartbeat)
             {
-                coord.Send(d.second, Ack(Get32(d.first.data() + 6), "K7Q2MX", token));
+                coord.Send(d.second, AckMessage(Get32(d.first.data() + 6), "K7Q2MX", token));
                 server.Run(20);
                 return d.second;
             }
@@ -278,8 +281,8 @@ void TestAckCode()
             if (Type(d.first.data(), d.first.size()) == kHeartbeat)
             {
                 const uint8_t token[8] = {1};
-                coord.Send(d.second, Ack(Get32(d.first.data() + 6), "K7\x1b[2J", token));
-                coord.Send(d.second, Ack(Get32(d.first.data() + 6), "K7Q2M0", token));
+                coord.Send(d.second, AckMessage(Get32(d.first.data() + 6), "K7\x1b[2J", token));
+                coord.Send(d.second, AckMessage(Get32(d.first.data() + 6), "K7Q2M0", token));
                 server.Run(50);
                 server.listing.Goodbye();
                 for (auto& g : coord.Receive())
@@ -377,6 +380,81 @@ void TestPunchForeignPeers()
     delete client;
 }
 
+net::RawAddress Address(const char* ip, uint16_t port)
+{
+    ENetAddress a;
+    enet_address_set_host_ip(&a, ip);
+    return net::RawAddress{a.host, port};
+}
+
+bool Same(const net::RawAddress& a, const net::RawAddress& b)
+{
+    return a.host == b.host && a.port == b.port;
+}
+
+// The coordinator's golden vectors (testdata/coordinator_wire.txt, from the fixed inputs of the coordinator's
+// golden_test.go, repeated here): what the game builds is what Go reads, and the other way round
+void TestGolden()
+{
+    std::ifstream file(NET_TESTDATA "/coordinator_wire.txt");
+    CHECK(file);
+    std::map<std::string, std::string> golden;
+    for (std::string line; std::getline(file, line);)
+    {
+        std::istringstream words(line);
+        std::string name, hex;
+        if (line[0] != '#' && words >> name >> hex)
+        {
+            golden[name] = hex;
+        }
+    }
+    auto bytes = [&](const char* name) {
+        std::vector<uint8_t> b;
+        const std::string& hex = golden[name];
+        for (size_t i = 0; i + 1 < hex.size(); i += 2)
+        {
+            b.push_back((uint8_t)strtoul(hex.substr(i, 2).c_str(), NULL, 16));
+        }
+        CHECK(!b.empty());
+        return b;
+    };
+    const uint8_t cookie[8] = {11, 12, 13, 14, 15, 16, 17, 18}, proof[8] = {21, 22, 23, 24, 25, 26, 27, 28};
+    const uint8_t token[8] = {31, 32, 33, 34, 35, 36, 37, 38};
+    net::ListingInfo info;
+    info.name = "Sunday game";
+    info.map = "downtown-6p";
+    info.build = "v0.9.0-abc1234";
+    info.players = 3;
+    info.max = 6;
+    info.gameType = 1;
+    info.unlisted = true;
+    CHECK(net::HeartbeatMessage(0x04030201, 27920, info, cookie, Address("192.168.1.20", 27920), "K7Q2MX", proof) == bytes("heartbeat"));
+    CHECK(PunchAskMessage(0x08070605, "K7Q2MX", cookie, Address("10.0.0.5", 4000)) == bytes("punchask"));
+    std::vector<uint8_t> b = net::InfoMessage(0x0C0B0A09, info);
+    CHECK(Hex(b.data(), b.size()) == golden["info"]);
+    uint32_t nonce;
+    net::ListingInfo read;
+    CHECK(net::ParseInfo(b.data(), b.size(), &nonce, &read) && nonce == 0x0C0B0A09 && read.name == info.name && read.build == info.build);
+
+    Ack ack;
+    b = bytes("ack");
+    CHECK(ParseAck(b.data(), b.size(), &ack) && ack.nonce == 0x04030201 && ack.code == "K7Q2MX" && ack.reachable && ack.interval == 10);
+    CHECK(!memcmp(ack.token, token, 8) && !memcmp(ack.proof, proof, 8));
+    uint8_t c[8];
+    b = bytes("cookie");
+    CHECK(ParseCookie(b.data(), b.size(), &nonce, c) && nonce == 0x04030201 && !memcmp(c, cookie, 8));
+    PunchReply reply;
+    b = bytes("punchreply");
+    CHECK(ParsePunchReply(b.data(), b.size(), &reply) && reply.nonce == 0x08070605 && reply.status == 0);
+    CHECK(Same(reply.host, Address("203.0.113.5", 27920)) && reply.lan.size() == 1 && Same(reply.lan[0], Address("192.168.1.20", 27920)));
+    std::vector<net::RawAddress> to;
+    uint32_t seq;
+    b = bytes("punchto");
+    CHECK(ParsePunchTo(b.data(), b.size(), token, 0, &to, &seq) && seq == 1 && to.size() == 2);
+    CHECK(Same(to[0], Address("198.51.100.7", 40000)) && Same(to[1], Address("10.0.0.5", 4000)));
+    CHECK(!ParsePunchTo(b.data(), b.size(), token, 1, &to, &seq) && !ParsePunchTo(b.data(), b.size(), proof, 0, &to, &seq));
+}
+
 void TestPrivate()
 {
     const char* yes[] = {"10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.20", "100.64.0.1", "100.127.255.255", "169.254.3.4"};
@@ -400,6 +478,7 @@ int main()
 {
     CHECK(enet_initialize() == 0);
     TestHmac();
+    TestGolden();
     TestPrivate();
     TestPunchToAuthenticated();
     TestProofEchoed();
