@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-// No 0/O, 1/I/L: a code is read aloud or copied by hand.
-const codeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+// No 0/O, 1/I/L, 2/Z, 8/B, 5/S, U/V: a code is read aloud or copied by hand.
+const codeAlphabet = "23456789ACDEFGHJKMNPQRTUWXY"
 const codeLen = 6
 
 func newCode() string {
@@ -22,8 +22,8 @@ func newCode() string {
 	var x [1]byte
 	for len(b) < codeLen {
 		rand.Read(x[:])
-		// 248 is the largest multiple of 31 below 256, so every letter is equally likely.
-		if x[0] < 248 {
+		// 243 is the largest multiple of 27 below 256, so every letter is equally likely.
+		if x[0] < 243 {
 			b = append(b, codeAlphabet[int(x[0])%len(codeAlphabet)])
 		}
 	}

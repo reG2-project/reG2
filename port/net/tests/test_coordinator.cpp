@@ -434,6 +434,7 @@ void TestGolden()
     info.unlisted = true;
     CHECK(net::HeartbeatMessage(0x04030201, 27920, info, cookie, Address("192.168.1.20", 27920), "K7Q2MX", proof) == bytes("heartbeat"));
     CHECK(PunchAskMessage(0x08070605, "K7Q2MX", cookie, Address("10.0.0.5", 4000)) == bytes("punchask"));
+    CHECK(Hex((const uint8_t*)net::wire::kCodeAlphabet, strlen(net::wire::kCodeAlphabet)) == golden["alphabet"]); // the codes' letters
     std::vector<uint8_t> b = net::InfoMessage(0x0C0B0A09, info);
     CHECK(Hex(b.data(), b.size()) == golden["info"]);
     uint32_t nonce;

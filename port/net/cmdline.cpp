@@ -56,7 +56,7 @@ const char kUsage[] =
     "\n"
     "A client:\n"
     "  --connect host[:port] [--name <name>] [--bot [brain]]\n"
-    "  --connect <code>      a game's join code (six of 23456789ABCDEFGHJKMNPQRSTUVWXYZ, any case; anything else is\n"
+    "  --connect <code>      a game's join code (six of 23456789ACDEFGHJKMNPQRTUWXY, any case; anything else is\n"
     "                        an address): through the coordinator (GTA2_COORDINATOR), which opens a path through\n"
     "                        the host's router\n"
     "  --replay <file>       a recorded session (recordings/session-<n>.rec), or a server's (server-<n>.rec):\n"

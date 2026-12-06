@@ -249,7 +249,7 @@ func TestPunch(t *testing.T) {
 	if len(reply) > punchAskSize || string(reply) != string(want) {
 		t.Fatalf("reply %x", reply)
 	}
-	joiner.WriteToUDP(punchAsk{Nonce: 8, Code: "ZZZZZZ", Cookie: cookie}.encode(), coord)
+	joiner.WriteToUDP(punchAsk{Nonce: 8, Code: "YYYYYY", Cookie: cookie}.encode(), coord)
 	if r := read(joiner, msgPunchReply); r[9] != punchNoCode {
 		t.Fatalf("unknown code answered %x", r)
 	}

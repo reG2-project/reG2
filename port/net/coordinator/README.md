@@ -104,7 +104,7 @@ ASCII (anything else becomes `?`).
 | Type | Name | Direction | Body after the type byte |
 |---|---|---|---|
 | 1 | Heartbeat | server to coordinator | version (u8, 1), nonce (u32), public port (u16: the router's port mapped to the server's, 0 for the heartbeat's source port), players (u8), max players (u8, 10 at most: more is taken as 10), flags (u8: bit 0 unused, 2 unlisted, bits 2-3 the game type: 1 frags, 2 points, 3 tag), name (string, 32 at most, trimmed; a blank one is dropped), map (string, 20), build (string, 40), cookie (8 bytes, the last cookie message's, zeros before the first), then optionally the server's LAN addresses: a count (u8, 4 at most) and that many IPv4 addresses (4 bytes, port u16), then optionally the code it has (6 ASCII bytes) and the acks' proof of it (8 bytes) |
-| 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes), the code's proof (8 bytes) |
+| 2 | Ack | coordinator to server | nonce (u32, the heartbeat's), code (6 ASCII bytes of 23456789ACDEFGHJKMNPQRTUWXY: no 0, 1, B, I, L, O, S, V, Z), flags (u8: 1 reachable), heartbeat interval in seconds (u8), host token (8 bytes), the code's proof (8 bytes) |
 | 3 | Probe | coordinator to server | token (8 bytes) |
 | 4 | Probe reply | server to coordinator | the probe's token: the probe sent back with byte 4 set to 4, to the address it came from |
 | 5 | Info request | a game's server list to a server | nonce (u32), then zeros to 112 bytes |

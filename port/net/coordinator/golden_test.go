@@ -60,6 +60,7 @@ func TestGolden(t *testing.T) {
 		{"punchask", gAsk.encode()},
 		{"punchreply", encodePunchReply(0x08070605, punchOK, gHost, gLANs)},
 		{"punchto", encodePunchTo(gJoin, gJLANs, 1, gToken)},
+		{"alphabet", []byte(codeAlphabet)},
 	}
 	if *update {
 		g := readGolden(t)

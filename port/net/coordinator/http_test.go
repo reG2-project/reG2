@@ -169,28 +169,28 @@ func TestCodeGuessing(t *testing.T) {
 		t.Fatal("known code not found")
 	}
 	for i := 0; i < 3; i++ {
-		if s := status("2001:db8::1", "ZZZZZ"+string(codeAlphabet[i])); s != http.StatusNotFound {
+		if s := status("2001:db8::1", "YYYYY"+string(codeAlphabet[i])); s != http.StatusNotFound {
 			t.Fatalf("unknown code: %d", s)
 		}
 	}
-	if status("2001:db8::2", "ZZZZZZ") != http.StatusTooManyRequests || status("2001:db8::3", a.Code) != http.StatusTooManyRequests {
+	if status("2001:db8::2", "YYYYY9") != http.StatusTooManyRequests || status("2001:db8::3", a.Code) != http.StatusTooManyRequests {
 		t.Fatal("lookups answered to a /64 past its budget")
 	}
 	// Another /64 of the same /48: the /48's budget (5) is what is left
-	if status("2001:db8:0:1::1", "ZZZZZX") != http.StatusNotFound || status("2001:db8:0:1::1", "ZZZZZW") != http.StatusNotFound {
+	if status("2001:db8:0:1::1", "YYYYYX") != http.StatusNotFound || status("2001:db8:0:1::1", "YYYYYW") != http.StatusNotFound {
 		t.Fatal("a fresh /64 refused before its /48's budget is spent")
 	}
-	if status("2001:db8:0:1::1", "ZZZZZV") != http.StatusTooManyRequests || status("2001:db8:0:2::1", a.Code) != http.StatusTooManyRequests {
+	if status("2001:db8:0:1::1", "YYYYYT") != http.StatusTooManyRequests || status("2001:db8:0:2::1", a.Code) != http.StatusTooManyRequests {
 		t.Fatal("lookups answered to a /48 past its budget")
 	}
-	if status("198.51.100.1", a.Code) != http.StatusOK || status("198.51.100.1", "ZZZZZZ") != http.StatusNotFound {
+	if status("198.51.100.1", a.Code) != http.StatusOK || status("198.51.100.1", "YYYYY9") != http.StatusNotFound {
 		t.Fatal("another IP held up by one past its budget")
 	}
-	if status("198.51.100.2", "ZZZZZY") != http.StatusNotFound {
+	if status("198.51.100.2", "YYYYYY") != http.StatusNotFound {
 		t.Fatal("the global ceiling's last unknown code refused")
 	}
 	// The global ceiling spent: every lookup waits, or a known code would still stand out
-	if status("198.51.100.3", "ZZZZZU") != http.StatusTooManyRequests || status("198.51.100.3", a.Code) != http.StatusTooManyRequests {
+	if status("198.51.100.3", "YYYYYU") != http.StatusTooManyRequests || status("198.51.100.3", a.Code) != http.StatusTooManyRequests {
 		t.Fatal("lookups answered past the global ceiling")
 	}
 	if status("198.51.100.4", "bad") != http.StatusNotFound {
