@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"net/netip"
+	"strings"
 	"sync/atomic"
 	"time"
 )
@@ -23,7 +24,8 @@ type udpServer struct {
 	// many of its ports
 	lastPunch  map[punchKey]time.Time
 	punchEvery time.Duration
-	misses     *missBudget // the HTTP API's
+	awaitDone  map[punchKey]time.Time // punch-tos sent, until their joiner's punch done or punchDoneWithin
+	misses     *missBudget            // the HTTP API's
 }
 
 type punchKey struct {
@@ -31,7 +33,10 @@ type punchKey struct {
 	code string
 }
 
-const maxPunchKeys = 1 << 16
+const (
+	maxPunchKeys    = 1 << 16
+	punchDoneWithin = 30 * time.Second
+)
 
 // punchDue tells whether ip's request for code gets a punch-to now, and counts it.
 func (s *udpServer) punchDue(ip netip.Addr, code string, now time.Time) bool {
@@ -111,7 +116,7 @@ func (s *udpServer) handle(b []byte, from netip.AddrPort) {
 			return
 		}
 		if packetType(b) == msgPunchDone {
-			s.punchDone(b)
+			s.punchDone(b, from, now)
 		} else if token, err := parseGoodbye(b); err == nil {
 			s.reg.goodbye(from, token)
 		}
@@ -215,17 +220,41 @@ func (s *udpServer) punch(b []byte, from netip.AddrPort, now time.Time) {
 	default:
 		if s.punchDue(from.Addr(), ask.Code, now) {
 			s.punches.asked.Add(1)
+			s.awaitPunchDone(punchKey{ipKey(from.Addr()), ask.Code}, now)
 			s.conn.WriteToUDPAddrPort(encodePunchTo(from, joinerLAN, h.Seq, h.Token), h.Addr)
 		}
 		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchOK, h.Addr, lan), from)
 	}
 }
 
-// punchDone is a joiner's word on how its punch went: only counted, as anyone can send it.
-func (s *udpServer) punchDone(b []byte) {
+// awaitPunchDone lets one punch done from the joiner count, within punchDoneWithin.
+func (s *udpServer) awaitPunchDone(k punchKey, now time.Time) {
+	if s.awaitDone == nil {
+		s.awaitDone = map[punchKey]time.Time{}
+	}
+	if len(s.awaitDone) >= maxPunchKeys {
+		for k, t := range s.awaitDone {
+			if now.Sub(t) >= punchDoneWithin {
+				delete(s.awaitDone, k)
+			}
+		}
+		if len(s.awaitDone) >= maxPunchKeys {
+			return
+		}
+	}
+	s.awaitDone[k] = now
+}
+
+// punchDone is a joiner's word on how its punch went: only counted, once per punch-to its IP had for the code.
+func (s *udpServer) punchDone(b []byte, from netip.AddrPort, now time.Time) {
 	if len(b) < punchDoneSize {
 		return
 	}
+	k := punchKey{ipKey(from.Addr()), strings.ToUpper(string(b[5:11]))}
+	if t, ok := s.awaitDone[k]; !ok || now.Sub(t) >= punchDoneWithin {
+		return
+	}
+	delete(s.awaitDone, k)
 	if b[11] == 1 {
 		s.punches.ok.Add(1)
 	} else {

@@ -102,7 +102,7 @@ ASCII (anything else becomes `?`).
 | 8 | Punch reply | coordinator to the joining game | nonce (u32, the request's), status (u8: 0 ok, 1 no such code, 2 not IPv4), the server's address (4 bytes IPv4, port u16), then its LAN addresses as the heartbeat's (count and addresses) when the joining game has the server's public IP |
 | 9 | Punch to | coordinator to server | the joining game's address (4 bytes IPv4, port u16), then its LAN addresses as the heartbeat's (none unless it has the server's public IP), a sequence number (u32, from 1 for each listing) and a MAC (8 bytes: HMAC-SHA256 of everything before it, keyed by the listing's token) |
 | 10 | Punch | server to the joining game | nothing |
-| 11 | Punch done | the joining game to coordinator | code (6 ASCII bytes), result (u8: 1 connected, 0 failed) |
+| 11 | Punch done | the joining game to coordinator | code (6 ASCII bytes), result (u8: 1 connected, 0 failed): counted once per punch-to its IP had for the code in the last 30 s |
 | 12 | Cookie | coordinator to server or joining game | nonce (u32, the heartbeat's or punch request's), cookie (8 bytes) |
 | 13 | Goodbye | server to coordinator | host token (8 bytes, the acks'): the listing of the source address goes at once |
 

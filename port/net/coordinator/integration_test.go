@@ -281,16 +281,29 @@ func TestPunch(t *testing.T) {
 	}
 }
 
-// A punch's outcome is only counted, as anyone can send one: a summary line when the counts changed, none for a flood.
+// A punch's outcome counts only from an IP that had a punch-to for the code, once: a summary line when the counts
+// changed, none for a flood.
 func TestPunchDoneSummary(t *testing.T) {
 	s := &udpServer{}
+	now := time.Now()
+	from := netip.MustParseAddrPort("198.51.100.7:4000")
 	done := append(magic[:], msgPunchDone, 'A', 'B', 'C', 'D', 'E', 'F', 1)
 	for i := 0; i < 1000; i++ {
-		s.punchDone(done)
+		s.punchDone(done, from, now)
 	}
-	done[11] = 0
-	s.punchDone(done)
-	if line := s.punches.line(); !strings.Contains(line, "connected 1000, failed 1") {
+	if line := s.punches.line(); line != "" {
+		t.Fatalf("counted without a punch-to: %q", line)
+	}
+	for i := 0; i < 3; i++ {
+		s.awaitPunchDone(punchKey{ipKey(from.Addr()), "ABCDEF"}, now)
+		for j := 0; j < 100; j++ {
+			s.punchDone(done, from, now)
+		}
+		done[11] = 0
+	}
+	s.awaitPunchDone(punchKey{ipKey(from.Addr()), "ABCDEF"}, now)
+	s.punchDone(done, from, now.Add(punchDoneWithin))
+	if line := s.punches.line(); !strings.Contains(line, "connected 1, failed 2") {
 		t.Fatalf("summary %q", line)
 	}
 	if line := s.punches.line(); line != "" {
