@@ -154,6 +154,7 @@ int gPlayers = 6, gBots;
 size_t gFirst; // the list's first game shown
 // The join under way: looking up a code, quick play's list, our server starting, the connection
 bool gLookingUp, gQuick, gStarting, gHosting, gJoining;
+bool gNoRoom; // quick play found no game with room: the list says so
 Uint64 gQuickFetchedMs; // quick play: when the list came, its pings awaited a little
 int gEditing = -1; // the option typed into (kName, kAddressField, kGameName, kCells with a pad), or -1
 std::string gBefore; // the field as it was: Esc gives it back
@@ -448,13 +449,15 @@ Screen Build(const MenuPage& page)
                 {
                     s.options.push_back({kRow + r, "", ""});
                 }
+                s.options.push_back({kRefresh, "Refresh", ""});
                 const size_t below = games.size() - std::min(games.size(), gFirst + kRows);
 #if defined(SDL_PLATFORM_ANDROID)
-                s.hint = "Tap a game, then again to join";
+                s.hint = "Tap a game, then again to join.";
 #else
-                s.hint = PortMenu::PadMode() ? "A join" : "Enter join   F5 refresh";
+                s.hint = PortMenu::PadMode() ? "A joins." : "Enter joins.";
 #endif
-                s.hint += below ? "   " + std::to_string(below) + " more below" : "";
+                s.hint += below ? " " + std::to_string(below) + " more below." : "";
+                s.hint = selected == kRefresh ? "Asks the game list again." : gNoRoom ? "No game had room. Pick one or host a game." : s.hint;
                 break;
             }
             if (state == net::kFetching)
@@ -651,6 +654,7 @@ void ShowPage(Frontend* pFrontend, Page show, int select = -1)
     gPage = show;
     gEditing = -1;
     gFirst = 0;
+    gNoRoom = false;
     if (show == kListPage)
     {
         net::FetchServerList();
@@ -951,6 +955,7 @@ void PollQuick(Frontend* pFrontend)
         return;
     }
     gPage = kListPage; // the fetch just done
+    gNoRoom = !games.empty();
     gFirst = 0;
     pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = 0;
 }
@@ -1061,19 +1066,33 @@ void PointerSelects(Frontend* pFrontend, u16 option, f32 left, f32 top, f32 righ
     pFrontend->mReturnPressed = pFrontend->mReturnPressed || (clicked && (!again || option == gLastOption));
 }
 
-// The list's selection <step> games up or down, the rows scrolled along; <scroll> scrolls them under it (the wheel)
+// The list's selection <step> games up or down, the rows scrolled along, REFRESH after the last game; <scroll>
+// scrolls them under it (the wheel)
 void ListMove(MenuPage& page, int step, int scroll)
 {
     const int games = (int)net::ServerList().size();
-    int at = (int)gFirst + page.mCurrentOptionIdx;
+    const int shown = std::min(games - (int)gFirst, kRows);
+    const bool refresh = page.mCurrentOptionIdx >= shown;
+    int at = refresh ? (step > 0 ? -1 : games) : (int)gFirst + page.mCurrentOptionIdx;
+    if (step && !refresh && (at + step < 0 || at + step >= games))
+    {
+        page.mCurrentOptionIdx = (u16)shown;
+        snd1.mObjectType = step < 0 ? 1 : 2;
+        return;
+    }
     if (step)
     {
-        at = (at + step + games) % games;
+        at += step;
         gFirst = at < (int)gFirst ? at : at >= (int)gFirst + kRows ? at - kRows + 1 : gFirst;
     }
     else
     {
         gFirst = (size_t)std::max(0, std::min((int)gFirst + scroll, games - kRows));
+        if (refresh)
+        {
+            page.mCurrentOptionIdx = (u16)std::min(games - (int)gFirst, kRows);
+            return;
+        }
         at = std::max((int)gFirst, std::min(at, (int)gFirst + kRows - 1));
     }
     page.mCurrentOptionIdx = (u16)(at - (int)gFirst);
@@ -1327,7 +1346,8 @@ bool Input(Frontend* pFrontend)
     {
         Change(id, pFrontend->mRightPressed ? 1 : -1);
     }
-    else if (gPage == kListPage && id >= kRow && (pFrontend->mUpPressed || pFrontend->mDownPressed || pFrontend->mLeftPressed || pFrontend->mRightPressed))
+    else if (gPage == kListPage && (id >= kRow || (id == kRefresh && !net::ServerList().empty())) &&
+             (pFrontend->mUpPressed || pFrontend->mDownPressed || pFrontend->mLeftPressed || pFrontend->mRightPressed))
     {
         // The wheel up is right (OriginalPageMouse): earlier games
         ListMove(page, pFrontend->mUpPressed ? -1 : pFrontend->mDownPressed ? 1 : 0, pFrontend->mRightPressed ? -1 : pFrontend->mLeftPressed ? 1 : 0);
