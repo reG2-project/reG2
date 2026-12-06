@@ -380,11 +380,7 @@ void net::engine::DrawInviteCard(const std::string& code)
     const s32 kBig = 2; // the code in the text font at twice its size, placed as the other lines are
     const s32 bigWidth = Width(big) * kBig;
     const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
-#if defined(__ANDROID__)
-    const s32 left = 8, anchor = left, top = 150; // left of the touch controls, under the round's panel
-#else
     const s32 left = 632 - width, anchor = 632, top = 112; // under the HUD's corner and the round's panel
-#endif
     Fill(left, top, left + width, top + 82, kPanelColour);
     Widen(kTitle, line, sizeof(line) / sizeof(line[0]));
     Draw(line, anchor, left + (width - Width(line)) / 2, top + 2, 7);

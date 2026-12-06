@@ -309,10 +309,12 @@ void net::engine::DrawOverlay()
     }
     // The scoreboard instead of the panel, the announcement and the banner, which it would cover
     const bool board = DrawScoreboard();
+#if !defined(__ANDROID__)
     if (!gInviteCode.empty() && !board && !MenuOpen())
     {
         DrawInviteCard(gInviteCode);
     }
+#endif
     // The panel near the top (the HUD's score and wanted level are above it), the announcement under it
     const s32 kLine = 16;
     s32 panelY = 56;
@@ -332,6 +334,15 @@ void net::engine::DrawOverlay()
         panelY = gPanel[i][0] ? DrawCentredWrapped(gPanel[i].data(), w, panelY, kLine) : panelY + kLine;
         i++;
     }
+#if defined(__ANDROID__)
+    // The touch controls hold the right side: the code under the round's panel
+    if (!gInviteCode.empty() && !board && !MenuOpen())
+    {
+        wchar_t invite[64];
+        Widen("INVITE CODE " + gInviteCode + "   MULTIPLAYER / JOIN A FRIEND", invite, sizeof(invite) / sizeof(invite[0]));
+        panelY = DrawCentredWrapped(invite, w, panelY + kLine / 2, kLine);
+    }
+#endif
     if (gAnnouncement[0] && NowMs() < gAnnouncementUntilMs && !MenuOpen() && !board) // the pause menu would hide it
     {
         const s32 ay = gPanel.empty() ? h / 4 : (panelY + 8 > h / 4 ? panelY + 8 : h / 4);
