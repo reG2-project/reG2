@@ -98,6 +98,33 @@ At the top of the start script:
 Options after the start script's name win over the settings, for example `--maps res-6p --bots 3`. `--help` after it
 lists every option.
 
+## Running it as a service (Linux)
+
+The server ends with exit code 0 when it is stopped (Ctrl-C, SIGTERM: its players are told) and with another code on
+an error, whose reason is in its log (a port in use, missing data). So systemd restarts it after a crash or an error,
+not after a stop. The server writes `player/` and `test/` in its data folder, so that folder must belong to the user it
+runs as. As root, with the server unpacked in `/opt/reg2-server`: `useradd --system reg2`,
+`chown -R reg2 /opt/reg2-server`, and in `/etc/systemd/system/reg2-server.service`:
+
+```ini
+[Unit]
+Description=reG2 dedicated server
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/opt/reg2-server/reg2-server
+User=reg2
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+then `systemctl enable --now reg2-server`; `journalctl -u reg2-server -f` shows its log.
+
 ## Troubleshooting
 
 - **"the server runs reG2 X, you run Y"**: the player has another release. Server and players need the same one.
