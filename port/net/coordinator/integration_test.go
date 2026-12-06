@@ -4,11 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"net"
 	"net/http"
 	"net/netip"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -285,9 +283,6 @@ func TestPunch(t *testing.T) {
 
 // A punch's outcome is only counted, as anyone can send one: a summary line when the counts changed, none for a flood.
 func TestPunchDoneSummary(t *testing.T) {
-	var out strings.Builder
-	log.SetOutput(&out)
-	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 	s := &udpServer{}
 	done := append(magic[:], msgPunchDone, 'A', 'B', 'C', 'D', 'E', 'F', 1)
 	for i := 0; i < 1000; i++ {
@@ -295,9 +290,10 @@ func TestPunchDoneSummary(t *testing.T) {
 	}
 	done[11] = 0
 	s.punchDone(done)
-	s.punches.summary()
-	s.punches.summary()
-	if lines := strings.Count(out.String(), "\n"); lines != 1 || !strings.Contains(out.String(), "connected 1000, failed 1") {
-		t.Fatalf("%d lines: %q", lines, out.String())
+	if line := s.punches.line(); !strings.Contains(line, "connected 1000, failed 1") {
+		t.Fatalf("summary %q", line)
+	}
+	if line := s.punches.line(); line != "" {
+		t.Fatalf("summary again without a change: %q", line)
 	}
 }

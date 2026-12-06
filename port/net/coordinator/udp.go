@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"net/netip"
@@ -31,11 +32,18 @@ type punchStats struct {
 
 // summary logs the counts once they changed since the last one.
 func (p *punchStats) summary() {
-	n := [3]int64{p.asked.Load(), p.ok.Load(), p.failed.Load()}
-	if n != p.logged {
-		log.Printf("punches: asked %d, connected %d, failed %d", n[0], n[1], n[2])
-		p.logged = n
+	if line := p.line(); line != "" {
+		log.Print(line)
 	}
+}
+
+func (p *punchStats) line() string {
+	n := [3]int64{p.asked.Load(), p.ok.Load(), p.failed.Load()}
+	if n == p.logged {
+		return ""
+	}
+	p.logged = n
+	return fmt.Sprintf("punches: asked %d, connected %d, failed %d", n[0], n[1], n[2])
 }
 
 func (s *udpServer) serve() {
