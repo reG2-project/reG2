@@ -1,13 +1,12 @@
-// port/net (port/docs/netcode.md, "Playing"): a network page in the game's frontend. The main menu gets
-// "Multiplayer" with a BETA tag (between options and quit); its page takes a server's address and a name, and joins in the
-// background (NetMenu_Join, NetMenu_Poll: the menu runs on meanwhile). Once the server welcomes us the network game is
-// set up as the command line's --connect does, and the frontend boots it as it boots a level (Booting_Map_2), with
-// the game's own network start filling in the session (Start_NetworkGame). The page is one of the frontend's
-// unused ones (13); the game draws it, this file takes its input (gPortFrontendInput) and writes its labels. The
-// address and the name are kept in gta2_registry.ini, beside the game's own network settings. The page also links to
-// the GTA MP Discord, where players meet, and says network play is a work in progress. Its "Host game" shows the host
-// page on the same frontend page: a server started as a child process (host.cpp), then joined at 127.0.0.1. Its
-// "Server list" shows the coordinator's list there too (server_list.cpp), and the address also takes a game's join code.
+// port/net (port/docs/netcode.md, "Playing"): the frontend's MULTIPLAYER pages. The main menu gets "Multiplayer" with a
+// BETA tag (between options and quit); its page offers QUICK PLAY, JOIN A FRIEND (a join code, or an address), BROWSE
+// GAMES (the coordinator's list, server_list.cpp), HOST A GAME (a server started as a child process, host.cpp, then
+// joined at 127.0.0.1) and the player's name. A join runs in the background (NetMenu_Join, NetMenu_Poll) on a page with
+// its steps; a failure shows a page with one sentence and what to do next. Once the server welcomes us the network game
+// is set up as the command line's --connect does, and the frontend boots it as it boots a level (Booting_Map_2). The
+// pages are one of the frontend's unused ones (13): the game draws and moves through the options, this file sets them
+// each frame (Refresh), takes the input (gPortFrontendInput) and draws the rest (gPortFrontendDraw). The settings are
+// kept in gta2_registry.ini, beside the game's own network settings.
 #include "core/player_limit.hpp"
 #include "host.hpp"
 #include "maps.hpp"
@@ -30,6 +29,10 @@
 #include <string>
 #include <string.h>
 #include <vector>
+#if defined(SDL_PLATFORM_ANDROID)
+    #include "port/src/touch_controls.hpp"
+SDL_Window* port_MainSDLWindow();
+#endif
 
 EXTERN_GLOBAL(HINSTANCE, gHInstance);
 void port_DrawPicture(s32 slot, s32 width, s32 height, const u32* pRgba, const f32* pXyuv, const u32* pColours, s32 count, bool nearest);
@@ -42,68 +45,119 @@ namespace
 {
 const u16 kPage = MENUPAGE_13; // 12 is the options's (port/src/options_menu.cpp)
 const u16 kNoTarget = 268; // an ENTERABLE option's target the game does nothing for (UpdatePageFromUserInput)
-// The status's lines in the small font, under the options down to Discord's line: room for the longest, a refusal
-// naming two builds or no answer from a long address
-const int kStatusLines = 10;
-const s16 kStatusY = 360;
-const s32 kStatusBottom = 452;
-const int kWarning = kStatusLines; // the element after the status's lines
-const char* const kDiscordUrl = "https://discord.gg/BTdbHvQWsd";
-const char* const kDiscordText = "Play with us on Discord";
-// Discord's line at the bottom, left of the Rockstar logo, in the small font: its key, then its text
-const f32 kDiscordX = 300;
-const s16 kDiscordY = 456;
-// The join page's options, the host page's, then the list page's: Refresh and a row per game shown
-enum
+const char* const kCodeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // the coordinator's (registry.go)
+const char* const kDownloadUrl = "https://github.com/reG2-project/reG2/releases/latest";
+#if defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_ANDROID)
+const bool kCanHost = false; // no processes for a server to run in
+#else
+const bool kCanHost = true;
+#endif
+
+// The panel right of the picture: its title in the small font, then the content, the hint near the bottom where the
+// Rockstar logo (x 560 and on, from y 400) leaves it 250 wide
+const s32 kLeft = 300;
+const s32 kTitleY = 175, kTopY = 195;
+const s32 kHintY = 405, kHintWidth = 250;
+const s32 kOptionStep = 23, kSmallStep = 15;
+const int kRows = 6; // games shown at once
+const s32 kRowStep = 32; // a game's two lines: its name and players in the normal font, its map, mode and ping in the small one
+
+enum Page
 {
-    kAddress,
-    kName,
-    kJoin,
-    kList,
-    kHost,
-    kDiscord,
-    kJoinOptions
+    kMainPage,
+    kCodePage,
+    kAddressPage,
+    kListPage,
+    kHostPage,
+    kProgressPage,
+    kErrorPage,
 };
-enum
+
+// What an option does
+enum Id
 {
+    kQuickPlay,
+    kJoinFriend,
+    kBrowse,
+    kHost,
+    kName,
+    kCells,
+    kEnterAddress,
+    kBack,
+    kAddressField,
+    kJoin,
+    kBackToCode,
+    kOpenTo,
+    kMode,
     kMap,
     kPlayers,
     kBots,
-    kPublic,
-    kTitle,
+    kGameName,
     kStart,
-    kHostOptions
+    kCancel,
+    kRefresh,
+    kTryAgain,
+    kReconnect,
+    kTryAnotherCode,
+    kRetryHost,
+    kGetUpdate,
+    kBackToMain,
+    kRow, // kRow + n: the nth game shown
 };
-const int kRows = 4; // games shown at once, scrolled by the selection and the wheel
-const s16 kRowY = 226;
-const s16 kRowStep = 32; // a game's two lines: its name and players in the normal font, its map and ping in the small one
-const int kRefresh = 0; // the list page's first option, the games' rows after it
-const char* const kPunching = "Its router keeps the port closed: opening a path through it...";
 
-std::string gAddress = "37.120.165.27", gName, gStatus; // the address: the last one joined, the public server the first time
-enum Page
+struct Option
 {
-    kJoinPage,
-    kHostPage,
-    kListPage,
+    int id;
+    std::string label;
+    std::string value; // right-aligned on its line
 };
-Page gPage = kJoinPage;
-std::string gTitle; // the host page's game name
-bool gPublic = true; // the host page's: on the server list, with a join code
-std::string gCode; // the hosted game's join code, once the coordinator gave it
-size_t gFirst; // the list page's first game shown
-bool gLookingUp; // the join page's code being looked up
-std::vector<std::string> gMaps; // the host page's: "" (every map in turn), then data/'s maps by name (net::DataMaps)
+
+// A page as shown this frame: the game draws the options, DrawPage the rest
+struct Screen
+{
+    std::string title, text, hint;
+    s32 block = 0; // room between the text and the options for the page's own drawing (cells, rows)
+    std::vector<Option> options;
+    std::vector<s32> ys; // the options', as Layout placed them
+    s32 blockY = kTopY;
+};
+
+// A failure: one sentence and what to do next
+struct Error
+{
+    std::string title, text, hint;
+    std::vector<int> actions;
+};
+
+// What a join was, for TRY AGAIN and RECONNECT
+struct Target
+{
+    std::string address; // host[:port], or empty for a code
+    std::string code;
+    std::string title; // the game's name, empty if unknown
+};
+
+Page gPage = kMainPage;
+Page gFrom = kMainPage; // where BACK goes from a join's or a failure's page
+Screen gScreen;
+Error gError;
+Target gTarget;
+std::string gAddress = "37.120.165.27", gName, gCode, gTitle;
+bool gPublic = true;
+int gMode = 1; // 1 frags, 2 points, 3 tag
+std::vector<std::string> gMaps; // "" (every map in turn), then data/'s maps by name (net::DataMaps)
 std::vector<std::string> gMapTitles;
 std::vector<int> gMapPlayers;
 size_t gMap;
 int gPlayers = 6, gBots;
-bool gStarting; // the host's server started, its port and the router's answer awaited
-bool gHosting; // the server is ours: stopped if the join fails or is cancelled
-int gEditing = -1; // the field being typed into (kAddress, kName, kTitle), or -1
+size_t gFirst; // the list's first game shown
+// The join under way: looking up a code, quick play's list, our server starting, the connection
+bool gLookingUp, gQuick, gStarting, gHosting, gJoining;
+Uint64 gQuickFetchedMs; // quick play: when the list came, its pings awaited a little
+int gEditing = -1; // the option typed into (kName, kAddressField, kGameName, kCells with a pad), or -1
 std::string gBefore; // the field as it was: Esc gives it back
-bool gJoining;
 unsigned gBlink;
+int gLastOption = -1; // the list's selection last frame: a tap on another row selects it, a tap on it joins
 char gPrevKeys[256];
 
 const char* const kSettings = "SOFTWARE\\DMA Design Ltd\\GTA2\\Network";
@@ -133,18 +187,22 @@ void Save()
     {
         return;
     }
-    RegSetValueExA(key, "ServerAddress", 0, REG_SZ, (const BYTE*)gAddress.c_str(), (DWORD)gAddress.size() + 1);
-    RegSetValueExA(key, "PlayerName", 0, REG_SZ, (const BYTE*)gName.c_str(), (DWORD)gName.size() + 1); // the game's own
-    const std::string host[][2] = {{"HostMap", gMaps.empty() ? "" : gMaps[gMap]}, {"HostPlayers", std::to_string(gPlayers)},
-                                   {"HostBots", std::to_string(gBots)}, {"HostTitle", gTitle}, {"HostPublic", gPublic ? "1" : "0"}};
-    for (const auto& value : host)
+    const std::string values[][2] = {{"ServerAddress", gAddress},
+                                      {"PlayerName", gName}, // the game's own
+                                      {"HostMap", gMaps.empty() ? "" : gMaps[gMap]},
+                                      {"HostPlayers", std::to_string(gPlayers)},
+                                      {"HostBots", std::to_string(gBots)},
+                                      {"HostTitle", gTitle},
+                                      {"HostPublic", gPublic ? "1" : "0"},
+                                      {"HostMode", std::to_string(gMode)}};
+    for (const auto& value : values)
     {
         RegSetValueExA(key, value[0].c_str(), 0, REG_SZ, (const BYTE*)value[1].c_str(), (DWORD)value[1].size() + 1);
     }
     RegCloseKey(key);
 }
 
-// Into one of the frontend's 50-character labels. By hand, not with the C library's wide functions or
+// Into one of the frontend's 50-character labels, in capitals. By hand, not with the C library's wide functions or
 // strings: the game's wchar_t is 2 bytes (-fshort-wchar), the library's 4
 void SetText(wchar_t* out, const std::string& text)
 {
@@ -156,90 +214,134 @@ void SetText(wchar_t* out, const std::string& text)
     out[n] = 0;
 }
 
-// The status in lines that fit right of the picture, left of the Rockstar logo near the bottom and above Discord's line,
-// a word wider than a line (an address) cut where it stops fitting; what doesn't fit is left out
-std::vector<std::string> StatusLines(const std::string& text, u16 font)
+s32 Width(const std::string& text, u16 font)
 {
-    auto width = [font](const std::string& line) {
-        wchar_t wide[50];
-        SetText(wide, line);
-        return Frontend::GetMaxTextWidth(wide, font);
-    };
-    std::vector<std::string> lines(1);
-    const s32 height = GetLineSpacingFromFontType(font);
-    size_t at = 0;
-    std::string word;
-    while (at < text.size() || !word.empty())
+    wchar_t wide[50];
+    SetText(wide, text);
+    return Frontend::GetMaxTextWidth(wide, font);
+}
+
+std::string Upper(std::string text)
+{
+    for (char& c : text)
     {
-        if (word.empty())
+        c = (char)toupper((unsigned char)c);
+    }
+    return text;
+}
+
+// The panel's right edge: the frame's, or on Android short of the touch controls' OK and BACK
+s32 Right()
+{
+#if defined(SDL_PLATFORM_ANDROID)
+    return std::min(630, (s32)PortTouch::MenuButtonsLeft() - 6);
+#else
+    return 630;
+#endif
+}
+
+// <text> in lines no wider than <width> in <font>, a word wider than a line (an address) cut where it stops fitting
+std::vector<std::string> Wrap(const std::string& text, u16 font, s32 width)
+{
+    std::vector<std::string> lines;
+    std::string line;
+    size_t at = 0;
+    while (at < text.size())
+    {
+        const size_t space = text.find(' ', at);
+        std::string word = text.substr(at, space == std::string::npos ? std::string::npos : space - at);
+        at = space == std::string::npos ? text.size() : space + 1;
+        while (!word.empty())
         {
-            const size_t space = text.find(' ', at);
-            word = text.substr(at, space == std::string::npos ? std::string::npos : space - at);
-            at = space == std::string::npos ? text.size() : space + 1;
-            continue;
-        }
-        const s32 y = kStatusY + (s32)(lines.size() - 1) * height;
-        const s32 room = y + height > 400 ? 250 : 330; // the logo: x 560 and on, from y 400
-        const std::string longer = lines.back().empty() ? word : lines.back() + " " + word;
-        if (width(longer) <= room)
-        {
-            lines.back() = longer;
-            word.clear();
-        }
-        else if (lines.back().empty())
-        {
-            size_t n = word.size() - 1;
-            while (n > 1 && width(word.substr(0, n)) > room)
+            const std::string longer = line.empty() ? word : line + " " + word;
+            if (Width(longer, font) <= width)
             {
-                n--;
+                line = longer;
+                word.clear();
             }
-            lines.back() = word.substr(0, n);
-            word.erase(0, n);
+            else if (!line.empty())
+            {
+                lines.push_back(line);
+                line.clear();
+            }
+            else
+            {
+                size_t n = word.size() - 1;
+                while (n > 1 && Width(word.substr(0, n), font) > width)
+                {
+                    n--;
+                }
+                lines.push_back(word.substr(0, n));
+                word.erase(0, n);
+            }
         }
-        else if ((int)lines.size() < kStatusLines && y + 2 * height <= kStatusBottom)
-        {
-            lines.push_back("");
-        }
-        else
-        {
-            break;
-        }
+    }
+    if (!line.empty())
+    {
+        lines.push_back(line);
     }
     return lines;
 }
 
-std::string& Field(int f)
+// --- Fields
+
+std::string& Field(int id)
 {
-    return gPage == kHostPage ? gTitle : f == kAddress ? gAddress : gName;
+    return id == kAddressField ? gAddress : id == kGameName ? gTitle : id == kCells ? gCode : gName;
 }
 
-bool IsField(int option)
+size_t MaxLength(int id)
 {
-    return gPage == kHostPage ? option == kTitle : gPage == kJoinPage && (option == kAddress || option == kName);
+    return id == kAddressField ? 40 : id == kGameName ? 20 : id == kCells ? 6 : 15;
 }
 
-size_t MaxLength()
+// Whether c can go in the field: what its font has a width for, a code's alphabet for a code
+bool Allowed(int id, char c)
 {
-    return gPage == kHostPage ? 20 : gEditing == kAddress ? 40 : 15;
+    if (id == kCells)
+    {
+        return c && strchr(kCodeAlphabet, c);
+    }
+    const bool common = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
+    return common || (id == kGameName ? c == '_' || c == ' ' || c == '\'' : id == kAddressField ? c == '.' || c == ':' : c == '_');
+}
+
+void Add(int id, char typed)
+{
+    std::string& text = Field(id);
+    const char c = (char)toupper((unsigned char)typed);
+    if (Allowed(id, c) && text.size() < MaxLength(id))
+    {
+        text += c;
+        snd1.mObjectType = 7;
+    }
+}
+
+void Erase(int id)
+{
+    std::string& text = Field(id);
+    if (!text.empty())
+    {
+        text.erase(text.size() - 1);
+        snd1.mObjectType = 8;
+    }
 }
 
 // The pad's typing, as the player name's (PortOptionsMenu::UpdateNameEntry): up and down change the last character,
 // right adds one, left (and X) removes one
-void PadKey(int k, std::string& text, size_t maxLength)
+void PadKey(int id, int k)
 {
-    const std::string set = gPage == kHostPage     ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ "
-                            : gEditing == kAddress ? "0123456789.:ABCDEFGHIJKLMNOPQRSTUVWXYZ-"
-                                                   : "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
+    std::string& text = Field(id);
+    const std::string set = id == kCells          ? kCodeAlphabet
+                            : id == kGameName     ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ '"
+                            : id == kAddressField ? "0123456789.:ABCDEFGHIJKLMNOPQRSTUVWXYZ-"
+                                                  : "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
     if (k == DIK_LEFT || k == DIK_DELETE)
     {
-        if (!text.empty())
-        {
-            text.erase(text.size() - 1);
-            snd1.mObjectType = 8;
-        }
+        Erase(id);
         return;
     }
-    if (text.empty() || (k == DIK_RIGHT && text.size() < maxLength))
+    if (text.empty() || (k == DIK_RIGHT && text.size() < MaxLength(id)))
     {
         text += text.empty() ? set[0] : text.back();
     }
@@ -252,170 +354,592 @@ void PadKey(int k, std::string& text, size_t maxLength)
     snd1.mObjectType = 7;
 }
 
-// Whether c can go in the field being typed into: what its font has a width for
-bool Allowed(char c)
-{
-    const bool common = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
-    return common || (gPage == kHostPage ? c == '_' || c == ' ' : gEditing == kAddress ? c == '.' || c == ':' : c == '_');
-}
-
-// The system's clipboard with the platform's shortcut (Ctrl, Cmd on macOS, held as the game's keys) and the C and V of
-// the keyboard's layout: copy, or paste its first word as typed, the characters the field can't take left out. False
-// for another key
-bool Clipboard(int k, std::string& text, size_t maxLength)
+// The platform's paste shortcut (Ctrl, Cmd on macOS, held as the game's keys, with the V of the keyboard's layout):
+// the clipboard's characters the field can take, the others left out
+void Paste(int id, int k)
 {
 #if defined(SDL_PLATFORM_APPLE)
-    const int letter = (gPrevKeys[DIK_LWIN] | gPrevKeys[DIK_RWIN]) & 0x80 ? port_KeyLetter(k) : 0;
+    const bool held = (gPrevKeys[DIK_LWIN] | gPrevKeys[DIK_RWIN]) & 0x80;
 #else
-    const int letter = (gPrevKeys[DIK_LCONTROL] | gPrevKeys[DIK_RCONTROL]) & 0x80 ? port_KeyLetter(k) : 0;
+    const bool held = (gPrevKeys[DIK_LCONTROL] | gPrevKeys[DIK_RCONTROL]) & 0x80;
 #endif
-    if (letter == 'C')
+    if (!held || port_KeyLetter(k) != 'V')
     {
-        SDL_SetClipboardText(text.c_str());
+        return;
     }
-    char* clip = letter == 'V' ? SDL_GetClipboardText() : NULL;
-    const char* p = clip;
-    while (p && isspace((unsigned char)*p))
+    char* clip = SDL_GetClipboardText();
+    for (const char* p = clip; p && *p; p++)
     {
-        p++;
+        Add(id, *p);
     }
-    for (; p && *p && !isspace((unsigned char)*p) && text.size() < maxLength; p++)
-    {
-        const char c = (char)toupper((unsigned char)*p);
-        text += Allowed(c) ? std::string(1, c) : "";
-    }
-    snd1.mObjectType = clip && *clip ? 7 : snd1.mObjectType;
     SDL_free(clip);
-    return letter == 'C' || letter == 'V';
 }
 
-// What was typed this frame into the field, in order, then the keys: Enter keeps it, Esc gives back what it was
-void Type(const bool* pressed)
+// --- Pages
+
+std::string ModeName(int mode)
 {
-    std::string& text = Field(gEditing);
-    const size_t maxLength = MaxLength();
-    for (const char typed : port_TakeTyped())
-    {
-        if (typed == '\r')
-        {
-            gEditing = -1; // the on-screen keyboard closed
-            Save();
-            return;
-        }
-        if (typed == '\b')
-        {
-            if (!text.empty())
-            {
-                text.erase(text.size() - 1);
-                snd1.mObjectType = 8;
-            }
-            continue;
-        }
-        // The name entry drops what its font has no width for
-        const char c = (char)toupper((unsigned char)typed);
-        if (Allowed(c) && text.size() < maxLength)
-        {
-            text += c;
-            snd1.mObjectType = 7;
-        }
-    }
-    for (int k = 0; k < 256; k++)
-    {
-        if (!pressed[k])
-        {
-            continue;
-        }
-        if (PortMenu::PadMode() && (k == DIK_UP || k == DIK_DOWN || k == DIK_LEFT || k == DIK_RIGHT || k == DIK_DELETE))
-        {
-            PadKey(k, text, maxLength);
-            continue;
-        }
-        if (k == DIK_RETURN || k == DIK_NUMPADENTER)
-        {
-            gEditing = -1;
-            Save();
-            snd1.mObjectType = 5;
-            return;
-        }
-        if (k == DIK_ESCAPE)
-        {
-            text = gBefore;
-            gEditing = -1;
-            snd1.mObjectType = 6;
-            return;
-        }
-        Clipboard(k, text, maxLength);
-    }
+    return mode == 3 ? "Tag" : mode == 2 ? "Points" : "Frags";
 }
 
-// The page's labels for this frame: the fields' text (and the cursor where one is typed into), the join's state
-void Refresh(Frontend* pFrontend)
+// The small font draws ':' as ';': an address's port written out
+std::string Title(const Target& t)
+{
+    const size_t colon = t.address.rfind(':');
+    const std::string address = colon == std::string::npos ? t.address : t.address.substr(0, colon) + " port " + t.address.substr(colon + 1);
+    return t.title.empty() ? (t.address.empty() ? "the game " + t.code : address) : t.title;
+}
+
+// A step of a join or a start, on a line of its own: done (1), under way (0) or to come (-1)
+std::string Step(int state, const std::string& text)
+{
+    return std::string(state > 0 ? "+" : state == 0 ? ">" : "-") + text + "\n";
+}
+
+Screen Build(const MenuPage& page)
+{
+    Screen s;
+    const int selected = page.mCurrentOptionIdx < gScreen.options.size() ? gScreen.options[page.mCurrentOptionIdx].id : -1;
+    switch (gPage)
+    {
+        case kMainPage:
+            s.title = "Multiplayer";
+            s.options = {{kQuickPlay, "Quick play", ""}, {kJoinFriend, "Join a friend", ""}, {kBrowse, "Browse games", ""}};
+            if (kCanHost)
+            {
+                s.options.push_back({kHost, "Host a game", ""});
+            }
+            s.options.push_back({kName, "Name", gName});
+            s.hint = selected == kJoinFriend ? "Type the code on your friend's screen, or an address."
+                     : selected == kBrowse   ? "Every public game, with its map, mode and ping."
+                     : selected == kHost     ? "Starts a game on this computer. Friends join with its code."
+                     : selected == kName     ? "Your name in the game. Enter changes it."
+                                             : "Jumps into the public game with the most players and room left.";
+            break;
+        case kCodePage:
+            s.title = "Join a friend";
+            s.text = "Type the code on your friend's screen";
+            s.block = 52;
+            s.options = {{kCells, "", ""}, {kEnterAddress, "Enter an address", ""}, {kBack, "Back", ""}};
+            s.hint = "Joins as soon as the sixth character is in. Paste works too.";
+            break;
+        case kAddressPage:
+            s.title = "Join a friend";
+            s.text = "Type an address: an IP, a machine's name, a port if needed";
+            s.options = {{kAddressField, "", ""}, {kJoin, "Join", ""}, {kBackToCode, "Back to the code", ""}};
+            s.hint = "For your own server or a game on this network. The port is 27920 if left out.";
+            break;
+        case kListPage:
+        {
+            s.title = "Browse games";
+            const std::vector<net::ListedGame>& games = net::ServerList();
+            const net::FetchState state = net::ServerListState();
+            if (!games.empty())
+            {
+                s.block = kRows * kRowStep;
+                for (int r = 0; r < kRows && gFirst + r < games.size(); r++)
+                {
+                    s.options.push_back({kRow + r, "", ""});
+                }
+                const size_t below = games.size() - std::min(games.size(), gFirst + kRows);
+#if defined(SDL_PLATFORM_ANDROID)
+                s.hint = "Tap a game, then again to join";
+#else
+                s.hint = PortMenu::PadMode() ? "A join" : "Enter join   F5 refresh";
+#endif
+                s.hint += below ? "   " + std::to_string(below) + " more below" : "";
+                break;
+            }
+            if (state == net::kFetching)
+            {
+                s.text = "Looking for games...";
+                s.options = {{kBack, "Back", ""}};
+                break;
+            }
+            const bool unreachable = state == net::kUnreachable;
+            s.text = unreachable ? "Couldn't reach the game list." : "No public games right now.";
+            if (unreachable)
+            {
+                s.options.push_back({kRefresh, "Try again", ""});
+            }
+            if (kCanHost)
+            {
+                s.options.push_back({kHost, "Host a game", ""});
+            }
+            s.options.push_back({kJoinFriend, "Join a friend", ""});
+            if (!unreachable)
+            {
+                s.options.push_back({kRefresh, "Refresh", ""});
+            }
+            s.hint = selected == kHost         ? "Your game will show here for everyone."
+                     : selected == kJoinFriend ? "A friend's code works without the list."
+                                               : "Asks the game list again.";
+            break;
+        }
+        case kHostPage:
+            s.title = "Host a game";
+            s.options = {{kOpenTo, "Open to", gPublic ? "Anyone" : "Code only"},
+                         {kMode, "Mode", ModeName(gMode)},
+                         {kMap, "Map", gMaps.empty() ? "" : gMapTitles[gMap]},
+                         {kPlayers, "Players", std::to_string(gPlayers)},
+                         {kBots, "Bots", std::to_string(gBots)},
+                         {kGameName, "Game name", gTitle},
+                         {kStart, "Start", ""}};
+            s.hint = selected == kOpenTo && gPublic ? "On the game list for everyone, with a code for friends."
+                     : selected == kOpenTo          ? "Only friends you give the code to can join. The game is not listed."
+                     : selected == kMode            ? "Frags, points or tag, with their usual limits."
+                     : selected == kGameName        ? "Enter changes it."
+                     : selected == kStart           ? "Starts the game, then takes you in."
+                                                    : "Left and right change it.";
+            break;
+        case kProgressPage:
+        {
+            const int joining = !gJoining ? -1 : NetMenu_JoinStep();
+            if (gHosting)
+            {
+                const net::HostStatus host = net::GetHostStatus();
+                const std::string code = host.coordinator.compare(0, 5, "code ") ? "" : host.coordinator.substr(5, 6);
+                const bool answered = !host.coordinator.empty();
+                const bool closed = !host.upnp.empty() && !isdigit((unsigned char)host.upnp[0]);
+                s.title = "Starting " + gTitle;
+                s.text = Step(host.port ? 1 : 0, "Game started") +
+                         Step(!host.port ? -1 : answered ? 1 : 0, code.empty() && answered ? "No code: the game list didn't answer" : "Code ready") +
+                         (code.empty() ? "" : "#" + code + "\n") +
+                         Step(!host.port ? -1 : host.upnp.empty() ? 0 : 1, closed ? "Router closed: friends join with the code" : "Opening your router");
+                s.hint = code.empty() ? "This can take a few seconds." : "Your friends can already join with the code. Taking you in...";
+            }
+            else if (gQuick)
+            {
+                s.title = "Quick play";
+                s.text = Step(0, "Finding a game");
+                s.hint = "Looks for the public game with the most players and room left.";
+            }
+            else
+            {
+                s.title = "Joining " + Title(gTarget);
+                s.text = Step(gLookingUp ? 0 : 1, gLookingUp ? "Finding the game" : "Found the game") +
+                         Step(gLookingUp ? -1 : joining == 0 ? 0 : 1, "Reaching the host") + Step(joining == 1 ? 0 : -1, "Joining");
+                s.hint = "This can take up to 10 seconds.";
+            }
+            s.options = {{kCancel, "Cancel", ""}};
+            break;
+        }
+        case kErrorPage:
+            s.title = gError.title;
+            s.text = gError.text;
+            s.hint = gError.hint;
+            for (const int a : gError.actions)
+            {
+                const char* name = a == kTryAgain          ? "Try again"
+                                   : a == kReconnect      ? "Reconnect"
+                                   : a == kTryAnotherCode ? "Try another code"
+                                   : a == kRetryHost      ? "Retry"
+                                   : a == kGetUpdate      ? "Get the update"
+                                   : a == kBackToMain     ? "Back to multiplayer"
+                                   : a == kBrowse         ? "Browse games"
+                                                          : "Back";
+                s.options.push_back({a, name, ""});
+            }
+            break;
+    }
+    return s;
+}
+
+// The text's lines: a step or the big code ('#') each on its own, the rest wrapped
+std::vector<std::string> TextLines(const std::string& text)
+{
+    std::vector<std::string> lines;
+    size_t at = 0;
+    while (at < text.size())
+    {
+        const size_t end = text.find('\n', at);
+        const std::string line = text.substr(at, end == std::string::npos ? std::string::npos : end - at);
+        at = end == std::string::npos ? text.size() : end + 1;
+        if (!line.empty() && strchr("+>-#", line[0]))
+        {
+            lines.push_back(line);
+            continue;
+        }
+        for (const std::string& l : Wrap(line, gFrontendFont7, Right() - kLeft))
+        {
+            lines.push_back(l);
+        }
+    }
+    return lines;
+}
+
+s32 LineHeight(const std::string& line)
+{
+    return line[0] == '#' ? 38 : strchr("+>-", line[0]) ? 18 : kSmallStep;
+}
+
+// The options where they go this frame, after the text and the page's own drawing
+void Layout(Frontend* pFrontend)
 {
     MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    ++gBlink; // the cursor's (DrawField)
-    const u16 option = page.mCurrentOptionIdx;
-    const bool idle = !gStarting && !gJoining && !gLookingUp && gEditing < 0 && gStatus.empty();
-    std::string status = gStatus;
-    if (gPage == kHostPage)
+    Screen& s = gScreen;
+    s32 y = kTopY;
+    const std::vector<std::string> lines = TextLines(s.text);
+    for (const std::string& line : lines)
     {
-        SetText(page.mOptionsArray[kMap].mOptionNameStr, "Map");
-        SetText(page.mOptionsArray[kPlayers].mOptionNameStr, "Players");
-        SetText(page.mOptionsArray[kBots].mOptionNameStr, "Bots");
-        SetText(page.mOptionsArray[kPublic].mOptionNameStr, "Public game");
-        SetText(page.mOptionsArray[kTitle].mOptionNameStr, "Game name");
-        // The join code to share in the largest letters, while the game starts
-        SetText(page.mOptionsArray[kStart].mOptionNameStr, !gStarting && !gJoining ? "Start" : gCode.empty() ? "Starting..." : "Code " + gCode);
-        status = idle && option == kPublic ? "On the server list, with a code to share. Left and right change it"
-                 : idle && option < kPublic ? "Left and right change it"
-                                            : status;
+        y += LineHeight(line);
     }
-    else if (gPage == kListPage)
+    y += lines.empty() ? 0 : 8;
+    s.blockY = y;
+    y += s.block;
+    s.ys.clear();
+    page.mNumberOfOptions = (u16)s.options.size();
+    for (size_t i = 0; i < s.options.size(); i++)
     {
-        const std::vector<net::ListedGame>& games = net::ServerList();
-        const net::FetchState state = net::ServerListState();
-        SetText(page.mOptionsArray[kRefresh].mOptionNameStr, state == net::kFetching ? "Refreshing..." : "Refresh");
-        for (int r = 0; r < kRows && gFirst + r < games.size(); r++)
+        const int id = s.options[i].id;
+        y += id == kName ? 10 : 0; // set apart from the pages it leads to
+        const s32 at = id == kCells ? s.blockY + 12 : id >= kRow ? s.blockY + (id - kRow) * kRowStep : y;
+        y += id == kCells || id >= kRow ? 0 : id == kAddressField ? 34 : kOptionStep;
+        s.ys.push_back(at);
+        MenuItem& item = page.mOptionsArray[i];
+        item.mOptionType = ENTERABLE_1;
+        item.mXPos = (s16)kLeft;
+        item.mYPos = (s16)at;
+        item.mMenuPageTarget = kNoTarget;
+        item.mIsUnlocked = 1;
+        page.mOptionStates[i].mIsOptionUnlocked = 1;
+        SetText(item.mOptionNameStr, s.options[i].label);
+    }
+    page.mCurrentOptionIdx = std::min<u16>(page.mCurrentOptionIdx, (u16)(s.options.size() - 1));
+}
+
+void Refresh(Frontend* pFrontend)
+{
+    ++gBlink; // the cursor's
+    gScreen = Build(pFrontend->mMenuPagesArray[kPage]);
+    Layout(pFrontend);
+}
+
+int SelectedId(Frontend* pFrontend)
+{
+    const u16 option = pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx;
+    return option < gScreen.options.size() ? gScreen.options[option].id : -1;
+}
+
+void Select(Frontend* pFrontend, int id)
+{
+    for (size_t i = 0; i < gScreen.options.size(); i++)
+    {
+        if (gScreen.options[i].id == id)
         {
-            // Its name cut to what is left of the players' column
-            const net::ListedGame& g = games[gFirst + r];
-            wchar_t* label = page.mOptionsArray[kRefresh + 1 + r].mOptionNameStr;
-            std::string name = g.name.empty() ? "?" : g.name;
-            for (SetText(label, name); name.size() > 1 && Frontend::GetMaxTextWidth(label, pFrontend->mSelectedFont) > 265;)
-            {
-                name.pop_back();
-                SetText(label, name + "..");
-            }
+            pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = (u16)i;
         }
-        const bool more = games.size() > (size_t)kRows;
-        status = !idle                         ? status
-                 : state == net::kFetching     ? "Fetching the server list..."
-                 : state == net::kUnreachable  ? "Couldn't reach the server list. Games can still be joined by their address."
-                 : games.empty()               ? "No public games right now. Host one from the network page."
-                 : option == kRefresh && more  ? std::to_string(games.size()) + " games, up and down for more"
-                                               : "";
+    }
+}
+
+// A page shown, on <select> or its first option (the list's fetch started, the host page's settings read the first time)
+void ShowPage(Frontend* pFrontend, Page show, int select = -1)
+{
+    gPage = show;
+    gEditing = -1;
+    gFirst = 0;
+    if (show == kListPage)
+    {
+        net::FetchServerList();
+    }
+    if (show == kCodePage)
+    {
+        gCode.clear();
+    }
+    if (show == kHostPage && gMaps.empty())
+    {
+        gMaps.push_back("");
+        gMapTitles.push_back("All in turn");
+        gMapPlayers.push_back(1);
+        for (const net::MapFiles& m : net::DataMaps())
+        {
+            gMaps.push_back(m.name);
+            gMapTitles.push_back(net::MapTitle(m.name));
+            gMapPlayers.push_back(std::min(m.players, net::kMaxPlayers));
+            gMapPlayers[0] = std::max(gMapPlayers[0], gMapPlayers.back());
+        }
+        const std::string map = Load("HostMap");
+        for (size_t i = 0; i < gMaps.size(); i++)
+        {
+            gMap = gMaps[i] == map ? i : gMap;
+        }
+        const int players = atoi(Load("HostPlayers").c_str());
+        gPlayers = players >= 1 && players <= net::kMaxPlayers ? players : gMapPlayers[gMap];
+        gBots = std::max(0, std::min(gPlayers - 1, atoi(Load("HostBots").c_str())));
+        gTitle = Load("HostTitle");
+        gTitle = Upper((gTitle.empty() ? gName + "'s game" : gTitle).substr(0, MaxLength(kGameName)));
+        gPublic = Load("HostPublic") != "0";
+        const int mode = atoi(Load("HostMode").c_str());
+        gMode = mode >= 1 && mode <= 3 ? mode : 1;
+    }
+    pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = 0;
+    Refresh(pFrontend);
+    if (select >= 0)
+    {
+        Select(pFrontend, select);
+    }
+    else if (show == kAddressPage)
+    {
+        gEditing = kAddressField;
+        gBefore = gAddress;
+    }
+    else if (show == kHostPage)
+    {
+        Select(pFrontend, kStart);
+    }
+}
+
+// Left (-1) or right (1) on a host page's value: a map's players are its own, the bots leave the host a place
+void Change(int id, int step)
+{
+    if (id == kMap)
+    {
+        gMap = (gMap + gMaps.size() + step) % gMaps.size();
+        gPlayers = gMapPlayers[gMap];
+    }
+    else if (id == kPlayers)
+    {
+        gPlayers = (gPlayers + net::kMaxPlayers - 1 + step) % net::kMaxPlayers + 1;
+    }
+    else if (id == kOpenTo)
+    {
+        gPublic = !gPublic;
+    }
+    else if (id == kMode)
+    {
+        gMode = (gMode + 2 + step) % 3 + 1;
     }
     else
     {
-        SetText(page.mOptionsArray[kAddress].mOptionNameStr, "Address or code");
-        SetText(page.mOptionsArray[kName].mOptionNameStr, "Name");
-        SetText(page.mOptionsArray[kJoin].mOptionNameStr, gLookingUp ? "Looking up..." : gJoining ? "Connecting..." : "Join game");
-        SetText(page.mOptionsArray[kList].mOptionNameStr, "Server list");
-        SetText(page.mOptionsArray[kHost].mOptionNameStr, "Host game");
-        page.mOptionsArray[kDiscord].mOptionNameStr[0] = 0; // the selected font is the normal one's size: drawn by DrawPage
-#if defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_ANDROID)
-        page.mOptionsArray[kHost].mOptionNameStr[0] = 0; // no processes for a server to run in (Layout)
-#endif
+        gBots = (gBots + gPlayers + step) % gPlayers;
     }
-    for (char& c : status)
+    gBots = std::min(gBots, gPlayers - 1);
+    snd1.mObjectType = step > 0 ? 2 : 1;
+}
+
+// --- Joins and their failures
+
+void Fail(const std::string& title, const std::string& text, const std::vector<int>& actions, const std::string& hint = "")
+{
+    gError = Error{title, text, hint, actions};
+    gLookingUp = gQuick = gJoining = gStarting = false;
+    if (gHosting)
     {
-        c = c == '-' ? ' ' : c; // the small font has no '-' (as the start menu's version)
+        net::StopHost();
     }
-    const bool hints = gEditing >= 0 && PortMenu::PadMode(); // in the status's place (DrawPadHints)
-    const std::vector<std::string> lines = StatusLines(hints ? "" : status, page.mElementsArray[0].mFontType);
-    for (int i = 0; i < kStatusLines; i++)
+    gHosting = false;
+    gPage = kErrorPage;
+    SDL_Log("Network page: %s: %s", title.c_str(), text.c_str());
+}
+
+// "0.9.2" against "0.9.1": whether <theirs> is newer, number by number
+bool Newer(const std::string& theirs, const std::string& ours)
+{
+    const char* a = theirs.c_str();
+    const char* b = ours.c_str();
+    while (isdigit((unsigned char)*a) || isdigit((unsigned char)*b))
     {
-        SetText(page.mElementsArray[i].mElementNameStr, i < (int)lines.size() ? lines[i] : "");
+        char* endA;
+        char* endB;
+        const long x = strtol(a, &endA, 10), y = strtol(b, &endB, 10);
+        if (x != y)
+        {
+            return x > y;
+        }
+        a = endA + (*endA == '.');
+        b = endB + (*endB == '.');
     }
+    return false;
+}
+
+void OtherVersion(const std::string& title, const std::string& build)
+{
+    const std::string id = port_BuildId();
+    const std::string theirs = build.substr(0, build.find(' ')), ours = id.substr(0, id.find(' '));
+    const std::string text = theirs.empty()  ? "This game runs another version: both need the same version."
+                             : theirs == ours ? "This game runs another build of " + ours + ": both need the same build."
+                                              : "This game runs version " + theirs + ". You have " + ours + ": both need the same version.";
+    std::vector<int> actions;
+    if (Newer(theirs, ours))
+    {
+        actions.push_back(kGetUpdate);
+    }
+    actions.push_back(kBack);
+    Fail("Joining " + title, text, actions);
+}
+
+void UnknownCode(const std::string& code)
+{
+    Fail("Join a friend", "No game has the code " + code + ". Check it with your friend: a code ends with its game.", {kTryAnotherCode, kBack});
+}
+
+// A join that failed with <error>: the page that says why, by what the netcode said
+void JoinFailed(const std::string& error)
+{
+    const std::string title = "Joining " + Title(gTarget);
+    const std::string run = "the server runs reG2 ";
+    if (error.find("server is full") != std::string::npos)
+    {
+        Fail(title, "This game is full.", {kBrowse, kBack});
+    }
+    else if (!error.compare(0, run.size(), run))
+    {
+        const size_t comma = error.find(',');
+        OtherVersion(Title(gTarget), error.substr(run.size(), comma == std::string::npos ? std::string::npos : comma - run.size()));
+    }
+    else if (error.find("No game has this code") != std::string::npos)
+    {
+        UnknownCode(gTarget.code);
+    }
+    else if (error.find("both block") != std::string::npos)
+    {
+        Fail(title, "Couldn't connect: your router and the host's both block the connection.", {kTryAgain, kBrowse, kBack},
+             "The host can fix it by opening port 27920 on their router.");
+    }
+    else
+    {
+        Fail(title, "Couldn't join: " + error + (error.empty() || error.back() == '.' ? "" : "."), {kTryAgain, kBack});
+    }
+}
+
+void BeginJoin(const Target& t)
+{
+    gTarget = t;
+    gPage = kProgressPage;
+    std::string error;
+    gJoining = t.address.empty() ? NetMenu_JoinCode(t.code, gName, &error) : NetMenu_Join(t.address, gName, &error);
+    NetMenu_SetInvite(t.code, gHosting);
+    if (!gJoining)
+    {
+        JoinFailed(error);
+    }
+}
+
+// A listed game, or a code's: at its address if the coordinator reached it, else by its code through the coordinator,
+// which opens a path through the host's router (hole punching)
+void JoinListed(const net::ListedGame& g)
+{
+    Target t;
+    t.code = g.code;
+    t.title = g.name;
+    t.address = g.reachable ? g.address : "";
+    gTarget = t;
+    if (!g.sameBuild)
+    {
+        OtherVersion(Title(t), g.version);
+    }
+    else if (g.max > 0 && g.players >= g.max)
+    {
+        Fail("Joining " + Title(t), "This game is full (" + std::to_string(g.players) + "/" + std::to_string(g.max) + ").", {kBrowse, kBack});
+    }
+    else
+    {
+        BeginJoin(t);
+    }
+}
+
+void LookUp(const std::string& code)
+{
+    gTarget = Target();
+    gTarget.code = code;
+    net::LookUpCode(code);
+    gLookingUp = true;
+    gPage = kProgressPage;
+}
+
+void StartHosting()
+{
+    Save();
+    net::HostSettings settings;
+    settings.map = gMaps.empty() ? "" : gMaps[gMap];
+    settings.players = gPlayers;
+    settings.bots = gBots;
+    settings.title = gTitle;
+    settings.listed = gPublic;
+    settings.gameType = gMode;
+    gFrom = kHostPage;
+    std::string error;
+    gHosting = gStarting = net::StartHost(settings, &error);
+    gPage = kProgressPage;
+    if (!gStarting)
+    {
+        Fail("Host a game", "Your game didn't start: " + error + ".", {kRetryHost, kBack});
+    }
+}
+
+void HostFailed(const std::string& ended)
+{
+    if (ended.find("can't listen on ports") != std::string::npos)
+    {
+        Fail("Host a game", "Your game didn't start: ports 27920 to 27929 are all in use on this computer.", {kRetryHost, kBack},
+             "Close other games hosted on this computer, then retry.");
+    }
+    else
+    {
+        Fail("Host a game", "Your game didn't start: " + ended + (ended.empty() || ended.back() == '.' ? "" : "."), {kRetryHost, kBack});
+    }
+}
+
+// Our server: its port, then its code or the coordinator's silence, then the join. The router's answer isn't waited
+// for: it shows in the game
+void PollHost()
+{
+    const net::HostStatus host = net::GetHostStatus();
+    if (!host.running)
+    {
+        HostFailed(host.ended);
+        return;
+    }
+    if (!host.port || host.coordinator.empty())
+    {
+        return;
+    }
+    gStarting = false;
+    Target t;
+    t.address = "127.0.0.1:" + std::to_string(host.port);
+    t.title = gTitle;
+    BeginJoin(t);
+}
+
+// Quick play's rule: of the games this build can join that have room, the one with the most players, then the lowest
+// ping; none: the list, empty or of what can't be joined
+void PollQuick(Frontend* pFrontend)
+{
+    net::PollServerList();
+    if (net::ServerListState() == net::kFetching)
+    {
+        return;
+    }
+    const std::vector<net::ListedGame>& games = net::ServerList();
+    gQuickFetchedMs = gQuickFetchedMs ? gQuickFetchedMs : SDL_GetTicks();
+    bool pinging = false;
+    for (const net::ListedGame& g : games)
+    {
+        pinging = pinging || (g.reachable && g.pingMs < 0);
+    }
+    if (pinging && SDL_GetTicks() < gQuickFetchedMs + 1500)
+    {
+        return;
+    }
+    gQuick = false;
+    const net::ListedGame* best = NULL;
+    for (const net::ListedGame& g : games)
+    {
+        const int ping = g.pingMs < 0 ? 100000 : g.pingMs, bestPing = best && best->pingMs >= 0 ? best->pingMs : 100000;
+        if (g.sameBuild && g.players < g.max && (!best || g.players > best->players || (g.players == best->players && ping < bestPing)))
+        {
+            best = &g;
+        }
+    }
+    SDL_Log("Network page: quick play: %s", best ? best->name.c_str() : "no game to join");
+    if (best)
+    {
+        JoinListed(*best);
+        return;
+    }
+    gPage = kListPage; // the fetch just done
+    gFirst = 0;
+    pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = 0;
 }
 
 // The server welcomed us: the game's network start (as -N does before the frontend), then the frontend boots it
@@ -426,41 +950,647 @@ void StartGame(Frontend* pFrontend)
     {
         bStartNetworkGame = 0;
         NetMenu_Cancel();
-        gStatus = "the network game didn't start";
+        Fail("Joining " + Title(gTarget), "The network game didn't start.", {kTryAgain, kBack});
         return;
     }
     pFrontend->mMenuScreen = RedBar_16;
     pFrontend->mState = FrontendState::Booting_Map_2;
 }
 
-// The join page's options or the host page's, where the main menu's and the play page's are: right of the picture, on
-// the black. The fields have their value in a box under them (DrawField), the host page's values are right of them
-void Layout(Frontend* pFrontend)
+void Cancel()
 {
+    SDL_Log("Network page: cancelled");
+    NetMenu_Cancel();
+    if (gHosting)
+    {
+        net::StopHost();
+    }
+    gLookingUp = gQuick = gJoining = gStarting = gHosting = false;
+}
+
+void PollJoin(Frontend* pFrontend)
+{
+    if (gStarting)
+    {
+        PollHost();
+    }
+    else if (gQuick)
+    {
+        PollQuick(pFrontend);
+    }
+    else if (gLookingUp)
+    {
+        net::ListedGame game;
+        std::string machine;
+        const net::FetchState state = net::CodeState(&game, &machine);
+        if (state == net::kFetching)
+        {
+            return;
+        }
+        gLookingUp = false;
+        if (state == net::kFetched)
+        {
+            SDL_Log("Network page: code %s is %s's game at %s", gTarget.code.c_str(), game.name.c_str(), game.address.c_str());
+            JoinListed(game);
+        }
+        else if (!machine.empty())
+        {
+            Target t;
+            t.address = machine; // not a game's code: a machine's name, as on a LAN
+            t.title = gTarget.code;
+            BeginJoin(t);
+        }
+        else if (state == net::kNotFound)
+        {
+            UnknownCode(gTarget.code);
+        }
+        else
+        {
+            Fail("Join a friend", "Couldn't reach the game list to look up the code.", {kTryAgain, kBack});
+        }
+    }
+    else if (gJoining)
+    {
+        std::string error;
+        const int result = NetMenu_Poll(&error);
+        if (result > 0)
+        {
+            gJoining = false;
+            gHosting = false; // the game's end stops our server (LeaveNetworkGame)
+            StartGame(pFrontend);
+        }
+        else if (result < 0)
+        {
+            gJoining = false;
+            if (gHosting)
+            {
+                HostFailed(error);
+            }
+            else
+            {
+                JoinFailed(error);
+            }
+        }
+    }
+}
+
+// --- Input
+
+// Pointing in a box selects its option, a click enters it, as the other options (OriginalPageMouse); with <again>
+// only a click on the option already selected enters it (a list's row: a tap selects, a second one joins)
+void PointerSelects(Frontend* pFrontend, u16 option, f32 left, f32 top, f32 right, f32 bottom, bool again)
+{
+    f32 x;
+    f32 y;
+    bool clicked;
     MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    const s16 joinYs[kJoinOptions] = {195, 243, 295, 318, 341, kDiscordY};
-    const s16 hostYs[kHostOptions] = {195, 218, 241, 264, 287, 338};
-    const size_t games = net::ServerList().size();
-    page.mNumberOfOptions = gPage == kHostPage ? kHostOptions
-                            : gPage == kJoinPage ? kJoinOptions
-                                                 : (u16)(kRefresh + 1 + std::min(games - std::min(gFirst, games), (size_t)kRows));
-    for (int i = 0; i < page.mNumberOfOptions; i++)
+    if (!PortOptionsMenu::PagePointer(&x, &y, &clicked) || x < left || x >= right || y < top || y >= bottom)
     {
-        MenuItem& item = page.mOptionsArray[i];
-        item.mOptionType = ENTERABLE_1;
-        item.mXPos = 300;
-        item.mYPos = gPage == kHostPage ? hostYs[i] : gPage == kJoinPage ? joinYs[i] : i == kRefresh ? 195 : (s16)(kRowY + (i - 1) * kRowStep);
-        item.mMenuPageTarget = kNoTarget;
-        item.mIsUnlocked = 1;
-        page.mOptionStates[i].mIsOptionUnlocked = 1;
+        return;
     }
-#if defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_ANDROID)
-    if (gPage == kJoinPage)
+    if (page.mCurrentOptionIdx != option)
     {
-        page.mOptionsArray[kHost].mIsUnlocked = 0;
-        page.mOptionStates[kHost].mIsOptionUnlocked = 0; // skipped by up and down
+        snd1.mObjectType = option < page.mCurrentOptionIdx ? 1 : 2;
+        page.mCurrentOptionIdx = option;
     }
+    pFrontend->mReturnPressed = pFrontend->mReturnPressed || (clicked && (!again || option == gLastOption));
+}
+
+// The list's selection <step> games up or down, the rows scrolled along; <scroll> scrolls them under it (the wheel)
+void ListMove(MenuPage& page, int step, int scroll)
+{
+    const int games = (int)net::ServerList().size();
+    int at = (int)gFirst + page.mCurrentOptionIdx;
+    if (step)
+    {
+        at = (at + step + games) % games;
+        gFirst = at < (int)gFirst ? at : at >= (int)gFirst + kRows ? at - kRows + 1 : gFirst;
+    }
+    else
+    {
+        gFirst = (size_t)std::max(0, std::min((int)gFirst + scroll, games - kRows));
+        at = std::max((int)gFirst, std::min(at, (int)gFirst + kRows - 1));
+    }
+    page.mCurrentOptionIdx = (u16)(at - (int)gFirst);
+    snd1.mObjectType = step < 0 || scroll < 0 ? 1 : 2;
+}
+
+// Enter on an option
+void Enter(Frontend* pFrontend, int id)
+{
+    snd1.mObjectType = 5;
+    switch (id)
+    {
+        case kQuickPlay:
+            gFrom = kMainPage;
+            gQuick = true;
+            gQuickFetchedMs = 0;
+            gPage = kProgressPage;
+            net::FetchServerList();
+            break;
+        case kJoinFriend:
+        case kTryAnotherCode:
+        case kBackToCode:
+            gFrom = kCodePage;
+            ShowPage(pFrontend, kCodePage);
+            break;
+        case kBrowse:
+        case kRefresh:
+            gFrom = kListPage;
+            ShowPage(pFrontend, kListPage);
+            break;
+        case kHost:
+            ShowPage(pFrontend, kHostPage);
+            break;
+        case kEnterAddress:
+            gFrom = kAddressPage;
+            ShowPage(pFrontend, kAddressPage);
+            break;
+        case kName:
+        case kGameName:
+        case kAddressField:
+        case kCells:
+            gEditing = id == kCells && !PortMenu::PadMode() ? -1 : id; // a keyboard types the code without it
+            gBefore = Field(id);
+            break;
+        case kOpenTo:
+        case kMode:
+        case kMap:
+        case kPlayers:
+        case kBots:
+            Change(id, 1);
+            break;
+        case kStart:
+        case kRetryHost:
+            StartHosting();
+            break;
+        case kJoin:
+            if (!gAddress.empty())
+            {
+                Save();
+                gFrom = kAddressPage;
+                Target t;
+                t.address = gAddress;
+                BeginJoin(t);
+            }
+            break;
+        case kTryAgain:
+        case kReconnect:
+            if (!gTarget.address.empty())
+            {
+                BeginJoin(gTarget);
+            }
+            else if (!gTarget.code.empty())
+            {
+                LookUp(gTarget.code); // a punched game's address may have changed
+            }
+            break;
+        case kGetUpdate:
+            SDL_Log("Network page: opening %s", kDownloadUrl);
+            SDL_OpenURL(kDownloadUrl);
+            break;
+        case kCancel:
+            Cancel();
+            ShowPage(pFrontend, gFrom);
+            snd1.mObjectType = 6;
+            break;
+        case kBackToMain:
+            ShowPage(pFrontend, kMainPage);
+            break;
+        case kBack:
+            ShowPage(pFrontend, gPage == kErrorPage ? gFrom : kMainPage);
+            snd1.mObjectType = 6;
+            break;
+        default:
+            if (id >= kRow && gFirst + (id - kRow) < net::ServerList().size())
+            {
+                gFrom = kListPage;
+                JoinListed(net::ServerList()[gFirst + id - kRow]);
+            }
+            break;
+    }
+}
+
+// Escape: back a page, or out of the multiplayer pages
+void Escape(Frontend* pFrontend)
+{
+    snd1.mObjectType = 6;
+    if (gPage == kMainPage)
+    {
+        pFrontend->ChangeMenuPage(MENUPAGE_START_MENU);
+        pFrontend->mMenuScreen = Options_0; // "Multiplayer" still chosen there
+        return;
+    }
+    if (gPage == kProgressPage)
+    {
+        Cancel();
+        ShowPage(pFrontend, gFrom);
+        return;
+    }
+    const int from = gPage == kCodePage ? kJoinFriend : gPage == kListPage ? kBrowse : gPage == kHostPage ? kHost : -1;
+    ShowPage(pFrontend, gPage == kAddressPage ? kCodePage : gPage == kErrorPage ? gFrom : kMainPage, from);
+}
+
+// Typing into a field: Enter keeps it (the address's joins), Esc gives back what it was
+void Type(Frontend* pFrontend, const bool* pressed)
+{
+    const int id = gEditing;
+    if (PortMenu::PadMode())
+    {
+        for (int k : {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_DELETE})
+        {
+            if (pressed[k])
+            {
+                PadKey(id, k);
+            }
+        }
+    }
+    for (const char typed : port_TakeTyped())
+    {
+        if (typed == '\r')
+        {
+            gEditing = -1; // the on-screen keyboard closed
+            Save();
+            return;
+        }
+        typed == '\b' ? Erase(id) : Add(id, typed);
+    }
+    for (int k = 0; k < 256; k++)
+    {
+        if (pressed[k])
+        {
+            Paste(id, k);
+        }
+    }
+    if (pressed[DIK_RETURN] || pressed[DIK_NUMPADENTER])
+    {
+        gEditing = -1;
+        Save();
+        snd1.mObjectType = 5;
+        if (id == kAddressField)
+        {
+            Enter(pFrontend, kJoin);
+        }
+    }
+    else if (pressed[DIK_ESCAPE])
+    {
+        Field(id) = gBefore;
+        gEditing = -1;
+        snd1.mObjectType = 6;
+    }
+}
+
+bool Input(Frontend* pFrontend)
+{
+    if (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU)
+    {
+        // The picture beside the main menu (UpdateMenuScreen knows three options): ours shows the options' one
+        const u16 option = pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx;
+        pFrontend->mMenuScreen = option == 2 ? Options_0 : option == 3 ? Quit_2 : pFrontend->mMenuScreen;
+        if (option == 2 && pFrontend->mReturnPressed)
+        {
+            // Ours too: the game's page change draws a level's picture for a frame (UpdateMenuScreen)
+            pFrontend->ChangeMenuPage(kPage);
+            ShowPage(pFrontend, kMainPage);
+            pFrontend->mMenuScreen = Options_0;
+            snd1.mObjectType = 5;
+            return true;
+        }
+        return false;
+    }
+    if (pFrontend->mCurrentPageIdx != kPage)
+    {
+        return false;
+    }
+    pFrontend->mMenuScreen = Options_0; // the main menu's picture for "Multiplayer" (the game's: a level's)
+    // The code page takes what a keyboard types at once; a pad types with its d-pad (PadKey), no on-screen keyboard then
+    const bool codeTyping = gPage == kCodePage && gEditing < 0 && !PortMenu::PadMode();
+    port_SetTyping(codeTyping || (gEditing >= 0 && (!SDL_HasScreenKeyboardSupport() || !PortMenu::PadMode())));
+    bool pressed[256];
+    for (int k = 0; k < 256; k++)
+    {
+        const bool down = (pFrontend->mKeys[k] & 0x80) != 0;
+        pressed[k] = down && !(gPrevKeys[k] & 0x80);
+        gPrevKeys[k] = pFrontend->mKeys[k];
+    }
+    MenuPage& page = pFrontend->mMenuPagesArray[kPage];
+    if (gPage == kListPage)
+    {
+        net::PollServerList();
+        gFirst = gFirst < net::ServerList().size() ? gFirst : 0;
+        Refresh(pFrontend);
+    }
+    for (size_t i = 0; i < gScreen.options.size() && gEditing < 0; i++)
+    {
+        const int id = gScreen.options[i].id;
+        const f32 y = (f32)gScreen.ys[i];
+        if (id >= kRow)
+        {
+            PointerSelects(pFrontend, (u16)i, kLeft - 4.0f, y - 4, (f32)Right(), y + kRowStep - 4, true);
+        }
+        else if (id == kCells)
+        {
+            PointerSelects(pFrontend, (u16)i, kLeft - 4.0f, y - 12, kLeft + 6 * 46.0f, y + 28, false);
+        }
+        else if (id == kAddressField)
+        {
+            PointerSelects(pFrontend, (u16)i, kLeft - 4.0f, y, (f32)Right(), y + 24, false);
+        }
+    }
+    bool handled = true;
+    const int id = SelectedId(pFrontend);
+    if (gPage == kProgressPage)
+    {
+        PollJoin(pFrontend);
+        if (gPage == kProgressPage && (pFrontend->mEscapePressed || pFrontend->mReturnPressed))
+        {
+            Escape(pFrontend);
+        }
+    }
+    else if (gEditing >= 0)
+    {
+        Type(pFrontend, pressed);
+    }
+    else if (gPage == kHostPage && id >= kOpenTo && id <= kBots && (pFrontend->mLeftPressed || pFrontend->mRightPressed))
+    {
+        Change(id, pFrontend->mRightPressed ? 1 : -1);
+    }
+    else if (gPage == kListPage && id >= kRow && (pFrontend->mUpPressed || pFrontend->mDownPressed || pFrontend->mLeftPressed || pFrontend->mRightPressed))
+    {
+        // The wheel up is right (OriginalPageMouse): earlier games
+        ListMove(page, pFrontend->mUpPressed ? -1 : pFrontend->mDownPressed ? 1 : 0, pFrontend->mRightPressed ? -1 : pFrontend->mLeftPressed ? 1 : 0);
+    }
+    else if (gPage == kListPage && pressed[DIK_F5])
+    {
+        ShowPage(pFrontend, kListPage);
+    }
+    else if (pFrontend->mReturnPressed && id >= 0)
+    {
+        Enter(pFrontend, id);
+    }
+    else if (pFrontend->mEscapePressed)
+    {
+        Escape(pFrontend);
+    }
+    else
+    {
+        handled = false; // up and down: the game's
+    }
+    if (codeTyping && gPage == kCodePage)
+    {
+        for (const char typed : port_TakeTyped())
+        {
+            typed == '\b' ? Erase(kCells) : Add(kCells, typed);
+        }
+        for (int k = 0; k < 256; k++)
+        {
+            if (pressed[k])
+            {
+                Paste(kCells, k);
+            }
+        }
+    }
+    if (gPage == kCodePage && gCode.size() == 6 && gEditing < 0)
+    {
+        gFrom = kCodePage;
+        LookUp(gCode);
+    }
+    gLastOption = gPage == kListPage ? page.mCurrentOptionIdx : -1;
+    Refresh(pFrontend);
+    return handled;
+}
+
+// --- Drawing
+
+void Rect(f32 left, f32 top, f32 right, f32 bottom, u32 rgb, u32 alpha = 0xFF)
+{
+    const f32 xyuv[24] = {left, top, 0, 0, right, top, 0, 0, right, bottom, 0, 0, left, top, 0, 0, right, bottom, 0, 0, left, bottom, 0, 0};
+    const u32 rgba = ((rgb >> 16) & 0xFF) | (rgb & 0xFF00) | ((rgb & 0xFF) << 16) | alpha << 24;
+    const u32 colours[6] = {rgba, rgba, rgba, rgba, rgba, rgba};
+    port_DrawPicture(-1, 0, 0, NULL, xyuv, colours, 6, true);
+}
+
+// Text in the small font, right-aligned on <x> if <right>, in a font remap (-1: none; 10 red, 15 yellow)
+void Small(const std::string& text, s32 x, s32 y, bool right, s32 remap = -1)
+{
+    wchar_t wide[50];
+    std::string t = text;
+    for (char& c : t)
+    {
+        c = c == '-' ? ' ' : c; // the small font has no '-', and draws ':' as ';'
+    }
+    for (size_t colon; (colon = t.find(": ")) != std::string::npos;)
+    {
+        t[colon] = '.';
+    }
+    SetText(wide, t);
+    x -= right ? Frontend::GetMaxTextWidth(wide, gFrontendFont7) : 0;
+    if (remap >= 0)
+    {
+        DrawString(wide, x, y, gFrontendFont7, 1, palette_types_enum::font_remaps_8, (u16)remap, 0, 0);
+    }
+    else
+    {
+        DrawStringDefaultPalette(wide, x, y, gFrontendFont7, 1);
+    }
+}
+
+void Normal(const std::string& text, s32 x, s32 y, u16 font, bool right = false, s32 scale = 1)
+{
+    wchar_t wide[50];
+    SetText(wide, text);
+    DrawStringDefaultPalette(wide, right ? x - Frontend::GetMaxTextWidth(wide, font) : x, y, font, scale);
+}
+
+// The address in its box, its start cut where it's too long, with the cursor while it's typed into
+void DrawField(Frontend* pFrontend, s32 y, bool selected)
+{
+    f32 top = (f32)y;
+#if defined(SDL_PLATFORM_ANDROID)
+    // The on-screen keyboard covers the frame's lower half: the field typed into shows above the logo
+    top = gEditing == kAddressField && SDL_ScreenKeyboardShown(port_MainSDLWindow()) ? 16.0f : top;
 #endif
+    const f32 left = kLeft - 4.0f, right = (f32)Right(), bottom = top + 24;
+    Rect(left, top, right, bottom, gEditing == kAddressField ? 0xFFFFFF : selected ? 0xA0A0A0 : 0x686868);
+    Rect(left + 1, top + 1, right - 1, bottom - 1, 0x141414);
+    const std::string cursor = gEditing == kAddressField && (gBlink / 8) % 2 ? "_" : "";
+    std::string text = gAddress;
+    std::string shown = text + cursor;
+    const u16 font = pFrontend->mNormalFont;
+    while (text.size() > 1 && Width(shown, font) > right - 4 - (kLeft + 3))
+    {
+        text.erase(0, 1);
+        shown = ".." + text + cursor;
+    }
+    Normal(shown, kLeft + 3, (s32)top - 1, font);
+}
+
+// The code's six cells, the next one to fill marked red, its characters as typed
+void DrawCells(Frontend* pFrontend, s32 y, bool selected)
+{
+#if defined(SDL_PLATFORM_ANDROID)
+    y = SDL_ScreenKeyboardShown(port_MainSDLWindow()) ? 16 : y; // above the on-screen keyboard
+#endif
+    const u16 font = pFrontend->mNormalFont;
+    for (int i = 0; i < 6; i++)
+    {
+        const f32 left = kLeft + i * 46.0f, right = left + 40, top = (f32)y, bottom = top + 40;
+        const bool next = (size_t)i == std::min<size_t>(gCode.size(), 5);
+        Rect(left, top, right, bottom, next && (selected || gEditing == kCells) ? 0xFFFFFF : 0x686868);
+        Rect(left + 1, top + 1, right - 1, bottom - 1, 0x141414);
+        if (next)
+        {
+            Rect(left + 1, bottom - 4, right - 1, bottom - 1, 0xD01010);
+        }
+        if ((size_t)i < gCode.size())
+        {
+            const std::string c(1, gCode[i]);
+            Normal(c, (s32)(left + (40 - Width(c, font)) / 2), y + 8, font);
+        }
+    }
+}
+
+// The list's games on their rows: name and players, then the map, mode and ping, or why it can't be joined (the row
+// dimmed)
+void DrawList(Frontend* pFrontend)
+{
+    const MenuPage& page = pFrontend->mMenuPagesArray[kPage];
+    const std::vector<net::ListedGame>& games = net::ServerList();
+    const s32 right = Right() - 4;
+    for (int r = 0; r < kRows && gFirst + r < games.size(); r++)
+    {
+        const net::ListedGame& g = games[gFirst + r];
+        const s32 y = gScreen.blockY + r * kRowStep;
+        const bool selected = page.mCurrentOptionIdx == r;
+        const u16 font = selected ? pFrontend->mSelectedFont : pFrontend->mNormalFont;
+        const std::string players = std::to_string(g.players) + "/" + std::to_string(g.max);
+        Normal(players, right, y, font, true);
+        const std::string whole = g.name.empty() ? "?" : g.name;
+        std::string name = whole;
+        const s32 room = right - Width(players, font) - 12 - kLeft;
+        while (name.size() > 1 && Width(name + (name.size() < whole.size() ? ".." : ""), font) > room)
+        {
+            name.pop_back();
+        }
+        Normal(name + (name.size() < whole.size() ? ".." : ""), kLeft, y, font);
+        Small(g.map + (g.mode.empty() ? "" : "  " + g.mode), kLeft + 3, y + 19, false, selected ? 10 : -1);
+        const bool full = g.max > 0 && g.players >= g.max;
+        // Green, yellow, red by the ping (the small font's remaps)
+        const s32 colour = g.pingMs < 0 ? -1 : g.pingMs < 80 ? 14 : g.pingMs < 150 ? 15 : 10;
+        Small(!g.sameBuild ? "Other version" : full ? "Full" : g.pingMs < 0 ? "? ms" : std::to_string(g.pingMs) + " ms", right, y + 19, true,
+              !g.sameBuild || full ? -1 : colour);
+        if (!g.sameBuild || full)
+        {
+            Rect(kLeft - 4.0f, (f32)y, right + 4.0f, y + kRowStep - 2.0f, 0, 0x90);
+        }
+    }
+}
+
+// The pad's typing keys, in the hint's place while a field is typed into with it
+void DrawPadHints()
+{
+    Small("Up and down  change the letter", kLeft, kHintY - 15, false);
+    Small("Right  next letter    left  erase", kLeft, kHintY, false);
+    f32 x = kLeft;
+    const struct
+    {
+        PortPrompts::Glyph mGlyph;
+        const char* mText;
+        const char* mKey;
+    } kKeys[2] = {{PortPrompts::kPadSouth, "Keep", "A  keep"}, {PortPrompts::kPadEast, "Cancel", "B  cancel"}};
+    for (const auto& key : kKeys)
+    {
+        const bool glyphs = PortPrompts::Available();
+        if (glyphs)
+        {
+            const f32 size = PortPrompts::Size(16);
+            PortPrompts::Draw(key.mGlyph, x, kHintY + 15 + 8.0f, size, 0xFFFFFF, false);
+            x += PortPrompts::Width(key.mGlyph, size) + 5;
+        }
+        const std::string text = glyphs ? key.mText : key.mKey;
+        Small(text, (s32)x, kHintY + 15, false);
+        x += Width(text, gFrontendFont7) + 16;
+    }
+}
+
+// Over the page the game drew: the title, the text, the page's own drawing, the values and the hint
+void DrawPage(Frontend* pFrontend)
+{
+    if (pFrontend->mCurrentPageIdx != kPage)
+    {
+        return;
+    }
+    const Screen& s = gScreen;
+    const MenuPage& page = pFrontend->mMenuPagesArray[kPage];
+    const u16 normal = pFrontend->mNormalFont;
+    Small(s.title, kLeft, kTitleY, false, 15);
+    s32 y = kTopY;
+    for (const std::string& line : TextLines(s.text))
+    {
+        if (line[0] == '#')
+        {
+            Normal(line.substr(1), kLeft, y - 4, normal, false, 2);
+        }
+        else if (strchr("+>-", line[0]))
+        {
+            // A step: a green mark done, a blinking yellow one under way, a dim one to come
+            const u32 mark = line[0] == '+' ? 0x30C030 : line[0] == '>' ? ((gBlink / 10) % 2 ? 0xE0C000 : 0x806000) : 0x404040;
+            Rect(kLeft + 1.0f, y + 6.0f, kLeft + 9.0f, y + 14.0f, mark);
+            Small(line.substr(1), kLeft + 18, y + 2, false);
+            if (line[0] == '-')
+            {
+                Rect(kLeft + 16.0f, (f32)y, (f32)Right(), y + 17.0f, 0, 0x90);
+            }
+        }
+        else
+        {
+            Small(line, kLeft, y, false);
+        }
+        y += LineHeight(line);
+    }
+    for (size_t i = 0; i < s.options.size(); i++)
+    {
+        const Option& o = s.options[i];
+        const bool selected = page.mCurrentOptionIdx == i;
+        if (o.id == kCells)
+        {
+            DrawCells(pFrontend, s.ys[i] - 12, selected);
+        }
+        else if (o.id == kAddressField)
+        {
+            DrawField(pFrontend, s.ys[i], selected);
+        }
+        else if (o.id == kName || o.id == kGameName || !o.value.empty())
+        {
+            // A value too wide beside its label in the normal font goes in the small one
+            const std::string cursor = gEditing == o.id ? ((gBlink / 8) % 2 ? "_" : " ") : "";
+            const u16 font = selected ? pFrontend->mSelectedFont : normal;
+            const s32 room = Right() - 4 - kLeft - Width(o.label, font) - 16;
+            if (Width(o.value + cursor, font) <= room)
+            {
+                Normal(o.value + cursor, Right() - 4, s.ys[i], font, true);
+            }
+            else
+            {
+                Small(o.value + cursor, Right() - 4, s.ys[i] + 4, true, selected ? 10 : -1);
+            }
+        }
+    }
+    if (gPage == kListPage)
+    {
+        DrawList(pFrontend);
+    }
+    if (gEditing >= 0 && PortMenu::PadMode())
+    {
+        DrawPadHints();
+        return;
+    }
+    s32 hintY = kHintY;
+    for (const std::string& line : Wrap(s.hint, gFrontendFont7, kHintWidth))
+    {
+        Small(line, kLeft, hintY, false, 15);
+        hintY += kSmallStep;
+    }
 }
 
 void Setup(Frontend* pFrontend)
@@ -490,27 +1620,6 @@ void Setup(Frontend* pFrontend)
     beta.mFontType = gFrontendFont7;
     beta.mFontPalette = 15; // the small font's yellow
 
-    MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    Layout(pFrontend);
-    page.mCurrentOptionIdx = gPage == kHostPage ? kStart : gPage == kJoinPage ? kJoin : kRefresh;
-    page.mDefaultOptionIdx = page.mCurrentOptionIdx;
-    page.mNumberOfElements = kStatusLines + 1;
-    for (int i = 0; i < kStatusLines; i++)
-    {
-        MenuElement& status = page.mElementsArray[i];
-        status.mElementType = STRING_TEXT_1;
-        status.mXpos = 300;
-        status.mYpos = (s16)(kStatusY + i * GetLineSpacingFromFontType(gFrontendFont7));
-        status.mFontType = gFrontendFont7;
-        status.mFontPalette = 0xFFFF;
-    }
-    MenuElement& warning = page.mElementsArray[kWarning];
-    warning.mElementType = STRING_TEXT_1;
-    warning.mXpos = 300;
-    warning.mYpos = 175;
-    warning.mFontType = gFrontendFont7;
-    warning.mFontPalette = 15; // the small font's yellow
-    SetText(warning.mElementNameStr, "Network play is a work in progress");
     static bool loaded;
     if (!loaded)
     {
@@ -519,673 +1628,45 @@ void Setup(Frontend* pFrontend)
         gAddress = address.empty() ? gAddress : address;
         gName = NetMenu_DefaultName().empty() ? Load("PlayerName") : NetMenu_DefaultName(); // --name, else the saved one
     }
-    gName = gName.empty() ? "PLAYER" : gName;
-    for (char& c : gName)
-    {
-        c = (char)toupper((unsigned char)c);
-    }
-    Refresh(pFrontend);
-}
-
-// Discord's line: its key's size, where its text starts and the box the pointer selects it in
-struct DiscordLine
-{
-    f32 mKeySize;
-    f32 mTextX;
-    f32 mRight;
-    f32 mMiddle;
-    wchar_t mText[50];
-};
-
-DiscordLine Discord()
-{
-    DiscordLine line;
-    SetText(line.mText, kDiscordText);
-    line.mKeySize = PortPrompts::Available() ? PortPrompts::Size(10) : 0;
-    line.mTextX = kDiscordX + (line.mKeySize > 0 ? PortPrompts::Width(PortPrompts::kDiscord, line.mKeySize) + 5 : 0);
-    line.mRight = line.mTextX + Frontend::GetMaxTextWidth(line.mText, gFrontendFont7);
-    line.mMiddle = kDiscordY + 8.0f; // the small font's letters: from 4 to 12 under its y
-    return line;
-}
-
-// A field's box under its label, right of the picture to the frame's edge; its value in the normal font, whose
-// letters are 6 to 17 under its y, in the middle
-struct FieldBox
-{
-    s32 mTextX;
-    s32 mTextY;
-    f32 mLeft;
-    f32 mTop;
-    f32 mRight;
-    f32 mBottom;
-};
-
-FieldBox Box(Frontend* pFrontend, int field)
-{
-    const MenuItem& label = pFrontend->mMenuPagesArray[kPage].mOptionsArray[field];
-    FieldBox box;
-    box.mTextX = label.mXPos + 3;
-    box.mTextY = label.mYPos + 21;
-    box.mLeft = label.mXPos - 4.0f;
-    box.mTop = label.mYPos + 22.0f;
-    box.mRight = 630;
-    box.mBottom = label.mYPos + 43.0f;
-    return box;
-}
-
-// Pointing in a box selects its option, a click enters it, as the other options (OriginalPageMouse)
-void PointerSelects(Frontend* pFrontend, MenuPage& page, u16 option, f32 left, f32 top, f32 right, f32 bottom)
-{
-    f32 x;
-    f32 y;
-    bool clicked;
-    if (!PortOptionsMenu::PagePointer(&x, &y, &clicked) || x < left || x >= right || y < top || y >= bottom)
-    {
-        return;
-    }
-    if (page.mCurrentOptionIdx != option)
-    {
-        snd1.mObjectType = option < page.mCurrentOptionIdx ? 1 : 2;
-        page.mCurrentOptionIdx = option;
-    }
-    pFrontend->mReturnPressed = pFrontend->mReturnPressed || clicked;
-}
-
-// The join page, the host page or the list page (its fetch started); the host page's maps are read the first time it
-// shows, with its saved settings
-void ShowPage(Frontend* pFrontend, Page show)
-{
-    const bool host = show == kHostPage;
-    gPage = show;
-    gStatus = "";
-    gEditing = -1;
-    gFirst = 0;
-    if (show == kListPage)
-    {
-        net::FetchServerList();
-    }
-    if (host && gMaps.empty())
-    {
-        gMaps.push_back("");
-        gMapTitles.push_back("All in turn");
-        gMapPlayers.push_back(1);
-        for (const net::MapFiles& m : net::DataMaps())
-        {
-            gMaps.push_back(m.name);
-            gMapTitles.push_back(net::MapTitle(m.name));
-            gMapPlayers.push_back(std::min(m.players, net::kMaxPlayers));
-            gMapPlayers[0] = std::max(gMapPlayers[0], gMapPlayers.back());
-        }
-        const std::string map = Load("HostMap");
-        for (size_t i = 0; i < gMaps.size(); i++)
-        {
-            gMap = gMaps[i] == map ? i : gMap;
-        }
-        const int players = atoi(Load("HostPlayers").c_str());
-        gPlayers = players >= 1 && players <= net::kMaxPlayers ? players : gMapPlayers[gMap];
-        gBots = std::max(0, std::min(gPlayers - 1, atoi(Load("HostBots").c_str())));
-        gTitle = Load("HostTitle");
-        gTitle = gTitle.empty() ? gName : gTitle;
-        gPublic = Load("HostPublic") != "0";
-    }
-    Layout(pFrontend);
+    gName = Upper(gName.empty() ? "PLAYER" : gName);
     MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    page.mCurrentOptionIdx = show == kHostPage ? kStart : show == kJoinPage ? kJoin : kRefresh;
-    page.mDefaultOptionIdx = page.mCurrentOptionIdx;
-}
-
-// Left (-1) or right (1) on a host page's value: a map's players are its own, the bots leave the host a place
-void Change(int option, int step)
-{
-    if (option == kMap)
-    {
-        gMap = (gMap + gMaps.size() + step) % gMaps.size();
-        gPlayers = gMapPlayers[gMap];
-    }
-    else if (option == kPlayers)
-    {
-        gPlayers = (gPlayers + net::kMaxPlayers - 1 + step) % net::kMaxPlayers + 1;
-    }
-    else if (option == kPublic)
-    {
-        gPublic = !gPublic;
-    }
-    else
-    {
-        gBots = (gBots + gPlayers + step) % gPlayers;
-    }
-    gBots = std::min(gBots, gPlayers - 1);
-    snd1.mObjectType = step > 0 ? 2 : 1;
-}
-
-std::string Address(const std::string& host, int port)
-{
-    return port == net::kDefaultPort ? host : host + ":" + std::to_string(port);
-}
-
-void StopHosting(const std::string& status)
-{
-    if (gHosting)
-    {
-        net::StopHost();
-    }
-    gHosting = false;
-    gStarting = false;
-    gStatus = status;
-}
-
-void StartHosting()
-{
-    if (gName.empty())
-    {
-        gStatus = "type a name on the join page";
-        return;
-    }
-    Save();
-    net::HostSettings settings;
-    settings.map = gMaps.empty() ? "" : gMaps[gMap];
-    settings.players = gPlayers;
-    settings.bots = gBots;
-    settings.title = gTitle;
-    settings.listed = gPublic;
-    gCode.clear();
-    std::string error;
-    gHosting = gStarting = net::StartHost(settings, &error);
-    gStatus = gStarting ? "" : error;
-}
-
-// The host's server: its port, then the router's answer, then the join; each step on the page, the addresses to share
-// also over the game once it runs
-void PollHost()
-{
-#if defined(SDL_PLATFORM_WINDOWS)
-    const std::string firewall = "Windows may ask to let reG2 through its firewall. Allow it. ";
-#else
-    const std::string firewall;
-#endif
-    const net::HostStatus host = net::GetHostStatus();
-    if (!host.running)
-    {
-        StopHosting("The server didn't start. " + host.ended);
-        return;
-    }
-    // "code K7Q2MX, <whether players reach it>", or why there is none; on the page as soon as it comes
-    gCode = host.coordinator.compare(0, 5, "code ") ? "" : host.coordinator.substr(5, 6);
-    if (!host.port || host.upnp.empty() || (gPublic && host.coordinator.empty()))
-    {
-        gStatus = firewall + (!host.port            ? "Starting the server..."
-                              : host.upnp.empty() ? "Server started on port " + std::to_string(host.port) + ". Opening the port on the router..."
-                                                  : "Listing the game...");
-        return;
-    }
-    gStarting = false;
-    // The page's font has no ':': "<address> port <port>" there, "<address>:<port>" over the game
-    const std::string lan = net::LanAddress();
-    const std::string port = std::to_string(host.port);
-    std::vector<std::string> inGame;
-    if (!gCode.empty())
-    {
-        inGame.push_back("Join code: " + gCode);
-    }
-    const std::string listed = !gPublic        ? ""
-                               : gCode.empty() ? "The server list didn't answer: no join code. "
-                                               : "Friends join with the code " + gCode + ", or from the server list. ";
-    if (isdigit((unsigned char)host.upnp[0]))
-    {
-        const std::string open = host.upnp.substr(0, host.upnp.find(' '));
-        const size_t colon = open.rfind(':');
-        const int outside = atoi(open.c_str() + colon + 1);
-        const std::string address = open.substr(0, colon) + (outside == net::kDefaultPort ? "" : " port " + std::to_string(outside));
-        const bool privateAddress = host.upnp.find("private") != std::string::npos;
-        gStatus = privateAddress
-                      ? "The router opened the port, but its address " + address + " is private (another router is in front). Players on the internet may not reach you."
-                      : "The router opened the port. Players on the internet join at " + address + ".";
-        inGame.push_back((privateAddress ? "Another router may block " : "Players join at ") + Address(open.substr(0, colon), outside));
-    }
-    else
-    {
-        gStatus = "No port opened on the router (" + host.upnp + "). For the internet, forward UDP port " + port + " to this machine.";
-        inGame.push_back("The router didn't open port " + port);
-    }
-    gStatus = listed + gStatus;
-    if (!lan.empty())
-    {
-        gStatus += " On your network they join at " + lan + (host.port == net::kDefaultPort ? "" : " port " + port) + ".";
-        inGame.push_back("On your network: " + Address(lan, host.port));
-    }
-    SDL_Log("Network page: hosting on port %d, %s", host.port, gStatus.c_str());
-    NetMenu_ShowInGame(inGame);
-    std::string error;
-    gJoining = NetMenu_Join(Address("127.0.0.1", host.port), gName, &error);
-    if (!gJoining)
-    {
-        StopHosting(error);
-    }
-}
-
-// A game of the list or a code's: joined at its address if the coordinator reached it, else by its code through the
-// coordinator, which opens a path through the host's router (hole punching)
-void JoinListed(const net::ListedGame& g)
-{
-    if (!g.sameBuild)
-    {
-        gStatus = "This game runs reG2 " + (g.version.empty() ? std::string("of another version") : g.version) + ", you run " + port_BuildId() + ".";
-    }
-    else if (gName.empty())
-    {
-        gStatus = "type a name on the network page";
-    }
-    else
-    {
-        const bool direct = g.reachable && !g.address.empty();
-        std::string error;
-        gJoining = direct ? NetMenu_Join(g.address, gName, &error) : NetMenu_JoinCode(g.code, gName, &error);
-        gStatus = !gJoining ? error : direct ? "" : kPunching;
-    }
-}
-
-// The list page's selection <step> games up or down (from Refresh, the last game; past the last, Refresh), the games
-// shown scrolled along; <scroll> scrolls them under it (the wheel)
-void ListMove(MenuPage& page, int step, int scroll)
-{
-    const int games = (int)net::ServerList().size();
-    int at = page.mCurrentOptionIdx == kRefresh ? -1 : (int)gFirst + page.mCurrentOptionIdx - 1; // -1: Refresh
-    if (step)
-    {
-        at = at + step < -1 ? games - 1 : at + step >= games ? -1 : at + step;
-        gFirst = at < 0 ? gFirst : at < (int)gFirst ? at : at >= (int)gFirst + kRows ? at - kRows + 1 : gFirst;
-    }
-    else
-    {
-        gFirst = (size_t)std::max(0, std::min((int)gFirst + scroll, games - kRows));
-        at = std::max((int)gFirst, std::min(at, (int)gFirst + kRows - 1));
-    }
-    page.mCurrentOptionIdx = (u16)(at < 0 ? kRefresh : at - (int)gFirst + 1);
-    snd1.mObjectType = step < 0 || scroll < 0 ? 1 : 2;
-}
-
-bool Input(Frontend* pFrontend)
-{
-    if (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU)
-    {
-        // The picture beside the main menu (UpdateMenuScreen knows three options): ours shows the options' one
-        const u16 option = pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx;
-        pFrontend->mMenuScreen = option == 2 ? Options_0 : option == 3 ? Quit_2 : pFrontend->mMenuScreen;
-        if (option == 2 && pFrontend->mReturnPressed)
-        {
-            // Ours too: the game's page change draws a level's picture for a frame (UpdateMenuScreen)
-            pFrontend->ChangeMenuPage(kPage);
-            ShowPage(pFrontend, kJoinPage);
-            pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = gAddress.empty() ? kAddress : kJoin;
-            pFrontend->mMenuScreen = Options_0;
-            snd1.mObjectType = 5;
-            return true;
-        }
-        return false;
-    }
-    if (pFrontend->mCurrentPageIdx != kPage)
-    {
-        return false;
-    }
-    pFrontend->mMenuScreen = Options_0; // the main menu's picture for "Multiplayer" (the game's: a level's)
-    // A pad types with its d-pad (PadKey): no on-screen keyboard over the page then
-    port_SetTyping(gEditing >= 0 && (!SDL_HasScreenKeyboardSupport() || !PortMenu::PadMode()));
-    bool pressed[256];
-    for (int k = 0; k < 256; k++)
-    {
-        const bool down = (pFrontend->mKeys[k] & 0x80) != 0;
-        pressed[k] = down && !(gPrevKeys[k] & 0x80);
-        gPrevKeys[k] = pFrontend->mKeys[k];
-    }
-    MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    if (gPage == kListPage)
-    {
-        net::PollServerList();
-        gFirst = gFirst < net::ServerList().size() ? gFirst : 0;
-        Layout(pFrontend);
-        page.mCurrentOptionIdx = std::min<u16>(page.mCurrentOptionIdx, (u16)(page.mNumberOfOptions - 1));
-    }
-    if (!gJoining && !gStarting && !gLookingUp && gEditing < 0)
-    {
-        if (gPage == kJoinPage)
-        {
-            const DiscordLine line = Discord();
-            PointerSelects(pFrontend, page, kDiscord, kDiscordX - 4, line.mMiddle - 10, line.mRight + 4, line.mMiddle + 10);
-        }
-        for (int f = 0; f < page.mNumberOfOptions; f++)
-        {
-            const s16 y = page.mOptionsArray[f].mYPos;
-            if (IsField(f))
-            {
-                const FieldBox box = Box(pFrontend, f);
-                PointerSelects(pFrontend, page, (u16)f, box.mLeft, y, box.mRight, box.mBottom);
-            }
-            else if (gPage == kListPage && f > kRefresh)
-            {
-                PointerSelects(pFrontend, page, (u16)f, 296, y - 4, 630, y + kRowStep - 4); // both of a game's lines
-            }
-        }
-    }
-    bool handled = true;
-    const u16 option = page.mCurrentOptionIdx;
-    const bool upOrDown = pFrontend->mUpPressed || pFrontend->mDownPressed;
-    if (gStarting)
-    {
-        PollHost();
-        if (gStarting && pFrontend->mEscapePressed)
-        {
-            StopHosting("cancelled");
-            snd1.mObjectType = 6;
-        }
-    }
-    else if (gLookingUp)
-    {
-        net::ListedGame game;
-        std::string machine;
-        const net::FetchState state = net::CodeState(&game, &machine);
-        if (state != net::kFetching)
-        {
-            gLookingUp = false;
-            gStatus = state == net::kNotFound      ? "No game has the code " + gAddress + ". A code ends with its game."
-                      : state == net::kUnreachable ? "Couldn't reach the server list to look up the code."
-                                                   : "";
-        }
-        if ((state == net::kNotFound || state == net::kUnreachable) && !machine.empty())
-        {
-            // Not a game's code: a machine's name, as on a LAN
-            std::string error;
-            gJoining = NetMenu_Join(machine, gName, &error);
-            gStatus = gJoining ? "" : gStatus;
-        }
-        else if (state == net::kFetched)
-        {
-            SDL_Log("Network page: code %s is %s's game at %s", gAddress.c_str(), game.name.c_str(), game.address.c_str());
-            JoinListed(game);
-        }
-        else if (pFrontend->mEscapePressed)
-        {
-            gLookingUp = false;
-            gStatus = "cancelled";
-            snd1.mObjectType = 6;
-        }
-    }
-    else if (gJoining)
-    {
-        std::string error;
-        const int result = NetMenu_Poll(&error);
-        if (result > 0)
-        {
-            gJoining = false;
-            gHosting = false;
-            gStatus = "";
-            StartGame(pFrontend);
-        }
-        else if (result < 0)
-        {
-            gJoining = false;
-            StopHosting(error);
-        }
-        else if (pFrontend->mEscapePressed)
-        {
-            NetMenu_Cancel();
-            gJoining = false;
-            StopHosting("cancelled");
-            snd1.mObjectType = 6;
-        }
-    }
-    else if (gEditing >= 0)
-    {
-        Type(pressed);
-    }
-    else if (gPage == kHostPage && option <= kPublic && (pFrontend->mLeftPressed || pFrontend->mRightPressed))
-    {
-        Change(option, pFrontend->mRightPressed ? 1 : -1);
-    }
-    else if (gPage == kListPage && (upOrDown || ((pFrontend->mLeftPressed || pFrontend->mRightPressed) && option > kRefresh)))
-    {
-        gStatus = "";
-        // The wheel up is right (OriginalPageMouse): earlier games
-        ListMove(page, pFrontend->mUpPressed ? -1 : pFrontend->mDownPressed ? 1 : 0, pFrontend->mRightPressed ? -1 : pFrontend->mLeftPressed ? 1 : 0);
-        Layout(pFrontend);
-    }
-    else if (pFrontend->mReturnPressed)
-    {
-        if (IsField(option))
-        {
-            gEditing = option;
-            gBefore = Field(option);
-        }
-        else if (gPage == kHostPage && option <= kPublic)
-        {
-            Change(option, 1);
-        }
-        else if (gPage == kHostPage)
-        {
-            StartHosting();
-        }
-        else if (gPage == kListPage && option == kRefresh)
-        {
-            gStatus = "";
-            if (net::ServerListState() != net::kFetching)
-            {
-                net::FetchServerList();
-            }
-        }
-        else if (gPage == kListPage)
-        {
-            gStatus = "";
-            JoinListed(net::ServerList()[gFirst + option - 1]);
-        }
-        else if (option == kHost || option == kList)
-        {
-            ShowPage(pFrontend, option == kHost ? kHostPage : kListPage);
-        }
-        else if (option == kDiscord)
-        {
-            SDL_Log("Network page: opening %s", kDiscordUrl);
-            gStatus = SDL_OpenURL(kDiscordUrl) ? "opening discord in your browser" : "couldn't open a browser";
-        }
-        else if (gAddress.empty() || gName.empty())
-        {
-            gStatus = gAddress.empty() ? "type the server's address or a game's code" : "type a name";
-        }
-        else if (net::IsJoinCode(gAddress))
-        {
-            Save();
-            net::LookUpCode(gAddress);
-            gLookingUp = true;
-            gStatus = "";
-        }
-        else
-        {
-            std::string error;
-            Save();
-            gJoining = NetMenu_Join(gAddress, gName, &error);
-            gStatus = gJoining ? "" : error;
-        }
-        snd1.mObjectType = 5;
-    }
-    else if (pFrontend->mEscapePressed && gPage != kJoinPage)
-    {
-        const u16 from = gPage == kHostPage ? kHost : kList;
-        ShowPage(pFrontend, kJoinPage);
-        page.mCurrentOptionIdx = from;
-        snd1.mObjectType = 6;
-    }
-    else if (pFrontend->mEscapePressed)
-    {
-        pFrontend->ChangeMenuPage(MENUPAGE_START_MENU);
-        pFrontend->mMenuScreen = Options_0; // "Multiplayer" still chosen there
-        snd1.mObjectType = 6;
-    }
-    else
-    {
-        handled = false; // up and down: the game's
-    }
+    page.mNumberOfElements = 0; // DrawPage draws the text
+    page.mCurrentOptionIdx = 0;
+    page.mDefaultOptionIdx = 0;
     Refresh(pFrontend);
-    return handled;
-}
-
-void Rect(f32 left, f32 top, f32 right, f32 bottom, u32 rgb)
-{
-    const f32 xyuv[24] = {left, top, 0, 0, right, top, 0, 0, right, bottom, 0, 0, left, top, 0, 0, right, bottom, 0, 0, left, bottom, 0, 0};
-    const u32 rgba = ((rgb >> 16) & 0xFF) | (rgb & 0xFF00) | ((rgb & 0xFF) << 16) | 0xFF000000u;
-    const u32 colours[6] = {rgba, rgba, rgba, rgba, rgba, rgba};
-    port_DrawPicture(-1, 0, 0, NULL, xyuv, colours, 6, true);
-}
-
-// A field's value, its end where it's too long, with the cursor while it's typed into; in its box
-void DrawField(Frontend* pFrontend, int field)
-{
-    const FieldBox box = Box(pFrontend, field);
-    const bool selected = pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx == field;
-    // Its edge brighter when chosen, white while typed into
-    Rect(box.mLeft, box.mTop, box.mRight, box.mBottom, gEditing == field ? 0xFFFFFF : selected ? 0xA0A0A0 : 0x686868);
-    Rect(box.mLeft + 1, box.mTop + 1, box.mRight - 1, box.mBottom - 1, 0x141414);
-    const std::string cursor = gEditing == field && (gBlink / 8) % 2 ? "_" : "";
-    std::string text = Field(field);
-    wchar_t wide[50];
-    SetText(wide, text + cursor);
-    const s32 room = (s32)box.mRight - 4 - box.mTextX;
-    const u16 font = pFrontend->mNormalFont;
-    while (text.size() > 1 && Frontend::GetMaxTextWidth(wide, font) > room)
-    {
-        text.erase(0, 1);
-        SetText(wide, ".." + text + cursor);
-    }
-    DrawStringDefaultPalette(wide, box.mTextX, box.mTextY, font, 1);
-}
-
-// The pad's typing keys, in the status's place while a field is typed into with it
-void DrawPadHints()
-{
-    if (gEditing < 0 || !PortMenu::PadMode())
-    {
-        return;
-    }
-    // The small font draws ':' as ';'
-    wchar_t wide[50];
-    SetText(wide, "Up and down  change the letter");
-    DrawStringDefaultPalette(wide, 300, kStatusY, gFrontendFont7, 1);
-    SetText(wide, "Right  next letter    left  erase");
-    DrawStringDefaultPalette(wide, 300, kStatusY + 15, gFrontendFont7, 1);
-    f32 x = 300;
-    const struct
-    {
-        PortPrompts::Glyph mGlyph;
-        const char* mText;
-        const char* mKey;
-    } kKeys[2] = {{PortPrompts::kPadSouth, "Keep", "A  keep"}, {PortPrompts::kPadEast, "Cancel", "B  cancel"}};
-    for (const auto& key : kKeys)
-    {
-        const bool glyphs = PortPrompts::Available();
-        if (glyphs)
-        {
-            const f32 size = PortPrompts::Size(16);
-            PortPrompts::Draw(key.mGlyph, x, kStatusY + 30 + 8.0f, size, 0xFFFFFF, false);
-            x += PortPrompts::Width(key.mGlyph, size) + 5;
-        }
-        SetText(wide, glyphs ? key.mText : key.mKey);
-        DrawStringDefaultPalette(wide, (s32)x, kStatusY + 30, gFrontendFont7, 1);
-        x += Frontend::GetMaxTextWidth(wide, gFrontendFont7) + 16;
-    }
-}
-
-// Text in the small font, right-aligned on <right> when <right> isn't 0, red when chosen as the selected options and
-// yellow for a warning
-void Small(const std::string& text, s32 x, s32 y, bool right, bool selected, bool warning = false)
-{
-    wchar_t wide[50];
-    std::string t = text;
-    for (char& c : t)
-    {
-        c = c == '-' ? ' ' : c; // the small font has no '-'
-    }
-    SetText(wide, t);
-    x -= right ? Frontend::GetMaxTextWidth(wide, gFrontendFont7) : 0;
-    if (selected || warning)
-    {
-        DrawString(wide, x, y, gFrontendFont7, 1, palette_types_enum::font_remaps_8, warning ? 15 : 10, 0, 0);
-    }
-    else
-    {
-        DrawStringDefaultPalette(wide, x, y, gFrontendFont7, 1);
-    }
-}
-
-// The list page's games beside their names (the options): players right of the name, then a line under it with the
-// map, and the ping, else the host's region, or that it runs another version
-void DrawList(Frontend* pFrontend)
-{
-    const MenuPage& page = pFrontend->mMenuPagesArray[kPage];
-    const std::vector<net::ListedGame>& games = net::ServerList();
-    for (int r = 0; r < kRows && gFirst + r < games.size(); r++)
-    {
-        const net::ListedGame& g = games[gFirst + r];
-        const s32 y = kRowY + r * kRowStep;
-        const bool selected = page.mCurrentOptionIdx == kRefresh + 1 + r;
-        wchar_t wide[50];
-        SetText(wide, std::to_string(g.players) + "/" + std::to_string(g.max));
-        const u16 font = selected ? pFrontend->mSelectedFont : pFrontend->mNormalFont;
-        DrawStringDefaultPalette(wide, 626 - Frontend::GetMaxTextWidth(wide, font), y, font, 1);
-        Small(g.map, 303, y + 19, false, selected);
-        const std::string where = g.pingMs >= 0 ? std::to_string(g.pingMs) + " ms" : g.reachable ? "" : g.region;
-        Small(g.sameBuild ? where : "other version", 626, y + 19, true, selected, !g.sameBuild);
-    }
-}
-
-// Over the page the game drew: the fields' values, and Discord's line, red when chosen as the selected options
-void DrawPage(Frontend* pFrontend)
-{
-    if (pFrontend->mCurrentPageIdx != kPage)
-    {
-        return;
-    }
-    DrawPadHints();
-    if (gPage == kListPage)
-    {
-        DrawList(pFrontend);
-        return;
-    }
-    if (gPage == kHostPage)
-    {
-        DrawField(pFrontend, kTitle);
-        const std::string values[4] = {gMaps.empty() ? "" : gMapTitles[gMap], std::to_string(gPlayers), std::to_string(gBots), gPublic ? "Yes" : "No"};
-        for (int i = kMap; i <= kPublic; i++)
-        {
-            wchar_t wide[50];
-            SetText(wide, values[i]);
-            const MenuItem& label = pFrontend->mMenuPagesArray[kPage].mOptionsArray[i];
-            DrawStringDefaultPalette(wide, 626 - Frontend::GetMaxTextWidth(wide, pFrontend->mNormalFont), label.mYPos, pFrontend->mNormalFont, 1);
-        }
-        return;
-    }
-    DrawField(pFrontend, kAddress);
-    DrawField(pFrontend, kName);
-    DiscordLine line = Discord();
-    if (line.mKeySize > 0)
-    {
-        PortPrompts::Draw(PortPrompts::kDiscord, kDiscordX, line.mMiddle, line.mKeySize, 0xFFFFFF, false);
-    }
-    if (pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx == kDiscord)
-    {
-        DrawString(line.mText, (s32)line.mTextX, kDiscordY, gFrontendFont7, 1, palette_types_enum::font_remaps_8, 10, 0, 0);
-    }
-    else
-    {
-        DrawStringDefaultPalette(line.mText, (s32)line.mTextX, kDiscordY, gFrontendFont7, 1);
-    }
 }
 } // namespace
 
-void NetMenu_SetStatus(const std::string& status)
+// A network game ended (LeaveNetworkGame): <why> it did, "" when the player left
+void NetMenu_SetStatus(const std::string& why)
 {
-    gStatus = status;
+    gEditing = -1;
+    gHosting = gJoining = gStarting = gQuick = gLookingUp = false;
+    gFrom = kMainPage;
+    gPage = kMainPage;
+    if (why.empty())
+    {
+        return;
+    }
+    const std::string title = gTarget.title.empty() ? "Multiplayer" : gTarget.title;
+    if (why == "the server closed")
+    {
+        Fail(title, "The host ended the game.", {kBrowse, kBackToMain});
+    }
+    else
+    {
+        Fail(title, why == "lost the server" ? "Connection lost." : Upper(why.substr(0, 1)) + why.substr(1) + ".", {kReconnect, kBackToMain});
+    }
 }
 
 int NetMenu_Page()
 {
     return kPage;
+}
+
+bool NetMenu_Typing()
+{
+    return gEditing >= 0 || gPage == kCodePage;
 }
 
 void NetMenu_Install()
