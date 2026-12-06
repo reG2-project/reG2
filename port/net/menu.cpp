@@ -63,8 +63,9 @@ const s32 kRowStep = 32; // a game's two lines: its name and players in the norm
 const char* const kDiscordUrl = "https://discord.gg/BTdbHvQWsd";
 const char* const kDiscordText = "Play with us on Discord";
 const s32 kDiscordY = 456; // Discord's line at the bottom, left of the Rockstar logo, in the small font
+const char* const kIssuesUrl = "https://github.com/reG2-project/reG2/issues";
 const char* const kNoticeTitle = "Early multiplayer";
-const char* const kNoticeText = "Multiplayer is very early, so expect bugs. Your feedback helps a lot. Tell us what you find on Discord.";
+const char* const kNoticeText = "Multiplayer is very early, so expect bugs. Your feedback helps a lot. Tell us what you find on Discord or GitHub.";
 
 enum Page
 {
@@ -159,6 +160,7 @@ size_t gFirst; // the list's first game shown
 bool gLookingUp, gQuick, gStarting, gHosting, gJoining;
 bool gNotice; // the early multiplayer notice over the main page, until it's closed
 u16 gNoticeOption; // the main page's selection under the notice, kept from the pointer
+int gNoticeButton; // the notice's button selected (NoticeButton)
 bool gNoRoom; // quick play found no game with room: the list says so
 Uint64 gQuickFetchedMs; // quick play: when the list came, its pings awaited a little
 int gEditing = -1; // the option typed into (kName, kAddressField, kGameName, kCells with a pad), or -1
@@ -1059,46 +1061,124 @@ DiscordLine Discord()
 
 // --- The early multiplayer notice
 
-// The notice's box in the middle, short of Android's touch BACK and OK, its text's lines and its OK button
+enum NoticeButton
+{
+    kNoticeOk,
+    kNoticeDiscord,
+    kNoticeGitHub,
+    kNoticeButtons,
+};
+const char* const kNoticeLabels[kNoticeButtons] = {"OK", "Discord", "GitHub"};
+
+// The notice's box in the middle, short of Android's touch BACK and OK: its title, text, buttons and hint
 struct NoticeBox
 {
     f32 left, top, right, bottom;
-    f32 okLeft, okTop, okRight, okBottom;
+    s32 titleY, textY, buttonsY, hintY, buttonHeight;
+    f32 buttonLeft[kNoticeButtons], buttonRight[kNoticeButtons];
     std::vector<std::string> lines;
 };
 
-NoticeBox Notice()
+NoticeBox Notice(Frontend* pFrontend)
 {
     NoticeBox b;
-    b.right = (f32)std::min(500, Right() - 4);
-    b.left = std::max(10.0f, b.right - 360);
-    b.lines = Wrap(kNoticeText, gFrontendFont7, (s32)(b.right - b.left) - 32);
-    const f32 height = 14 + kSmallStep + 8 + kSmallStep * (f32)b.lines.size() + 14 + 28 + 14;
-    b.top = 240 - height / 2;
-    b.bottom = b.top + height;
-    b.okLeft = (b.left + b.right) / 2 - 40;
-    b.okRight = b.okLeft + 80;
-    b.okBottom = b.bottom - 14;
-    b.okTop = b.okBottom - 28;
+    const s32 right = std::min(630, Right());
+    const s32 width = std::min(440, right - 10);
+    b.left = (f32)((10 + right - width) / 2);
+    b.right = b.left + (f32)width;
+    b.lines = Wrap(kNoticeText, gFrontendFont7, width - 48);
+    const s32 title = GetLineSpacingFromFontType(gFrontendTitleFont);
+    b.buttonHeight = GetLineSpacingFromFontType(pFrontend->mNormalFont);
+    const s32 height = 18 + title + 12 + kSmallStep * (s32)b.lines.size() + 16 + b.buttonHeight + 20 + 16 + 12;
+    b.top = (f32)(240 - height / 2);
+    b.bottom = b.top + (f32)height;
+    b.titleY = (s32)b.top + 18;
+    b.textY = b.titleY + title + 12;
+    b.buttonsY = b.textY + kSmallStep * (s32)b.lines.size() + 16;
+    b.hintY = b.buttonsY + b.buttonHeight + 20;
+    const f32 gap = 40;
+    f32 total = gap * (kNoticeButtons - 1);
+    f32 widths[kNoticeButtons];
+    for (int i = 0; i < kNoticeButtons; i++)
+    {
+        widths[i] = (f32)std::max(Width(kNoticeLabels[i], pFrontend->mNormalFont), Width(kNoticeLabels[i], pFrontend->mSelectedFont));
+        total += widths[i];
+    }
+    f32 x = (b.left + b.right - total) / 2;
+    for (int i = 0; i < kNoticeButtons; i++)
+    {
+        b.buttonLeft[i] = x;
+        b.buttonRight[i] = x + widths[i];
+        x += widths[i] + gap;
+    }
     return b;
 }
 
-// The notice takes the page's input: OK (Enter, the pad's A, a click or tap on it) or Esc (the pad's B, the right
-// button) closes it
+// The button under the pointer, or -1
+int NoticeButtonAt(const NoticeBox& b, f32 x, f32 y)
+{
+    for (int i = 0; i < kNoticeButtons; i++)
+    {
+        if (x >= b.buttonLeft[i] - 6 && x < b.buttonRight[i] + 6 && y >= b.buttonsY - 8 && y < b.buttonsY + b.buttonHeight + 8)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void NoticeEnter(int button)
+{
+    snd1.mObjectType = 5;
+    if (button == kNoticeOk)
+    {
+        gNotice = false;
+        SDL_Log("Network page: notice closed");
+        return;
+    }
+    SDL_Log("Network page: notice opens %s", kNoticeLabels[button]);
+    SDL_OpenURL(button == kNoticeDiscord ? kDiscordUrl : kIssuesUrl);
+}
+
+// The notice takes the page's input: arrows, the d-pad or the pointer select a button, Enter, the pad's A or a click
+// on it presses it; Esc, the pad's B or the right button closes it. A click elsewhere does nothing.
 void NoticeInput(Frontend* pFrontend)
 {
     pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = gNoticeOption;
+    const NoticeBox b = Notice(pFrontend);
     f32 x;
     f32 y;
     bool clicked;
-    const NoticeBox b = Notice();
-    const bool pointer = PortOptionsMenu::PagePointer(&x, &y, &clicked) && clicked;
-    const bool onOk = pointer && x >= b.okLeft && x < b.okRight && y >= b.okTop && y < b.okBottom;
-    if (onOk || (!pointer && pFrontend->mReturnPressed) || pFrontend->mEscapePressed)
+    const bool pointer = PortOptionsMenu::PagePointer(&x, &y, &clicked);
+    const int pointed = pointer ? NoticeButtonAt(b, x, y) : -1;
+    if (pointed >= 0 && pointed != gNoticeButton)
+    {
+        snd1.mObjectType = pointed < gNoticeButton ? 1 : 2;
+        gNoticeButton = pointed;
+    }
+    const int step = pFrontend->mLeftPressed || pFrontend->mUpPressed ? -1 : pFrontend->mRightPressed || pFrontend->mDownPressed ? 1 : 0;
+    if (pFrontend->mEscapePressed)
     {
         gNotice = false;
-        snd1.mObjectType = 5;
+        snd1.mObjectType = 6;
         SDL_Log("Network page: notice closed");
+    }
+    else if (pointer && clicked)
+    {
+        // A click on the page's options under the notice is the frontend's Enter: only the buttons count
+        if (pointed >= 0)
+        {
+            NoticeEnter(pointed);
+        }
+    }
+    else if (pFrontend->mReturnPressed)
+    {
+        NoticeEnter(gNoticeButton);
+    }
+    else if (step)
+    {
+        gNoticeButton = (gNoticeButton + step + kNoticeButtons) % kNoticeButtons;
+        snd1.mObjectType = step < 0 ? 1 : 2;
     }
 }
 
@@ -1349,6 +1429,7 @@ bool Input(Frontend* pFrontend)
             pFrontend->mMenuScreen = Options_0;
             snd1.mObjectType = 5;
             gNotice = true;
+            gNoticeButton = kNoticeOk;
             gNoticeOption = pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx;
             return true;
         }
@@ -1647,26 +1728,75 @@ void DrawPadHints()
     }
 }
 
-// The notice over the page, dimmed behind it
+// The notice's keys at y, centred on the box: what selects and what closes in the current input
+void DrawNoticeHint(const NoticeBox& b, s32 y)
+{
+    const bool pad = PortMenu::PadMode();
+#if defined(SDL_PLATFORM_ANDROID)
+    if (!pad)
+    {
+        Small("Tap a button", (s32)((b.left + b.right) / 2) - Width("Tap a button", gFrontendFont7) / 2, y, false, 8);
+        return;
+    }
+#endif
+    const struct
+    {
+        PortPrompts::Glyph mGlyph;
+        const char* mText;
+        const char* mKey;
+    } keys[2] = {{pad ? PortPrompts::kPadSouth : PortPrompts::kKeyEnter, "Select", pad ? "A  select" : "Enter  select"},
+                 {pad ? PortPrompts::kPadEast : PortPrompts::kKeyEscape, "Close", pad ? "B  close" : "Esc  close"}};
+    const bool glyphs = PortPrompts::Available();
+    const f32 size = PortPrompts::Size(16);
+    f32 widths[2];
+    f32 total = 24;
+    for (int i = 0; i < 2; i++)
+    {
+        widths[i] = glyphs ? PortPrompts::Width(keys[i].mGlyph, size) + 5 + Width(keys[i].mText, gFrontendFont7) : Width(keys[i].mKey, gFrontendFont7);
+        total += widths[i];
+    }
+    f32 x = (b.left + b.right - total) / 2;
+    for (int i = 0; i < 2; i++)
+    {
+        if (glyphs)
+        {
+            PortPrompts::Draw(keys[i].mGlyph, x, y + 8.0f, size, 0xFFFFFF, false);
+            Small(keys[i].mText, (s32)(x + PortPrompts::Width(keys[i].mGlyph, size) + 5), y, false, 8);
+        }
+        else
+        {
+            Small(keys[i].mKey, (s32)x, y, false, 8);
+        }
+        x += widths[i] + 24;
+    }
+}
+
+// The notice over the page, dimmed behind it: the frontend's yellow and fonts, its buttons as the menus' options
 void DrawNotice(Frontend* pFrontend)
 {
-    const NoticeBox b = Notice();
-    Rect(0, 0, 640, 480, 0, 0xB0);
-    Rect(b.left, b.top, b.right, b.bottom, 0xA0A0A0);
-    Rect(b.left + 1, b.top + 1, b.right - 1, b.bottom - 1, 0x101010);
-    s32 y = (s32)b.top + 14;
-    Small(kNoticeTitle, (s32)b.left + 16, y, false, 15);
-    y += kSmallStep + 8;
+    const u32 kYellow = 0xFFE30F;
+    const NoticeBox b = Notice(pFrontend);
+    Rect(0, 0, 640, 480, 0, 0xC0);
+    Rect(b.left - 3, b.top - 3, b.right + 3, b.bottom + 3, kYellow);
+    Rect(b.left, b.top, b.right, b.bottom, 0);
+    Rect(b.left + 4, b.top + 4, b.right - 4, b.bottom - 4, kYellow, 0x50);
+    Rect(b.left + 5, b.top + 5, b.right - 5, b.bottom - 5, 0);
+    wchar_t wide[50];
+    SetText(wide, kNoticeTitle);
+    const s32 titleX = (s32)((b.left + b.right) / 2) - Frontend::GetMaxTextWidth(wide, gFrontendTitleFont) / 2;
+    DrawString(wide, titleX, b.titleY, gFrontendTitleFont, 1, palette_types_enum::font_remaps_8, 12, 0, 0); // yellow
+    s32 y = b.textY;
     for (const std::string& line : b.lines)
     {
-        Small(line, (s32)b.left + 16, y, false);
+        Small(line, (s32)((b.left + b.right) / 2) - Width(line, gFrontendFont7) / 2, y, false);
         y += kSmallStep;
     }
-    Rect(b.okLeft, b.okTop, b.okRight, b.okBottom, 0xFFFFFF);
-    Rect(b.okLeft + 1, b.okTop + 1, b.okRight - 1, b.okBottom - 1, 0x141414);
-    const u16 font = pFrontend->mSelectedFont;
-    const s32 okY = (s32)(b.okTop + (b.okBottom - b.okTop - GetLineSpacingFromFontType(font)) / 2);
-    Normal("OK", (s32)((b.okLeft + b.okRight) / 2) - Width("OK", font) / 2, okY, font);
+    for (int i = 0; i < kNoticeButtons; i++)
+    {
+        const u16 font = i == gNoticeButton ? pFrontend->mSelectedFont : pFrontend->mNormalFont;
+        Normal(kNoticeLabels[i], (s32)((b.buttonLeft[i] + b.buttonRight[i]) / 2) - Width(kNoticeLabels[i], font) / 2, b.buttonsY, font);
+    }
+    DrawNoticeHint(b, b.hintY);
 }
 
 // Over the page the game drew: the title, the text, the page's own drawing, the values and the hint
