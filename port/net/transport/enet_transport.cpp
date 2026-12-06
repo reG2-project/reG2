@@ -2,6 +2,7 @@
 // "Wire format"): the link's MTU (--mtu), two channels (unreliable and reliable never mixed), no packet throttle, a flush per
 // tick, and unreliable packets capped at MaxPayload() so ENet never fragments them.
 #include "transport.hpp"
+#include "../core/player_limit.hpp"
 #include "../core/protocol.hpp"
 #include <enet/enet.h>
 #include <algorithm>
@@ -256,7 +257,7 @@ class EnetTransport : public net::Transport
     }
 
     // A connect to each of the host's addresses at once, kept until one connects or we give up: a new one would
-    // leave the host a half-open peer, and it takes 4 at most from one IP. ENet resends from 100 ms (not its 500),
+    // leave the host a half-open peer, and it takes few from one IP. ENet resends from 100 ms (not its 500),
     // doubling: 7 sends in 6.3 s
     void Try()
     {
@@ -414,8 +415,8 @@ void Limit(ENetHost* host)
     host->maximumWaitingData = 4 * net::kMaxPacket;
 }
 
-// Before ENet reads a packet: a raw one is the transport's (SetRawHandler); one address gets at most 4 of a server's peers,
-// the loopback any number (local tests' bots)
+// Before ENet reads a packet: a raw one is the transport's (SetRawHandler); one IP gets the most players a game has and
+// two more peers (a house or LAN party behind one router, reconnects in flight), the loopback any number
 int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
 {
     auto t = gTransports.find(host);
@@ -424,7 +425,7 @@ int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
         return 1; // intercepted: ENet drops it
     }
     const bool loopback = ENET_NET_TO_HOST_32(host->receivedAddress.host) >> 24 == 127;
-    host->duplicatePeers = loopback ? ENET_PROTOCOL_MAXIMUM_PEER_ID : 4;
+    host->duplicatePeers = loopback ? ENET_PROTOCOL_MAXIMUM_PEER_ID : net::kMaxPlayers + 2;
     return 0; // not intercepted: ENet goes on with the packet
 }
 } // namespace

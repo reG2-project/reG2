@@ -152,7 +152,7 @@ if [ -z "${COMFORT:-}" ]; then
     echo "player $i: $result"
     kill "$client" 2>/dev/null
     wait "$client" 2>/dev/null
-    for _ in $(seq 15); do # its slot free again, as ENet takes 4 peers at most from one IP
+    for _ in $(seq 15); do # its slot free again, as ENet takes few peers from one IP
       [ "$result" != joined ] || grep -q "(punch$i) left" "$OUT/server.log" && break
       sleep 1
     done
