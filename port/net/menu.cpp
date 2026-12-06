@@ -14,7 +14,6 @@
 #include "server_list.hpp"
 #include "session/coordinator_wire.hpp"
 #include "session/listing.hpp"
-#include "port/src/build_id.hpp"
 #include "port/src/menu.hpp"
 #include "port/src/net_hooks.hpp"
 #include "port/src/options_menu.hpp"
@@ -47,7 +46,6 @@ namespace
 {
 const u16 kPage = MENUPAGE_13; // 12 is the options's (port/src/options_menu.cpp)
 const u16 kNoTarget = 268; // an ENTERABLE option's target the game does nothing for (UpdatePageFromUserInput)
-const char* const kDownloadUrl = "https://github.com/reG2-project/reG2/releases/latest";
 #if defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_ANDROID)
 const bool kCanHost = false; // no processes for a server to run in
 #else
@@ -101,7 +99,6 @@ enum Id
     kReconnect,
     kTryAnotherCode,
     kRetryHost,
-    kGetUpdate,
     kBackToMain,
     kRow, // kRow + n: the nth game shown
 };
@@ -546,7 +543,6 @@ Screen Build(const MenuPage& page)
                                    : a == kReconnect      ? "Reconnect"
                                    : a == kTryAnotherCode ? "Another code"
                                    : a == kRetryHost      ? "Retry"
-                                   : a == kGetUpdate      ? "Get the update"
                                    : a == kBackToMain     ? "Back to multiplayer"
                                    : a == kBrowse         ? "Browse games"
                                                           : "Back";
@@ -767,41 +763,9 @@ void Fail(const std::string& title, const std::string& text, const std::vector<i
     SDL_Log("Network page: %s: %s", title.c_str(), text.c_str());
 }
 
-// "0.9.2" against "0.9.1": whether <theirs> is newer, number by number
-bool Newer(const std::string& theirs, const std::string& ours)
+void OtherVersion(const std::string& title)
 {
-    const char* a = theirs.c_str();
-    const char* b = ours.c_str();
-    while (isdigit((unsigned char)*a) || isdigit((unsigned char)*b))
-    {
-        char* endA;
-        char* endB;
-        const long x = strtol(a, &endA, 10), y = strtol(b, &endB, 10);
-        if (x != y)
-        {
-            return x > y;
-        }
-        a = endA + (*endA == '.');
-        b = endB + (*endB == '.');
-    }
-    return false;
-}
-
-void OtherVersion(const std::string& title, const std::string& build)
-{
-    const std::string id = port_BuildId();
-    const std::string theirs = build.substr(0, build.find(' ')), ours = id.substr(0, id.find(' '));
-    const std::string text = theirs.empty()  ? "This game runs another version: both need the same version."
-                             : theirs == ours ? "This game runs another build of " + ours + ": both need the same build."
-                                              : "This game runs version " + theirs + ". You have " + ours + ": both need the same version.";
-    std::vector<int> actions;
-    const bool newer = Newer(theirs, ours);
-    if (newer)
-    {
-        actions.push_back(kGetUpdate);
-    }
-    actions.push_back(kBack);
-    Fail("Joining " + title, text, actions, newer || theirs.empty() || theirs == ours ? "" : "The host needs to update. Pick another game meanwhile.");
+    Fail("Joining " + title, "This game runs a different build of reG2: both players need the same one.", {kBack});
 }
 
 void UnknownCode(const std::string& code)
@@ -821,8 +785,7 @@ void JoinFailed(const std::string& error)
     }
     else if (!error.compare(0, run.size(), run))
     {
-        const size_t comma = error.find(',');
-        OtherVersion(Title(gTarget), error.substr(run.size(), comma == std::string::npos ? std::string::npos : comma - run.size()));
+        OtherVersion(Title(gTarget));
     }
     else if (error.find("No game has this code") != std::string::npos)
     {
@@ -864,7 +827,7 @@ void JoinListed(const net::ListedGame& g)
     gTarget = t;
     if (!g.sameBuild)
     {
-        OtherVersion(Title(t), g.version);
+        OtherVersion(Title(t));
     }
     else if (g.max > 0 && g.players >= g.max)
     {
@@ -1197,10 +1160,6 @@ void Enter(Frontend* pFrontend, int id)
             {
                 LookUp(gTarget.code); // a punched game's address may have changed
             }
-            break;
-        case kGetUpdate:
-            SDL_Log("Network page: opening %s", kDownloadUrl);
-            SDL_OpenURL(kDownloadUrl);
             break;
         case kCancel:
             Cancel();

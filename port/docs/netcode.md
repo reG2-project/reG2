@@ -191,7 +191,7 @@ joins at the sixth (`GET /code/<code>`); ENTER AN ADDRESS a page further takes `
 (found the game, reaching the host, joining) and CANCEL; welcomed, the frontend boots the network game as it boots a
 level. `--name` and the link conditioner's options apply to a join from the page too. A failure shows one sentence and
 what to do next: an unknown code, a punch that failed (the host can open the port), a host that didn't start, a full
-game, another version (GET THE UPDATE opens the release page when the other is newer), and back from a game, the
+game, another build, and back from a game, the
 connection lost (RECONNECT) or the host ending the game. The web build's page says online play needs the desktop or
 Android version for now.
 
