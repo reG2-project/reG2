@@ -84,7 +84,7 @@ func start(cfg config) (*coordinator, error) {
 	misses := newMissBudget()
 	api := &httpAPI{reg: reg, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
 		misses: misses}
-	ln := &capListener{Listener: tcp, perIP: &connCounter{max: cfg.MaxConnsIP, m: map[netip.Addr]int{}},
+	ln := &capListener{Listener: tcp, perIP: newConnCounter(cfg.MaxConnsIP, 4*cfg.MaxConnsIP),
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
 		udp: &udpServer{reg: reg, lim: udpLim, proven: provenLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,

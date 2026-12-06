@@ -133,30 +133,47 @@ func (l *ipLimiter) sweep(now time.Time) {
 	}
 }
 
-// connCounter caps the open connections per IP.
+// connCounter caps the open connections per IP (an IPv6 /64), and per IPv6 /48 at max48.
 type connCounter struct {
-	mu  sync.Mutex
-	max int
-	m   map[netip.Addr]int
+	mu    sync.Mutex
+	max   int
+	max48 int
+	m     map[netip.Addr]int
+}
+
+func newConnCounter(max, max48 int) *connCounter {
+	return &connCounter{max: max, max48: max48, m: map[netip.Addr]int{}}
+}
+
+// keys are ip's counts: its own, and its /48's for IPv6, whose key ends in 1 where a /64's ends in 0, in the same map.
+func (c *connCounter) keys(ip netip.Addr) []netip.Addr {
+	if ip = ip.Unmap(); ip.Is6() {
+		return []netip.Addr{ipKey(ip), prefixKey(ip, 48).Next()}
+	}
+	return []netip.Addr{ip}
 }
 
 func (c *connCounter) acquire(ip netip.Addr) bool {
-	ip = ipKey(ip)
+	keys := c.keys(ip)
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.m[ip] >= c.max {
+	if c.m[keys[0]] >= c.max || len(keys) > 1 && c.m[keys[1]] >= c.max48 {
 		return false
 	}
-	c.m[ip]++
+	for _, k := range keys {
+		c.m[k]++
+	}
 	return true
 }
 
 func (c *connCounter) release(ip netip.Addr) {
-	ip = ipKey(ip)
+	keys := c.keys(ip)
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.m[ip]--; c.m[ip] <= 0 {
-		delete(c.m, ip)
+	for _, k := range keys {
+		if c.m[k]--; c.m[k] <= 0 {
+			delete(c.m, k)
+		}
 	}
 }
 

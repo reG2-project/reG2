@@ -25,7 +25,7 @@ go test ./...
 | `-probe-interval` | `30s` | Time between probes of a listing |
 | `-max-per-ip`, `-max-listings` | 4, 5000 | Listings per public IP, and in all |
 | `-key-file` | none | The key of the codes' proofs, made at the first start; without it, a new key each start and every game gets a new code after a restart |
-| `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`) |
+| `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`); an IPv6 /48 gets 4 times the per-IP cap |
 
 ### Deployment
 
@@ -42,6 +42,18 @@ For HTTPS on the HTTP API, it goes behind a reverse proxy with TLS. With Caddy o
 pointing at it:
 
 ```caddyfile
+{
+	servers {
+		timeouts {
+			read_header 5s
+			read_body 10s
+			write 10s
+			idle 1m
+		}
+		max_header_size 4KB
+	}
+}
+
 coordinator.example.org {
 	@api path /servers /code/*
 	handle @api {
@@ -59,7 +71,15 @@ Caddy gets the certificate. `header_up`
 replaces any `X-Real-IP` a client sent with the address Caddy sees. The service passes `-real-ip-header X-Real-IP`,
 which the coordinator believes only from `-trusted-proxy` (loopback by default), so the rate limits count each client
 behind Caddy and a client talking to the port directly can't pick its IP. Caddy's connections count in `-max-conns`
-but not per IP. Keep `-http :27900` while games still read the list over plain HTTP on that port, or make it
+but not per IP, and Caddy has no connection cap of its own: the timeouts above bound slow clients, and the firewall
+caps the connections per IP (as the coordinator does, 16 per IP or IPv6 /64, 64 per /48), with nftables for example:
+
+```
+tcp dport 443 ct state new meter https4 { ip saddr ct count over 16 } reject with tcp reset
+tcp dport 443 ct state new meter https6 { ip6 saddr and ffff:ffff:ffff:ffff:: ct count over 16 } reject with tcp reset
+```
+
+Keep `-http :27900` while games still read the list over plain HTTP on that port, or make it
 `-http 127.0.0.1:27900` once everything goes through Caddy.
 
 ## UDP wire format
@@ -156,7 +176,7 @@ Both answer JSON with `Access-Control-Allow-Origin: *`.
 
 - UDP: 10 packets a second per IP (bursts of 20), answers to unproven sources no larger than requests, 4 listings per
   IP.
-- HTTP: 2000 connections, 16 per IP, past which a connection is closed at once; 10 s to read and answer a request;
+- HTTP: 2000 connections, 16 per IP and 64 per IPv6 /48, past which a connection is closed at once; 10 s to read and answer a request;
   the list encoded once a second at most; 5 requests a second per IP (bursts of 20).
 - Every per-IP limit counts an IPv6 /64 as one IP. The rate limiters track 65536 IPs at most, so spoofed sources
   can't grow them without bound; past that a new IP takes the place of one whose budget is whole again. When none is,
