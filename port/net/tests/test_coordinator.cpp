@@ -22,7 +22,11 @@ using namespace net::wire;
 // cmdline.cpp, which the listing reads its coordinator's address with, checks --bot names: no bots here
 namespace net
 {
-class BotBrain;
+class BotBrain
+{
+  public:
+    virtual ~BotBrain() {}
+};
 std::unique_ptr<BotBrain> CreateBotBrain(const std::string&)
 {
     return nullptr;
