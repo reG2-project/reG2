@@ -354,6 +354,8 @@ void net::PollServerList()
         {
             Finish(g);
         }
+        // What can't be joined last: another version, a full game
+        std::stable_partition(gGames.begin(), gGames.end(), [](const ListedGame& g) { return g.sameBuild && g.players < g.max; });
         gGames.resize(std::min<size_t>(gGames.size(), 256)); // a query's nonce has a byte for the index
         SDL_Log("Network page: %s, %d games", ok ? "server list fetched" : "couldn't fetch the server list", (int)gGames.size());
         StartPings();
