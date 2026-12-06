@@ -610,6 +610,12 @@ void Layout(Frontend* pFrontend)
 
 void Refresh(Frontend* pFrontend)
 {
+    static Page sShown;
+    if (gPage != sShown)
+    {
+        pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = 0; // a new page starts on its first option
+        sShown = gPage;
+    }
     ++gBlink; // the cursor's
     gScreen = Build(pFrontend->mMenuPagesArray[kPage]);
     Layout(pFrontend);
@@ -1473,12 +1479,17 @@ void DrawList(Frontend* pFrontend)
             name.pop_back();
         }
         Normal(name + (name.size() < whole.size() ? ".." : ""), kLeft, y, font);
-        Small(g.map + (g.mode.empty() ? "" : "  " + g.mode), kLeft + 3, y + 19, false, selected ? 10 : -1);
         const bool full = g.max > 0 && g.players >= g.max;
+        const std::string state = !g.sameBuild ? "Other version" : full ? "Full" : g.pingMs < 0 ? "? ms" : std::to_string(g.pingMs) + " ms";
+        std::string where = g.map + (g.mode.empty() ? "" : "  " + g.mode);
+        while (where.size() > 1 && Width(where, gFrontendFont7) > right - Width(state, gFrontendFont7) - 10 - (kLeft + 3))
+        {
+            where.pop_back();
+        }
+        Small(where, kLeft + 3, y + 19, false, selected ? 10 : -1);
         // Green, yellow, red by the ping (the small font's remaps)
         const s32 colour = g.pingMs < 0 ? -1 : g.pingMs < 80 ? 14 : g.pingMs < 150 ? 15 : 10;
-        Small(!g.sameBuild ? "Other version" : full ? "Full" : g.pingMs < 0 ? "? ms" : std::to_string(g.pingMs) + " ms", right, y + 19, true,
-              !g.sameBuild || full ? -1 : colour);
+        Small(state, right, y + 19, true, !g.sameBuild || full ? -1 : colour);
         if (!g.sameBuild || full)
         {
             Rect(kLeft - 4.0f, (f32)y, right + 4.0f, y + kRowStep - 2.0f, 0, 0x90);
