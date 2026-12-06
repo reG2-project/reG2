@@ -32,6 +32,7 @@ type config struct {
 	MaxConns     int
 	MaxConnsIP   int
 	Timeout      time.Duration // to read and answer an HTTP request
+	PunchEvery   time.Duration // one punch-to per joiner IP and code this often, 2 s if 0
 	Registry     registryConfig
 }
 
@@ -75,6 +76,9 @@ func start(cfg config) (*coordinator, error) {
 		return nil, err
 	}
 
+	if cfg.PunchEvery == 0 {
+		cfg.PunchEvery = 2 * time.Second
+	}
 	reg := newRegistry(cfg.Registry)
 	udpLim := newIPLimiter(10, 20, 1<<16)
 	provenLim := newIPLimiter(10, 20, 1<<16)
@@ -87,7 +91,7 @@ func start(cfg config) (*coordinator, error) {
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
 		udp: &udpServer{reg: reg, lim: udpLim, proven: provenLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,
-			ipMisses: missLim, misses: misses},
+			ipMisses: missLim, misses: misses, lastPunch: map[punchKey]time.Time{}, punchEvery: cfg.PunchEvery},
 		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: cfg.Timeout,
 			WriteTimeout: cfg.Timeout, IdleTimeout: time.Minute},
 		ln:   ln,

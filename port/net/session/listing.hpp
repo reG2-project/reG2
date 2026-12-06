@@ -77,7 +77,7 @@ class Listing
     struct PunchTarget
     {
         RawAddress to;
-        Clock::time_point next, until;
+        Clock::time_point next, until, since;
     };
     std::vector<PunchTarget> mPunchTargets;
     uint32_t mLanHost = 0; // network order, 0: unknown

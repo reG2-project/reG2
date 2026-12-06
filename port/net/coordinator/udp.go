@@ -21,8 +21,39 @@ type udpServer struct {
 	probe    *net.UDPConn // probes, from another port so the server's NAT mapping toward conn doesn't let them in
 	interval time.Duration
 	punches  punchStats
-	ipMisses *ipLimiter    // the HTTP API's: unknown codes asked per IP
-	misses   *rate.Limiter // and from all IPs
+	// The last punch-to each joiner IP had for a code: one per punchEvery, so one IP can't keep a server punching
+	// many of its ports
+	lastPunch  map[punchKey]time.Time
+	punchEvery time.Duration
+	ipMisses   *ipLimiter    // the HTTP API's: unknown codes asked per IP
+	misses     *rate.Limiter // and from all IPs
+}
+
+type punchKey struct {
+	ip   netip.Addr
+	code string
+}
+
+const maxPunchKeys = 1 << 16
+
+// punchDue tells whether ip's request for code gets a punch-to now, and counts it.
+func (s *udpServer) punchDue(ip netip.Addr, code string, now time.Time) bool {
+	k := punchKey{ipKey(ip), code}
+	if t, ok := s.lastPunch[k]; ok && now.Sub(t) < s.punchEvery {
+		return false
+	}
+	if len(s.lastPunch) >= maxPunchKeys {
+		for k, t := range s.lastPunch {
+			if now.Sub(t) >= s.punchEvery {
+				delete(s.lastPunch, k)
+			}
+		}
+		if len(s.lastPunch) >= maxPunchKeys {
+			return false
+		}
+	}
+	s.lastPunch[k] = now
+	return true
 }
 
 type punchStats struct {
@@ -187,8 +218,10 @@ func (s *udpServer) punch(b []byte, from netip.AddrPort, now time.Time) {
 	case !from.Addr().Is4() || !h.Addr.Addr().Is4():
 		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, h.Addr, nil), from)
 	default:
-		s.punches.asked.Add(1)
-		s.conn.WriteToUDPAddrPort(encodePunchTo(from, joinerLAN, h.Seq, h.Token), h.Addr)
+		if s.punchDue(from.Addr(), ask.Code, now) {
+			s.punches.asked.Add(1)
+			s.conn.WriteToUDPAddrPort(encodePunchTo(from, joinerLAN, h.Seq, h.Token), h.Addr)
+		}
 		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchOK, h.Addr, lan), from)
 	}
 }

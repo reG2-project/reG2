@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"net/netip"
 	"testing"
 	"time"
 )
@@ -92,5 +93,37 @@ func TestSpoofStarveThenClaimCode(t *testing.T) {
 	att := heartbeater(t, coord, heartbeat{Nonce: 2, Max: 6, Name: "Alice's game", Code: code, Proof: [8]byte{1}}, cfg.Heartbeat, stopAtt)
 	if got := (<-att).Code; got == code {
 		t.Fatal("code claimed without its proof")
+	}
+}
+
+// One joiner IP gets one punch-to for a code per 2 s, however many of its ports ask: it can't keep a server punching
+// a range of its ports. Each request still gets its reply.
+func TestPunchPerIPAndCode(t *testing.T) {
+	s, server := testUDP(t)
+	sa := server.LocalAddr().(*net.UDPAddr).AddrPort()
+	a, _, _ := s.reg.heartbeat(sa, heartbeat{Name: "g", Max: 6}, time.Now())
+	ask := func(from string) {
+		f := netip.MustParseAddrPort(from)
+		s.handle(punchAsk{Nonce: 1, Code: a.Code, Cookie: s.cookies.cookie(f, time.Now())}.encode(), f)
+	}
+	for p := 0; p < 50; p++ {
+		ask("127.0.0.9:" + string(rune('0'+p%10)) + "000")
+	}
+	ask("127.0.0.10:1000")
+	got := 0
+	for _, d := range received(server) {
+		if packetType(d) == msgPunchTo {
+			got++
+		}
+	}
+	if got != 2 || s.punches.asked.Load() != 2 {
+		t.Fatalf("%d punch-tos for 2 IPs", got)
+	}
+	for k := range s.lastPunch {
+		s.lastPunch[k] = s.lastPunch[k].Add(-2 * time.Second)
+	}
+	ask("127.0.0.9:1000")
+	if d := received(server); len(d) != 1 || packetType(d[0]) != msgPunchTo {
+		t.Fatalf("no punch-to 2 s later: %d", len(d))
 	}
 }

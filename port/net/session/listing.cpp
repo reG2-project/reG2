@@ -16,6 +16,7 @@ using namespace net::wire;
 const int kNoAnswerS = 3; // no ack this long after the first heartbeat: said once, the heartbeats go on
 const int kPunchEveryMs = 150, kPunchForMs = 3000; // a joiner's punches, renewed by each of its requests
 const size_t kPunchTargets = 16;
+const int kPunchTargetsPerIP = 2;
 } // namespace
 
 std::string net::CoordinatorAddress(const std::string& option)
@@ -261,9 +262,24 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
             }
             auto t = std::find_if(mPunchTargets.begin(), mPunchTargets.end(),
                                   [&](const PunchTarget& p) { return p.to.host == to.host && p.to.port == to.port; });
-            if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)
+            // A few ports per IP (two players of one house), so that one IP can't take every target: its oldest goes
+            auto oldest = mPunchTargets.end();
+            int sameIP = 0;
+            for (auto p = mPunchTargets.begin(); p != mPunchTargets.end(); ++p)
             {
-                mPunchTargets.push_back(PunchTarget{to, now, now});
+                if (p->to.host == to.host && (sameIP++, oldest == mPunchTargets.end() || p->since < oldest->since))
+                {
+                    oldest = p;
+                }
+            }
+            if (t == mPunchTargets.end() && sameIP >= kPunchTargetsPerIP)
+            {
+                *oldest = PunchTarget{to, now, now, now};
+                t = oldest;
+            }
+            else if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)
+            {
+                mPunchTargets.push_back(PunchTarget{to, now, now, now});
                 t = mPunchTargets.end() - 1;
             }
             if (t != mPunchTargets.end())

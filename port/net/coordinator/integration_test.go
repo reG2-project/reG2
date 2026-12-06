@@ -198,7 +198,7 @@ func TestHeartbeatFlag(t *testing.T) {
 // A joiner's punch request: the server of the code is told the joiner's address, the joiner the server's; an unknown
 // code gets a refusal, and no answer is larger than the request.
 func TestPunch(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
+	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second, PunchEvery: time.Nanosecond,
 		Registry: registryConfig{TTL: 5 * time.Second, ProbeInterval: time.Minute, MaxPerIP: 4, MaxListings: 10}})
 	if err != nil {
 		t.Fatal(err)

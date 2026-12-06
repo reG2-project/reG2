@@ -293,6 +293,25 @@ void TestAckCode()
     CHECK(!"no heartbeat");
 }
 
+// One IP has two punch targets at most: a third port of it takes the oldest one's place
+void TestPunchTargetsPerIP()
+{
+    Udp coord, a, b, c;
+    Server server(coord);
+    const uint8_t token[8] = {1};
+    const uint16_t serverPort = List(server, coord, token);
+    uint32_t seq = 0;
+    for (Udp* u : {&a, &b, &c})
+    {
+        coord.Send(serverPort, PunchTo(u->port, {}, ++seq, token));
+        server.Run(20);
+    }
+    server.Run(400);
+    a.Receive();
+    server.Run(400);
+    CHECK(a.Receive().empty() && !b.Receive().empty() && !c.Receive().empty());
+}
+
 void TestPrivate()
 {
     const char* yes[] = {"10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.20", "100.64.0.1", "100.127.255.255", "169.254.3.4"};
@@ -320,6 +339,7 @@ int main()
     TestPunchToAuthenticated();
     TestProofEchoed();
     TestAckCode();
+    TestPunchTargetsPerIP();
     printf("test_coordinator: ok\n");
     return 0;
 }

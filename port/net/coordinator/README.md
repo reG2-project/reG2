@@ -120,7 +120,9 @@ ASCII (anything else becomes `?`).
   LAN addresses too, as its own firewall drops what it didn't send to first. The server takes a punch-to only from the
   coordinator's address, with the MAC of its listing's token and a sequence number past the last it took, so it can't
   be spoofed or replayed into punching others, and of its LAN addresses punches only a LAN's (10/8, 172.16/12,
-  192.168/16, 100.64/10, 169.254/16). The server sends punches (10)
+  192.168/16, 100.64/10, 169.254/16). One joiner IP gets one punch-to per code every 2 s, and a server keeps two punch
+  targets per IP at most (a new one replaces the IP's oldest), so one IP can't have a server punch many of its ports.
+  The server sends punches (10)
   from its game socket every 150 ms for 3 s after each request, which opens its NAT to the joiner, and the joiner
   connects with ENet to each address at once, starting over (and asking again, so the server punches again) every
   2 s for 9 s. It works when at least one side's
