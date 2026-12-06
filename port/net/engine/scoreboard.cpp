@@ -375,18 +375,20 @@ bool net::engine::DrawStandings()
 void net::engine::DrawInviteCard(const std::string& code)
 {
     const std::string kTitle = "INVITE CODE", kWhere = "MULTIPLAYER / JOIN A FRIEND";
-    wchar_t big[16], line[40];
+    wchar_t big[16], text[40];
     Widen(code, big, sizeof(big) / sizeof(big[0]));
     const s32 kBig = 2; // the code in the text font at twice its size, placed as the other lines are
     const s32 bigWidth = Width(big) * kBig;
     const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
     const s32 left = 632 - width, anchor = 632, top = 112; // under the HUD's corner and the round's panel
-    Fill(left, top, left + width, top + 82, kPanelColour);
-    Widen(kTitle, line, sizeof(line) / sizeof(line[0]));
-    Draw(line, anchor, left + (width - Width(line)) / 2, top + 2, 7);
+    const s32 line = GetLineSpacingFromFontType_5D7700_inlined(gStyleTextFont); // the font's real height: 2x as tall
+    const s32 bigY = top + 2 + line + 2, whereY = bigY + line * kBig + 2;
+    Fill(left, top, left + width, whereY + line + 2, kPanelColour);
+    Widen(kTitle, text, sizeof(text) / sizeof(text[0]));
+    Draw(text, anchor, left + (width - Width(text)) / 2, top + 2, 7);
     const Fix16 scale = gViewCamera->mUiScale;
     const Fix16 x = PortUiX(Fix16(anchor)) + Fix16(left + (width - bigWidth) / 2 - anchor) * scale;
-    DrawString(big, x, PortUiY(Fix16(top + 18)), gStyleTextFont, scale * kBig, palette_types_enum::sprites_2, 0, 0, 0);
-    Widen(kWhere, line, sizeof(line) / sizeof(line[0]));
-    Draw(line, anchor, left + (width - Width(line)) / 2, top + 62);
+    DrawString(big, x, PortUiY(Fix16(bigY)), gStyleTextFont, scale * kBig, palette_types_enum::sprites_2, 0, 0, 0);
+    Widen(kWhere, text, sizeof(text) / sizeof(text[0]));
+    Draw(text, anchor, left + (width - Width(text)) / 2, whereY);
 }
