@@ -210,8 +210,8 @@ GAME, JOIN A FRIEND and REFRESH (TRY AGAIN). On a touch screen a tap selects a r
 through the host's router. The client asks the coordinator from its ENet socket; the coordinator tells the host that
 socket's public address, and the client the host's heartbeat address. The host punches from its game socket every
 150 ms for 3 s, which opens its router to the client, and the client's ENet connects to that address, its first
-packets opening its own router; it asks again every 1.5 s, so the host punches on, and ENet resends its connect from
-100 ms on, doubling, for 9 s. A client with the host's public IP (the same house) also gets the host's LAN address,
+packets opening its own router; it asks again every 2.1 s (the coordinator sends one punch-to per 2 s), so the host
+punches on, and ENet resends its connect from 100 ms on, doubling up to every 500 ms, for 9 s. A client with the host's public IP (the same house) also gets the host's LAN address,
 which the host puts in its heartbeats (the one it reaches the coordinator from), and connects to both at once: many
 routers don't loop back to their public address. Nothing but ENet carries the game, and the coordinator only introduces the two. `--connect
 <code>` does the same from the command line, and a client that lost a punched server punches again to reconnect. It

@@ -6,6 +6,7 @@
 #include "../core/protocol.hpp"
 #include "../session/coordinator_wire.hpp"
 #include <enet/enet.h>
+#include <enet/time.h>
 #include <algorithm>
 #include <random>
 #include <string.h>
@@ -17,7 +18,8 @@ using namespace net::wire;
 bool gInitialised;
 const int kPunchAsks = 6; // a request every kPunchAskMs, then the coordinator is taken as unreachable
 const enet_uint32 kPunchAskMs = 500;
-const enet_uint32 kPunchAgainMs = 1500; // the host asked to punch again, while connecting
+const enet_uint32 kPunchAgainMs = 2100; // the host asked to punch again, while connecting (the coordinator: once per 2 s)
+const enet_uint32 kTryResendMs = 500; // a try's connect resent at least this often
 const enet_uint32 kPunchGiveUpMs = 9000; // after the coordinator's reply
 const enet_uint32 kJoinTimeoutMs = 12000; // past Client's welcome wait, so that its message is the one given
 class EnetTransport;
@@ -276,6 +278,32 @@ class EnetTransport : public net::Transport
             Ask(); // the coordinator has the host punch again
             mNextAskMs = now + kPunchAgainMs;
         }
+        if (mPunch == kConnecting)
+        {
+            PaceTries();
+        }
+    }
+
+    // ENet doubles a connect's resend interval: capped, so that it still goes out after a lost punch-to delays the
+    // host's punches by seconds
+    void PaceTries()
+    {
+        for (ENetPeer* peer : mTries)
+        {
+            for (ENetListIterator i = enet_list_begin(&peer->sentReliableCommands); i != enet_list_end(&peer->sentReliableCommands);
+                 i = enet_list_next(i))
+            {
+                ENetOutgoingCommand* c = (ENetOutgoingCommand*)i;
+                if (c->roundTripTimeout > kTryResendMs)
+                {
+                    c->roundTripTimeout = kTryResendMs;
+                    if (ENET_TIME_LESS(c->sentTime + kTryResendMs, peer->nextTimeout))
+                    {
+                        peer->nextTimeout = c->sentTime + kTryResendMs;
+                    }
+                }
+            }
+        }
     }
 
     void Ask()
@@ -290,7 +318,7 @@ class EnetTransport : public net::Transport
 
     // A connect to each of the host's addresses at once, kept until one connects or we give up: a new one would
     // leave the host a half-open peer, and it takes few from one IP. ENet resends from 100 ms (not its 500),
-    // doubling: 7 sends in 6.3 s
+    // doubling up to kTryResendMs (PaceTries): about 20 sends in 9 s
     void Try()
     {
         for (const ENetAddress& to : mTargets)
