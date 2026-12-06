@@ -845,7 +845,17 @@ What a network game trusts, and what it doesn't:
   multiplayer map whose script makes some).
 - **Text** a peer sent goes to the terminal and the log as printable ASCII, anything else a `?` (`Printable`).
 - **The transport**: 64 KB packets at most (ENet's `maximumPacketSize`, 32 MB by default), and a connection that
-  says no hello within 10 s is dropped.
+  says no hello within 10 s is dropped. One IP gets six of a server's peers, and a server has at least 14, so three
+  IPs are needed to fill it. A joiner's transport takes packets only from the addresses it connects to, and once
+  connected only from its server.
+- **The coordinator** (its README, `port/net/coordinator/README.md`): heartbeats and punch requests count only with a
+  cookie proving their source address, and have a rate limit of their own that spoofed packets can't spend. A code
+  is taken back after a restart, or over from a new address, only with the acks' proof of it (an HMAC under a key
+  kept in `-key-file`). A server takes a punch-to only with the MAC of its listing's token and a new sequence
+  number, keeps two punch targets per IP, and every LAN address list keeps only a LAN's addresses (RFC 1918,
+  100.64/10, link-local), so nobody can make a server punch others. Lookups of unknown codes, over HTTP or by punch
+  request, spend budgets per IP, per IPv6 /48 and in all, past which every lookup waits. The game reads the list's
+  JSON with caps (256 games, 64 bytes a string, printable ASCII) and an ack's code only in the code alphabet.
 
 ## Bots
 
