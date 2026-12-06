@@ -2058,9 +2058,18 @@ void net::Client::ShowScoreboard(const std::vector<engine::PlayerRow>& players, 
         }
     }
     board.lines[0] = game + "   " + round;
-    // The server's address until servers have a name
-    board.lines[1] = std::to_string(players.size()) + " of " + std::to_string(engine::PlayerCount()) + " players   " + mConfig.host + ":" +
-                     std::to_string(mConfig.port);
+    // The server's address until servers have a name. Our own server's loopback is no use to others: its code says
+    // how to join, else this machine's LAN address does
+    std::string where = mConfig.host + ":" + std::to_string(mConfig.port);
+    if (!mConfig.host.compare(0, 4, "127."))
+    {
+        static const uint32_t sLan = LocalAddressToward(RawAddress{0x01010101, 53});
+        const uint8_t* lan = (const uint8_t*)&sLan;
+        char text[32];
+        snprintf(text, sizeof(text), "%u.%u.%u.%u:%u", lan[0], lan[1], lan[2], lan[3], (unsigned)mConfig.port);
+        where = !mInvite.empty() || !sLan ? "" : text;
+    }
+    board.lines[1] = std::to_string(players.size()) + " of " + std::to_string(engine::PlayerCount()) + " players" + (where.empty() ? "" : "   " + where);
     board.lines[2] = mInvite.empty() ? "" : "Invite code " + mInvite;
     // What the round panel it hides would have asked of this player
     const bool pad = engine::PadMode();
