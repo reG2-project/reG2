@@ -101,8 +101,11 @@ bool net::Listing::Start(Transport* transport, const std::string& coordinator, s
         ENetAddress address;
         if (enet_address_set_host(&address, host.c_str()) != 0)
         {
-            *error = "unknown coordinator " + host;
-            return false;
+            // A name that doesn't resolve now (no network yet at boot): the game goes on, playable at its address
+            printf("net: coordinator: can't look up %s, the game isn't listed and has no code\n", host.c_str());
+            mPublic = false;
+            mTransport->SetRawHandler([this](const uint8_t* data, size_t size, const RawAddress& from) { OnRaw(data, size, from); });
+            return true;
         }
         mCoordinator.host = address.host;
         mCoordinator.port = port;

@@ -29,8 +29,8 @@ std::string CoordinatorAddress(const std::string& option = "");
 class Listing
 {
   public:
-    // Takes <transport>'s raw datagrams; heartbeats to <coordinator> ("host[:port]") if it isn't empty. False and
-    // <error> if its name can't be looked up
+    // Takes <transport>'s raw datagrams; heartbeats to <coordinator> ("host[:port]") if it isn't empty and its name
+    // can be looked up (else said, and the game runs unlisted)
     bool Start(Transport* transport, const std::string& coordinator, std::string* error);
     // The port players join at when it isn't the one the heartbeats leave from (a router's mapping), 0 if it is:
     // heartbeated at once when it changes
