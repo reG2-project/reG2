@@ -857,6 +857,10 @@ void TestListJson()
     CHECK(net::ParseListedGames(flood, &games) && games.size() == 256);
     CHECK(net::ParseListedGames("[{\"name\":\"" + std::string(100000, 'W') + "\",\"map\":\"a\x01\x1b\xff\\u0007b\"}]", &games));
     CHECK(games.size() == 1 && games[0].name == std::string(64, 'W') && games[0].map == "a????b");
+    // Fields a later coordinator may add, objects and arrays, are skipped
+    CHECK(net::ParseListedGames("[{\"tags\": [\"a]\", {\"b\": [1, {}]}], \"name\": \"N\", \"extra\": {\"x\": \"}\"}, \"max\": 4}]", &games));
+    CHECK(games.size() == 1 && games[0].name == "N" && games[0].max == 4);
+    CHECK(!net::ParseListedGames("[{\"tags\": [1, 2}", &games) && !net::ParseListedGames("[{\"tags\": {\"a\": \"}", &games));
     for (int i = 0; i < 20000; i++)
     {
         std::string noisy = list;

@@ -8,7 +8,7 @@ namespace
 const size_t kMaxGames = 256;
 const size_t kMaxText = 64; // a string's bytes kept: the longest the coordinator sends is 40
 
-// An object or an array of flat objects: their strings, numbers and booleans by key. Never reads past the text's end
+// An object or an array of objects: their strings, numbers and booleans by key. Never reads past the text's end
 struct Json
 {
     const char* p;
@@ -55,13 +55,42 @@ struct Json
         return Take('"');
     }
 
-    // One value as text: a string's contents, a number's or a literal's characters
+    // An object or an array as a value, skipped whole: a later coordinator may add some
+    bool Nested()
+    {
+        int depth = 0;
+        do
+        {
+            if (*p == '"')
+            {
+                std::string ignored;
+                if (!String(&ignored))
+                {
+                    return false;
+                }
+                continue;
+            }
+            if (!*p)
+            {
+                return false;
+            }
+            depth += *p == '{' || *p == '[' ? 1 : *p == '}' || *p == ']' ? -1 : 0;
+            p++;
+        } while (depth > 0);
+        return true;
+    }
+
+    // One value as text: a string's contents, a number's or a literal's characters; nothing for an object or an array
     bool Value(std::string* out)
     {
         Space();
         if (*p == '"')
         {
             return String(out);
+        }
+        if (*p == '{' || *p == '[')
+        {
+            return Nested();
         }
         while (*p && *p != ',' && *p != '}' && *p != ']' && *p != ' ' && *p != '\n')
         {
