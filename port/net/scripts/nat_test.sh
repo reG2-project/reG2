@@ -147,7 +147,7 @@ echo "host NAT $HOST_NAT, player NAT $PLAYER_NAT"
 port=27920
 [ -n "${COMFORT:-}" ] && export GTA2_NET_COMFORT=1 GTA2_NET_TESTARM="${ARM-1:99,2:30}"
 run "$HOST" "$HOST_BIN" --data "$DATA" --server --port $port --map "${MAP:-mp1-6p}" --players 6 \
-  --arena "${ARENA:-$([ "${REPEAT:-1}" -gt 1 ] && echo simple || echo hunter,soldier,rammer,simple)}" ${SEED:+--seed $SEED} --public --coordinator 100.64.0.1 > "$OUT/server.log" 2>&1 &
+  --arena "${ARENA:-$([ "${REPEAT:-1}" -gt 1 ] && echo simple || echo hunter,soldier,rammer,simple)}" ${SEED:+--seed $SEED} --public > "$OUT/server.log" 2>&1 &
 pids+=($!)
 unset GTA2_NET_TESTARM
 code=

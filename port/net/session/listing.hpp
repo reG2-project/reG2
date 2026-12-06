@@ -23,8 +23,8 @@ struct ListingInfo
     bool unlisted = false; // a join code, but not on the list
 };
 
-// The coordinator's "host[:port]": <option> (a server's --coordinator), else GTA2_COORDINATOR, else the official one
-std::string CoordinatorAddress(const std::string& option = "");
+// The coordinator's "host[:port]": GTA2_COORDINATOR, else the official one
+std::string CoordinatorAddress();
 
 class Listing
 {

@@ -19,10 +19,10 @@ const size_t kPunchTargets = 16;
 const int kPunchTargetsPerIP = 2;
 } // namespace
 
-std::string net::CoordinatorAddress(const std::string& option)
+std::string net::CoordinatorAddress()
 {
     const char* env = getenv("GTA2_COORDINATOR");
-    return !option.empty() ? option : env && *env ? env : kCoordinatorHost;
+    return env && *env ? env : kCoordinatorHost;
 }
 
 bool net::Listing::Start(Transport* transport, const std::string& coordinator, std::string* error)
