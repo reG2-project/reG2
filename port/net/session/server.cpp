@@ -249,9 +249,9 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     mPrint.scr = engine::DataFileCrc(mConfig.game.scr);
     printf("net: server on port %u, %d player slots, %s, reG2 %s%s%s\n", mConfig.port, config.slots, config.game.scr.c_str(), config.build.c_str(),
            config.title.empty() ? "" : ", ", config.title.c_str());
-    if (!mReplay && !mListing.Start(mTransport.get(), mConfig.coordinator, error))
+    if (!mReplay)
     {
-        return false;
+        mListing.Start(mTransport.get(), mConfig.coordinator);
     }
     mListing.SetLanPort(mConfig.port);
     UpdateListing();

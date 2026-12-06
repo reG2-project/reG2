@@ -4,8 +4,11 @@
 #include "../cmdline.hpp"
 #include "../core/hmac_sha256.hpp"
 #include <algorithm>
+#include <atomic>
 #include <enet/enet.h>
 #include <random>
+#include <system_error>
+#include <thread>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,37 +28,102 @@ std::string net::CoordinatorAddress()
     return env && *env ? env : kCoordinatorHost;
 }
 
-bool net::Listing::Start(Transport* transport, const std::string& coordinator, std::string* error)
+namespace net
+{
+struct CoordinatorLookup
+{
+    std::string host;
+    std::atomic<bool> done{false};
+    uint32_t address = 0; // set before <done>, 0 if not found
+};
+} // namespace net
+
+namespace
+{
+const int kLookupEveryS = 30;
+
+uint32_t Resolve(const std::string& host)
+{
+    ENetAddress address;
+    return enet_address_set_host(&address, host.c_str()) == 0 ? address.host : 0;
+}
+
+void RunLookup(std::shared_ptr<net::CoordinatorLookup> lookup)
+{
+    lookup->address = Resolve(lookup->host);
+    lookup->done = true;
+}
+} // namespace
+
+void net::Listing::Start(Transport* transport, const std::string& coordinator)
 {
     mTransport = transport;
     mPublic = !coordinator.empty();
     if (mPublic)
     {
-        std::string host;
         uint16_t port = kCoordinatorPort;
-        ParseAddress(coordinator, &host, &port);
-        ENetAddress address;
-        if (enet_address_set_host(&address, host.c_str()) != 0)
-        {
-            *error = "unknown coordinator " + host;
-            return false;
-        }
-        mCoordinator.host = address.host;
+        ParseAddress(coordinator, &mCoordinatorHost, &port);
         mCoordinator.port = port;
-        mCoordinatorText = host + ":" + std::to_string(port);
-        mLanHost = LocalAddressToward(mCoordinator);
+        mCoordinatorText = mCoordinatorHost + ":" + std::to_string(port);
         mNonce = std::random_device()();
-        mNextHeartbeat = Clock::now();
+        if (const uint32_t host = Resolve(mCoordinatorHost))
+        {
+            Found(host);
+        }
+        else
+        {
+            printf("net: coordinator: can't look up %s, trying again every %d s\n", mCoordinatorHost.c_str(), kLookupEveryS);
+            mNoAnswer = true;
+            mNextLookup = Clock::now() + std::chrono::seconds(kLookupEveryS);
+        }
     }
     mTransport->SetRawHandler([this](const uint8_t* data, size_t size, const RawAddress& from) { OnRaw(data, size, from); });
-    return true;
+}
+
+void net::Listing::Found(uint32_t host)
+{
+    mCoordinator.host = host;
+    mNoAnswer = false;
+    mLanHost = LocalAddressToward(mCoordinator);
+    mNextHeartbeat = Clock::now();
+}
+
+void net::Listing::LookUp(Clock::time_point now)
+{
+    if (mLookup && mLookup->done)
+    {
+        if (mLookup->address)
+        {
+            printf("net: coordinator: %s found\n", mCoordinatorHost.c_str());
+            Found(mLookup->address);
+        }
+        mLookup.reset();
+    }
+    else if (!mLookup && now >= mNextLookup)
+    {
+        mNextLookup = now + std::chrono::seconds(kLookupEveryS);
+        mLookup = std::make_shared<CoordinatorLookup>();
+        mLookup->host = mCoordinatorHost;
+        try
+        {
+            std::thread(RunLookup, mLookup).detach();
+        }
+        catch (const std::system_error&)
+        {
+            RunLookup(mLookup);
+        }
+    }
 }
 
 void net::Listing::Update(const ListingInfo& info)
 {
     mInfo = info;
     const Clock::time_point now = Clock::now();
-    if (mPublic && now >= mNextHeartbeat)
+    if (mPublic && !mCoordinator.host)
+    {
+        LookUp(now);
+    }
+    else if (mPublic && now >= mNextHeartbeat)
     {
         SendHeartbeat(now);
     }

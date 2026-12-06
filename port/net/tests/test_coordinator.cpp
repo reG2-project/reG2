@@ -97,7 +97,7 @@ struct Server
         std::string error;
         t = net::CreateServerTransport(0, 8, &error);
         CHECK(t);
-        CHECK(listing.Start(t, "127.0.0.1:" + std::to_string(coord.port), &error));
+        listing.Start(t, "127.0.0.1:" + std::to_string(coord.port));
         info.name = "test";
         info.max = 6;
     }

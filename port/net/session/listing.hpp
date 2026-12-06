@@ -4,6 +4,7 @@
 #pragma once
 #include "../transport/transport.hpp"
 #include <chrono>
+#include <memory>
 #include <stdint.h>
 #include <string>
 #include <unordered_map>
@@ -29,9 +30,9 @@ std::string CoordinatorAddress();
 class Listing
 {
   public:
-    // Takes <transport>'s raw datagrams; heartbeats to <coordinator> ("host[:port]") if it isn't empty. False and
-    // <error> if its name can't be looked up
-    bool Start(Transport* transport, const std::string& coordinator, std::string* error);
+    // Takes <transport>'s raw datagrams; heartbeats to <coordinator> ("host[:port]") if it isn't empty, its name
+    // looked up again every 30 s in the background while that fails
+    void Start(Transport* transport, const std::string& coordinator);
     // The port players join at when it isn't the one the heartbeats leave from (a router's mapping), 0 if it is:
     // heartbeated at once when it changes
     void SetPublicPort(uint16_t port);
@@ -52,13 +53,17 @@ class Listing
     void SendHeartbeat(Clock::time_point now);
     bool Allow(int& count, Clock::time_point& second, int max, Clock::time_point now);
     bool AllowInfo(const RawAddress& from, Clock::time_point now);
+    void Found(uint32_t host);
+    void LookUp(Clock::time_point now);
 
     Transport* mTransport = nullptr;
     ListingInfo mInfo;
     uint16_t mPublicPort = 0;
     bool mPublic = false;
-    RawAddress mCoordinator;
-    std::string mCoordinatorText;
+    RawAddress mCoordinator; // host 0 until its name is found
+    std::string mCoordinatorText, mCoordinatorHost;
+    std::shared_ptr<struct CoordinatorLookup> mLookup; // the one running, shared with its thread
+    Clock::time_point mNextLookup;
     uint32_t mNonce = 0;
     uint8_t mCookie[8] = {}; // the coordinator's last, echoed in every heartbeat
     bool mCookieResent = false; // a heartbeat went again at once for a new cookie, since the last ack
