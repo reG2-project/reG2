@@ -22,7 +22,15 @@ namespace
 const int kLeaseS = 3600;
 const int kOnlyPermanentLeases = 725; // the router's error for a lease other than 0
 const int kConflict = 718, kActionFailed = 501, kAttempts = 16;
+// The thread's phase: a stop during the discovery leaves it to end alone, as no mapping exists yet
+enum
+{
+    kDiscovering,
+    kFound,
+    kAbandoned,
+};
 SDL_Thread* gThread;
+SDL_AtomicInt* gPhase; // the thread's; freed by the thread once abandoned
 SDL_Semaphore* gStop;
 uint16_t gPort;
 SDL_AtomicInt gMapped; // UpnpPort's
@@ -38,7 +46,7 @@ bool Stopping()
     return true;
 }
 
-int SDLCALL Run(void*)
+int SDLCALL Run(void* phase)
 {
     int error = 0;
     UPNPDev* devices = upnpDiscover(2000, NULL, NULL, UPNP_LOCAL_PORT_ANY, 0, 2, &error);
@@ -47,6 +55,15 @@ int SDLCALL Run(void*)
     char lan[64] = "", wan[64] = "";
     const int igd = devices ? UPNP_GetValidIGD(devices, &urls, &data, lan, sizeof(lan), wan, sizeof(wan)) : UPNP_NO_IGD;
     freeUPNPDevlist(devices);
+    if (!SDL_CompareAndSwapAtomicInt((SDL_AtomicInt*)phase, kDiscovering, kFound))
+    {
+        if (igd != UPNP_NO_IGD)
+        {
+            FreeUPNPUrls(&urls);
+        }
+        delete (SDL_AtomicInt*)phase;
+        return 0;
+    }
     const std::string port = std::to_string(gPort);
     std::string external = port, lease = std::to_string(kLeaseS);
     auto add = [&] { return UPNP_AddPortMapping(urls.controlURL, data.first.servicetype, external.c_str(), port.c_str(), lan, "reG2", "UDP", NULL, lease.c_str()); };
@@ -136,7 +153,15 @@ void net::StartUpnp(uint16_t port)
     }
     gPort = port;
     gStop = SDL_CreateSemaphore(0);
-    gThread = SDL_CreateThread(Run, "upnp", NULL);
+    gPhase = new SDL_AtomicInt();
+    gThread = SDL_CreateThread(Run, "upnp", gPhase);
+    if (!gThread)
+    {
+        delete gPhase;
+        gPhase = NULL;
+        SDL_DestroySemaphore(gStop);
+        gStop = NULL;
+    }
 }
 
 uint16_t net::UpnpPort()
@@ -150,9 +175,18 @@ void net::StopUpnp()
     {
         return;
     }
-    SDL_SignalSemaphore(gStop);
-    SDL_WaitThread(gThread, NULL);
+    if (SDL_CompareAndSwapAtomicInt(gPhase, kDiscovering, kAbandoned))
+    {
+        SDL_DetachThread(gThread);
+    }
+    else
+    {
+        SDL_SignalSemaphore(gStop);
+        SDL_WaitThread(gThread, NULL);
+        delete gPhase;
+    }
     gThread = NULL;
+    gPhase = NULL;
     SDL_DestroySemaphore(gStop);
     gStop = NULL;
 }
