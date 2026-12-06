@@ -188,6 +188,12 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
         mNoAnswer = true;
         mReachable = -2; // its next ack is said again
     }
+    const uint32_t lan = LocalAddressToward(mCoordinator); // a new DHCP lease or network: the trailer follows it
+    if (lan != mLanHost)
+    {
+        printf("net: coordinator: our LAN address changed\n");
+        mLanHost = lan;
+    }
     const std::vector<uint8_t> b = HeartbeatMessage(mNonce, mPublicPort, mInfo, mCookie, RawAddress{mLanHost, mLanPort}, mCode, mProof);
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
     mUnanswered++;
