@@ -235,7 +235,7 @@ func parsePunchAsk(b []byte) (punchAsk, error) {
 	if packetType(b) != msgPunchAsk || len(b) < punchAskSize || b[5] != wireVersion {
 		return punchAsk{}, errBadPacket
 	}
-	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: string(b[10:16]), Cookie: [8]byte(b[16:24]),
+	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: strings.ToUpper(string(b[10:16])), Cookie: [8]byte(b[16:24]),
 		LAN: parseLAN(b[24:], punchAskLAN)}, nil
 }
 

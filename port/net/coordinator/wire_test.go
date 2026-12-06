@@ -77,6 +77,10 @@ func TestPunchAskLAN(t *testing.T) {
 	if got, _ := parsePunchAsk(b); got.LAN != nil {
 		t.Fatalf("too many LAN addresses kept: %v", got.LAN)
 	}
+	copy(b[10:], "abcdef")
+	if got, _ := parsePunchAsk(b); got.Code != "ABCDEF" {
+		t.Fatalf("lowercase code not uppercased: %q", got.Code)
+	}
 }
 
 func TestHeartbeatCode(t *testing.T) {
