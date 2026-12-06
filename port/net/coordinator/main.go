@@ -106,6 +106,7 @@ func (c *coordinator) run(ctx context.Context) {
 			c.udp.conn.Close()
 			c.udp.probe.Close()
 			c.http.Close()
+			c.udp.punches.summary()
 			return
 		case now := <-t.C:
 			c.udp.tick(now)
@@ -113,6 +114,7 @@ func (c *coordinator) run(ctx context.Context) {
 				for _, l := range c.lims {
 					l.sweep(now)
 				}
+				c.udp.punches.summary()
 				lastSweep = now
 			}
 		}

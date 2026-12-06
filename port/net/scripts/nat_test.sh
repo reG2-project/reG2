@@ -126,7 +126,8 @@ EOF
 fi
 
 "$OUT/coordinator" -udp 100.64.0.1:27900 -http 100.64.0.1:27900 -probe 100.64.0.1:0 -heartbeat 5s > "$OUT/coordinator.log" 2>&1 &
-pids+=($!)
+coordinator=$!
+pids+=($coordinator)
 mkdir -p "$OUT/home" "$OUT/xdg"
 export HOME="$OUT/home" XDG_DATA_HOME="$OUT/xdg" GTA2_NET_RECORD=off GTA2_HEADLESS=1 GTA2_GAMEPAD=none SDL_AUDIODRIVER=dummy
 export GTA2_NO_MESSAGEBOX=1 GTA2_COORDINATOR=100.64.0.1 WINEDEBUG=-all
@@ -183,7 +184,8 @@ if [ -z "${COMFORT:-}" ]; then
   done
   sleep 1
   echo "joined $joined of $repeat"
-  grep punch "$OUT/coordinator.log" | tail -1
+  kill "$coordinator" && wait "$coordinator" # its punch totals at its end
+  grep punches "$OUT/coordinator.log" | tail -1
   exit 0
 fi
 
@@ -197,5 +199,5 @@ done
 sleep $((${MINUTES:-3} * 60))
 cleanup
 pids=()
-grep punch "$OUT/coordinator.log"
+grep punches "$OUT/coordinator.log" | tail -1
 python3 "$HERE/comfort.py" "$OUT"

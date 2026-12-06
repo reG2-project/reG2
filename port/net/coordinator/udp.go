@@ -25,6 +25,16 @@ type udpServer struct {
 
 type punchStats struct {
 	asked, ok, failed atomic.Int64
+	logged            [3]int64 // the counts the last summary gave
+}
+
+// summary logs the counts once they changed since the last one.
+func (p *punchStats) summary() {
+	n := [3]int64{p.asked.Load(), p.ok.Load(), p.failed.Load()}
+	if n != p.logged {
+		log.Printf("punches: asked %d, connected %d, failed %d", n[0], n[1], n[2])
+		p.logged = n
+	}
 }
 
 func (s *udpServer) serve() {
@@ -52,7 +62,7 @@ func (s *udpServer) handle(b []byte, from netip.AddrPort) {
 		s.punch(b, from)
 		return
 	case msgPunchDone:
-		s.punchDone(b, from)
+		s.punchDone(b)
 		return
 	case msgGoodbye:
 		if token, err := parseGoodbye(b); err == nil {
@@ -156,17 +166,14 @@ func (s *udpServer) punch(b []byte, from netip.AddrPort) {
 	}
 }
 
-// punchDone is a joiner's word on how its punch went: only counted and logged, as anyone can send it.
-func (s *udpServer) punchDone(b []byte, from netip.AddrPort) {
+// punchDone is a joiner's word on how its punch went: only counted, as anyone can send it.
+func (s *udpServer) punchDone(b []byte) {
 	if len(b) < punchDoneSize {
 		return
 	}
-	code, ok := printable(b[5:11]), b[11] == 1
-	if ok {
+	if b[11] == 1 {
 		s.punches.ok.Add(1)
 	} else {
 		s.punches.failed.Add(1)
 	}
-	log.Printf("punch %s from %s: %s (asked %d, ok %d, failed %d)", code, from.Addr(), map[bool]string{true: "connected", false: "failed"}[ok],
-		s.punches.asked.Load(), s.punches.ok.Load(), s.punches.failed.Load())
 }

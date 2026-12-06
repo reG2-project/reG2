@@ -4,9 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"net/netip"
+	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -277,5 +280,24 @@ func TestPunch(t *testing.T) {
 	joiner.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
 	if n, _, err := joiner.ReadFromUDP(make([]byte, 64)); err == nil {
 		t.Fatalf("answered past the budget (%d bytes)", n)
+	}
+}
+
+// A punch's outcome is only counted, as anyone can send one: a summary line when the counts changed, none for a flood.
+func TestPunchDoneSummary(t *testing.T) {
+	var out strings.Builder
+	log.SetOutput(&out)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	s := &udpServer{}
+	done := append(magic[:], msgPunchDone, 'A', 'B', 'C', 'D', 'E', 'F', 1)
+	for i := 0; i < 1000; i++ {
+		s.punchDone(done)
+	}
+	done[11] = 0
+	s.punchDone(done)
+	s.punches.summary()
+	s.punches.summary()
+	if lines := strings.Count(out.String(), "\n"); lines != 1 || !strings.Contains(out.String(), "connected 1000, failed 1") {
+		t.Fatalf("%d lines: %q", lines, out.String())
 	}
 }

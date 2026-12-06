@@ -118,7 +118,7 @@ ASCII (anything else becomes `?`).
   2 s for 9 s. It works when at least one side's
   NAT keeps one mapping per socket (endpoint-independent mapping); two NATs that change ports per destination
   (symmetric NAT, often CGNAT) can't be punched, and there is no relay. The joiner reports the outcome (11), which the
-  coordinator only logs and counts.
+  coordinator only counts: a line of totals each minute they changed, and at its end.
 - **Amplification**: to a source not proven by a cookie, the coordinator never answers with more bytes than it got. A
   heartbeat with a valid cookie gets the ack (25 bytes) and sometimes a probe (13 bytes), more than a short heartbeat,
   but its source has shown it is the one asking.
