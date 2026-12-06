@@ -37,6 +37,7 @@ const size_t kPunchReplySize = 16; // before the LAN addresses
 const size_t kPunchDoneSize = 12;
 const size_t kInfoRequestSize = 112; // the largest info answer fits: 10 bytes and three strings of 32, 20 and 40
 const size_t kCodeSize = 6;
+const char* const kCodeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // the coordinator's (registry.go)
 const size_t kLanMax = 4; // LAN addresses in a heartbeat, a punch reply or a punch-to
 const size_t kPunchAskLanMax = 3;
 
@@ -119,6 +120,18 @@ inline bool GetString(const uint8_t*& p, const uint8_t* end, std::string* s)
         s->push_back(p[i] >= 0x20 && p[i] <= 0x7E ? (char)p[i] : '?');
     }
     p += 1 + p[0];
+    return true;
+}
+
+inline bool ValidCode(const uint8_t* code)
+{
+    for (size_t i = 0; i < kCodeSize; i++)
+    {
+        if (!code[i] || !strchr(kCodeAlphabet, code[i]))
+        {
+            return false;
+        }
+    }
     return true;
 }
 

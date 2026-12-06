@@ -265,6 +265,34 @@ void TestProofEchoed()
     CHECK(!"no heartbeat after the public port changed");
 }
 
+// An ack whose code isn't one of the coordinator's alphabet is dropped: its bytes are printed and shown
+void TestAckCode()
+{
+    Udp coord;
+    Server server(coord);
+    for (int i = 0; i < 200; i++)
+    {
+        server.Run(5);
+        for (auto& d : coord.Receive())
+        {
+            if (Type(d.first.data(), d.first.size()) == kHeartbeat)
+            {
+                const uint8_t token[8] = {1};
+                coord.Send(d.second, Ack(Get32(d.first.data() + 6), "K7\x1b[2J", token));
+                coord.Send(d.second, Ack(Get32(d.first.data() + 6), "K7Q2M0", token));
+                server.Run(50);
+                server.listing.Goodbye();
+                for (auto& g : coord.Receive())
+                {
+                    CHECK(Type(g.first.data(), g.first.size()) != kGoodbye); // sent only once acked
+                }
+                return;
+            }
+        }
+    }
+    CHECK(!"no heartbeat");
+}
+
 void TestPrivate()
 {
     const char* yes[] = {"10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.20", "100.64.0.1", "100.127.255.255", "169.254.3.4"};
@@ -291,6 +319,7 @@ int main()
     TestPrivate();
     TestPunchToAuthenticated();
     TestProofEchoed();
+    TestAckCode();
     printf("test_coordinator: ok\n");
     return 0;
 }

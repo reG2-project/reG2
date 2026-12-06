@@ -197,7 +197,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
     const Clock::time_point now = Clock::now();
     const int type = Type(data, size);
     if (type == kAck && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && size >= kAckSize &&
-        Get32(data + 5) == mNonce)
+        Get32(data + 5) == mNonce && ValidCode(data + 9))
     {
         const std::string code((const char*)data + 9, 6);
         if (memcmp(mToken, data + 17, sizeof(mToken)) != 0)
