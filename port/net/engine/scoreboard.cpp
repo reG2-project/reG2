@@ -381,7 +381,7 @@ void net::engine::DrawInviteCard(const std::string& code)
     const s32 bigWidth = Width(big) * kBig;
     const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
 #if defined(__ANDROID__)
-    const s32 left = 8, anchor = left, top = 40; // under the standings: the touch controls hold the right
+    const s32 left = 8, anchor = left, top = 150; // left of the touch controls, under the round's panel
 #else
     const s32 left = 632 - width, anchor = 632, top = 112; // under the HUD's corner and the round's panel
 #endif
