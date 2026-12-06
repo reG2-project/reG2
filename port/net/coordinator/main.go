@@ -138,6 +138,7 @@ func main() {
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")
 	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 5000, "listings in all")
 	flag.Parse()
+	log.SetOutput(newLogWriter(os.Stderr, 1024))
 	for _, t := range strings.Split(*trusted, ",") {
 		if t = strings.TrimSpace(t); t == "" {
 			continue
