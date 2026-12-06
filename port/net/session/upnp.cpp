@@ -82,16 +82,12 @@ int SDLCALL Run(void* phase)
         printf("net: upnp: %s\n", igd == UPNP_DISCONNECTED_IGD ? "the router isn't connected to the internet" : "no UPnP router found");
         SDL_SetAtomicInt(&gState, 4);
     }
-    else if (Stopping())
-    {
-        // Stopped during the discovery: nothing to map
-    }
     else
     {
         // IGDv2 routers pick a free external port themselves (AddAnyPortMapping). On IGDv1, a port taken (718, or
         // 501 on some routers) is retried at random ports, as libtorrent does
         int first = 0;
-        if (SDL_strstr(data.first.servicetype, "WANIPConnection:2"))
+        if (SDL_strstr(data.first.servicetype, "WANIPConnection:2") && !Stopping())
         {
             char reserved[6] = "";
             first = UPNP_AddAnyPortMapping(urls.controlURL, data.first.servicetype, port.c_str(), port.c_str(), lan, "reG2", "UDP", NULL, lease.c_str(), reserved);
@@ -119,8 +115,9 @@ int SDLCALL Run(void* phase)
         {
             // A permanent mapping would outlive a crash or a router left on: no port is opened rather than one forever
             printf("net: upnp: the router only allows permanent mappings, the port stays closed\n");
+            SDL_SetAtomicInt(&gState, 4);
         }
-        else if (!mapped)
+        else if (!mapped && !Stopping())
         {
             printf("net: upnp: the router refused to open the port (%s)\n", strupnperror(first));
             SDL_SetAtomicInt(&gState, 4);
