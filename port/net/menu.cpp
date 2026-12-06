@@ -1776,13 +1776,9 @@ void DrawNoticeHint(const NoticeBox& b, s32 y)
 // The notice over the page, dimmed behind it: the frontend's yellow and fonts, its buttons as the menus' options
 void DrawNotice(Frontend* pFrontend)
 {
-    const u32 kYellow = 0xFFE30F;
     const NoticeBox b = Notice(pFrontend);
     Rect(0, 0, 640, 480, 0, 0xC0);
-    Rect(b.left - 3, b.top - 3, b.right + 3, b.bottom + 3, kYellow);
     Rect(b.left, b.top, b.right, b.bottom, 0);
-    Rect(b.left + 4, b.top + 4, b.right - 4, b.bottom - 4, kYellow, 0x50);
-    Rect(b.left + 5, b.top + 5, b.right - 5, b.bottom - 5, 0);
     s32 y = b.textY;
     for (const std::string& line : b.lines)
     {
