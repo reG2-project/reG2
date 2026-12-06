@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <string>
 
 #if defined(__EMSCRIPTEN__)
@@ -20,6 +21,8 @@ const char* net::UpnpState(std::string*)
 #include "miniupnpc.h"
 #include "upnpcommands.h"
 #include "upnperrors.h"
+#include "../transport/transport.hpp"
+#include <enet/enet.h>
 
 namespace
 {
@@ -53,6 +56,27 @@ bool Stopping()
     }
     SDL_SignalSemaphore(gStop);
     return true;
+}
+
+// Our address toward the router (its control URL's host) into <lan>, unchanged if it can't be found: a DHCP lease or a
+// network switch may give this machine another one while the server runs
+void LanToward(const char* controlURL, char* lan, size_t size)
+{
+    const char* host = SDL_strstr(controlURL, "://");
+    if (!host)
+    {
+        return;
+    }
+    host += 3;
+    char name[64] = "";
+    SDL_strlcpy(name, host, SDL_min(sizeof(name), strcspn(host, ":/") + 1));
+    ENetAddress router = {};
+    char text[64] = "";
+    if (enet_address_set_host_ip(&router, name) == 0 && (router.host = net::LocalAddressToward(net::RawAddress{router.host, 1900})) &&
+        enet_address_get_host_ip(&router, text, sizeof(text)) == 0)
+    {
+        SDL_strlcpy(lan, text, size);
+    }
 }
 
 int SDLCALL Run(void* phase)
@@ -137,6 +161,15 @@ int SDLCALL Run(void* phase)
     bool lost = false;
     while (mapped && !SDL_WaitSemaphoreTimeout(gStop, kCheckS * 1000))
     {
+        char now[64];
+        SDL_strlcpy(now, lan, sizeof(now));
+        LanToward(urls.controlURL, now, sizeof(now));
+        if (SDL_strcmp(now, lan))
+        {
+            printf("net: upnp: our LAN address is now %s, the port is mapped to it\n", now);
+            UPNP_DeletePortMapping(urls.controlURL, data.first.servicetype, external.c_str(), "UDP", NULL);
+            SDL_strlcpy(lan, now, sizeof(lan));
+        }
         char client[16] = "", internal[6] = "", desc[80] = "", enabled[4] = "", left[16] = "";
         const bool ours = UPNP_GetSpecificPortMappingEntry(urls.controlURL, data.first.servicetype, external.c_str(), "UDP", NULL, client,
                                                            internal, desc, enabled, left) == UPNPCOMMAND_SUCCESS &&
