@@ -251,7 +251,7 @@ class EnetTransport : public net::Transport
         // socket has its port once it has sent: from the second request on, the one with the coordinator's cookie
         ENetAddress bound;
         mLan.port = mLan.port ? mLan.port : enet_socket_get_address(mHost->socket, &bound) == 0 ? bound.port : 0;
-        const bool lan = mLan.host != 0 && mLan.port != 0;
+        const bool lan = IsPrivate(mLan.host) && mLan.port != 0;
         b.push_back(lan);
         if (lan)
         {
@@ -337,6 +337,10 @@ class EnetTransport : public net::Transport
         for (size_t i = 0; i <= lan; i++)
         {
             const net::RawAddress a = GetAddress(i < lan ? data + 17 + 6 * i : data + 10);
+            if (i < lan && !IsPrivate(a.host))
+            {
+                continue;
+            }
             ENetAddress to;
             to.host = a.host;
             to.port = a.port;

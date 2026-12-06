@@ -182,7 +182,16 @@ type punchAsk struct {
 	LAN    []netip.AddrPort // the joiner's addresses on its LAN, for a server behind the same router
 }
 
-// parseLAN reads a count and that many IPv4 addresses (4 bytes, port u16), none if they don't fit or are too many.
+var sharedNAT = netip.MustParsePrefix("100.64.0.0/10") // a provider's NAT (RFC 6598)
+
+// privateLAN tells whether a is a LAN's address: RFC 1918, a provider's NAT or link-local. Only those are passed on, so
+// a LAN list can't send punches anywhere else.
+func privateLAN(a netip.Addr) bool {
+	return a.IsPrivate() || a.IsLinkLocalUnicast() || sharedNAT.Contains(a)
+}
+
+// parseLAN reads a count and that many IPv4 addresses (4 bytes, port u16), none if they don't fit or are too many,
+// and keeps the LAN's.
 func parseLAN(b []byte, max int) []netip.AddrPort {
 	if len(b) == 0 || int(b[0]) > max || len(b) < 1+6*int(b[0]) {
 		return nil
@@ -190,7 +199,9 @@ func parseLAN(b []byte, max int) []netip.AddrPort {
 	var lan []netip.AddrPort
 	for i := 0; i < int(b[0]); i++ {
 		a := b[1+6*i:]
-		lan = append(lan, netip.AddrPortFrom(netip.AddrFrom4([4]byte(a[:4])), binary.LittleEndian.Uint16(a[4:])))
+		if ip := netip.AddrFrom4([4]byte(a[:4])); privateLAN(ip) {
+			lan = append(lan, netip.AddrPortFrom(ip, binary.LittleEndian.Uint16(a[4:])))
+		}
 	}
 	return lan
 }

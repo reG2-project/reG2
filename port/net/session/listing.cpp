@@ -125,7 +125,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     PutString(b, mInfo.map, 20);
     PutString(b, mInfo.build, 40);
     PutBytes(b, mCookie, sizeof(mCookie));
-    const bool lan = mLanHost && mLanPort;
+    const bool lan = IsPrivate(mLanHost) && mLanPort;
     b.push_back(lan); // our LAN addresses, for players behind our router (the coordinator's README, "Hole punching")
     if (lan)
     {

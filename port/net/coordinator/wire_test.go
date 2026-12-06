@@ -149,6 +149,27 @@ func TestPunchAskLAN(t *testing.T) {
 	}
 }
 
+func TestLANPrivateOnly(t *testing.T) {
+	hb := heartbeat{Nonce: 7, Max: 6, Name: "g", Map: "m", Build: "b", LAN: []netip.AddrPort{
+		netip.MustParseAddrPort("192.168.1.20:1"), netip.MustParseAddrPort("8.8.8.8:2"), netip.MustParseAddrPort("100.64.3.4:3"),
+		netip.MustParseAddrPort("127.0.0.1:4")}}
+	got, err := parseHeartbeat(hb.encode())
+	want := []netip.AddrPort{netip.MustParseAddrPort("192.168.1.20:1"), netip.MustParseAddrPort("100.64.3.4:3")}
+	if err != nil || !reflect.DeepEqual(got.LAN, want) {
+		t.Fatalf("%v %v", err, got.LAN)
+	}
+	for _, a := range []string{"10.0.0.1", "172.16.0.1", "172.31.255.255", "169.254.1.1", "100.127.255.255"} {
+		if !privateLAN(netip.MustParseAddr(a)) {
+			t.Errorf("%s refused", a)
+		}
+	}
+	for _, a := range []string{"172.32.0.1", "100.128.0.1", "100.63.255.255", "203.0.113.5", "0.0.0.0", "255.255.255.255"} {
+		if privateLAN(netip.MustParseAddr(a)) {
+			t.Errorf("%s taken", a)
+		}
+	}
+}
+
 func TestHeartbeatCode(t *testing.T) {
 	hb := heartbeat{Nonce: 7, Max: 6, Name: "g", Map: "m", Build: "b", LAN: []netip.AddrPort{netip.MustParseAddrPort("192.168.1.20:27920")},
 		Code: "K7Q2MX", Proof: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}
