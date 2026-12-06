@@ -10,6 +10,7 @@
 #include "Source/TagGame.hpp"
 #include "Source/enums.hpp"
 #include "Source/gbh_graphics.hpp"
+#include "port/net/session/coordinator_wire.hpp"
 #include "port/src/player_looks.hpp"
 #include <algorithm>
 #include <memory>
@@ -378,7 +379,13 @@ void net::engine::DrawInviteCard(const std::string& code)
     wchar_t big[16], text[40];
     Widen(code, big, sizeof(big) / sizeof(big[0]));
     const s32 kBig = 2; // the code in the text font at twice its size, placed as the other lines are
-    const s32 bigWidth = Width(big) * kBig;
+    // Each character centred in a cell of the widest one's width, as the menu draws a code
+    s32 cell = 0;
+    for (const char* c = net::wire::kCodeAlphabet; *c; c++)
+    {
+        cell = std::max(cell, Width(std::string(1, *c)) + 3);
+    }
+    const s32 bigWidth = cell * (s32)code.size() * kBig;
     const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
     const s32 left = 632 - width, anchor = 632, top = 112; // under the HUD's corner and the round's panel
     const s32 line = GetLineSpacingFromFontType_5D7700_inlined(gStyleTextFont); // the font's real height: 2x as tall
@@ -388,7 +395,12 @@ void net::engine::DrawInviteCard(const std::string& code)
     Draw(text, anchor, left + (width - Width(text)) / 2, top + 2, 7);
     const Fix16 scale = gViewCamera->mUiScale;
     const Fix16 x = PortUiX(Fix16(anchor)) + Fix16(left + (width - bigWidth) / 2 - anchor) * scale;
-    DrawString(big, x, PortUiY(Fix16(bigY)), gStyleTextFont, scale * kBig, palette_types_enum::sprites_2, 0, 0, 0);
+    for (size_t i = 0; big[i]; i++)
+    {
+        const wchar_t c[2] = {big[i], 0};
+        const s32 at = (s32)i * cell * kBig + (cell - Width(c)) * kBig / 2;
+        DrawString(c, x + Fix16(at) * scale, PortUiY(Fix16(bigY)), gStyleTextFont, scale * kBig, palette_types_enum::sprites_2, 0, 0, 0);
+    }
     Widen(kWhere, text, sizeof(text) / sizeof(text[0]));
     Draw(text, anchor, left + (width - Width(text)) / 2, whereY);
 }

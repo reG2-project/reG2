@@ -1605,7 +1605,18 @@ void DrawPage(Frontend* pFrontend)
     {
         if (line[0] == '#')
         {
-            Normal(line.substr(1), kLeft, y - 4, normal, false, 2);
+            // A code's characters each centred in a cell of the widest one's width: a narrow 1 or I doesn't pull the
+            // others along, so it reads as six separate characters
+            s32 cell = 0;
+            for (const char* c = net::wire::kCodeAlphabet; *c; c++)
+            {
+                cell = std::max(cell, Width(std::string(1, *c), normal));
+            }
+            for (size_t i = 1; i < line.size(); i++)
+            {
+                const std::string c(1, line[i]);
+                Normal(c, kLeft + (s32)(i - 1) * (cell + 3) * 2 + (cell - Width(c, normal)), y - 4, normal, false, 2);
+            }
         }
         else if (strchr("+>-", line[0]))
         {
