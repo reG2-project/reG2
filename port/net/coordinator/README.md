@@ -40,9 +40,11 @@ a punch summary a minute. journald keeps it to its own limits: `SystemMaxUse=` o
 `ExecStart` with a drop-in (`systemctl edit reg2-coordinator`), then `systemctl reload reg2-coordinator` after each
 change of the file.
 
-To update: copy the old binary to `/usr/local/bin/reg2-coordinator.prev`, the new one in its place, then
+To update: copy the old binary to `/usr/local/bin/reg2-coordinator.prev`, put the new one in its place with
+`install -m 755 reg2-coordinator /usr/local/bin/` (`cp` can't write over a running binary: "Text file busy"), then
 `systemctl restart reg2-coordinator`. Games keep their codes (the key in `/var/lib/reg2-coordinator/key`) and list
-again at their next heartbeat. To roll back, put `.prev` back and restart.
+again at their next heartbeat, 10 s at most. To roll back,
+`install -m 755 /usr/local/bin/reg2-coordinator.prev /usr/local/bin/reg2-coordinator` and restart.
 
 UDP 27900 always stays direct: a reverse proxy can't carry it, and the coordinator must see each
 server's own address and port.
