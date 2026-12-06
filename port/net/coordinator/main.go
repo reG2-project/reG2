@@ -170,7 +170,9 @@ func main() {
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")
 	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 5000, "listings in all")
 	keyFile := flag.String("key-file", "", "the key of the codes' proofs, made at the first start; none: a new one each start")
+	denyFile := flag.String("deny", "", "IP prefixes and name words to refuse listings of, one per line, read again on SIGHUP")
 	flag.Parse()
+	log.SetFlags(0) // journald stamps the lines
 	if err := loadKey(*keyFile, &cfg.Registry.CodeKey); err != nil {
 		log.Fatalf("-key-file: %v", err)
 	}
@@ -192,6 +194,25 @@ func main() {
 	c, err := start(cfg)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *denyFile != "" {
+		d, err := loadDeny(*denyFile)
+		if err != nil {
+			log.Fatalf("-deny: %v", err)
+		}
+		c.udp.reg.setDeny(d)
+		hup := make(chan os.Signal, 1)
+		signal.Notify(hup, syscall.SIGHUP)
+		go func() {
+			for range hup {
+				if d, err := loadDeny(*denyFile); err != nil {
+					log.Printf("-deny: %v, the last list kept", err)
+				} else {
+					c.udp.reg.setDeny(d)
+					log.Printf("-deny: %d prefixes, %d words", len(d.prefixes), len(d.words))
+				}
+			}
+		}()
 	}
 	log.Printf("coordinator: UDP %s, probes from %s, HTTP %s", c.udp.conn.LocalAddr(), c.udp.probe.LocalAddr(), c.ln.Addr())
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

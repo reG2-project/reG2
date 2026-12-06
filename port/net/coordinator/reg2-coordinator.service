@@ -5,6 +5,7 @@ Wants=network-online.target
 
 [Service]
 ExecStart=/usr/local/bin/reg2-coordinator -udp :27900 -http :27900 -real-ip-header X-Real-IP -key-file /var/lib/reg2-coordinator/key
+ExecReload=/bin/kill -HUP $MAINPID
 StateDirectory=reg2-coordinator
 Restart=always
 RestartSec=2
@@ -24,6 +25,20 @@ MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
 MemoryMax=256M
 LimitNOFILE=8192
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target

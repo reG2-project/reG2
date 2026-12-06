@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"errors"
+	"log"
 	"net/netip"
 	"sort"
 	"strings"
@@ -83,7 +84,10 @@ type probe struct {
 	Token [8]byte
 }
 
-var errTooMany = errors.New("too many listings")
+var (
+	errTooMany = errors.New("too many listings")
+	errDenied  = errors.New("denied")
+)
 
 type registry struct {
 	cfg     registryConfig
@@ -92,6 +96,7 @@ type registry struct {
 	byCode  map[string]*listing
 	byProbe map[[8]byte]*listing
 	perIP   map[netip.Addr]int
+	deny    *denyList
 }
 
 func newRegistry(cfg registryConfig) *registry {
@@ -119,6 +124,12 @@ func (r *registry) codeProof(code string) [8]byte {
 func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (ack, *probe, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if r.deny.denied(addr.Addr(), hb.Name) {
+		if l := r.byAddr[addr]; l != nil {
+			r.remove(l, "denied")
+		}
+		return ack{}, nil, errDenied
+	}
 	l := r.byAddr[addr]
 	var p *probe
 	proof := r.codeProof(hb.Code)
@@ -127,6 +138,7 @@ func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (
 		if old.Addr.Addr() != addr.Addr() && r.perIP[addr.Addr()] >= r.cfg.MaxPerIP {
 			return ack{}, nil, errTooMany
 		}
+		log.Printf("listing %s: taken over by %s from %s", old.Code, addr.Addr(), old.Addr.Addr())
 		r.unindexAddr(old)
 		old.Addr = addr
 		r.indexAddr(old)
@@ -147,6 +159,7 @@ func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (
 		r.byCode[l.Code] = l
 		r.indexAddr(l)
 		p = r.startProbe(l, now)
+		log.Printf("listing %s: %q from %s", l.Code, hb.Name, addr.Addr())
 	}
 	if pub := publicAddr(addr, hb); pub != l.Public {
 		l.Public, l.LastReply = pub, time.Time{}
@@ -193,7 +206,8 @@ func (r *registry) unindexAddr(l *listing) {
 	}
 }
 
-func (r *registry) remove(l *listing) {
+func (r *registry) remove(l *listing, why string) {
+	log.Printf("listing %s: dropped (%s), %q from %s", l.Code, why, l.HB.Name, l.Addr.Addr())
 	r.unindexAddr(l)
 	delete(r.byCode, l.Code)
 	delete(r.byProbe, l.ProbeToken)
@@ -207,8 +221,20 @@ func (r *registry) goodbye(addr netip.AddrPort, token [8]byte) bool {
 	if l == nil || l.Token != token {
 		return false
 	}
-	r.remove(l)
+	r.remove(l, "goodbye")
 	return true
+}
+
+// setDeny takes a new deny list and drops the listings it denies.
+func (r *registry) setDeny(d *denyList) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.deny = d
+	for _, l := range r.byAddr {
+		if d.denied(l.Addr.Addr(), l.HB.Name) {
+			r.remove(l, "denied")
+		}
+	}
 }
 
 // tick drops listings whose heartbeats stopped and returns their codes, with the probes now due.
@@ -217,7 +243,7 @@ func (r *registry) tick(now time.Time) (expired []string, probes []probe) {
 	defer r.mu.Unlock()
 	for _, l := range r.byAddr {
 		if now.Sub(l.LastSeen) >= r.cfg.TTL {
-			r.remove(l)
+			r.remove(l, "no heartbeat")
 			expired = append(expired, l.Code)
 		} else if now.Sub(l.ProbeSent) >= r.cfg.ProbeInterval {
 			probes = append(probes, *r.startProbe(l, now))

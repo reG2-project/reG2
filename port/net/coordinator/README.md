@@ -25,13 +25,24 @@ go test ./...
 | `-probe-interval` | `30s` | Time between probes of a listing |
 | `-max-per-ip`, `-max-listings` | 4, 5000 | Listings per public IP, and in all |
 | `-key-file` | none | The key of the codes' proofs, made at the first start; without it, a new key each start and every game gets a new code after a restart |
+| `-deny` | none | A file of IP prefixes or addresses and name words (any case), one per line, `#` for comments: their listings are refused, and dropped when the file is read again on SIGHUP (`systemctl reload`) |
 | `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`); an IPv6 /48 gets 4 times the per-IP cap |
 
 ### Deployment
 
 Copy the binary to `/usr/local/bin/reg2-coordinator` and `reg2-coordinator.service` to `/etc/systemd/system/`, then
-`systemctl enable --now reg2-coordinator`. Open UDP and TCP 27900; probes go out from an ephemeral port, whose
-replies a stateful firewall lets in.
+`systemctl enable --now reg2-coordinator`. Open UDP 27900, and TCP 27900 (or Caddy's 443 instead, below); probes go
+out from an ephemeral port, whose replies a stateful firewall lets in.
+
+The log (`journalctl -u reg2-coordinator`) has a line per listing made, taken over or dropped (code, name, IP) and
+a punch summary a minute. journald keeps it to its own limits: `SystemMaxUse=` or `MaxRetentionSec=` in
+`/etc/systemd/journald.conf` bound it. To refuse a host or a name, add `-deny /etc/reg2-coordinator/deny` to
+`ExecStart` with a drop-in (`systemctl edit reg2-coordinator`), then `systemctl reload reg2-coordinator` after each
+change of the file.
+
+To update: copy the old binary to `/usr/local/bin/reg2-coordinator.prev`, the new one in its place, then
+`systemctl restart reg2-coordinator`. Games keep their codes (the key in `/var/lib/reg2-coordinator/key`) and list
+again at their next heartbeat. To roll back, put `.prev` back and restart.
 
 UDP 27900 always stays direct: a reverse proxy can't carry it, and the coordinator must see each
 server's own address and port.
