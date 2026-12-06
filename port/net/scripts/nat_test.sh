@@ -170,8 +170,8 @@ if [ -z "${COMFORT:-}" ]; then
     result="no outcome"
     for _ in $(seq "${WAIT:-40}"); do
       grep -q "net: joined" "$log" && { result=joined; joined=$((joined + 1)); break; }
-      grep -qiE "^net: .*(couldn't|no answer|no game|didn't welcome)" "$log" && {
-        result="failed: $(grep -iE "^net: .*(couldn't|no answer|no game|didn't welcome)" "$log" | tail -1)"; break; }
+      kill -0 "$client" 2>/dev/null || { # a failed join prints its reason as its last "net: " line and exits
+        msg=$(grep "^net: " "$log" | tail -1); result="failed: ${msg:-exited, no reason}"; break; }
       sleep 1
     done
     echo "player $i: $result"
