@@ -50,6 +50,8 @@ class Listing
     RawAddress mCoordinator;
     std::string mCoordinatorText;
     uint32_t mNonce = 0;
+    uint8_t mCookie[8] = {}; // the coordinator's last, echoed in every heartbeat
+    bool mCookieResent = false; // a heartbeat went again at once for a new cookie, since the last ack
     Clock::time_point mNextHeartbeat;
     int mInterval = 10; // seconds, the ack's
     int mUnanswered = 0; // heartbeats since the last ack

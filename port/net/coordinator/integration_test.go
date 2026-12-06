@@ -15,8 +15,7 @@ import (
 // A fake game server heartbeats over UDP, answers the probe from the same socket and shows up as
 // reachable in the list; once it stops, its listing and code go.
 func TestIntegration(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
-		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	c, err := start(testConfig())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,6 +32,8 @@ func TestIntegration(t *testing.T) {
 	defer game.Close()
 	acks := make(chan ack, 4)
 	probeFrom := make(chan int, 4)
+	hb := heartbeat{Nonce: 42, Players: 1, Max: 6, Name: "Test game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
+	first := hb.encode()
 	go func() {
 		buf := make([]byte, 1500)
 		for {
@@ -48,12 +49,13 @@ func TestIntegration(t *testing.T) {
 			case msgAck:
 				a, _ := parseAck(buf[:n])
 				acks <- a
+			case msgCookie:
+				_, hb.Cookie, _ = parseCookie(buf[:n])
+				game.WriteToUDP(hb.encode(), coord)
 			}
 		}
 	}()
-
-	hb := heartbeat{Nonce: 42, Players: 1, Max: 6, Name: "Test game", Map: "downtown-6p", Build: "v0.9.0-abc1234"}
-	game.WriteToUDP(hb.encode(), coord)
+	game.WriteToUDP(first, coord)
 	var a ack
 	select {
 	case a = <-acks:
@@ -125,8 +127,7 @@ func TestIntegration(t *testing.T) {
 
 // A heartbeat naming a public port (a router's UPnP mapping) gets the probe there, and the list shows that port.
 func TestIntegrationPublicPort(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
-		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	c, err := start(testConfig())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,6 +144,23 @@ func TestIntegrationPublicPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer mapped.Close()
+	port := mapped.LocalAddr().(*net.UDPAddr).Port
+	hb := heartbeat{Nonce: 1, PublicPort: uint16(port), Max: 6, Name: "Mapped", Map: "downtown-6p", Build: "v0.9.0"}
+	coord := c.udp.conn.LocalAddr().(*net.UDPAddr)
+	first := hb.encode()
+	go func() {
+		buf := make([]byte, 1500)
+		for {
+			n, _, err := heartbeats.ReadFromUDP(buf)
+			if err != nil {
+				return
+			}
+			if packetType(buf[:n]) == msgCookie {
+				_, hb.Cookie, _ = parseCookie(buf[:n])
+				heartbeats.WriteToUDP(hb.encode(), coord)
+			}
+		}
+	}()
 	go func() {
 		buf := make([]byte, 1500)
 		for {
@@ -156,9 +174,7 @@ func TestIntegrationPublicPort(t *testing.T) {
 			}
 		}
 	}()
-	port := mapped.LocalAddr().(*net.UDPAddr).Port
-	hb := heartbeat{Nonce: 1, PublicPort: uint16(port), Max: 6, Name: "Mapped", Map: "downtown-6p", Build: "v0.9.0"}
-	heartbeats.WriteToUDP(hb.encode(), c.udp.conn.LocalAddr().(*net.UDPAddr))
+	heartbeats.WriteToUDP(first, coord)
 	var e Entry
 	for i := 0; i < 20 && !e.Reachable; i++ {
 		time.Sleep(100 * time.Millisecond)
@@ -175,8 +191,7 @@ func TestIntegrationPublicPort(t *testing.T) {
 
 // STUN answers are larger than a bare request, so the per-IP rate limit is what bounds them.
 func TestStunRateLimit(t *testing.T) {
-	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
-		Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}})
+	c, err := start(testConfig())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,6 +220,11 @@ func TestStunRateLimit(t *testing.T) {
 	}
 }
 
+func testConfig() config {
+	return config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second, MaxConns: 100,
+		MaxConnsIP: 100, WriteTimeout: 2 * time.Second, Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}}
+}
+
 func getJSON(t *testing.T, url string, v any) {
 	t.Helper()
 	resp, err := http.Get(url)
@@ -217,5 +237,16 @@ func getJSON(t *testing.T, url string, v any) {
 	}
 	if err := json.NewDecoder(resp.Body).Decode(v); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestHeartbeatFlag(t *testing.T) {
+	for _, d := range []time.Duration{0, 500 * time.Millisecond, 1500 * time.Millisecond, 121 * time.Second, 300 * time.Second} {
+		if _, err := start(config{Heartbeat: d, Registry: registryConfig{TTL: time.Hour}}); err == nil {
+			t.Errorf("heartbeat %v accepted", d)
+		}
+	}
+	if _, err := start(config{Heartbeat: 10 * time.Second, Registry: registryConfig{TTL: 5 * time.Second}}); err == nil {
+		t.Error("ttl shorter than the heartbeat accepted")
 	}
 }

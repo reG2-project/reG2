@@ -15,6 +15,7 @@ const (
 	msgAck        = 2
 	msgProbe      = 3
 	msgProbeReply = 4
+	msgCookie     = 12
 
 	wireVersion = 1
 
@@ -26,8 +27,9 @@ const (
 	maxMap   = 20
 	maxBuild = 40
 
-	ackSize   = 5 + 4 + 6 + 1 + 1 + 8
-	probeSize = 5 + 8
+	ackSize    = 5 + 4 + 6 + 1 + 1 + 8
+	probeSize  = 5 + 8
+	cookieSize = 5 + 4 + 8
 )
 
 type heartbeat struct {
@@ -39,6 +41,7 @@ type heartbeat struct {
 	Name       string
 	Map        string
 	Build      string
+	Cookie     [8]byte // the last cookie message's, zeros before the first
 }
 
 type ack struct {
@@ -74,8 +77,11 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 	if hb.Map, rest, err = readString(rest, maxMap); err != nil {
 		return hb, err
 	}
-	if hb.Build, _, err = readString(rest, maxBuild); err != nil {
+	if hb.Build, rest, err = readString(rest, maxBuild); err != nil {
 		return hb, err
+	}
+	if len(rest) >= len(hb.Cookie) {
+		hb.Cookie = [8]byte(rest)
 	}
 	if hb.Players > hb.Max {
 		hb.Players = hb.Max
@@ -110,7 +116,7 @@ func (hb heartbeat) encode() []byte {
 		b = append(b, byte(len(s)))
 		b = append(b, s...)
 	}
-	return b
+	return append(b, hb.Cookie[:]...)
 }
 
 func (a ack) encode() []byte {
@@ -147,4 +153,16 @@ func parseProbe(b []byte, typ int) ([8]byte, error) {
 		return [8]byte{}, errBadPacket
 	}
 	return [8]byte(b[5:13]), nil
+}
+
+func encodeCookie(nonce uint32, cookie [8]byte) []byte {
+	b := binary.LittleEndian.AppendUint32(append(magic[:], msgCookie), nonce)
+	return append(b, cookie[:]...)
+}
+
+func parseCookie(b []byte) (nonce uint32, cookie [8]byte, err error) {
+	if packetType(b) != msgCookie || len(b) < cookieSize {
+		return 0, cookie, errBadPacket
+	}
+	return binary.LittleEndian.Uint32(b[5:]), [8]byte(b[9:17]), nil
 }

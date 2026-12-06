@@ -1,0 +1,181 @@
+package main
+
+import (
+	"context"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/netip"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/coder/websocket"
+	"github.com/coder/websocket/wsjson"
+)
+
+func startTest(t *testing.T, cfg config) *coordinator {
+	c, err := start(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	go c.run(ctx)
+	return c
+}
+
+func waitOpen(t *testing.T, l *capListener, want int, within time.Duration) {
+	t.Helper()
+	for end := time.Now().Add(within); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+		if l.open() == want {
+			return
+		}
+	}
+	t.Fatalf("%d connections open, want %d", l.open(), want)
+}
+
+// A client that asks for a big list and never reads must lose its connection once the write deadline passes.
+func TestSlowReader(t *testing.T) {
+	cfg := testConfig()
+	cfg.WriteTimeout = 300 * time.Millisecond
+	cfg.Registry.MaxListings, cfg.Registry.MaxPerIP = 30000, 30000
+	c := startTest(t, cfg)
+	name := strings.Repeat("n", maxName)
+	for i := 0; i < 30000; i++ {
+		addr := netip.AddrPortFrom(netip.AddrFrom4([4]byte{10, 0, byte(i >> 8), byte(i)}), uint16(i))
+		c.udp.reg.heartbeat(addr, heartbeat{Name: name, Map: strings.Repeat("m", maxMap), Build: strings.Repeat("b", maxBuild)}, time.Now())
+	}
+	d := net.Dialer{Control: func(_, _ string, rc syscall.RawConn) error {
+		return rc.Control(func(fd uintptr) { syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_RCVBUF, 4096) })
+	}}
+	conn, err := d.Dial("tcp", c.ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	fmt.Fprintf(conn, "GET /servers HTTP/1.1\r\nHost: x\r\n\r\n")
+	waitOpen(t, c.ln, 1, time.Second)
+	waitOpen(t, c.ln, 0, 3*time.Second)
+}
+
+func TestConnCaps(t *testing.T) {
+	cfg := testConfig()
+	cfg.MaxConns, cfg.MaxConnsIP = 3, 2
+	c := startTest(t, cfg)
+	dial := func() net.Conn {
+		conn, err := net.Dial("tcp", c.ln.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { conn.Close() })
+		return conn
+	}
+	closed := func(conn net.Conn) bool {
+		conn.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
+		_, err := conn.Read(make([]byte, 1))
+		return err == io.EOF
+	}
+	a, b := dial(), dial()
+	waitOpen(t, c.ln, 2, time.Second)
+	if third := dial(); !closed(third) {
+		t.Fatal("connection past the per-IP cap kept")
+	}
+	if closed(a) || closed(b) {
+		t.Fatal("connections under the cap closed")
+	}
+	a.Close()
+	waitOpen(t, c.ln, 1, time.Second)
+	if closed(dial()) {
+		t.Fatal("closing a connection didn't free its slot")
+	}
+
+	cfg.TrustedProxy = []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}
+	c = startTest(t, cfg)
+	d1, d2, d3 := dial(), dial(), dial()
+	if closed(d1) || closed(d2) || closed(d3) {
+		t.Fatal("proxy connections held to the per-IP cap")
+	}
+	if !closed(dial()) {
+		t.Fatal("connection past the total cap kept")
+	}
+}
+
+func TestListCache(t *testing.T) {
+	reg := newRegistry(testCfg)
+	a := &httpAPI{reg: reg}
+	now := time.Unix(1000, 0)
+	if string(a.listJSON(now)) != "[]\n" {
+		t.Fatal("empty list")
+	}
+	reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6}, now)
+	if string(a.listJSON(now.Add(500*time.Millisecond))) != "[]\n" {
+		t.Fatal("list made again within the second")
+	}
+	if !strings.Contains(string(a.listJSON(now.Add(time.Second))), `"name":"g"`) {
+		t.Fatal("list not made again after a second")
+	}
+}
+
+// Unknown codes spend a budget per IP: past it, that IP waits for known codes too, and other IPs don't. Past the
+// global ceiling, unknown codes wait and known ones are still answered.
+func TestCodeGuessing(t *testing.T) {
+	reg, _, url := newTestAPI(t)
+	base := "http" + strings.TrimSuffix(strings.TrimPrefix(url, "ws"), "/signal")
+	a, _, _ := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Flags: flagUnlisted}, time.Now())
+	status := func(ip, code string) int {
+		req, _ := http.NewRequest("GET", base+"/code/"+code, nil)
+		req.Header.Set("X-Real-IP", ip)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	if status("198.51.100.1", a.Code) != http.StatusOK {
+		t.Fatal("known code not found")
+	}
+	for i := 0; i < 3; i++ {
+		if s := status("2001:db8::1", "ZZZZZ"+string(codeAlphabet[i])); s != http.StatusNotFound {
+			t.Fatalf("unknown code: %d", s)
+		}
+	}
+	if status("2001:db8::2", "ZZZZZZ") != http.StatusTooManyRequests || status("2001:db8::3", a.Code) != http.StatusTooManyRequests {
+		t.Fatal("lookups answered to a /64 past its budget")
+	}
+	if status("198.51.100.1", a.Code) != http.StatusOK || status("198.51.100.1", "ZZZZZZ") != http.StatusNotFound {
+		t.Fatal("another IP held up by one past its budget")
+	}
+	if status("198.51.100.2", "ZZZZZY") != http.StatusTooManyRequests {
+		t.Fatal("unknown code answered past the global ceiling")
+	}
+	if status("198.51.100.3", a.Code) != http.StatusOK {
+		t.Fatal("known code held up by the global ceiling")
+	}
+	if status("198.51.100.4", "bad") != http.StatusNotFound {
+		t.Fatal("malformed code not refused")
+	}
+}
+
+// A WebSocket outlives the plain requests' deadlines, and its connection slot is freed when it ends.
+func TestSignalThroughListener(t *testing.T) {
+	cfg := testConfig()
+	cfg.WriteTimeout = 200 * time.Millisecond
+	c := startTest(t, cfg)
+	a, _, _ := c.udp.reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:27920"), heartbeat{Name: "g", Max: 6}, time.Now())
+	url := "ws://" + c.ln.Addr().String() + "/signal"
+	host := dial(t, url, sigMsg{Type: "host", Code: a.Code, Token: hex.EncodeToString(a.Token[:])})
+	expect(t, host, "ready")
+	time.Sleep(500 * time.Millisecond)
+	joiner := dial(t, url, sigMsg{Type: "join", Code: a.Code})
+	expect(t, joiner, "ready")
+	wsjson.Write(context.Background(), joiner, sigMsg{Type: "offer"})
+	expect(t, host, "offer")
+	host.Close(websocket.StatusNormalClosure, "")
+	joiner.CloseNow()
+	waitOpen(t, c.ln, 0, 2*time.Second)
+}

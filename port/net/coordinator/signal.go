@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
@@ -25,37 +26,112 @@ type sigMsg struct {
 }
 
 type hostConn struct {
-	c     *websocket.Conn
-	peers map[string]*websocket.Conn
+	p     *peer
+	peers map[string]*peer
+	perIP map[netip.Addr]int // joiners
 	next  int
 }
 
 type hub struct {
-	reg         *registry
-	conns       *connCounter
-	mu          sync.Mutex
-	hosts       map[string]*hostConn
-	maxPeers    int
-	helloWait   time.Duration
-	joinTimeout time.Duration
-	msgRate     rate.Limit
-	msgBurst    int
+	reg          *registry
+	conns        *connCounter
+	slots        chan struct{} // one per WebSocket, in all
+	mu           sync.Mutex
+	hosts        map[string]*hostConn
+	maxPeers     int
+	maxPeersIP   int // joiners of one host from one IP
+	helloWait    time.Duration
+	joinTimeout  time.Duration
+	msgRate      rate.Limit
+	msgBurst     int
+	maxQueued    int64 // bytes waiting to go to one peer, past which it is dropped as too slow
+	writeTimeout time.Duration
 }
 
 const maxSigMsg = 16 << 10
 
-func send(c *websocket.Conn, m sigMsg) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+func send(c *websocket.Conn, m sigMsg, timeout time.Duration) error {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	return wsjson.Write(ctx, c, m)
 }
 
 func fail(c *websocket.Conn, why string) {
-	send(c, sigMsg{Type: "error", Error: why})
+	send(c, sigMsg{Type: "error", Error: why}, 5*time.Second)
 	c.Close(websocket.StatusPolicyViolation, why)
 }
 
+// peer is a WebSocket that other connections' goroutines send to: through a queue its own goroutine writes, so a
+// peer that doesn't read stalls no one else and is dropped once its queue is full.
+type peer struct {
+	c      *websocket.Conn
+	out    chan outMsg
+	queued atomic.Int64
+	max    int64
+	done   chan struct{}
+}
+
+type outMsg struct {
+	m     sigMsg
+	size  int64
+	close bool
+}
+
+func (h *hub) newPeer(c *websocket.Conn) *peer {
+	p := &peer{c: c, out: make(chan outMsg, 64), max: h.maxQueued, done: make(chan struct{})}
+	go p.write(h.writeTimeout)
+	return p
+}
+
+func (p *peer) send(m sigMsg)   { p.push(outMsg{m: m}) }
+func (p *peer) fail(why string) { p.push(outMsg{m: sigMsg{Type: "error", Error: why}, close: true}) }
+
+func (p *peer) push(o outMsg) {
+	o.size = int64(len(o.m.Data)+len(o.m.Error)) + 128
+	if p.queued.Add(o.size) > p.max {
+		p.c.CloseNow()
+		return
+	}
+	select {
+	case p.out <- o:
+	default:
+		p.c.CloseNow()
+	}
+}
+
+func (p *peer) write(timeout time.Duration) {
+	for {
+		select {
+		case o := <-p.out:
+			p.queued.Add(-o.size)
+			if o.close {
+				fail(p.c, o.m.Error)
+				return
+			}
+			if send(p.c, o.m, timeout) != nil {
+				p.c.CloseNow()
+				return
+			}
+		case <-p.done:
+			return
+		}
+	}
+}
+
+// stop ends the writer once the peer's own goroutine is done with it.
+func (p *peer) stop() {
+	close(p.done)
+	p.c.CloseNow()
+}
+
 func (h *hub) serve(c *websocket.Conn, ip netip.Addr) {
+	select {
+	case h.slots <- struct{}{}:
+		defer func() { <-h.slots }()
+	default:
+		fail(c, "too many connections")
+		return
+	}
 	if !h.conns.acquire(ip) {
 		fail(c, "too many connections")
 		return
@@ -72,7 +148,7 @@ func (h *hub) serve(c *websocket.Conn, ip netip.Addr) {
 	case m.Type == "host":
 		h.runHost(c, m)
 	case m.Type == "join":
-		h.runJoin(c, m)
+		h.runJoin(c, m, ipKey(ip))
 	default:
 		fail(c, "expected host or join")
 	}
@@ -97,15 +173,17 @@ func (h *hub) runHost(c *websocket.Conn, hello sigMsg) {
 		fail(c, "unknown code or token")
 		return
 	}
-	hc := &hostConn{c: c, peers: map[string]*websocket.Conn{}}
+	p := h.newPeer(c)
+	defer p.stop()
+	hc := &hostConn{p: p, peers: map[string]*peer{}, perIP: map[netip.Addr]int{}}
 	h.mu.Lock()
 	old := h.hosts[hello.Code]
 	h.hosts[hello.Code] = hc
 	h.mu.Unlock()
 	if old != nil {
-		fail(old.c, "replaced by a new host connection")
+		old.p.fail("replaced by a new host connection")
 	}
-	send(c, sigMsg{Type: "ready", Code: hello.Code})
+	p.send(sigMsg{Type: "ready", Code: hello.Code})
 
 	lim := rate.NewLimiter(h.msgRate, h.msgBurst)
 	for {
@@ -114,13 +192,13 @@ func (h *hub) runHost(c *websocket.Conn, hello sigMsg) {
 			break
 		}
 		h.mu.Lock()
-		peer := hc.peers[m.Peer]
+		joiner := hc.peers[m.Peer]
 		h.mu.Unlock()
-		if (m.Type != "answer" && m.Type != "candidate") || peer == nil {
-			send(c, sigMsg{Type: "error", Peer: m.Peer, Error: "expected answer or candidate for a joining peer"})
+		if (m.Type != "answer" && m.Type != "candidate") || joiner == nil {
+			p.send(sigMsg{Type: "error", Peer: m.Peer, Error: "expected answer or candidate for a joining peer"})
 			continue
 		}
-		send(peer, sigMsg{Type: m.Type, Data: m.Data})
+		joiner.send(sigMsg{Type: m.Type, Data: m.Data})
 	}
 
 	h.mu.Lock()
@@ -128,34 +206,36 @@ func (h *hub) runHost(c *websocket.Conn, hello sigMsg) {
 		delete(h.hosts, hello.Code)
 	}
 	peers := hc.peers
-	hc.peers = map[string]*websocket.Conn{}
+	hc.peers = map[string]*peer{}
 	h.mu.Unlock()
-	for _, p := range peers {
-		fail(p, "host left")
+	for _, j := range peers {
+		j.fail("host left")
 	}
-	c.CloseNow()
 }
 
-func (h *hub) runJoin(c *websocket.Conn, hello sigMsg) {
+func (h *hub) runJoin(c *websocket.Conn, hello sigMsg, ip netip.Addr) {
 	h.mu.Lock()
 	hc := h.hosts[hello.Code]
-	full := hc != nil && len(hc.peers) >= h.maxPeers
-	var id string
-	if hc != nil && !full {
-		hc.next++
-		id = strconv.Itoa(hc.next)
-		hc.peers[id] = c
+	why := ""
+	switch {
+	case hc == nil:
+		why = "no host connected for this code"
+	case len(hc.peers) >= h.maxPeers || hc.perIP[ip] >= h.maxPeersIP:
+		why = "too many players joining"
 	}
+	if why != "" {
+		h.mu.Unlock()
+		fail(c, why)
+		return
+	}
+	p := h.newPeer(c)
+	defer p.stop()
+	hc.next++
+	id := strconv.Itoa(hc.next)
+	hc.peers[id] = p
+	hc.perIP[ip]++
 	h.mu.Unlock()
-	if hc == nil {
-		fail(c, "no host connected for this code")
-		return
-	}
-	if full {
-		fail(c, "too many players joining")
-		return
-	}
-	send(c, sigMsg{Type: "ready", Code: hello.Code})
+	p.send(sigMsg{Type: "ready", Code: hello.Code})
 
 	ctx, cancel := context.WithTimeout(context.Background(), h.joinTimeout)
 	defer cancel()
@@ -166,22 +246,22 @@ func (h *hub) runJoin(c *websocket.Conn, hello sigMsg) {
 			break
 		}
 		if m.Type != "offer" && m.Type != "candidate" {
-			send(c, sigMsg{Type: "error", Error: "expected offer or candidate"})
+			p.send(sigMsg{Type: "error", Error: "expected offer or candidate"})
 			continue
 		}
-		if send(hc.c, sigMsg{Type: m.Type, Peer: id, Data: m.Data}) != nil {
-			break
-		}
+		hc.p.send(sigMsg{Type: m.Type, Peer: id, Data: m.Data})
 	}
 
 	h.mu.Lock()
 	_, stillThere := hc.peers[id]
 	delete(hc.peers, id)
+	if hc.perIP[ip]--; hc.perIP[ip] <= 0 {
+		delete(hc.perIP, ip)
+	}
 	h.mu.Unlock()
 	if stillThere {
-		send(hc.c, sigMsg{Type: "leave", Peer: id})
+		hc.p.send(sigMsg{Type: "leave", Peer: id})
 	}
-	c.CloseNow()
 }
 
 // closeCodes ends the host connections of listings that expired.
@@ -191,7 +271,7 @@ func (h *hub) closeCodes(codes []string) {
 		hc := h.hosts[code]
 		h.mu.Unlock()
 		if hc != nil {
-			fail(hc.c, "listing expired")
+			hc.p.fail("listing expired")
 		}
 	}
 }
