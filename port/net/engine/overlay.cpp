@@ -310,7 +310,7 @@ void net::engine::DrawOverlay()
     // The scoreboard instead of the panel, the announcement and the banner, which it would cover
     const bool board = DrawScoreboard();
 #if !defined(__ANDROID__)
-    if (!gInviteCode.empty() && !board && !MenuOpen())
+    if (!gInviteCode.empty() && !board && !MenuOpen() && !gStatusCentre[0])
     {
         DrawInviteCard(gInviteCode);
     }
@@ -336,7 +336,7 @@ void net::engine::DrawOverlay()
     }
 #if defined(__ANDROID__)
     // The touch controls hold the right side: the code under the round's panel
-    if (!gInviteCode.empty() && !board && !MenuOpen())
+    if (!gInviteCode.empty() && !board && !MenuOpen() && !gStatusCentre[0])
     {
         wchar_t invite[64];
         Widen("INVITE CODE " + gInviteCode, invite, sizeof(invite) / sizeof(invite[0]));
