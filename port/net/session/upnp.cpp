@@ -65,7 +65,8 @@ int SDLCALL Run(void* phase)
         return 0;
     }
     const std::string port = std::to_string(gPort);
-    std::string external = port, lease = std::to_string(kLeaseS);
+    std::string external = port;
+    const std::string lease = std::to_string(kLeaseS);
     auto add = [&] { return UPNP_AddPortMapping(urls.controlURL, data.first.servicetype, external.c_str(), port.c_str(), lan, "reG2", "UDP", NULL, lease.c_str()); };
     bool mapped = false;
     if (igd != UPNP_CONNECTED_IGD && igd != UPNP_PRIVATEIP_IGD)
@@ -91,12 +92,7 @@ int SDLCALL Run(void* phase)
         // Each attempt can wait seconds on the router: a stop between them ends them (a mapping made is removed below)
         for (int attempt = 0; attempt < kAttempts && !mapped && !Stopping(); attempt++)
         {
-            int result = add();
-            if (result == kOnlyPermanentLeases)
-            {
-                lease = "0";
-                result = add();
-            }
+            const int result = add();
             mapped = result == UPNPCOMMAND_SUCCESS;
             first = first ? first : result;
             if (result != kConflict && result != kActionFailed)
@@ -110,7 +106,12 @@ int SDLCALL Run(void* phase)
         {
             SDL_strlcpy(address, wan, sizeof(address));
         }
-        if (!mapped)
+        if (!mapped && first == kOnlyPermanentLeases)
+        {
+            // A permanent mapping would outlive a crash or a router left on: no port is opened rather than one forever
+            printf("net: upnp: the router only allows permanent mappings, the port stays closed\n");
+        }
+        else if (!mapped)
         {
             printf("net: upnp: the router refused to open the port (%s)\n", strupnperror(first));
         }
@@ -124,7 +125,7 @@ int SDLCALL Run(void* phase)
     // Renewed at half the lease, until StopUpnp
     while (!SDL_WaitSemaphoreTimeout(gStop, kLeaseS / 2 * 1000))
     {
-        const int result = mapped && lease != "0" ? add() : UPNPCOMMAND_SUCCESS;
+        const int result = mapped ? add() : UPNPCOMMAND_SUCCESS;
         if (result != UPNPCOMMAND_SUCCESS)
         {
             printf("net: upnp: renewing the port's lease failed (%s)\n", strupnperror(result));
