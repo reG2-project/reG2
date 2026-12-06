@@ -12,6 +12,7 @@
 #include "maps.hpp"
 #include "net_main.hpp"
 #include "server_list.hpp"
+#include "session/coordinator_wire.hpp"
 #include "port/src/build_id.hpp"
 #include "port/src/menu.hpp"
 #include "port/src/net_hooks.hpp"
@@ -45,7 +46,6 @@ namespace
 {
 const u16 kPage = MENUPAGE_13; // 12 is the options's (port/src/options_menu.cpp)
 const u16 kNoTarget = 268; // an ENTERABLE option's target the game does nothing for (UpdatePageFromUserInput)
-const char* const kCodeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // the coordinator's (registry.go)
 const char* const kDownloadUrl = "https://github.com/reG2-project/reG2/releases/latest";
 #if defined(SDL_PLATFORM_EMSCRIPTEN) || defined(SDL_PLATFORM_ANDROID)
 const bool kCanHost = false; // no processes for a server to run in
@@ -300,7 +300,7 @@ bool Allowed(int id, char c)
 {
     if (id == kCells)
     {
-        return c && strchr(kCodeAlphabet, c);
+        return c && strchr(net::wire::kCodeAlphabet, c);
     }
     const bool common = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
     return common || (id == kGameName ? c == '_' || c == ' ' || c == '\'' : id == kAddressField ? c == '.' || c == ':' : c == '_');
@@ -332,7 +332,7 @@ void Erase(int id)
 void PadKey(int id, int k)
 {
     std::string& text = Field(id);
-    const std::string set = id == kCells          ? kCodeAlphabet
+    const std::string set = id == kCells          ? net::wire::kCodeAlphabet
                             : id == kGameName     ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_ '"
                             : id == kAddressField ? "0123456789.:ABCDEFGHIJKLMNOPQRSTUVWXYZ-"
                                                   : "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";

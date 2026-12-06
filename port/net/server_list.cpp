@@ -3,6 +3,7 @@
 #include "cmdline.hpp"
 #include "maps.hpp"
 #include "port/src/build_id.hpp"
+#include "session/coordinator_wire.hpp"
 #include "session/listing.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -354,13 +355,12 @@ void net::PollServerList()
 
 bool net::IsJoinCode(const std::string& text)
 {
-    const char* alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // the coordinator's (registry.go)
     std::string upper = text;
     for (char& c : upper)
     {
         c = (char)SDL_toupper((unsigned char)c);
     }
-    return upper.size() == 6 && upper.find_first_not_of(alphabet) == std::string::npos;
+    return upper.size() == 6 && upper.find_first_not_of(wire::kCodeAlphabet) == std::string::npos;
 }
 
 void net::LookUpCode(const std::string& code)
