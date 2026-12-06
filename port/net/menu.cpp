@@ -438,11 +438,12 @@ Screen Build(const MenuPage& page)
             const net::FetchState state = net::ServerListState();
             if (!games.empty())
             {
-                s.block = kRows * kRowStep;
-                for (int r = 0; r < kRows && gFirst + r < games.size(); r++)
+                int rows = 0;
+                for (; rows < kRows && gFirst + rows < games.size(); rows++)
                 {
-                    s.options.push_back({kRow + r, "", ""});
+                    s.options.push_back({kRow + rows, "", ""});
                 }
+                s.block = rows * kRowStep;
                 s.options.push_back({kRefresh, "Refresh", ""});
                 const size_t below = games.size() - std::min(games.size(), gFirst + kRows);
 #if defined(SDL_PLATFORM_ANDROID)
