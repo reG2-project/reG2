@@ -312,6 +312,71 @@ void TestPunchTargetsPerIP()
     CHECK(a.Receive().empty() && !b.Receive().empty() && !c.Receive().empty());
 }
 
+// A third party connecting to a joiner's punch socket gets no connection, and nothing it sends reaches the client:
+// once a try won, the transport has one peer, its server (a plain client transport has no free peer for it anyway)
+void TestPunchForeignPeers()
+{
+    Udp coord, serverCoord;
+    Server server(serverCoord);
+    const uint8_t token[8] = {1};
+    const uint16_t serverPort = List(server, serverCoord, token);
+    std::string error;
+    net::Transport* client = net::CreatePunchTransport("127.0.0.1", coord.port, "K7Q2MX", &error);
+    CHECK(client);
+    uint16_t clientPort = 0;
+    bool joined = false, foreign = false, attackerConnected = false;
+    ENetHost* attacker = NULL;
+    ENetPeer* ap = NULL;
+    for (int i = 0; i < 3000 && !(attacker && i > 1500); i++)
+    {
+        for (auto& d : coord.Receive())
+        {
+            const std::vector<uint8_t>& b = d.first;
+            if (Type(b.data(), b.size()) == kPunchAsk)
+            {
+                clientPort = d.second;
+                std::vector<uint8_t> r;
+                Header(r, kPunchReply);
+                Put32(r, Get32(b.data() + 6));
+                r.push_back(0);
+                PutAddress(r, net::RawAddress{kLoopback, serverPort});
+                r.push_back(0);
+                coord.Send(d.second, r);
+            }
+        }
+        server.Run(1);
+        net::TransportEvent e;
+        while (client->Poll(e))
+        {
+            joined |= e.type == net::TransportEvent::kConnect && e.peer == 0;
+            foreign |= e.peer != 0;
+        }
+        if (joined && !attacker)
+        {
+            attacker = enet_host_create(NULL, 1, 2, 0, 0);
+            ENetAddress a;
+            a.host = kLoopback;
+            a.port = clientPort;
+            ap = enet_host_connect(attacker, &a, 2, 0);
+        }
+        ENetEvent ev;
+        while (attacker && enet_host_service(attacker, &ev, 0) > 0)
+        {
+            if (ev.type == ENET_EVENT_TYPE_CONNECT)
+            {
+                attackerConnected = true;
+                uint8_t msg[8] = {0x42};
+                enet_peer_send(ap, 1, enet_packet_create(msg, sizeof(msg), ENET_PACKET_FLAG_RELIABLE));
+                enet_host_flush(attacker);
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    CHECK(joined && attacker && !foreign && !attackerConnected);
+    enet_host_destroy(attacker);
+    delete client;
+}
+
 void TestPrivate()
 {
     const char* yes[] = {"10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.20", "100.64.0.1", "100.127.255.255", "169.254.3.4"};
@@ -340,6 +405,7 @@ int main()
     TestProofEchoed();
     TestAckCode();
     TestPunchTargetsPerIP();
+    TestPunchForeignPeers();
     printf("test_coordinator: ok\n");
     return 0;
 }

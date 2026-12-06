@@ -88,19 +88,29 @@ class EnetTransport : public net::Transport
                     {
                         continue;
                     }
+                    if (mClient && e.peer != mPending)
+                    {
+                        enet_peer_reset(e.peer); // someone else's connect to our socket
+                        continue;
+                    }
                     Configure(e.peer);
                     event.type = net::TransportEvent::kConnect;
                     event.peer = Add(e.peer);
                     return true;
                 case ENET_EVENT_TYPE_DISCONNECT:
-                    if (mPunch == kConnecting)
+                    if (mPunch == kConnecting || (mClient && e.peer != mPending))
                     {
-                        continue; // a try ENet gave up on: Punch gives up at its deadline
+                        continue; // a try ENet gave up on (Punch gives up at its deadline), or not our server
                     }
                     event.type = net::TransportEvent::kDisconnect;
                     event.peer = Remove(e.peer);
                     return true;
                 case ENET_EVENT_TYPE_RECEIVE:
+                    if (mClient && e.peer != mPending)
+                    {
+                        enet_packet_destroy(e.packet);
+                        continue;
+                    }
                     event.type = net::TransportEvent::kReceive;
                     event.peer = (uint32_t)(uintptr_t)e.peer->data - 1;
                     event.channel = e.channelID;
@@ -163,6 +173,19 @@ class EnetTransport : public net::Transport
         enet_socket_send(mHost->socket, &address, &buffer, 1);
     }
 
+    // A client's: ENet's datagram comes from none of the addresses it connects to. A client host takes no
+    // connection, and a third party's would otherwise take one of its peers
+    bool Foreign() const
+    {
+        if (!mClient)
+        {
+            return false;
+        }
+        const ENetAddress& from = mHost->receivedAddress;
+        auto same = [&](const ENetAddress& a) { return a.host == from.host && a.port == from.port; };
+        return !(mPending && same(mPending->address)) && std::none_of(mTargets.begin(), mTargets.end(), same);
+    }
+
     // A datagram ENet received, before it reads it: true if it was a raw one, taken by the handler
     bool TakeRaw()
     {
@@ -187,6 +210,7 @@ class EnetTransport : public net::Transport
     // A client's connection attempt: its peer becomes 0 once connected
     void Connecting(ENetPeer* peer)
     {
+        mClient = true;
         mPending = peer;
         enet_peer_timeout(peer, 0, 5000, 10000); // the attempt too: give up after 5-10 s, not ENet's 30 (the throttle
                                                  // setting is a message to the peer: only once connected)
@@ -199,6 +223,7 @@ class EnetTransport : public net::Transport
 
     void StartPunch(const ENetAddress& coordinator, const std::string& code)
     {
+        mClient = true;
         mCoordinator = coordinator;
         mPunchCode = code;
         mPunchNonce = std::random_device()();
@@ -300,6 +325,7 @@ class EnetTransport : public net::Transport
             return false;
         }
         StopTries(peer);
+        mTargets.clear();
         mPunch = kNoPunch;
         mPending = peer;
         PunchDone(true);
@@ -404,7 +430,8 @@ class EnetTransport : public net::Transport
 
     ENetHost* mHost;
     net::RawHandler mRaw;
-    ENetPeer* mPending = NULL;
+    bool mClient = false; // one server: CreateClientTransport's or CreatePunchTransport's
+    ENetPeer* mPending = NULL; // a client's server, once chosen
     std::vector<ENetPeer*> mPeers;
     ENetAddress mCoordinator = {};
     std::string mPunchCode, mFailReason; // the code while its punch's outcome isn't sent
@@ -440,7 +467,7 @@ void Limit(ENetHost* host)
 int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
 {
     auto t = gTransports.find(host);
-    if (t != gTransports.end() && t->second->TakeRaw())
+    if (t != gTransports.end() && (t->second->TakeRaw() || t->second->Foreign()))
     {
         return 1; // intercepted: ENet drops it
     }
