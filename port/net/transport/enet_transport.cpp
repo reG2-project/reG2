@@ -4,6 +4,7 @@
 #include "transport.hpp"
 #include "../core/player_limit.hpp"
 #include "../core/protocol.hpp"
+#include "../session/coordinator_wire.hpp"
 #include <enet/enet.h>
 #include <algorithm>
 #include <random>
@@ -12,21 +13,12 @@
 
 namespace
 {
+using namespace net::wire;
 bool gInitialised;
-enum
-{
-    kPunchAsk = 7,
-    kPunchReply = 8,
-    kPunch = 10,
-    kPunchDone = 11,
-    kCookie = 12,
-};
-const size_t kPunchAskSize = 48;
 const int kPunchAsks = 6; // a request every kPunchAskMs, then the coordinator is taken as unreachable
 const enet_uint32 kPunchAskMs = 500;
 const enet_uint32 kPunchAgainMs = 1500; // the host asked to punch again, while connecting
 const enet_uint32 kPunchGiveUpMs = 9000; // after the coordinator's reply
-const size_t kPunchLanMax = 4;
 class EnetTransport;
 std::unordered_map<ENetHost*, EnetTransport*> gTransports; // the intercept's way back to its host's transport
 
@@ -260,22 +252,24 @@ class EnetTransport : public net::Transport
 
     void Ask()
     {
-        uint8_t b[kPunchAskSize] = {};
-        memcpy(b, net::kRawMagic, sizeof(net::kRawMagic));
-        b[4] = kPunchAsk;
-        b[5] = 1; // the wire's version
-        memcpy(b + 6, &mPunchNonce, 4);
-        memcpy(b + 10, mPunchCode.data(), 6);
-        memcpy(b + 16, mPunchCookie, sizeof(mPunchCookie));
+        std::vector<uint8_t> b;
+        Header(b, kPunchAsk);
+        b.push_back(kVersion);
+        Put32(b, mPunchNonce);
+        PutBytes(b, mPunchCode.data(), kCodeSize);
+        PutBytes(b, mPunchCookie, sizeof(mPunchCookie));
         // Our LAN address, which the host punches too when it shares our public IP (its firewall then lets us in). The
         // socket has its port once it has sent: from the second request on, the one with the coordinator's cookie
         ENetAddress bound;
         mLan.port = mLan.port ? mLan.port : enet_socket_get_address(mHost->socket, &bound) == 0 ? bound.port : 0;
-        b[24] = mLan.host != 0 && mLan.port != 0;
-        memcpy(b + 25, &mLan.host, 4);
-        b[29] = (uint8_t)mLan.port;
-        b[30] = (uint8_t)(mLan.port >> 8);
-        SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b, sizeof(b));
+        const bool lan = mLan.host != 0 && mLan.port != 0;
+        b.push_back(lan);
+        if (lan)
+        {
+            PutAddress(b, net::RawAddress{mLan.host, mLan.port});
+        }
+        b.resize(kPunchAskSize);
+        SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b.data(), b.size());
     }
 
     // A connect to each of the host's addresses at once, kept until one connects or we give up: a new one would
@@ -325,8 +319,7 @@ class EnetTransport : public net::Transport
 
     void PunchReply(const uint8_t* data, size_t size)
     {
-        uint32_t nonce;
-        if (mPunch != kNoPunch && size >= 17 && data[4] == kCookie && (memcpy(&nonce, data + 5, 4), nonce == mPunchNonce))
+        if (mPunch != kNoPunch && size >= kCookieSize && data[4] == kCookie && Get32(data + 5) == mPunchNonce)
         {
             // The coordinator wants its cookie for our address first (its README, "The cookie"): asked again at once,
             // once per new cookie
@@ -337,7 +330,7 @@ class EnetTransport : public net::Transport
             }
             return;
         }
-        if (mPunch != kAsking || size < 16 || data[4] != kPunchReply || (memcpy(&nonce, data + 5, 4), nonce != mPunchNonce))
+        if (mPunch != kAsking || size < kPunchReplySize || data[4] != kPunchReply || Get32(data + 5) != mPunchNonce)
         {
             return;
         }
@@ -351,13 +344,13 @@ class EnetTransport : public net::Transport
         // The host's addresses on its LAN first (sent when we share its public IP: its router may not loop back),
         // then its public one
         mTargets.clear();
-        const size_t lan = size > 16 && data[16] <= kPunchLanMax && size >= 17 + 6 * (size_t)data[16] ? data[16] : 0;
+        const size_t lan = LanCount(data + 16, data + size, kLanMax);
         for (size_t i = 0; i <= lan; i++)
         {
-            const uint8_t* a = i < lan ? data + 17 + 6 * i : data + 10;
+            const net::RawAddress a = GetAddress(i < lan ? data + 17 + 6 * i : data + 10);
             ENetAddress to;
-            memcpy(&to.host, a, 4);
-            to.port = (enet_uint16)(a[4] | a[5] << 8);
+            to.host = a.host;
+            to.port = a.port;
             mTargets.push_back(to);
         }
         mPunch = kConnecting;
@@ -375,12 +368,11 @@ class EnetTransport : public net::Transport
         {
             return;
         }
-        uint8_t b[12];
-        memcpy(b, net::kRawMagic, sizeof(net::kRawMagic));
-        b[4] = kPunchDone;
-        memcpy(b + 5, mPunchCode.data(), 6);
-        b[11] = connected;
-        SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b, sizeof(b));
+        std::vector<uint8_t> b;
+        Header(b, kPunchDone);
+        PutBytes(b, mPunchCode.data(), kCodeSize);
+        b.push_back(connected);
+        SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b.data(), b.size());
         mPunchCode.clear();
     }
 
@@ -531,15 +523,15 @@ bool Resolve(const char* hostName, uint16_t port, ENetAddress* address, std::str
 net::Transport* net::CreatePunchTransport(const char* coordinatorHost, uint16_t coordinatorPort, const std::string& code, std::string* error)
 {
     ENetAddress coordinator;
-    ENetHost* host = CreateClientHost(1 + kPunchLanMax, error);
+    ENetHost* host = CreateClientHost(1 + kLanMax, error);
     if (!host)
     {
         return NULL;
     }
-    if (code.size() != 6 || !Resolve(coordinatorHost, coordinatorPort, &coordinator, error))
+    if (code.size() != kCodeSize || !Resolve(coordinatorHost, coordinatorPort, &coordinator, error))
     {
         enet_host_destroy(host);
-        *error = code.size() != 6 ? "a join code has 6 characters" : *error;
+        *error = code.size() != kCodeSize ? "a join code has 6 characters" : *error;
         return NULL;
     }
     EnetTransport* t = new EnetTransport(host);
