@@ -11,7 +11,8 @@ struct HostSettings
     int players = 0;
     int bots = 0;
     std::string title;
-    bool listed = true; // --public: on the server list, with a join code
+    int gameType = 1; // --gametype: 1 frags, 2 points, 3 tag
+    bool listed = true; // --public: on the server list, else --unlisted; both get a join code
 };
 
 struct HostStatus

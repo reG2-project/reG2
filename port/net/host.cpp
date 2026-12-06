@@ -137,7 +137,8 @@ bool net::StartHost(const HostSettings& settings, std::string* error)
     }
     char* folder = SDL_GetCurrentDirectory();
     std::vector<std::string> args = {Program(), "--server", "--exit-on-eof", "--upnp", "--data", folder ? folder : ".",
-                                     "--players", std::to_string(settings.players)};
+                                     "--players", std::to_string(settings.players), "--gametype", std::to_string(settings.gameType),
+                                     settings.listed ? "--public" : "--unlisted"};
     SDL_free(folder);
     if (!settings.map.empty())
     {
@@ -150,10 +151,6 @@ bool net::StartHost(const HostSettings& settings, std::string* error)
     if (!settings.title.empty())
     {
         args.insert(args.end(), {"--title", settings.title});
-    }
-    if (settings.listed)
-    {
-        args.push_back("--public");
     }
     std::vector<const char*> argv;
     std::string line;
