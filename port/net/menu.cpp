@@ -421,12 +421,12 @@ Screen Build(const MenuPage& page)
             s.hint = selected == kJoinFriend ? "Type the code on your friend's screen, or an address."
                      : selected == kBrowse   ? "Every public game, with its map, mode and ping."
                      : selected == kHost     ? "Starts a game on this computer. Friends join with its code."
-                     : selected == kName     ? "Your name in the game. Enter changes it."
+                     : selected == kName     ? (gEditing == kName ? "Enter keeps it. Esc cancels." : "Your name in the game. Enter changes it.")
                                              : "Jumps into the public game with the most players and room left.";
             break;
         case kCodePage:
             s.title = "Join a friend";
-            s.text = "Type the code on your friend's screen";
+            s.text = "Type the invite code from your friend's screen";
             s.block = 52;
             s.options = {{kCells, "", ""}, {kEnterAddress, "Enter an address", ""}, {kBack, "Back", ""}};
             s.hint = "Joins as soon as the sixth character is in. Paste works too.";
@@ -481,8 +481,9 @@ Screen Build(const MenuPage& page)
             {
                 s.options.push_back({kRefresh, "Refresh", ""});
             }
-            s.hint = selected == kHost         ? "Your game will show here for everyone."
+            s.hint = selected == kHost         ? "Open it to anyone and it shows here for everyone."
                      : selected == kJoinFriend ? "A friend's code works without the list."
+                     : unreachable             ? "Check your internet connection, then try again."
                                                : "Asks the game list again.";
             break;
         }
@@ -1151,6 +1152,10 @@ void Enter(Frontend* pFrontend, int id)
         case kCells:
             gEditing = id == kCells && !PortMenu::PadMode() ? -1 : id; // a keyboard types the code without it
             gBefore = Field(id);
+            if (id == kName && gName == "PLAYER" && !PortMenu::PadMode())
+            {
+                gName.clear(); // the default isn't a name to keep: typing starts afresh
+            }
             break;
         case kOpenTo:
         case kMode:
@@ -1253,6 +1258,7 @@ void Type(Frontend* pFrontend, const bool* pressed)
     {
         if (typed == '\r')
         {
+            Field(id) = Field(id).empty() ? gBefore : Field(id);
             gEditing = -1; // the on-screen keyboard closed
             Save();
             return;
@@ -1268,6 +1274,7 @@ void Type(Frontend* pFrontend, const bool* pressed)
     }
     if (pressed[DIK_RETURN] || pressed[DIK_NUMPADENTER])
     {
+        Field(id) = Field(id).empty() ? gBefore : Field(id);
         gEditing = -1;
         Save();
         snd1.mObjectType = 5;
