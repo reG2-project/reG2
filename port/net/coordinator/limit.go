@@ -10,41 +10,50 @@ import (
 )
 
 // ipKey is what the per-IP limits count: an IPv4 address, or an IPv6 /64, which one host often gets whole.
-func ipKey(ip netip.Addr) netip.Addr {
+func ipKey(ip netip.Addr) netip.Addr { return prefixKey(ip, 64) }
+
+// prefixKey is an IPv4 address, or the IPv6 /bits holding ip.
+func prefixKey(ip netip.Addr, bits int) netip.Addr {
 	ip = ip.Unmap()
 	if ip.Is6() {
-		p, _ := ip.WithZone("").Prefix(64)
+		p, _ := ip.WithZone("").Prefix(bits)
 		return p.Addr()
 	}
 	return ip
 }
 
-// ipLimiter is a token bucket per source IP. It tracks at most max IPs, so a flood of spoofed
-// sources can't grow it without bound: past that, a new IP evicts an arbitrary one, so the flood can't lock out
-// the next real client either.
+// ipLimiter is a token bucket per source IP (an IPv6 /v6Bits). It tracks at most max IPs, so a flood of sources can't
+// grow it without bound: past that, a new IP takes the place of one whose bucket is full again, else of an arbitrary
+// one, so a flood of spoofed sources can't lock out the next real client either. A strict limiter, for sources that
+// can't be spoofed, refuses the new IP instead, so nobody gets a fresh bucket by evicting their own.
 type ipLimiter struct {
-	mu    sync.Mutex
-	r     rate.Limit
-	burst int
-	max   int
-	m     map[netip.Addr]*rate.Limiter
+	mu     sync.Mutex
+	r      rate.Limit
+	burst  int
+	max    int
+	v6Bits int
+	strict bool
+	m      map[netip.Addr]*rate.Limiter
 }
 
 func newIPLimiter(perSecond float64, burst, max int) *ipLimiter {
-	return &ipLimiter{r: rate.Limit(perSecond), burst: burst, max: max, m: map[netip.Addr]*rate.Limiter{}}
+	return &ipLimiter{r: rate.Limit(perSecond), burst: burst, max: max, v6Bits: 64, m: map[netip.Addr]*rate.Limiter{}}
+}
+
+func newStrictLimiter(perSecond float64, burst, max, v6Bits int) *ipLimiter {
+	l := newIPLimiter(perSecond, burst, max)
+	l.strict, l.v6Bits = true, v6Bits
+	return l
 }
 
 func (l *ipLimiter) allow(ip netip.Addr, now time.Time) bool {
-	ip = ipKey(ip)
+	ip = prefixKey(ip, l.v6Bits)
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	lim := l.m[ip]
 	if lim == nil {
-		for k := range l.m {
-			if len(l.m) < l.max {
-				break
-			}
-			delete(l.m, k)
+		if len(l.m) >= l.max && !l.evict(now) {
+			return false
 		}
 		lim = rate.NewLimiter(l.r, l.burst)
 		l.m[ip] = lim
@@ -52,14 +61,65 @@ func (l *ipLimiter) allow(ip netip.Addr, now time.Time) bool {
 	return lim.AllowN(now, 1)
 }
 
+// evict makes room for one IP, looking at a few: false if a strict limiter found none whose bucket is full.
+func (l *ipLimiter) evict(now time.Time) bool {
+	var any netip.Addr
+	n := 0
+	for k, lim := range l.m {
+		if lim.TokensAt(now) >= float64(l.burst) {
+			delete(l.m, k)
+			return true
+		}
+		any = k
+		if n++; n == 64 {
+			break
+		}
+	}
+	if l.strict {
+		return false
+	}
+	delete(l.m, any)
+	return true
+}
+
 // tokens is what ip has left, without spending any.
 func (l *ipLimiter) tokens(ip netip.Addr, now time.Time) float64 {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	if lim := l.m[ipKey(ip)]; lim != nil {
+	if lim := l.m[prefixKey(ip, l.v6Bits)]; lim != nil {
 		return lim.TokensAt(now)
 	}
+	if len(l.m) >= l.max && l.strict {
+		return 0
+	}
 	return float64(l.burst)
+}
+
+// missBudget is what lookups of unknown codes spend, so codes can't be guessed: a budget per IP, per IPv6 /48 (one
+// customer's whole prefix), and from all IPs together. While any is spent, every lookup waits, known codes too, or
+// the answers would still tell them apart.
+type missBudget struct {
+	perIP, per48 *ipLimiter
+	global       *rate.Limiter
+}
+
+func newMissBudget() *missBudget {
+	return &missBudget{perIP: newStrictLimiter(1.0/20, 30, 1<<16, 64), per48: newStrictLimiter(1.0/5, 120, 1<<16, 48),
+		global: rate.NewLimiter(200, 2000)}
+}
+
+// open tells whether ip may look a code up now.
+func (b *missBudget) open(ip netip.Addr, now time.Time) bool {
+	return b.global.TokensAt(now) >= 1 && b.perIP.tokens(ip, now) >= 1 && (!ip.Unmap().Is6() || b.per48.tokens(ip, now) >= 1)
+}
+
+// miss spends what an unknown code costs.
+func (b *missBudget) miss(ip netip.Addr, now time.Time) {
+	b.global.AllowN(now, 1)
+	b.perIP.allow(ip, now)
+	if ip.Unmap().Is6() {
+		b.per48.allow(ip, now)
+	}
 }
 
 // sweep forgets the IPs whose bucket is full again: they would start afresh anyway.

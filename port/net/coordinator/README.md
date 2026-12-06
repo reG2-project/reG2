@@ -140,9 +140,10 @@ Both answer JSON with `Access-Control-Allow-Origin: *`.
 - `GET /servers`: the listed games (not the unlisted ones), the fullest first.
 - `GET /code/<code>`: one game, listed or not, or 404. Unknown codes spend a budget per IP (an IPv6 /64), 30 that
   refill at one per 20 s; an IP past it gets 429 for every lookup, known codes too, so guessing from one IP finds an
-  unlisted game's address about once in 40 days at worst (5000 games among 31^6 codes). A global ceiling of 200 unknown
-  codes a second (bursts of 2000) answers 429 to unknown codes only, so it never stops a player whose code is right.
-  Punch requests (7) with a valid cookie spend the same budgets: past an IP's, they get no answer.
+  unlisted game's address about once in 40 days at worst (5000 games among 31^6 codes). An IPv6 /48 has 120 that refill
+  at one per 5 s, so the 65536 /64s of one customer's prefix don't multiply that. Past a global ceiling of 200 unknown
+  codes a second (bursts of 2000), every lookup gets 429 too, so many IPs together can't tell known codes from unknown
+  ones either. Punch requests (7) with a valid cookie spend the same budgets: past one, they get no answer.
 
 ```json
 {"name": "Sunday game", "map": "downtown-6p", "players": 3, "max": 6, "version": "v0.9.0-abc1234",
@@ -158,4 +159,7 @@ Both answer JSON with `Access-Control-Allow-Origin: *`.
 - HTTP: 2000 connections, 16 per IP, past which a connection is closed at once; 10 s to read and answer a request;
   the list encoded once a second at most; 5 requests a second per IP (bursts of 20).
 - Every per-IP limit counts an IPv6 /64 as one IP. The rate limiters track 65536 IPs at most, so spoofed sources
-  can't grow them without bound; past that a new IP takes the place of an arbitrary one.
+  can't grow them without bound; past that a new IP takes the place of one whose budget is whole again. When none is,
+  the limiters of sources that can't be spoofed (HTTP, unknown codes, UDP with a valid cookie) refuse the new IP, so
+  nobody gets a fresh budget by filling the table, and the one of unproven UDP evicts an arbitrary IP, so a spoofed
+  flood can't lock out a new server.

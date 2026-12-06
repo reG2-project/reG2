@@ -8,8 +8,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"golang.org/x/time/rate"
 )
 
 type httpAPI struct {
@@ -17,8 +15,7 @@ type httpAPI struct {
 	lim          *ipLimiter
 	realIPHeader string         // set behind a reverse proxy, e.g. X-Real-IP
 	trusted      []netip.Prefix // the proxies whose realIPHeader is believed
-	ipMisses     *ipLimiter     // unknown codes asked per IP, so codes can't be guessed
-	misses       *rate.Limiter  // unknown codes answered from all IPs, a ceiling far above real use
+	misses       *missBudget    // unknown codes asked, so codes can't be guessed
 
 	listMu   sync.Mutex
 	listAt   time.Time
@@ -94,19 +91,14 @@ func (a *httpAPI) code(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unknown code", http.StatusNotFound)
 		return
 	}
-	// An IP past its budget waits for known codes too, or the answers would still tell them apart.
 	ip, now := a.clientIP(r), time.Now()
-	if a.ipMisses.tokens(ip, now) < 1 {
+	if !a.misses.open(ip, now) {
 		http.Error(w, "too many unknown codes, try again later", http.StatusTooManyRequests)
 		return
 	}
 	e, ok := a.reg.lookup(code, now)
 	if !ok {
-		a.ipMisses.allow(ip, now)
-		if !a.misses.Allow() {
-			http.Error(w, "too many unknown codes, try again later", http.StatusTooManyRequests)
-			return
-		}
+		a.misses.miss(ip, now)
 		http.Error(w, "unknown code", http.StatusNotFound)
 		return
 	}

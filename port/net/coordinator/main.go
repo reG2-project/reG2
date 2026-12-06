@@ -18,8 +18,6 @@ import (
 	"strings"
 	"syscall"
 	"time"
-
-	"golang.org/x/time/rate"
 )
 
 type config struct {
@@ -81,21 +79,20 @@ func start(cfg config) (*coordinator, error) {
 	}
 	reg := newRegistry(cfg.Registry)
 	udpLim := newIPLimiter(10, 20, 1<<16)
-	provenLim := newIPLimiter(10, 20, 1<<16)
-	httpLim := newIPLimiter(5, 20, 1<<16)
-	missLim := newIPLimiter(1.0/20, 30, 1<<16)
-	misses := rate.NewLimiter(200, 2000)
+	provenLim := newStrictLimiter(10, 20, 1<<16, 64)
+	httpLim := newStrictLimiter(5, 20, 1<<16, 64)
+	misses := newMissBudget()
 	api := &httpAPI{reg: reg, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
-		ipMisses: missLim, misses: misses}
+		misses: misses}
 	ln := &capListener{Listener: tcp, perIP: &connCounter{max: cfg.MaxConnsIP, m: map[netip.Addr]int{}},
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
 		udp: &udpServer{reg: reg, lim: udpLim, proven: provenLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,
-			ipMisses: missLim, misses: misses, lastPunch: map[punchKey]time.Time{}, punchEvery: cfg.PunchEvery},
+			misses: misses, lastPunch: map[punchKey]time.Time{}, punchEvery: cfg.PunchEvery},
 		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: cfg.Timeout,
 			WriteTimeout: cfg.Timeout, IdleTimeout: time.Minute},
 		ln:   ln,
-		lims: []*ipLimiter{udpLim, provenLim, httpLim, missLim},
+		lims: []*ipLimiter{udpLim, provenLim, httpLim, misses.perIP, misses.per48},
 	}
 	go c.udp.serve()
 	go c.udp.serveProbeReplies()

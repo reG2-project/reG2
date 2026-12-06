@@ -1,10 +1,14 @@
 package main
 
 import (
+	"fmt"
 	"net"
+	"net/http/httptest"
 	"net/netip"
 	"testing"
 	"time"
+
+	"golang.org/x/time/rate"
 )
 
 // heartbeater sends a heartbeat each period (with the cookie round trip) and reports its acks.
@@ -125,5 +129,49 @@ func TestPunchPerIPAndCode(t *testing.T) {
 	ask("127.0.0.9:1000")
 	if d := received(server); len(d) != 1 || packetType(d[0]) != msgPunchTo {
 		t.Fatalf("no punch-to 2 s later: %d", len(d))
+	}
+}
+
+// Once lookups from many IPs spend the global ceiling, unknown and known codes get the same answer, so the ceiling
+// doesn't leave the known ones standing out.
+func TestGlobalMissCapHidesHits(t *testing.T) {
+	reg := newRegistry(registryConfig{TTL: time.Minute, ProbeInterval: time.Minute, MaxPerIP: 4, MaxListings: 10})
+	a, _, _ := reg.heartbeat(netip.MustParseAddrPort("198.51.100.7:27920"), heartbeat{Name: "x", Max: 4, Flags: flagUnlisted}, time.Now())
+	misses := newMissBudget()
+	misses.global = rate.NewLimiter(0.001, 2000)
+	h := (&httpAPI{reg: reg, lim: newIPLimiter(5, 20, 1<<16), realIPHeader: "X-Real-IP",
+		trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}, misses: misses}).handler()
+	get := func(path, ip string) int {
+		r := httptest.NewRequest("GET", path, nil)
+		r.RemoteAddr = "127.0.0.1:1234"
+		r.Header.Set("X-Real-IP", ip)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w.Code
+	}
+	for i := 0; i < 150; i++ {
+		for k := 0; k < 20; k++ {
+			get("/code/22222"+string(codeAlphabet[k]), fmt.Sprintf("2001:db8:%x::1", i))
+		}
+	}
+	ip := "2001:db8:ffff::1"
+	if miss, hit := get("/code/333333", ip), get("/code/"+a.Code, ip); miss != hit {
+		t.Fatalf("after the global ceiling: unknown code %d, the unlisted game's %d", miss, hit)
+	}
+}
+
+// A full table of per-IP miss budgets refuses new IPs rather than evict one still spending, so an IP past its budget
+// can't get a fresh one by filling the table (65536 /64s fit in one /48).
+func TestMissLimiterNoEviction(t *testing.T) {
+	l := newMissBudget().perIP
+	now := time.Now()
+	me := netip.MustParseAddr("2001:db8:1::1")
+	for l.allow(me, now) {
+	}
+	for i := 0; i < 1<<18; i++ {
+		l.allow(netip.AddrFrom16([16]byte{0x20, 0x01, 0x0d, 0xb9, byte(i >> 16), byte(i >> 8), byte(i), 15: 1}), now)
+	}
+	if got := l.tokens(me, now); got >= 1 {
+		t.Fatalf("%.1f tokens back after 262144 other /64s", got)
 	}
 }

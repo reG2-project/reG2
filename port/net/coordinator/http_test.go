@@ -29,8 +29,8 @@ func startTest(t *testing.T, cfg config) *coordinator {
 
 func newTestAPI(t *testing.T) (*registry, string) {
 	reg := newRegistry(testCfg)
-	api := &httpAPI{reg: reg, lim: newIPLimiter(1000, 1000, 100), ipMisses: newIPLimiter(0.001, 3, 100),
-		misses: rate.NewLimiter(0.001, 4), realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}}
+	api := &httpAPI{reg: reg, lim: newIPLimiter(1000, 1000, 100), misses: &missBudget{perIP: newStrictLimiter(0.001, 3, 100, 64),
+		per48: newStrictLimiter(0.001, 5, 100, 48), global: rate.NewLimiter(0.001, 7)}, realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}}
 	srv := httptest.NewServer(api.handler())
 	t.Cleanup(srv.Close)
 	return reg, srv.URL
@@ -168,14 +168,22 @@ func TestCodeGuessing(t *testing.T) {
 	if status("2001:db8::2", "ZZZZZZ") != http.StatusTooManyRequests || status("2001:db8::3", a.Code) != http.StatusTooManyRequests {
 		t.Fatal("lookups answered to a /64 past its budget")
 	}
+	// Another /64 of the same /48: the /48's budget (5) is what is left
+	if status("2001:db8:0:1::1", "ZZZZZX") != http.StatusNotFound || status("2001:db8:0:1::1", "ZZZZZW") != http.StatusNotFound {
+		t.Fatal("a fresh /64 refused before its /48's budget is spent")
+	}
+	if status("2001:db8:0:1::1", "ZZZZZV") != http.StatusTooManyRequests || status("2001:db8:0:2::1", a.Code) != http.StatusTooManyRequests {
+		t.Fatal("lookups answered to a /48 past its budget")
+	}
 	if status("198.51.100.1", a.Code) != http.StatusOK || status("198.51.100.1", "ZZZZZZ") != http.StatusNotFound {
 		t.Fatal("another IP held up by one past its budget")
 	}
-	if status("198.51.100.2", "ZZZZZY") != http.StatusTooManyRequests {
-		t.Fatal("unknown code answered past the global ceiling")
+	if status("198.51.100.2", "ZZZZZY") != http.StatusNotFound {
+		t.Fatal("the global ceiling's last unknown code refused")
 	}
-	if status("198.51.100.3", a.Code) != http.StatusOK {
-		t.Fatal("known code held up by the global ceiling")
+	// The global ceiling spent: every lookup waits, or a known code would still stand out
+	if status("198.51.100.3", "ZZZZZU") != http.StatusTooManyRequests || status("198.51.100.3", a.Code) != http.StatusTooManyRequests {
+		t.Fatal("lookups answered past the global ceiling")
 	}
 	if status("198.51.100.4", "bad") != http.StatusNotFound {
 		t.Fatal("malformed code not refused")

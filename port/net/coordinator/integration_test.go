@@ -271,8 +271,8 @@ func TestPunch(t *testing.T) {
 		}
 	}
 	// Unknown codes spend the HTTP lookups' budget: past it, a known code gets no answer either
-	for c.udp.ipMisses.tokens(netip.MustParseAddr("127.0.0.1"), time.Now()) >= 1 {
-		c.udp.ipMisses.allow(netip.MustParseAddr("127.0.0.1"), time.Now())
+	for c.udp.misses.open(netip.MustParseAddr("127.0.0.1"), time.Now()) {
+		c.udp.misses.miss(netip.MustParseAddr("127.0.0.1"), time.Now())
 	}
 	joiner.WriteToUDP(punchAsk{Nonce: 9, Code: a.Code, Cookie: cookie}.encode(), coord)
 	joiner.SetReadDeadline(time.Now().Add(300 * time.Millisecond))

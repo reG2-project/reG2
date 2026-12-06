@@ -8,8 +8,6 @@ import (
 	"net/netip"
 	"sync/atomic"
 	"time"
-
-	"golang.org/x/time/rate"
 )
 
 type udpServer struct {
@@ -25,8 +23,7 @@ type udpServer struct {
 	// many of its ports
 	lastPunch  map[punchKey]time.Time
 	punchEvery time.Duration
-	ipMisses   *ipLimiter    // the HTTP API's: unknown codes asked per IP
-	misses     *rate.Limiter // and from all IPs
+	misses     *missBudget // the HTTP API's
 }
 
 type punchKey struct {
@@ -201,7 +198,7 @@ func (s *udpServer) punch(b []byte, from netip.AddrPort, now time.Time) {
 		return
 	}
 	// The same budget for unknown codes as GET /code, or codes could be guessed here; past it no answer
-	if s.ipMisses.tokens(from.Addr(), now) < 1 {
+	if !s.misses.open(from.Addr(), now) {
 		return
 	}
 	h, ok := s.reg.hostAddr(ask.Code)
@@ -211,10 +208,8 @@ func (s *udpServer) punch(b []byte, from netip.AddrPort, now time.Time) {
 	}
 	switch {
 	case !ok:
-		s.ipMisses.allow(from.Addr(), now)
-		if s.misses.Allow() {
-			s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, h.Addr, nil), from)
-		}
+		s.misses.miss(from.Addr(), now)
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, h.Addr, nil), from)
 	case !from.Addr().Is4() || !h.Addr.Addr().Is4():
 		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, h.Addr, nil), from)
 	default:
