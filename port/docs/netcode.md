@@ -185,8 +185,8 @@ the port to open, the settings and troubleshooting. The details behind it:
 **Joining from the frontend.** The start menu has **Multiplayer**, tagged BETA (`port/net/menu.cpp`, frontend page 13):
 QUICK PLAY, JOIN A FRIEND, BROWSE GAMES, HOST A GAME (not on Android) and the player's NAME, kept in gta2_registry.ini
 (`Network`) with the last address and the host page's settings; a yellow line at the bottom describes the selected
-entry. QUICK PLAY joins the game of this build with room and the most players, then the lowest ping; with none it shows
-the list. JOIN A FRIEND takes a code in six cells (typed or pasted, characters outside the code alphabet ignored) and
+entry. QUICK PLAY joins, of the games of this build that answered a ping with room, the one with the most players, then
+the lowest ping; with none it shows the list. JOIN A FRIEND takes a code in six cells (typed or pasted, characters outside the code alphabet ignored) and
 joins at the sixth (`GET /code/<code>`); ENTER AN ADDRESS a page further takes `host[:port]`. A join shows its steps
 (found the game, reaching the host, joining) and CANCEL; welcomed, the frontend boots the network game as it boots a
 level. `--name` and the link conditioner's options apply to a join from the page too. A failure shows one sentence and

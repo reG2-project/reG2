@@ -913,8 +913,8 @@ void PollHost()
     BeginJoin(t);
 }
 
-// Quick play's rule: of the games this build can join that have room, the one with the most players, then the lowest
-// ping; none: the list, empty or of what can't be joined
+// Quick play's rule: of the games this build can join that answered a ping with room, the one with the most players,
+// then the lowest ping; none: the list
 void PollQuick(Frontend* pFrontend)
 {
     net::PollServerList();
@@ -937,8 +937,8 @@ void PollQuick(Frontend* pFrontend)
     const net::ListedGame* best = NULL;
     for (const net::ListedGame& g : games)
     {
-        const int ping = g.pingMs < 0 ? 100000 : g.pingMs, bestPing = best && best->pingMs >= 0 ? best->pingMs : 100000;
-        if (g.sameBuild && g.players < g.max && (!best || g.players > best->players || (g.players == best->players && ping < bestPing)))
+        if (g.sameBuild && g.pingMs >= 0 && g.players < g.max &&
+            (!best || g.players > best->players || (g.players == best->players && g.pingMs < best->pingMs)))
         {
             best = &g;
         }
