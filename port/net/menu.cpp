@@ -1602,7 +1602,7 @@ void DrawPage(Frontend* pFrontend)
         return;
     }
     s32 hintY = kHintY;
-    for (const std::string& line : Wrap(s.hint, gFrontendFont7, kHintWidth))
+    for (const std::string& line : Wrap(s.hint, gFrontendFont7, std::min(kHintWidth, Right() - kLeft)))
     {
         Small(line, kLeft, hintY, false, 15);
         hintY += kSmallStep;
