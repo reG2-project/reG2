@@ -380,7 +380,7 @@ void net::engine::DrawInviteCard(const std::string& code)
     const s32 bigWidth = Frontend::GetMaxTextWidth(big, gStyleMessageFont);
     const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
     const s32 right = 632, left = right - width, top = 112; // under the HUD's corner and the round's panel
-    Fill(left, top, right, top + 86, kPanelColour);
+    Fill(left, top, right, top + 92, kPanelColour);
     wchar_t line[40];
     Widen(kTitle, line, sizeof(line) / sizeof(line[0]));
     Draw(line, right, left + (width - Width(line)) / 2, top + 2, 7);
