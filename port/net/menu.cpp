@@ -63,6 +63,8 @@ const s32 kRowStep = 32; // a game's two lines: its name and players in the norm
 const char* const kDiscordUrl = "https://discord.gg/BTdbHvQWsd";
 const char* const kDiscordText = "Play with us on Discord";
 const s32 kDiscordY = 456; // Discord's line at the bottom, left of the Rockstar logo, in the small font
+const char* const kNoticeTitle = "Early multiplayer";
+const char* const kNoticeText = "Multiplayer is very early, so expect bugs. Your feedback helps a lot. Tell us what you find on Discord.";
 
 enum Page
 {
@@ -155,6 +157,8 @@ int gPlayers = 6, gBots;
 size_t gFirst; // the list's first game shown
 // The join under way: looking up a code, quick play's list, our server starting, the connection
 bool gLookingUp, gQuick, gStarting, gHosting, gJoining;
+bool gNotice; // the early multiplayer notice over the main page, until it's closed
+u16 gNoticeOption; // the main page's selection under the notice, kept from the pointer
 bool gNoRoom; // quick play found no game with room: the list says so
 Uint64 gQuickFetchedMs; // quick play: when the list came, its pings awaited a little
 int gEditing = -1; // the option typed into (kName, kAddressField, kGameName, kCells with a pad), or -1
@@ -1053,6 +1057,51 @@ DiscordLine Discord()
     return line;
 }
 
+// --- The early multiplayer notice
+
+// The notice's box in the middle, short of Android's touch BACK and OK, its text's lines and its OK button
+struct NoticeBox
+{
+    f32 left, top, right, bottom;
+    f32 okLeft, okTop, okRight, okBottom;
+    std::vector<std::string> lines;
+};
+
+NoticeBox Notice()
+{
+    NoticeBox b;
+    b.right = (f32)std::min(500, Right() - 4);
+    b.left = std::max(10.0f, b.right - 360);
+    b.lines = Wrap(kNoticeText, gFrontendFont7, (s32)(b.right - b.left) - 32);
+    const f32 height = 14 + kSmallStep + 8 + kSmallStep * (f32)b.lines.size() + 14 + 28 + 14;
+    b.top = 240 - height / 2;
+    b.bottom = b.top + height;
+    b.okLeft = (b.left + b.right) / 2 - 40;
+    b.okRight = b.okLeft + 80;
+    b.okBottom = b.bottom - 14;
+    b.okTop = b.okBottom - 28;
+    return b;
+}
+
+// The notice takes the page's input: OK (Enter, the pad's A, a click or tap on it) or Esc (the pad's B, the right
+// button) closes it
+void NoticeInput(Frontend* pFrontend)
+{
+    pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx = gNoticeOption;
+    f32 x;
+    f32 y;
+    bool clicked;
+    const NoticeBox b = Notice();
+    const bool pointer = PortOptionsMenu::PagePointer(&x, &y, &clicked) && clicked;
+    const bool onOk = pointer && x >= b.okLeft && x < b.okRight && y >= b.okTop && y < b.okBottom;
+    if (onOk || (!pointer && pFrontend->mReturnPressed) || pFrontend->mEscapePressed)
+    {
+        gNotice = false;
+        snd1.mObjectType = 5;
+        SDL_Log("Network page: notice closed");
+    }
+}
+
 // --- Input
 
 // Pointing in a box selects its option, a click enters it, as the other options (OriginalPageMouse); with <again>
@@ -1299,6 +1348,8 @@ bool Input(Frontend* pFrontend)
             ShowPage(pFrontend, kMainPage);
             pFrontend->mMenuScreen = Options_0;
             snd1.mObjectType = 5;
+            gNotice = true;
+            gNoticeOption = pFrontend->mMenuPagesArray[kPage].mCurrentOptionIdx;
             return true;
         }
         return false;
@@ -1317,6 +1368,12 @@ bool Input(Frontend* pFrontend)
         const bool down = (pFrontend->mKeys[k] & 0x80) != 0;
         pressed[k] = down && !(gPrevKeys[k] & 0x80);
         gPrevKeys[k] = pFrontend->mKeys[k];
+    }
+    if (gNotice)
+    {
+        NoticeInput(pFrontend);
+        Refresh(pFrontend);
+        return true;
     }
     MenuPage& page = pFrontend->mMenuPagesArray[kPage];
     if (gPage == kListPage)
@@ -1590,6 +1647,28 @@ void DrawPadHints()
     }
 }
 
+// The notice over the page, dimmed behind it
+void DrawNotice(Frontend* pFrontend)
+{
+    const NoticeBox b = Notice();
+    Rect(0, 0, 640, 480, 0, 0xB0);
+    Rect(b.left, b.top, b.right, b.bottom, 0xA0A0A0);
+    Rect(b.left + 1, b.top + 1, b.right - 1, b.bottom - 1, 0x101010);
+    s32 y = (s32)b.top + 14;
+    Small(kNoticeTitle, (s32)b.left + 16, y, false, 15);
+    y += kSmallStep + 8;
+    for (const std::string& line : b.lines)
+    {
+        Small(line, (s32)b.left + 16, y, false);
+        y += kSmallStep;
+    }
+    Rect(b.okLeft, b.okTop, b.okRight, b.okBottom, 0xFFFFFF);
+    Rect(b.okLeft + 1, b.okTop + 1, b.okRight - 1, b.okBottom - 1, 0x141414);
+    const u16 font = pFrontend->mSelectedFont;
+    const s32 okY = (s32)(b.okTop + (b.okBottom - b.okTop - GetLineSpacingFromFontType(font)) / 2);
+    Normal("OK", (s32)((b.okLeft + b.okRight) / 2) - Width("OK", font) / 2, okY, font);
+}
+
 // Over the page the game drew: the title, the text, the page's own drawing, the values and the hint
 void DrawPage(Frontend* pFrontend)
 {
@@ -1698,6 +1777,10 @@ void DrawPage(Frontend* pFrontend)
             Small(line, kLeft, hintY, false, 15);
             hintY += kSmallStep;
         }
+    }
+    if (gNotice)
+    {
+        DrawNotice(pFrontend);
     }
 }
 
