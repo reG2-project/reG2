@@ -21,6 +21,8 @@ namespace
 wchar_t gStatusCorner[256], gStatusCentre[64];
 wchar_t gBanner[64];
 int gWarning; // SetNetWarning's level
+std::string gInviteCode;
+wchar_t gRouterLine[96];
 } // namespace
 
 namespace
@@ -71,6 +73,17 @@ void net::engine::AddChatLine(const std::string& line)
     ChatLine chat{std::vector<wchar_t>(line.size() + 1, 0), NowMs() + 10000};
     Widen(line, chat.text.data(), chat.text.size());
     gChatLines.push_back(chat);
+}
+
+void net::engine::SetInviteCard(const std::string& code, const std::string& router)
+{
+    gInviteCode = code;
+    std::string upper = router;
+    for (char& c : upper)
+    {
+        c = (char)toupper((unsigned char)c);
+    }
+    Widen(upper, gRouterLine, sizeof(gRouterLine) / sizeof(gRouterLine[0]));
 }
 
 void net::engine::SetNetPanel(const std::vector<std::string>& lines)
@@ -281,6 +294,11 @@ void net::engine::DrawOverlay()
                      gChatLines.end());
     const s32 chatLine = GetLineSpacingFromFontType(gStyleTextFont);
     s32 chatY = h - chatLine;
+    if (gRouterLine[0])
+    {
+        DrawStringScaledPalette(gRouterLine, 8, chatY, gStyleTextFont, palette_types_enum::font_remaps_8, 7, 0, 0); // yellow
+        chatY -= chatLine;
+    }
     for (Player* p = gGame_0x40 ? gGame_0x40->IterateFirstPlayer() : NULL; p; p = gGame_0x40->IterateNextPlayer())
     {
         chatY -= p->mIsChatting ? chatLine : 0;
@@ -291,6 +309,10 @@ void net::engine::DrawOverlay()
     }
     // The scoreboard instead of the panel, the announcement and the banner, which it would cover
     const bool board = DrawScoreboard();
+    if (!gInviteCode.empty() && !board && !MenuOpen())
+    {
+        DrawInviteCard(gInviteCode);
+    }
     // The panel near the top (the HUD's score and wanted level are above it), the announcement under it
     const s32 kLine = 16;
     s32 panelY = 56;

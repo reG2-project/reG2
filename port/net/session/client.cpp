@@ -1898,6 +1898,8 @@ void net::Client::ShowRound()
         banner = r.phaseLeft ? "Round " + std::to_string(r.number) + " in " + std::to_string(r.phaseLeft) : std::string("Waiting for players");
     }
     engine::SetNetBanner(banner);
+    const bool warmup = r.phase == kPhaseWarmup && !hidden;
+    engine::SetInviteCard(warmup ? mInvite : "", warmup ? mRouter : "");
     std::vector<std::string> lines;
     if (hidden)
     {
@@ -1984,7 +1986,7 @@ void net::Client::ShowRound()
     {
         const bool ready = mSlot < kRoundSlots && (r.ready >> mSlot & 1);
         engine::OfferMenu(r.phase == kPhaseWarmup && r.minPlayers ? (ready ? 2 : 1) : 0,
-                          r.voteKind != kVoteNone && !mine ? "Vote to " + what : std::string());
+                          r.voteKind != kVoteNone && !mine ? "Vote to " + what : std::string(), mInvite);
     }
     // Held, or the pause menu's PLAYERS
     const bool fromMenu = mConnected && !mLeft && engine::MenuOnPlayers();
@@ -2046,6 +2048,7 @@ void net::Client::ShowScoreboard(const std::vector<engine::PlayerRow>& players, 
     // The server's address until servers have a name
     board.lines[1] = std::to_string(players.size()) + " of " + std::to_string(engine::PlayerCount()) + " players   " + mConfig.host + ":" +
                      std::to_string(mConfig.port);
+    board.lines[2] = mInvite.empty() ? "" : "Invite code " + mInvite;
     // What the round panel it hides would have asked of this player
     const bool pad = engine::PadMode();
     const bool unready = r.phase == kPhaseWarmup && r.minPlayers && !(mSlot < kRoundSlots && (r.ready >> mSlot & 1));

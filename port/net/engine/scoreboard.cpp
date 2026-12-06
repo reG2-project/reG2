@@ -261,13 +261,14 @@ bool net::engine::DrawScoreboard()
     }
     const Scoreboard& b = *gBoard;
     PortUiCentred centred;
-    const s32 headingsY = kTop + 60, rowsY = headingsY + kRowStep;
+    const s32 headingsY = kTop + (b.lines[2].empty() ? 60 : 76), rowsY = headingsY + kRowStep;
     const s32 hintY = rowsY + (s32)b.rows.size() * kRowStep + 4;
     const s32 bottom = b.hint.empty() ? hintY + 2 : hintY + kRowStep + 2;
     Fill(kLeft, kTop, kRight, bottom, kPanelColour);
     CentredText(b.title, kTop + 6);
     CentredText(b.lines[0], kTop + 24);
     CentredText(b.lines[1], kTop + 40);
+    CentredText(b.lines[2], kTop + 56);
     // Without a money column, the score is the money (a points game: client.cpp)
     std::vector<Column> columns(1, Column{b.scoreHeading, !b.money, {}, 0});
     if (b.money)
@@ -369,4 +370,23 @@ bool net::engine::DrawStandings()
     // Short: a kill's notice shows in the middle of the same line. A points game's score is the game's money top right
     Text(gStandingsType == 2 ? line : line + "  " + Score(gStandings[you].score, gStandingsType), kStandingsX, kStandingsY);
     return true;
+}
+
+void net::engine::DrawInviteCard(const std::string& code)
+{
+    const std::string kTitle = "INVITE CODE", kWhere = "MULTIPLAYER / JOIN A FRIEND";
+    wchar_t big[16];
+    Widen(code, big, sizeof(big) / sizeof(big[0]));
+    const s32 bigWidth = Frontend::GetMaxTextWidth(big, gStyleMessageFont);
+    const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
+    const s32 right = 632, left = right - width, top = 112; // under the HUD's corner and the round's panel
+    Fill(left, top, right, top + 80, kPanelColour);
+    wchar_t line[40];
+    Widen(kTitle, line, sizeof(line) / sizeof(line[0]));
+    Draw(line, right, left + (width - Width(line)) / 2, top + 2, 7);
+    const Fix16 scale = gViewCamera->mUiScale;
+    const Fix16 x = PortUiX(Fix16(right)) + Fix16(left + (width - bigWidth) / 2 - right) * scale;
+    DrawString(big, x, PortUiY(Fix16(top + 18)), gStyleMessageFont, scale, palette_types_enum::sprites_2, 0, 0, 0);
+    Widen(kWhere, line, sizeof(line) / sizeof(line[0]));
+    Draw(line, right, left + (width - Width(line)) / 2, top + 60);
 }

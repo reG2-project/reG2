@@ -68,8 +68,9 @@ struct PlayerRow
     int score, money, frags, deaths, ping; // score: the game type's (frags, points, seconds "it"); ping: -1 unknown, -2 an arena bot
     bool you, dead, chatting, ready; // ready: in a warmup
 };
-// What it shows while open: READY (1) or NOT READY (2) or neither (0), an open vote's question ("": none)
-void OfferMenu(int ready, const std::string& vote);
+// What it shows while open: READY (1) or NOT READY (2) or neither (0), an open vote's question ("": none), the game's
+// join code on INVITE ("": no line)
+void OfferMenu(int ready, const std::string& vote, const std::string& invite);
 // The client's round keys on the gamepad: Back held for the scoreboard, and in the results the d-pad and A as the
 // arrows and Enter
 void SetRoundPad(bool results);
@@ -227,6 +228,8 @@ void AddChatLine(const std::string& line);
 void SetNetPanel(const std::vector<std::string>& lines);
 // One line drawn large in the middle of the frame (the game's message font) until changed; empty: none
 void SetNetBanner(const std::string& text);
+// The join code in a card at the top right and the host's router's state at the bottom left, until changed; "": none
+void SetInviteCard(const std::string& code, const std::string& router);
 // The next map, a game of <players> with this machine's as <localPlayer>: this one ends after the netcode's <endTick>
 // (<tick> now) and that one starts at once, without the frontend (winmain.cpp, gPortNextNetworkGame); KeepMapChange
 // every frame until then. GameGeneration counts the games, for the session to start over when it changes
@@ -361,7 +364,7 @@ void SetNetWarning(int level);
 struct Scoreboard
 {
     std::string title;
-    std::string lines[2];
+    std::string lines[3]; // the third one: "" for none
     std::string hint; // under the rows ("": none)
     const char* scoreHeading; // the game type's score
     bool clock; // the score is seconds, shown m:ss (a tag game's time "it")

@@ -76,6 +76,14 @@ class Client
     void AfterTick(); // after it, before the frame is drawn
     void Leave(); // tells the server at once (a quit, a signal), not by its timeout seconds later
     const std::string& LeftWhy() const { return mLeftWhy; } // why we went back to the menu ("": the player left)
+    bool HelloSent() const { return mHelloSent; } // connected, the server's welcome awaited
+    // The game's join code to show (the pause menu, the scoreboard, the warmup's card), "" for none, and the host's
+    // router's state under the warmup
+    void SetInvite(const std::string& code, const std::string& router)
+    {
+        mInvite = code;
+        mRouter = router;
+    }
     void Idle(); // between frames: a pong timed as it arrives, the rest kept for the frame
 
   private:
@@ -266,6 +274,7 @@ class Client
     uint32_t mRoundKeyFrame = 0, mBotSentFrame = 0;
     uint32_t mMapCursor = 0; // the results' map under the cursor (0-based): Enter, or a gamepad's A, chooses it
     std::string mLeftWhy;
+    std::string mInvite, mRouter;
     uint32_t mMenuKeyFrame = 0, mMenuKey = 0; // the pause menu's last key and its frame (held: once)
     std::vector<bool> mWasWasted; // the test log: deaths this game carried out per player
     std::vector<int> mLocalDeaths;

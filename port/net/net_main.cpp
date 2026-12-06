@@ -14,6 +14,7 @@
 #include "port/src/rand/state.hpp" // the sound's and particles' own streams
 #include <SDL3/SDL.h>
 #include <atomic>
+#include <ctype.h>
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
@@ -37,7 +38,8 @@ namespace
 net::Server* gServer;
 net::Client* gClient;
 int gTickMs = 33;
-std::vector<std::string> gInGameLines; // NetMenu_ShowInGame's
+std::string gInvite; // NetMenu_SetInvite's
+bool gInviteHost;
 
 void StopIfRequested();
 
@@ -165,6 +167,30 @@ void WatchExits()
     SDL_DetachThread(SDL_CreateThread(Watchdog, "reg2 watchdog", NULL));
 }
 
+// The host's router as its players see it in the warmup: open, or how friends get in without it
+std::string RouterLine(const net::HostStatus& host, const std::string& code)
+{
+    const std::string others = !code.empty() ? "friends join with the code" : "your network joins at " + net::LanAddress();
+    if (!host.running || !host.port)
+    {
+        return "";
+    }
+    if (host.upnp.empty())
+    {
+        return "Opening your router...";
+    }
+    if (!isdigit((unsigned char)host.upnp[0]))
+    {
+        return "Router closed: " + others;
+    }
+    if (host.upnp.find("private") != std::string::npos)
+    {
+        return "Another router in front: " + others;
+    }
+    const size_t colon = host.upnp.find(':');
+    return "Port " + host.upnp.substr(colon + 1, host.upnp.find(' ') - colon - 1) + " open: anyone can join";
+}
+
 void OnFrame(void*)
 {
     Phase("net frame");
@@ -181,13 +207,16 @@ void OnFrame(void*)
     {
         gClient->Frame();
     }
-    if (gClient && net::engine::GameRunning() && !gInGameLines.empty())
+    if (gClient)
     {
-        for (const std::string& line : gInGameLines)
+        std::string code = gInvite, router;
+        if (gInviteHost)
         {
-            net::engine::AddChatLine(line);
+            const net::HostStatus host = net::GetHostStatus();
+            code = host.coordinator.compare(0, 5, "code ") ? "" : host.coordinator.substr(5, 6);
+            router = RouterLine(host, code);
         }
-        gInGameLines.clear();
+        gClient->SetInvite(code, router);
     }
     Phase("game frame");
 }
@@ -357,7 +386,8 @@ int LeaveNetworkGame()
     }
     NetMenu_SetStatus(gClient ? gClient->LeftWhy() : "");
     net::StopHost();
-    gInGameLines.clear();
+    gInvite.clear();
+    gInviteHost = false;
     delete gClient; // it left the server already
     gClient = NULL;
     gPortIdleHook = NULL;
@@ -441,9 +471,15 @@ void NetMenu_Cancel()
     gClient = NULL;
 }
 
-void NetMenu_ShowInGame(const std::vector<std::string>& lines)
+void NetMenu_SetInvite(const std::string& code, bool host)
 {
-    gInGameLines = lines;
+    gInvite = code;
+    gInviteHost = host;
+}
+
+int NetMenu_JoinStep()
+{
+    return gClient && gClient->HelloSent() ? 1 : 0;
 }
 
 const std::string& NetMenu_DefaultName()

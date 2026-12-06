@@ -263,7 +263,7 @@ net::engine::MenuChoice net::engine::TakeMenuChoice()
     return (MenuChoice)PortPauseMenu::TakeNetworkChoice();
 }
 
-void net::engine::OfferMenu(int ready, const std::string& vote)
+void net::engine::OfferMenu(int ready, const std::string& vote, const std::string& invite)
 {
     if (!PortPauseMenu::IsOpen())
     {
@@ -276,7 +276,13 @@ void net::engine::OfferMenu(int ready, const std::string& vote)
         sVote[c] = (wchar_t)(unsigned char)toupper((unsigned char)vote[c]);
     }
     sVote[c] = 0;
-    PortMenu::OfferNetwork(ready, vote.empty() ? NULL : sVote);
+    static wchar_t sInvite[16];
+    for (c = 0; c < invite.size() && c < GTA2_COUNTOF(sInvite) - 1; c++)
+    {
+        sInvite[c] = (wchar_t)(unsigned char)invite[c];
+    }
+    sInvite[c] = 0;
+    PortMenu::OfferNetwork(ready, vote.empty() ? NULL : sVote, invite.empty() ? NULL : sInvite);
 }
 
 bool port_PadMode(); // compat/src/pad.cpp

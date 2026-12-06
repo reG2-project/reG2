@@ -240,6 +240,7 @@ enum TrainField
 
 // SetScoreboard's, over the frame (overlay.cpp); false when hidden
 bool DrawScoreboard();
+void DrawInviteCard(const std::string& code); // scoreboard.cpp, in its panels' style
 
 // Shared helpers (snapshot.cpp)
 Player* GetPlayer(int slot); // NULL past the game's players

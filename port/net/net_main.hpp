@@ -19,4 +19,7 @@ const std::string& NetMenu_DefaultName(); // --name, if the command line gave on
 void NetMenu_Install(); // the page's hooks in the frontend (port/net/menu.cpp)
 int NetMenu_Page(); // its frontend page
 void NetMenu_SetStatus(const std::string& status); // the line under its options
-void NetMenu_ShowInGame(const std::vector<std::string>& lines); // chat lines once the game it joins runs
+// The joined game's code for its players to invite with (NetMenu_Join's); <host>: our host page's server, whose code
+// and router's state come from it as they change
+void NetMenu_SetInvite(const std::string& code, bool host);
+int NetMenu_JoinStep(); // while joining: 0 reaching the server, 1 connected and waiting for its welcome
