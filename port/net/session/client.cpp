@@ -188,7 +188,7 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
             mTransport->Send(0, kChannelReliable, w.Data().data(), w.ByteCount(), true);
             mTransport->Flush();
             mHelloSent = true;
-            mJoinWaitMs = NowMs(); // and as long again for the welcome
+            mJoinWaitMs = NowMs(); // and longer for the welcome: under loss the hello and the welcome may be resent
         }
         else if (e.type == TransportEvent::kReceive && mHelloSent && e.channel == kChannelReliable)
         {
@@ -196,7 +196,7 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
         }
     }
     // A code's connection gives up by itself, at the punch transport's deadlines
-    if ((mConfig.code.empty() || mHelloSent) && NowMs() - mJoinWaitMs > 6000)
+    if ((mConfig.code.empty() || mHelloSent) && NowMs() - mJoinWaitMs > (mHelloSent ? 10000 : 6000))
     {
         *error = mHelloSent ? "the server didn't welcome us" : NoAnswer();
         return -1;

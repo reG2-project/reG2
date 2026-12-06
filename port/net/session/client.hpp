@@ -246,7 +246,7 @@ class Client
     int mReconnects = 0; // attempts since the connection dropped
     long long mLostMs = 0; // when it dropped
     bool mHelloSent = false; // joining: connected, waiting for the welcome
-    long long mJoinWaitMs = 0; // joining: since when we wait (6 s each for the connection and the welcome)
+    long long mJoinWaitMs = 0; // joining: since when we wait (6 s for the connection, 10 for the welcome)
     std::string mScr; // the map's script (a rejoin must find the same)
     uint32_t mSession = 0; // the server's run (a rejoin must find the same: a restarted server has another game)
     uint32_t mToken = 0; // our slot's (the welcome's): a rejoin's hello shows it to have the slot back as it was
