@@ -20,6 +20,7 @@ uint16_t net::UpnpPort()
 namespace
 {
 const int kLeaseS = 3600;
+const int kCheckS = 60;
 const int kOnlyPermanentLeases = 725; // the router's error for a lease other than 0
 const int kConflict = 718, kActionFailed = 501, kAttempts = 16;
 // The thread's phase: a stop during the discovery leaves it to end alone, as no mapping exists yet
@@ -121,14 +122,35 @@ int SDLCALL Run(void* phase)
                    igd == UPNP_PRIVATEIP_IGD ? " (a private address: another router or the provider's NAT is in front)" : "");
         }
     }
-    // Renewed at half the lease, until StopUpnp
-    while (!SDL_WaitSemaphoreTimeout(gStop, kLeaseS / 2 * 1000))
+    // Checked every minute, as a router that restarts forgets it, and renewed at half the lease, until StopUpnp
+    Uint64 renewed = SDL_GetTicks();
+    bool lost = false;
+    while (mapped && !SDL_WaitSemaphoreTimeout(gStop, kCheckS * 1000))
     {
-        const int result = mapped && lease != "0" ? add() : UPNPCOMMAND_SUCCESS;
-        if (result != UPNPCOMMAND_SUCCESS)
+        char client[16] = "", internal[6] = "", desc[80] = "", enabled[4] = "", left[16] = "";
+        const bool ours = UPNP_GetSpecificPortMappingEntry(urls.controlURL, data.first.servicetype, external.c_str(), "UDP", NULL, client,
+                                                           internal, desc, enabled, left) == UPNPCOMMAND_SUCCESS &&
+                          !SDL_strcmp(client, lan) && port == internal;
+        const bool renew = lease != "0" && SDL_GetTicks() - renewed >= kLeaseS / 2 * 1000;
+        if (ours && !renew)
         {
-            printf("net: upnp: renewing the port's lease failed (%s)\n", strupnperror(result));
+            continue;
         }
+        const int result = add();
+        renewed = result == UPNPCOMMAND_SUCCESS ? SDL_GetTicks() : renewed;
+        if (result != UPNPCOMMAND_SUCCESS && !lost)
+        {
+            printf("net: upnp: %s failed (%s)\n", ours ? "renewing the port's lease" : "mapping the port again", strupnperror(result));
+        }
+        else if (result == UPNPCOMMAND_SUCCESS && !ours)
+        {
+            printf("net: upnp: the router had lost the port's mapping, mapped again\n");
+        }
+        lost = result != UPNPCOMMAND_SUCCESS;
+    }
+    if (!mapped)
+    {
+        SDL_WaitSemaphore(gStop);
     }
     if (mapped)
     {
