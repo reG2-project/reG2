@@ -179,6 +179,7 @@ bool sNetwork;
 s32 sReady;
 wchar_t sVote[kTextLength];
 wchar_t sInvite[kTextLength]; // the game's join code, "" for none
+bool sInviteCopied; // INVITE entered: its help says so until the selection leaves it
 s32 sColumn; // a Column
 s32 sCapturing = -1; // control waiting for a key or pad input
 bool sDragging; // a slider's knob, with the left button held
@@ -1673,6 +1674,7 @@ void CopyInvite()
     text[n] = 0;
     SDL_SetClipboardText(text);
 #endif
+    sInviteCopied = true;
 }
 
 void OfferNetwork(s32 ready, const wchar_t* pVote, const wchar_t* pInvite)
@@ -2064,7 +2066,8 @@ void Draw(f32 scale, f32 left, f32 top, bool panel)
         // QUIT GAME's choices: why SAVE AND QUIT is greyed, what QUIT loses.
         const wchar_t* pLost = L"PROGRESS SINCE YOUR LAST SAVE WILL BE LOST";
         pHelp = item.mKind == kSaveAndQuit ? sQuitBlocked : (item.mKind == kQuit && item.mArg && !sNetwork ? pLost : pHelp);
-        pHelp = item.mKind == kInvite ? L"ENTER COPIES THE CODE. SHARE IT IN YOUR CHAT." : pHelp;
+        sInviteCopied = sInviteCopied && (item.mKind != kInvite || selected);
+        pHelp = item.mKind == kInvite ? (sInviteCopied ? L"COPIED. PASTE IT IN YOUR CHAT." : L"SELECT COPIES THE CODE. SHARE IT IN YOUR CHAT.") : pHelp;
         if (selected && (!dim || item.mKind != kSetting) && pHelp)
         {
             DrawHelp(Translate(pHelp), Max(layout.mX, helpLeft), underPage, helpLeft, helpRight);
