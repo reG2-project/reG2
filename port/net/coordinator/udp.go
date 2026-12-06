@@ -8,7 +8,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/pion/stun/v3"
 	"golang.org/x/time/rate"
 )
 
@@ -16,7 +15,7 @@ type udpServer struct {
 	reg      *registry
 	lim      *ipLimiter
 	cookies  *cookieJar
-	conn     *net.UDPConn // STUN and heartbeats
+	conn     *net.UDPConn // heartbeats and punch requests
 	probe    *net.UDPConn // probes, from another port so the server's NAT mapping toward conn doesn't let them in
 	interval time.Duration
 	punches  punchStats
@@ -45,16 +44,9 @@ func (s *udpServer) serve() {
 	}
 }
 
-// To an unproven source, every answer but STUN's is no larger than its request, so the coordinator can't amplify a
-// spoofed flood. A STUN answer is 32 or 44 bytes to a bare 20-byte request, as browsers and libjuice send: the per-IP
-// rate limit bounds it. A heartbeat without a valid cookie only gets one; the ack and probe go to proven sources.
+// To an unproven source, every answer is no larger than its request, so the coordinator can't amplify a spoofed
+// flood. A heartbeat without a valid cookie only gets one; the ack and probe go to proven sources.
 func (s *udpServer) handle(b []byte, from netip.AddrPort) {
-	if stun.IsMessage(b) {
-		if resp := stunAnswer(b, from); resp != nil {
-			s.conn.WriteToUDPAddrPort(resp, from)
-		}
-		return
-	}
 	switch packetType(b) {
 	case msgPunchAsk:
 		s.punch(b, from)
@@ -91,19 +83,6 @@ func (s *udpServer) handle(b []byte, from netip.AddrPort) {
 	}
 }
 
-func stunAnswer(b []byte, from netip.AddrPort) []byte {
-	req := &stun.Message{Raw: append([]byte(nil), b...)}
-	if req.Decode() != nil || req.Type != stun.BindingRequest {
-		return nil
-	}
-	resp, err := stun.Build(stun.NewTransactionIDSetter(req.TransactionID), stun.BindingSuccess,
-		&stun.XORMappedAddress{IP: from.Addr().AsSlice(), Port: int(from.Port())})
-	if err != nil {
-		return nil
-	}
-	return resp.Raw
-}
-
 func (s *udpServer) sendProbe(p probe) {
 	s.probe.WriteToUDPAddrPort(encodeProbe(msgProbe, p.Token), p.Addr)
 }
@@ -128,13 +107,12 @@ func (s *udpServer) serveProbeReplies() {
 	}
 }
 
-// tick expires listings, sends the probes due and returns the expired codes.
-func (s *udpServer) tick(now time.Time) []string {
-	expired, probes := s.reg.tick(now)
+// tick expires listings and sends the probes due.
+func (s *udpServer) tick(now time.Time) {
+	_, probes := s.reg.tick(now)
 	for _, p := range probes {
 		s.sendProbe(p)
 	}
-	return expired
 }
 
 func isClosed(err error) bool { return errors.Is(err, net.ErrClosed) }

@@ -1,5 +1,5 @@
 // Command coordinator lists reG2 games, gives them join codes, checks whether players can reach
-// them and relays WebRTC signalling. See README.md.
+// them and introduces players to hosts their router keeps closed. See README.md.
 package main
 
 import (
@@ -28,13 +28,12 @@ type config struct {
 	Heartbeat    time.Duration
 	MaxConns     int
 	MaxConnsIP   int
-	WriteTimeout time.Duration // to read and answer a plain HTTP request
+	Timeout      time.Duration // to read and answer an HTTP request
 	Registry     registryConfig
 }
 
 type coordinator struct {
 	udp  *udpServer
-	hub  *hub
 	http *http.Server
 	ln   *capListener
 	lims []*ipLimiter
@@ -77,19 +76,16 @@ func start(cfg config) (*coordinator, error) {
 	udpLim := newIPLimiter(10, 20, 1<<16)
 	httpLim := newIPLimiter(5, 20, 1<<16)
 	missLim := newIPLimiter(1.0/20, 30, 1<<16)
-	h := &hub{reg: reg, conns: &connCounter{max: 8, m: map[netip.Addr]int{}}, slots: make(chan struct{}, 500),
-		hosts: map[string]*hostConn{}, maxPeers: 16, maxPeersIP: 4, helloWait: 10 * time.Second,
-		joinTimeout: 2 * time.Minute, msgRate: 20, msgBurst: 50, maxQueued: 128 << 10, writeTimeout: 5 * time.Second}
 	misses := rate.NewLimiter(200, 2000)
-	api := &httpAPI{reg: reg, hub: h, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
-		writeTimeout: cfg.WriteTimeout, ipMisses: missLim, misses: misses}
+	api := &httpAPI{reg: reg, lim: httpLim, realIPHeader: cfg.RealIPHeader, trusted: cfg.TrustedProxy,
+		ipMisses: missLim, misses: misses}
 	ln := &capListener{Listener: tcp, perIP: &connCounter{max: cfg.MaxConnsIP, m: map[netip.Addr]int{}},
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
 		udp: &udpServer{reg: reg, lim: udpLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,
 			ipMisses: missLim, misses: misses},
-		hub:  h,
-		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: time.Minute},
+		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: cfg.Timeout,
+			WriteTimeout: cfg.Timeout, IdleTimeout: time.Minute},
 		ln:   ln,
 		lims: []*ipLimiter{udpLim, httpLim, missLim},
 	}
@@ -112,7 +108,7 @@ func (c *coordinator) run(ctx context.Context) {
 			c.http.Close()
 			return
 		case now := <-t.C:
-			c.hub.closeCodes(c.udp.tick(now))
+			c.udp.tick(now)
 			if now.Sub(lastSweep) >= time.Minute {
 				for _, l := range c.lims {
 					l.sweep(now)
@@ -124,10 +120,10 @@ func (c *coordinator) run(ctx context.Context) {
 }
 
 func main() {
-	cfg := config{WriteTimeout: 10 * time.Second}
-	flag.StringVar(&cfg.UDP, "udp", ":27900", "UDP address for STUN and heartbeats")
+	cfg := config{Timeout: 10 * time.Second}
+	flag.StringVar(&cfg.UDP, "udp", ":27900", "UDP address for heartbeats and punch requests")
 	flag.StringVar(&cfg.Probe, "probe", ":0", "UDP address probes are sent from (another port, or better another IP)")
-	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API and the WebSocket signalling")
+	flag.StringVar(&cfg.HTTP, "http", ":27900", "TCP address for the HTTP API")
 	flag.StringVar(&cfg.RealIPHeader, "real-ip-header", "", "header holding the client IP behind a reverse proxy (X-Real-IP)")
 	trusted := flag.String("trusted-proxy", "127.0.0.1/32,::1/128", "comma separated addresses or prefixes whose -real-ip-header is believed")
 	flag.DurationVar(&cfg.Heartbeat, "heartbeat", 10*time.Second, "heartbeat interval asked of servers, whole seconds from 1s to 120s")

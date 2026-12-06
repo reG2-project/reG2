@@ -1,5 +1,5 @@
 [Unit]
-Description=reG2 coordinator (game list, join codes, signalling)
+Description=reG2 coordinator (game list, join codes, hole punching)
 After=network-online.target
 Wants=network-online.target
 

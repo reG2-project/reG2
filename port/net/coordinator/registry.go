@@ -90,7 +90,6 @@ type registry struct {
 	byCode  map[string]*listing
 	byProbe map[[8]byte]*listing
 	perIP   map[netip.Addr]int
-	gone    []string // codes of listings ended by a goodbye since the last tick
 }
 
 func newRegistry(cfg registryConfig) *registry {
@@ -176,15 +175,13 @@ func (r *registry) goodbye(addr netip.AddrPort, token [8]byte) bool {
 		return false
 	}
 	r.remove(l)
-	r.gone = append(r.gone, l.Code)
 	return true
 }
 
-// tick drops listings whose heartbeats stopped and returns their codes and those of goodbyes, with the probes now due.
+// tick drops listings whose heartbeats stopped and returns their codes, with the probes now due.
 func (r *registry) tick(now time.Time) (expired []string, probes []probe) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	expired, r.gone = r.gone, nil
 	for _, l := range r.byAddr {
 		if now.Sub(l.LastSeen) >= r.cfg.TTL {
 			r.remove(l)
@@ -233,14 +230,6 @@ func (r *registry) lookup(code string, now time.Time) (Entry, bool) {
 		return Entry{}, false
 	}
 	return r.entry(l, now), true
-}
-
-// hostAllowed tells whether token is the one the coordinator gave the server of code.
-func (r *registry) hostAllowed(code string, token [8]byte) bool {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	l := r.byCode[code]
-	return l != nil && l.Token == token
 }
 
 // hostAddr returns where the server of code sends its heartbeats from (the mapping its NAT keeps open) and its LAN

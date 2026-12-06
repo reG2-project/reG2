@@ -1,7 +1,7 @@
 # reG2 coordinator
 
-A small service that lists reG2 games, gives each a join code, checks whether players can reach it, and relays
-WebRTC signalling between a host and its joiners. Game traffic never goes through it. One binary, state in memory
+A small service that lists reG2 games, gives each a join code, checks whether players can reach it, and introduces
+players to hosts their router keeps closed (hole punching). Game traffic never goes through it. One binary, state in memory
 (a restart forgets every listing; servers register again with their next heartbeat), no database. The plan behind it
 is "Setting up games (plan)" in [`../../docs/netcode.md`](../../docs/netcode.md).
 
@@ -15,9 +15,9 @@ go test ./...
 
 | Flag | Default | |
 |---|---|---|
-| `-udp` | `:27900` | UDP: STUN and heartbeats |
+| `-udp` | `:27900` | UDP: heartbeats and punch requests |
 | `-probe` | `:0` | UDP address probes are sent from; a second IP of the host if it has one (see the probe) |
-| `-http` | `:27900` | TCP: the HTTP API and the WebSocket signalling |
+| `-http` | `:27900` | TCP: the HTTP API |
 | `-real-ip-header` | none | Behind a reverse proxy (for TLS): the header holding the client's IP, e.g. `X-Real-IP` |
 | `-trusted-proxy` | `127.0.0.1/32,::1/128` | The proxies whose `-real-ip-header` is believed; from any other address it is ignored |
 | `-heartbeat` | `10s` | The heartbeat interval asked of servers, whole seconds from 1 s to 120 s |
@@ -32,17 +32,17 @@ Copy the binary to `/usr/local/bin/reg2-coordinator` and `reg2-coordinator.servi
 `systemctl enable --now reg2-coordinator`. Open UDP and TCP 27900; probes go out from an ephemeral port, whose
 replies a stateful firewall lets in.
 
-UDP 27900 (STUN, heartbeats) always stays direct: a reverse proxy can't carry it, and the coordinator must see each
+UDP 27900 always stays direct: a reverse proxy can't carry it, and the coordinator must see each
 server's own address and port.
 
 ### Behind Caddy
 
-Browsers on an `https` page need `wss://`, so the HTTP side goes behind a reverse proxy with TLS. With Caddy on the
-same host and a domain name pointing at it:
+For HTTPS on the HTTP API, it goes behind a reverse proxy with TLS. With Caddy on the same host and a domain name
+pointing at it:
 
 ```caddyfile
 coordinator.example.org {
-	@api path /servers /code/* /signal
+	@api path /servers /code/*
 	handle @api {
 		reverse_proxy 127.0.0.1:27900 {
 			header_up X-Real-IP {remote_host}
@@ -54,7 +54,7 @@ coordinator.example.org {
 }
 ```
 
-Caddy gets the certificate, and `reverse_proxy` carries the WebSocket upgrade of `/signal` as is. `header_up`
+Caddy gets the certificate. `header_up`
 replaces any `X-Real-IP` a client sent with the address Caddy sees. The service passes `-real-ip-header X-Real-IP`,
 which the coordinator believes only from `-trusted-proxy` (loopback by default), so the rate limits count each client
 behind Caddy and a client talking to the port directly can't pick its IP. Caddy's connections count in `-max-conns`
@@ -63,7 +63,7 @@ but not per IP. Keep `-http :27900` while games still read the list over plain H
 
 ## UDP wire format
 
-Little-endian. Every message other than STUN starts with the 4 bytes `FF 52 47 32` (`\xFFRG2`) and a type byte.
+Little-endian. Every message starts with the 4 bytes `FF 52 47 32` (`\xFFRG2`) and a type byte.
 ENet would read peer id 0xF52 from those bytes, beyond any peer count the game uses, so the game's ENet `intercept`
 callback can claim every packet that starts with them. Strings are a length byte and that many bytes, printable
 ASCII (anything else becomes `?`).
@@ -89,7 +89,7 @@ ASCII (anything else becomes `?`).
   LAN addresses and the code are ignored. A new listing gets the code its heartbeat names when no other listing has
   it, so a game keeps its code across a coordinator restart. A server that ends sends a goodbye, which drops its
   listing at once. A heartbeat shorter than an ack (25 bytes) is dropped. The ack's code is the game's join
-  code, its token proves to the signalling that a WebSocket is this server's host. Heartbeats come from IPv4 only.
+  code, its token proves a goodbye is this server's. Heartbeats come from IPv4 only.
 - **The cookie** proves the heartbeat's source address is the server's own, as a source address can be spoofed. A
   heartbeat whose cookie isn't valid gets a cookie message only, 17 bytes, and changes nothing: no listing, no ack, no
   probe. The server stores the cookie and sends its heartbeat again at once with it. A cookie is an HMAC of the source
@@ -118,10 +118,7 @@ ASCII (anything else becomes `?`).
   NAT keeps one mapping per socket (endpoint-independent mapping); two NATs that change ports per destination
   (symmetric NAT, often CGNAT) can't be punched, and there is no relay. The joiner reports the outcome (11), which the
   coordinator only logs and counts.
-- **STUN**: a Binding request (RFC 5389) gets a Binding success with `XOR-MAPPED-ADDRESS`, 32 bytes for IPv4 and 44
-  for IPv6, also to a bare 20-byte request as browsers and libjuice send.
-- **Amplification**: to a source not proven by a cookie, the coordinator never answers with more bytes than it got,
-  but for STUN, which the per-IP rate limit bounds (at most 2.2 times the bytes received from an IP, 10 a second). A
+- **Amplification**: to a source not proven by a cookie, the coordinator never answers with more bytes than it got. A
   heartbeat with a valid cookie gets the ack (25 bytes) and sometimes a probe (13 bytes), more than a short heartbeat,
   but its source has shown it is the one asking.
 
@@ -143,35 +140,11 @@ Both answer JSON with `Access-Control-Allow-Origin: *`.
 
 `address` is present only while the game is reachable. `region` is a placeholder for now.
 
-## Signalling
-
-A WebSocket at `GET /signal`, JSON text messages of the form
-`{"type": ..., "code": ..., "token": ..., "peer": ..., "data": ..., "error": ...}`, fields left out when empty.
-`data` (an SDP, an ICE candidate) is forwarded untouched.
-
-| Type | From | |
-|---|---|---|
-| `host` | host | The first message: `code` and `token` (the ack's 8 bytes in hex). A second host connection for the code replaces the first |
-| `join` | joiner | The first message: `code` |
-| `ready` | coordinator | The host or join was accepted |
-| `offer` | joiner | Forwarded to the host with the joiner's `peer` id |
-| `answer` | host | With `peer`: forwarded to that joiner, without `peer` |
-| `candidate` | either | As `offer` from a joiner, as `answer` from the host |
-| `leave` | coordinator | To the host: joiner `peer` is gone |
-| `error` | coordinator | `error` says why; after a refused hello, a lost host or an expired listing the connection closes |
-
-The joiner makes the offer. The host connection lasts as long as the listing; a joiner's lasts 2 minutes at most, as
-signalling is only needed while connecting.
-
 ## Limits
 
-- UDP: 10 packets a second per IP (bursts of 20), answers to unproven sources no larger than requests but STUN's,
-  4 listings per IP.
-- HTTP: 2000 connections, 16 per IP, past which a connection is closed at once; 10 s to read and answer a request
-  but the signalling's; the list encoded once a second at most.
-- HTTP: 5 requests a second per IP (bursts of 20); 16 KB per signalling message, 20 a second per connection,
-  500 signalling connections in all and 8 per IP, 16 joiners at once per host and 4 of them from one IP, 10 s to say
-  `host` or `join`. Messages to a connection wait in its own queue; one that doesn't read is dropped once 128 KB wait
-  or a write takes 5 s, without holding up the others.
+- UDP: 10 packets a second per IP (bursts of 20), answers to unproven sources no larger than requests, 4 listings per
+  IP.
+- HTTP: 2000 connections, 16 per IP, past which a connection is closed at once; 10 s to read and answer a request;
+  the list encoded once a second at most; 5 requests a second per IP (bursts of 20).
 - Every per-IP limit counts an IPv6 /64 as one IP. The rate limiters track 65536 IPs at most, so spoofed sources
   can't grow them without bound; past that a new IP takes the place of an arbitrary one.

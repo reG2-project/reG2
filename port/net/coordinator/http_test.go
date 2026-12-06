@@ -2,19 +2,18 @@ package main
 
 import (
 	"context"
-	"encoding/hex"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"net/netip"
 	"strings"
 	"syscall"
 	"testing"
 	"time"
 
-	"github.com/coder/websocket"
-	"github.com/coder/websocket/wsjson"
+	"golang.org/x/time/rate"
 )
 
 func startTest(t *testing.T, cfg config) *coordinator {
@@ -26,6 +25,29 @@ func startTest(t *testing.T, cfg config) *coordinator {
 	t.Cleanup(cancel)
 	go c.run(ctx)
 	return c
+}
+
+func newTestAPI(t *testing.T) (*registry, string) {
+	reg := newRegistry(testCfg)
+	api := &httpAPI{reg: reg, lim: newIPLimiter(1000, 1000, 100), ipMisses: newIPLimiter(0.001, 3, 100),
+		misses: rate.NewLimiter(0.001, 4), realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}}
+	srv := httptest.NewServer(api.handler())
+	t.Cleanup(srv.Close)
+	return reg, srv.URL
+}
+
+func TestRealIPHeader(t *testing.T) {
+	a := &httpAPI{realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.1/32")}}
+	r := httptest.NewRequest("GET", "/servers", nil)
+	r.Header.Set("X-Real-IP", "198.51.100.7")
+	r.RemoteAddr = "127.0.0.1:5000"
+	if got := a.clientIP(r); got.String() != "198.51.100.7" {
+		t.Fatalf("behind the proxy: %v", got)
+	}
+	r.RemoteAddr = "203.0.113.9:5000"
+	if got := a.clientIP(r); got.String() != "203.0.113.9" {
+		t.Fatalf("header from an untrusted address believed: %v", got)
+	}
 }
 
 func waitOpen(t *testing.T, l *capListener, want int, within time.Duration) {
@@ -41,7 +63,7 @@ func waitOpen(t *testing.T, l *capListener, want int, within time.Duration) {
 // A client that asks for a big list and never reads must lose its connection once the write deadline passes.
 func TestSlowReader(t *testing.T) {
 	cfg := testConfig()
-	cfg.WriteTimeout = 300 * time.Millisecond
+	cfg.Timeout = 300 * time.Millisecond
 	cfg.Registry.MaxListings, cfg.Registry.MaxPerIP = 30000, 30000
 	c := startTest(t, cfg)
 	name := strings.Repeat("n", maxName)
@@ -123,8 +145,7 @@ func TestListCache(t *testing.T) {
 // Unknown codes spend a budget per IP: past it, that IP waits for known codes too, and other IPs don't. Past the
 // global ceiling, unknown codes wait and known ones are still answered.
 func TestCodeGuessing(t *testing.T) {
-	reg, _, url := newTestAPI(t)
-	base := "http" + strings.TrimSuffix(strings.TrimPrefix(url, "ws"), "/signal")
+	reg, base := newTestAPI(t)
 	a, _, _ := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Flags: flagUnlisted}, time.Now())
 	status := func(ip, code string) int {
 		req, _ := http.NewRequest("GET", base+"/code/"+code, nil)
@@ -159,23 +180,4 @@ func TestCodeGuessing(t *testing.T) {
 	if status("198.51.100.4", "bad") != http.StatusNotFound {
 		t.Fatal("malformed code not refused")
 	}
-}
-
-// A WebSocket outlives the plain requests' deadlines, and its connection slot is freed when it ends.
-func TestSignalThroughListener(t *testing.T) {
-	cfg := testConfig()
-	cfg.WriteTimeout = 200 * time.Millisecond
-	c := startTest(t, cfg)
-	a, _, _ := c.udp.reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:27920"), heartbeat{Name: "g", Max: 6}, time.Now())
-	url := "ws://" + c.ln.Addr().String() + "/signal"
-	host := dial(t, url, sigMsg{Type: "host", Code: a.Code, Token: hex.EncodeToString(a.Token[:])})
-	expect(t, host, "ready")
-	time.Sleep(500 * time.Millisecond)
-	joiner := dial(t, url, sigMsg{Type: "join", Code: a.Code})
-	expect(t, joiner, "ready")
-	wsjson.Write(context.Background(), joiner, sigMsg{Type: "offer"})
-	expect(t, host, "offer")
-	host.Close(websocket.StatusNormalClosure, "")
-	joiner.CloseNow()
-	waitOpen(t, c.ln, 0, 2*time.Second)
 }

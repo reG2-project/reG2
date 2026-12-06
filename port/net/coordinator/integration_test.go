@@ -9,8 +9,6 @@ import (
 	"net/netip"
 	"testing"
 	"time"
-
-	"github.com/pion/stun/v3"
 )
 
 // A fake game server heartbeats over UDP, answers the probe from the same socket and shows up as
@@ -84,31 +82,6 @@ func TestIntegration(t *testing.T) {
 	}
 	if getJSON(t, base+"/code/"+a.Code, &e); e.Map != "downtown-6p" {
 		t.Fatalf("lookup %+v", e)
-	}
-
-	stunRequest := func(setters ...stun.Setter) []byte {
-		m := stun.MustBuild(append([]stun.Setter{stun.TransactionID, stun.BindingRequest}, setters...)...)
-		stunConn, _ := net.DialUDP("udp", nil, coord)
-		defer stunConn.Close()
-		stunConn.Write(m.Raw)
-		stunConn.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
-		buf := make([]byte, 1500)
-		n, err := stunConn.Read(buf)
-		if err != nil {
-			return nil
-		}
-		var xor stun.XORMappedAddress
-		resp := &stun.Message{Raw: buf[:n]}
-		if resp.Decode() != nil || xor.GetFrom(resp) != nil || xor.Port != stunConn.LocalAddr().(*net.UDPAddr).Port {
-			t.Fatalf("bad STUN answer")
-		}
-		return buf[:n]
-	}
-	if stunRequest() == nil {
-		t.Fatal("bare 20 byte STUN request not answered")
-	}
-	if stunRequest(stun.NewSoftware("reG2 v0.9.0")) == nil {
-		t.Fatal("STUN request with an attribute not answered")
 	}
 
 	gone := false
@@ -190,40 +163,9 @@ func TestIntegrationPublicPort(t *testing.T) {
 	}
 }
 
-// STUN answers are larger than a bare request, so the per-IP rate limit is what bounds them.
-func TestStunRateLimit(t *testing.T) {
-	c, err := start(testConfig())
-	if err != nil {
-		t.Fatal(err)
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	go c.run(ctx)
-	conn, err := net.DialUDP("udp", nil, c.udp.conn.LocalAddr().(*net.UDPAddr))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer conn.Close()
-	for i := 0; i < 60; i++ {
-		conn.Write(stun.MustBuild(stun.TransactionID, stun.BindingRequest).Raw)
-	}
-	answers := 0
-	buf := make([]byte, 1500)
-	for {
-		conn.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
-		if _, err := conn.Read(buf); err != nil {
-			break
-		}
-		answers++
-	}
-	if answers == 0 || answers > 25 {
-		t.Fatalf("%d answers to 60 STUN requests at once", answers)
-	}
-}
-
 func testConfig() config {
 	return config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second, MaxConns: 100,
-		MaxConnsIP: 100, WriteTimeout: 2 * time.Second, Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}}
+		MaxConnsIP: 100, Timeout: 2 * time.Second, Registry: registryConfig{TTL: 2 * time.Second, ProbeInterval: time.Second, MaxPerIP: 4, MaxListings: 10}}
 }
 
 func getJSON(t *testing.T, url string, v any) {

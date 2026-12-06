@@ -160,8 +160,7 @@ func TestCodeKept(t *testing.T) {
 	}
 }
 
-// A goodbye with the listing's token removes it at once and its code comes out of the next tick; a wrong token or
-// source does nothing.
+// A goodbye with the listing's token removes it at once; a wrong token or source does nothing.
 func TestGoodbye(t *testing.T) {
 	r := newRegistry(testCfg)
 	now := time.Unix(1000, 0)
@@ -175,12 +174,6 @@ func TestGoodbye(t *testing.T) {
 	}
 	if !r.goodbye(addr, a.Token) || len(r.list(now)) != 0 {
 		t.Fatal("still listed after the goodbye")
-	}
-	if exp, _ := r.tick(now); len(exp) != 1 || exp[0] != a.Code {
-		t.Fatalf("expired %v", exp)
-	}
-	if exp, _ := r.tick(now); len(exp) != 0 {
-		t.Fatalf("expired again %v", exp)
 	}
 	if _, _, err := r.heartbeat(addr, heartbeat{Name: "g", Max: 6}, now); err != nil {
 		t.Fatal("per-IP count not given back")

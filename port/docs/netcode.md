@@ -1338,7 +1338,7 @@ introduces players and lists games, game traffic never goes through it.
 | Game | miniupnpc | Open the host's port on the router (UPnP-IGD; NAT-PMP and PCP add little at home, Godot and OpenCE skip them too) |
 | Game | ENet hole punching through the coordinator | Hosts the router keeps closed (done: "Playing") |
 | Game | libdatachannel (WebRTC; datachannel-wasm in a browser) | Browsers |
-| VPS | A small Go service (pion/stun, coder/websocket, the standard library) | Public list, join codes, reachability check, WebRTC signalling |
+| VPS | A small Go service (the standard library) | Public list, join codes, reachability check, hole punching; WebRTC signalling with the browser transport |
 
 Nothing in our code is per OS: SDL3, ENet and libdatachannel own the sockets, processes and NAT traversal. Both
 transports sit behind `Transport`; a server listens on both, so the rest of the net code never knows how a player came.
@@ -1369,12 +1369,12 @@ an address when the coordinator could reach it. Dedicated servers and open hosts
 every classic list); closed hosts and every entry seen from a browser show the host's region (as EOS lobbies and
 Among Us). Entries leave when their heartbeats stop.
 
-**The coordinator** (Go, one binary, a systemd unit, no database): STUN for public addresses, the probe, codes (random,
-in memory, gone with the host), WebSocket signalling (three messages: here I am, my offer, my answer, as the
-signalling examples of libdatachannel and GameNetworkingSockets), the list. A heartbeat counts only once it echoes a
-stateless cookie sent to its source address (as SYN cookies), so a spoofed one lists nothing and gets no probe. To a
-source not proven that way, answers are no larger than requests, and rate limits apply, so it can't amplify (but
-STUN's: a bare 20-byte request, as browsers send, gets a 32-byte answer, which the rate limit bounds). Nakama would cover it with accounts, friends and chat, at the cost of a database: only
+**The coordinator** (Go, one binary, a systemd unit, no database): the probe, codes (random, in memory, gone with the
+host), hole punching, the list. A heartbeat counts only once it echoes a stateless cookie sent to its source address
+(as SYN cookies), so a spoofed one lists nothing and gets no probe. To a source not proven that way, answers are no
+larger than requests, and rate limits apply, so it can't amplify. STUN and WebSocket signalling (three messages: here
+I am, my offer, my answer, as the signalling examples of libdatachannel and GameNetworkingSockets) come with the
+browser transport. Nakama would cover it with accounts, friends and chat, at the cost of a database: only
 if we want those one day.
 
 **Platforms**
