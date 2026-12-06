@@ -1,6 +1,7 @@
 // port/net: the coordinator's UDP messages as port/net/coordinator/README.md ("UDP wire format") gives them, for the
 // server's listing (listing.cpp) and the joiner's punch transport (enet_transport.cpp). Little-endian, read byte by byte.
 #pragma once
+#include "../core/hmac_sha256.hpp"
 #include "../transport/transport.hpp"
 #include <stddef.h>
 #include <stdint.h>
@@ -147,6 +148,122 @@ inline bool IsPrivate(uint32_t networkOrderHost)
 inline size_t LanCount(const uint8_t* p, const uint8_t* end, size_t max)
 {
     return p < end && p[0] <= max && (size_t)(end - p) >= 1 + 6 * (size_t)p[0] ? p[0] : 0;
+}
+struct Ack
+{
+    uint32_t nonce = 0;
+    std::string code; // of kCodeAlphabet
+    bool reachable = false;
+    int interval = 0; // seconds
+    uint8_t token[8] = {}, proof[8] = {};
+};
+
+inline bool ParseAck(const uint8_t* data, size_t size, Ack* a)
+{
+    if (Type(data, size) != kAck || size < kAckSize || !ValidCode(data + 9))
+    {
+        return false;
+    }
+    a->nonce = Get32(data + 5);
+    a->code.assign((const char*)data + 9, kCodeSize);
+    a->reachable = data[15] & 1;
+    a->interval = data[16];
+    memcpy(a->token, data + 17, 8);
+    memcpy(a->proof, data + 25, 8);
+    return true;
+}
+
+inline bool ParseCookie(const uint8_t* data, size_t size, uint32_t* nonce, uint8_t cookie[8])
+{
+    if (Type(data, size) != kCookie || size < kCookieSize)
+    {
+        return false;
+    }
+    *nonce = Get32(data + 5);
+    memcpy(cookie, data + 9, 8);
+    return true;
+}
+
+// A joiner's request, from the socket it connects from; <lan> host 0 for none
+inline std::vector<uint8_t> PunchAskMessage(uint32_t nonce, const std::string& code, const uint8_t cookie[8], const RawAddress& lan)
+{
+    std::vector<uint8_t> b;
+    Header(b, kPunchAsk);
+    b.push_back(kVersion);
+    Put32(b, nonce);
+    PutBytes(b, code.data(), kCodeSize);
+    PutBytes(b, cookie, 8);
+    const bool any = IsPrivate(lan.host) && lan.port != 0;
+    b.push_back(any);
+    if (any)
+    {
+        PutAddress(b, lan);
+    }
+    b.resize(kPunchAskSize);
+    return b;
+}
+
+struct PunchReply
+{
+    uint32_t nonce = 0;
+    int status = 0; // 0 ok, 1 no such code, 2 not IPv4
+    RawAddress host;
+    std::vector<RawAddress> lan; // a LAN's addresses only
+};
+
+inline bool ParsePunchReply(const uint8_t* data, size_t size, PunchReply* r)
+{
+    if (Type(data, size) != kPunchReply || size < kPunchReplySize)
+    {
+        return false;
+    }
+    r->nonce = Get32(data + 5);
+    r->status = data[9];
+    r->host = GetAddress(data + 10);
+    r->lan.clear();
+    const size_t lan = LanCount(data + 16, data + size, kLanMax);
+    for (size_t i = 0; i < lan; i++)
+    {
+        const RawAddress a = GetAddress(data + 17 + 6 * i);
+        if (IsPrivate(a.host))
+        {
+            r->lan.push_back(a);
+        }
+    }
+    return true;
+}
+
+// A punch-to with the MAC of <token> and a sequence number past <lastSeq>: its addresses to punch, the joiner's and
+// a LAN's of its LAN ones, and its sequence number
+inline bool ParsePunchTo(const uint8_t* data, size_t size, const uint8_t token[8], uint32_t lastSeq, std::vector<RawAddress>* to,
+                         uint32_t* seq)
+{
+    if (Type(data, size) != kPunchTo || size < 12 || data[11] > kLanMax)
+    {
+        return false;
+    }
+    const size_t seqAt = 12 + 6 * (size_t)data[11];
+    uint8_t mac[32];
+    if (size < seqAt + 4 + 8)
+    {
+        return false;
+    }
+    HmacSha256(token, 8, data, seqAt + 4, mac);
+    *seq = Get32(data + seqAt);
+    if (memcmp(mac, data + seqAt + 4, 8) != 0 || *seq <= lastSeq)
+    {
+        return false;
+    }
+    to->assign(1, GetAddress(data + 5));
+    for (size_t i = 0; i < data[11]; i++)
+    {
+        const RawAddress a = GetAddress(data + 12 + 6 * i);
+        if (IsPrivate(a.host))
+        {
+            to->push_back(a);
+        }
+    }
+    return true;
 }
 } // namespace wire
 } // namespace net

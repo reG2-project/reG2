@@ -46,7 +46,6 @@ class Listing
     using Clock = std::chrono::steady_clock;
     void OnRaw(const uint8_t* data, size_t size, const RawAddress& from);
     void SendHeartbeat(Clock::time_point now);
-    bool PunchToValid(const uint8_t* data, size_t size);
     bool Allow(int& count, Clock::time_point& second, int max, Clock::time_point now);
     bool AllowInfo(const RawAddress& from, Clock::time_point now);
 
@@ -86,7 +85,11 @@ class Listing
     Clock::time_point mPunchSecond;
 };
 
+// A heartbeat (the coordinator's README): <lan> host 0 for none, <code> empty for none
+std::vector<uint8_t> HeartbeatMessage(uint32_t nonce, uint16_t publicPort, const ListingInfo& info, const uint8_t cookie[8],
+                                      const RawAddress& lan, const std::string& code, const uint8_t proof[8]);
 // The server list's info query and its answer: the request is padded, so the answer is never larger
 std::vector<uint8_t> InfoRequest(uint32_t nonce);
+std::vector<uint8_t> InfoMessage(uint32_t nonce, const ListingInfo& info);
 bool ParseInfo(const uint8_t* data, size_t size, uint32_t* nonce, ListingInfo* info);
 } // namespace net

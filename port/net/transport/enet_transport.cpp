@@ -266,23 +266,11 @@ class EnetTransport : public net::Transport
 
     void Ask()
     {
-        std::vector<uint8_t> b;
-        Header(b, kPunchAsk);
-        b.push_back(kVersion);
-        Put32(b, mPunchNonce);
-        PutBytes(b, mPunchCode.data(), kCodeSize);
-        PutBytes(b, mPunchCookie, sizeof(mPunchCookie));
         // Our LAN address, which the host punches too when it shares our public IP (its firewall then lets us in). The
         // socket has its port once it has sent: from the second request on, the one with the coordinator's cookie
         ENetAddress bound;
         mLan.port = mLan.port ? mLan.port : enet_socket_get_address(mHost->socket, &bound) == 0 ? bound.port : 0;
-        const bool lan = IsPrivate(mLan.host) && mLan.port != 0;
-        b.push_back(lan);
-        if (lan)
-        {
-            PutAddress(b, net::RawAddress{mLan.host, mLan.port});
-        }
-        b.resize(kPunchAskSize);
+        const std::vector<uint8_t> b = PunchAskMessage(mPunchNonce, mPunchCode, mPunchCookie, net::RawAddress{mLan.host, mLan.port});
         SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b.data(), b.size());
     }
 
@@ -334,39 +322,37 @@ class EnetTransport : public net::Transport
 
     void PunchReply(const uint8_t* data, size_t size)
     {
-        if (mPunch != kNoPunch && size >= kCookieSize && data[4] == kCookie && Get32(data + 5) == mPunchNonce)
+        uint32_t nonce;
+        uint8_t cookie[8];
+        net::wire::PunchReply reply;
+        if (mPunch != kNoPunch && ParseCookie(data, size, &nonce, cookie) && nonce == mPunchNonce)
         {
             // The coordinator wants its cookie for our address first (its README, "The cookie"): asked again at once,
             // once per new cookie
-            if (memcmp(mPunchCookie, data + 9, sizeof(mPunchCookie)) != 0)
+            if (memcmp(mPunchCookie, cookie, sizeof(mPunchCookie)) != 0)
             {
-                memcpy(mPunchCookie, data + 9, sizeof(mPunchCookie));
+                memcpy(mPunchCookie, cookie, sizeof(mPunchCookie));
                 Ask();
             }
             return;
         }
-        if (mPunch != kAsking || size < kPunchReplySize || data[4] != kPunchReply || Get32(data + 5) != mPunchNonce)
+        if (mPunch != kAsking || !ParsePunchReply(data, size, &reply) || reply.nonce != mPunchNonce)
         {
             return;
         }
-        if (data[9] != 0)
+        if (reply.status != 0)
         {
             mPunch = kNoPunch;
-            mFailReason = data[9] == 1 ? "No game has this code any more." : "This game's host has no IPv4 address.";
+            mFailReason = reply.status == 1 ? "No game has this code any more." : "This game's host has no IPv4 address.";
             mFailed = true;
             return;
         }
         // The host's addresses on its LAN first (sent when we share its public IP: its router may not loop back),
         // then its public one
         mTargets.clear();
-        const size_t lan = LanCount(data + 16, data + size, kLanMax);
-        for (size_t i = 0; i <= lan; i++)
+        reply.lan.push_back(reply.host);
+        for (const net::RawAddress& a : reply.lan)
         {
-            const net::RawAddress a = GetAddress(i < lan ? data + 17 + 6 * i : data + 10);
-            if (i < lan && !IsPrivate(a.host))
-            {
-                continue;
-            }
             ENetAddress to;
             to.host = a.host;
             to.port = a.port;
