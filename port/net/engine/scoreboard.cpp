@@ -380,13 +380,12 @@ void net::engine::DrawInviteCard(const std::string& code)
     const s32 bigWidth = Frontend::GetMaxTextWidth(big, gStyleMessageFont);
     const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
     const s32 right = 632, left = right - width, top = 112; // under the HUD's corner and the round's panel
-    Fill(left, top, right, top + 92, kPanelColour);
+    const s32 codeHeight = GetLineSpacingFromFontType(gStyleMessageFont);
+    Fill(left, top, right, top + 44 + codeHeight, kPanelColour);
     wchar_t line[40];
     Widen(kTitle, line, sizeof(line) / sizeof(line[0]));
     Draw(line, right, left + (width - Width(line)) / 2, top + 2, 7);
-    const Fix16 scale = gViewCamera->mUiScale;
-    const Fix16 x = PortUiX(Fix16(right)) + Fix16(left + (width - bigWidth) / 2 - right) * scale;
-    DrawString(big, x, PortUiY(Fix16(top + 18)), gStyleMessageFont, scale, palette_types_enum::sprites_2, 0, 0, 0);
+    DrawStringScaled(big, Fix16(left + (width - bigWidth) / 2), Fix16(top + 18), gStyleMessageFont); // as the banner
     Widen(kWhere, line, sizeof(line) / sizeof(line[0]));
-    Draw(line, right, left + (width - Width(line)) / 2, top + 66);
+    Draw(line, right, left + (width - Width(line)) / 2, top + 22 + codeHeight);
 }
