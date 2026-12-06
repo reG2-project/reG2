@@ -13,6 +13,7 @@
 #include "net_main.hpp"
 #include "server_list.hpp"
 #include "session/coordinator_wire.hpp"
+#include "session/listing.hpp"
 #include "port/src/build_id.hpp"
 #include "port/src/menu.hpp"
 #include "port/src/net_hooks.hpp"
@@ -142,7 +143,7 @@ Page gFrom = kMainPage; // where BACK goes from a join's or a failure's page
 Screen gScreen;
 Error gError;
 Target gTarget;
-std::string gAddress = "37.120.165.27", gName, gCode, gTitle;
+std::string gAddress = net::kCoordinatorHost, gName, gCode, gTitle;
 bool gPublic = true;
 int gMode = 1; // 1 frags, 2 points, 3 tag
 std::vector<std::string> gMaps; // "" (every map in turn), then data/'s maps by name (net::DataMaps)
@@ -187,7 +188,7 @@ void Save()
     {
         return;
     }
-    const std::string values[][2] = {{"ServerAddress", gAddress},
+    const std::string values[][2] = {{"ServerAddress", gAddress == net::kCoordinatorHost ? "" : gAddress},
                                       {"PlayerName", gName}, // the game's own
                                       {"HostMap", gMaps.empty() ? "" : gMaps[gMap]},
                                       {"HostPlayers", std::to_string(gPlayers)},
