@@ -375,17 +375,22 @@ bool net::engine::DrawStandings()
 void net::engine::DrawInviteCard(const std::string& code)
 {
     const std::string kTitle = "INVITE CODE", kWhere = "MULTIPLAYER / JOIN A FRIEND";
-    wchar_t big[16];
+    wchar_t big[16], line[40];
     Widen(code, big, sizeof(big) / sizeof(big[0]));
-    const s32 bigWidth = Frontend::GetMaxTextWidth(big, gStyleMessageFont);
+    const s32 kBig = 2; // the code in the text font at twice its size, placed as the other lines are
+    const s32 bigWidth = Width(big) * kBig;
     const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
-    const s32 right = 632, left = right - width, top = 112; // under the HUD's corner and the round's panel
-    const s32 codeHeight = GetLineSpacingFromFontType(gStyleMessageFont);
-    Fill(left, top, right, top + 44 + codeHeight, kPanelColour);
-    wchar_t line[40];
+#if defined(__ANDROID__)
+    const s32 left = 8, anchor = left, top = 40; // under the standings: the touch controls hold the right
+#else
+    const s32 left = 632 - width, anchor = 632, top = 112; // under the HUD's corner and the round's panel
+#endif
+    Fill(left, top, left + width, top + 82, kPanelColour);
     Widen(kTitle, line, sizeof(line) / sizeof(line[0]));
-    Draw(line, right, left + (width - Width(line)) / 2, top + 2, 7);
-    DrawStringScaled(big, Fix16(left + (width - bigWidth) / 2), Fix16(top + 18), gStyleMessageFont); // as the banner
+    Draw(line, anchor, left + (width - Width(line)) / 2, top + 2, 7);
+    const Fix16 scale = gViewCamera->mUiScale;
+    const Fix16 x = PortUiX(Fix16(anchor)) + Fix16(left + (width - bigWidth) / 2 - anchor) * scale;
+    DrawString(big, x, PortUiY(Fix16(top + 18)), gStyleTextFont, scale * kBig, palette_types_enum::sprites_2, 0, 0, 0);
     Widen(kWhere, line, sizeof(line) / sizeof(line[0]));
-    Draw(line, right, left + (width - Width(line)) / 2, top + 22 + codeHeight);
+    Draw(line, anchor, left + (width - Width(line)) / 2, top + 62);
 }
