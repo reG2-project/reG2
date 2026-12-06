@@ -64,7 +64,6 @@ const char* const kDiscordUrl = "https://discord.gg/BTdbHvQWsd";
 const char* const kDiscordText = "Play with us on Discord";
 const s32 kDiscordY = 456; // Discord's line at the bottom, left of the Rockstar logo, in the small font
 const char* const kIssuesUrl = "https://github.com/reG2-project/reG2/issues";
-const char* const kNoticeTitle = "Early multiplayer";
 const char* const kNoticeText = "Multiplayer is very early, so expect bugs. Your feedback helps a lot. Tell us what you find on Discord or GitHub.";
 
 enum Page
@@ -1070,11 +1069,11 @@ enum NoticeButton
 };
 const char* const kNoticeLabels[kNoticeButtons] = {"OK", "Discord", "GitHub"};
 
-// The notice's box in the middle, short of Android's touch BACK, OK and d-pad: its title, text, buttons and hint
+// The notice's box in the middle, short of Android's touch BACK, OK and d-pad: its text, buttons and hint
 struct NoticeBox
 {
     f32 left, top, right, bottom;
-    s32 titleY, textY, buttonsY, hintY, buttonHeight;
+    s32 textY, buttonsY, hintY, buttonHeight;
     f32 buttonLeft[kNoticeButtons], buttonRight[kNoticeButtons];
     std::vector<std::string> lines;
 };
@@ -1087,9 +1086,8 @@ NoticeBox Notice(Frontend* pFrontend)
     b.left = (f32)((10 + right - width) / 2);
     b.right = b.left + (f32)width;
     b.lines = Wrap(kNoticeText, gFrontendFont7, width - 48);
-    const s32 title = GetLineSpacingFromFontType(gFrontendTitleFont);
     b.buttonHeight = GetLineSpacingFromFontType(pFrontend->mNormalFont);
-    const s32 height = 18 + title + 12 + kSmallStep * (s32)b.lines.size() + 16 + b.buttonHeight + 20 + 16 + 12;
+    const s32 height = 22 + kSmallStep * (s32)b.lines.size() + 16 + b.buttonHeight + 20 + 16 + 12;
     s32 top = 240 - height / 2;
 #if defined(SDL_PLATFORM_ANDROID)
     // Above the touch d-pad, whose top is about the left stick's
@@ -1097,8 +1095,7 @@ NoticeBox Notice(Frontend* pFrontend)
 #endif
     b.top = (f32)top;
     b.bottom = b.top + (f32)height;
-    b.titleY = (s32)b.top + 18;
-    b.textY = b.titleY + title + 12;
+    b.textY = (s32)b.top + 22;
     b.buttonsY = b.textY + kSmallStep * (s32)b.lines.size() + 16;
     b.hintY = b.buttonsY + b.buttonHeight + 20;
     const f32 gap = 40;
@@ -1786,10 +1783,6 @@ void DrawNotice(Frontend* pFrontend)
     Rect(b.left, b.top, b.right, b.bottom, 0);
     Rect(b.left + 4, b.top + 4, b.right - 4, b.bottom - 4, kYellow, 0x50);
     Rect(b.left + 5, b.top + 5, b.right - 5, b.bottom - 5, 0);
-    wchar_t wide[50];
-    SetText(wide, kNoticeTitle);
-    const s32 titleX = (s32)((b.left + b.right) / 2) - Frontend::GetMaxTextWidth(wide, gFrontendTitleFont) / 2;
-    DrawString(wide, titleX, b.titleY, gFrontendTitleFont, 1, palette_types_enum::font_remaps_8, 12, 0, 0); // yellow
     s32 y = b.textY;
     for (const std::string& line : b.lines)
     {
