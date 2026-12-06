@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/pion/stun/v3"
+	"golang.org/x/time/rate"
 )
 
 type udpServer struct {
@@ -19,6 +20,8 @@ type udpServer struct {
 	probe    *net.UDPConn // probes, from another port so the server's NAT mapping toward conn doesn't let them in
 	interval time.Duration
 	punches  punchStats
+	ipMisses *ipLimiter    // the HTTP API's: unknown codes asked per IP
+	misses   *rate.Limiter // and from all IPs
 }
 
 type punchStats struct {
@@ -136,7 +139,9 @@ func isClosed(err error) bool { return errors.Is(err, net.ErrClosed) }
 // router that doesn't loop back can't take the joiner to the public one). Both answers are smaller than the request.
 func (s *udpServer) punch(b []byte, from netip.AddrPort) {
 	ask, err := parsePunchAsk(b)
-	if err != nil {
+	now := time.Now()
+	// The same budget for unknown codes as GET /code, or codes could be guessed here; past it no answer
+	if err != nil || s.ipMisses.tokens(from.Addr(), now) < 1 {
 		return
 	}
 	host, lan, ok := s.reg.hostAddr(ask.Code)
@@ -145,7 +150,10 @@ func (s *udpServer) punch(b []byte, from netip.AddrPort) {
 	}
 	switch {
 	case !ok:
-		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, host, nil), from)
+		s.ipMisses.allow(from.Addr(), now)
+		if s.misses.Allow() {
+			s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, host, nil), from)
+		}
 	case !from.Addr().Is4() || !host.Addr().Is4():
 		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, host, nil), from)
 	default:

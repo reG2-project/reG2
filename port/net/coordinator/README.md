@@ -129,6 +129,7 @@ Both answer JSON with `Access-Control-Allow-Origin: *`.
   refill at one per 20 s; an IP past it gets 429 for every lookup, known codes too, so guessing from one IP finds an
   unlisted game's address about once in 40 days at worst (5000 games among 31^6 codes). A global ceiling of 200 unknown
   codes a second (bursts of 2000) answers 429 to unknown codes only, so it never stops a player whose code is right.
+  Punch requests (7) spend the same budgets: past an IP's, they get no answer.
 
 ```json
 {"name": "Sunday game", "map": "downtown-6p", "players": 3, "max": 6, "version": "v0.9.0-abc1234",

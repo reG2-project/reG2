@@ -304,4 +304,13 @@ func TestPunch(t *testing.T) {
 	if r := read(joiner, msgPunchReply); r[9] != punchNoCode {
 		t.Fatalf("unknown code answered %x", r)
 	}
+	// Unknown codes spend the HTTP lookups' budget: past it, a known code gets no answer either
+	for c.udp.ipMisses.tokens(netip.MustParseAddr("127.0.0.1"), time.Now()) >= 1 {
+		c.udp.ipMisses.allow(netip.MustParseAddr("127.0.0.1"), time.Now())
+	}
+	joiner.WriteToUDP(punchAsk{Nonce: 9, Code: a.Code}.encode(), coord)
+	joiner.SetReadDeadline(time.Now().Add(300 * time.Millisecond))
+	if n, _, err := joiner.ReadFromUDP(make([]byte, 64)); err == nil {
+		t.Fatalf("answered past the budget (%d bytes)", n)
+	}
 }
