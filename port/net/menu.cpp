@@ -1070,7 +1070,7 @@ enum NoticeButton
 };
 const char* const kNoticeLabels[kNoticeButtons] = {"OK", "Discord", "GitHub"};
 
-// The notice's box in the middle, short of Android's touch BACK and OK: its title, text, buttons and hint
+// The notice's box in the middle, short of Android's touch BACK, OK and d-pad: its title, text, buttons and hint
 struct NoticeBox
 {
     f32 left, top, right, bottom;
@@ -1090,7 +1090,12 @@ NoticeBox Notice(Frontend* pFrontend)
     const s32 title = GetLineSpacingFromFontType(gFrontendTitleFont);
     b.buttonHeight = GetLineSpacingFromFontType(pFrontend->mNormalFont);
     const s32 height = 18 + title + 12 + kSmallStep * (s32)b.lines.size() + 16 + b.buttonHeight + 20 + 16 + 12;
-    b.top = (f32)(240 - height / 2);
+    s32 top = 240 - height / 2;
+#if defined(SDL_PLATFORM_ANDROID)
+    // Above the touch d-pad, whose top is about the left stick's
+    top = std::max(4, std::min(top, (s32)PortTouch::LeftStickTop() - 16 - height));
+#endif
+    b.top = (f32)top;
     b.bottom = b.top + (f32)height;
     b.titleY = (s32)b.top + 18;
     b.textY = b.titleY + title + 12;
