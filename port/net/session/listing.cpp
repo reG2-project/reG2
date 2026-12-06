@@ -213,6 +213,10 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
         b.push_back((uint8_t)(mLanPort >> 8));
     }
     b.insert(b.end(), mCode.begin(), mCode.end());
+    if (mAcks && !mCode.empty())
+    {
+        b.insert(b.end(), mToken, mToken + sizeof(mToken)); // our code follows us to a new address (NAT rebind, new IP)
+    }
     b.resize(std::max(b.size(), kAckSize)); // the coordinator answers no more bytes than it gets
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
     mUnanswered++;
