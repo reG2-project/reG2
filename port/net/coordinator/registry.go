@@ -70,9 +70,7 @@ type Entry struct {
 	Version   string `json:"version"`
 	Code      string `json:"code"`
 	Address   string `json:"address,omitempty"`
-	Region    string `json:"region"`
 	Reachable bool   `json:"reachable"`
-	Password  bool   `json:"password"`
 	Mode      string `json:"mode,omitempty"`
 }
 
@@ -195,7 +193,7 @@ func (r *registry) tick(now time.Time) (expired []string, probes []probe) {
 
 func (r *registry) entry(l *listing, now time.Time) Entry {
 	e := Entry{Name: l.HB.Name, Map: l.HB.Map, Players: l.HB.Players, Max: l.HB.Max, Version: l.HB.Build,
-		Code: l.Code, Reachable: r.reachable(l, now), Password: l.HB.Flags&flagPassword != 0,
+		Code: l.Code, Reachable: r.reachable(l, now),
 		Mode: [4]string{"", "frags", "points", "tag"}[l.HB.Flags>>flagModeShift&3]}
 	if e.Reachable {
 		e.Address = l.Public.String()

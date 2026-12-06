@@ -25,7 +25,6 @@ const (
 
 	wireVersion = 1 // the lowest taken: a later version only appends fields
 
-	flagPassword  = 1 << 0
 	flagUnlisted  = 1 << 1
 	flagModeShift = 2 // bits 2-3: the game type, 1 frags, 2 points, 3 tag, 0 unknown
 	flagReachable = 1 << 0

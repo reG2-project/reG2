@@ -186,8 +186,8 @@ Discord's invite in the browser, and a line above the address says network play 
 **The server list.** The network page's **Server list** fetches the coordinator's `GET /servers` (`server_list.cpp`, HTTP/1.0
 on miniupnpc's connect in the background, the browser's fetch on the web) and shows four games at a time, scrolled with up and down or the
 wheel: the name and players, then the map and, for a game the coordinator reached, the ping of an info query to its
-address (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second apart),
-else the host's region when the coordinator knows it; **other version** for another build. Choosing a reachable game
+address (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second apart);
+**other version** for another build. Choosing a reachable game
 joins its address; another build's says which it runs. An unreachable one (its router keeps the port closed) is
 joined by hole punching, below. **Refresh** fetches again. A 6-character code in the address field (the coordinator's alphabet) is looked up
 with `GET /code/<code>` and joined the same way; when no game has it, or the coordinator doesn't answer, it is joined as

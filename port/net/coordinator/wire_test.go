@@ -7,7 +7,7 @@ import (
 )
 
 func TestHeartbeatRoundTrip(t *testing.T) {
-	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234",
+	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagUnlisted, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234",
 		Cookie: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, LAN: []netip.AddrPort{netip.MustParseAddrPort("192.168.1.20:27920")}}
 	got, err := parseHeartbeat(append(hb.encode(), 0, 0))
 	if err != nil || !reflect.DeepEqual(got, hb) {
