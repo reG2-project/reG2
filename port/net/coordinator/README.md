@@ -153,13 +153,13 @@ ASCII (anything else becomes `?`).
   be spoofed or replayed into punching others, and of its LAN addresses punches only a LAN's (10/8, 172.16/12,
   192.168/16, 100.64/10, 169.254/16). One joiner IP gets one punch-to per code every 2 s, and a server keeps two punch
   targets per IP at most (a new one replaces the IP's oldest), so one IP can't have a server punch many of its ports.
-  The server sends punches (10)
-  from its game socket every 150 ms for 3 s after each request, which opens its NAT to the joiner, and the joiner
-  connects with ENet to each address at once, starting over (and asking again, so the server punches again) every
-  2 s for 9 s. It works when at least one side's
-  NAT keeps one mapping per socket (endpoint-independent mapping); two NATs that change ports per destination
-  (symmetric NAT, often CGNAT) can't be punched, and there is no relay. The joiner reports the outcome (11), which the
-  coordinator only counts: a line of totals each minute they changed, and at its end.
+  The server sends punches (10) from its game socket for a few seconds after each request, which opens its NAT to
+  the joiner, and the joiner connects with ENet to each address at once, asking again while it connects (so the
+  server punches on) until it gives up (the timings are `enet_transport.cpp`'s and `listing.cpp`'s). It works when
+  at least one side's NAT keeps one mapping per socket (endpoint-independent mapping); two NATs that change ports per
+  destination (symmetric NAT, often CGNAT) can't be punched, and there is no relay. The joiner reports the outcome
+  (11), which the coordinator only counts, once per punch-to: a line of totals each minute they changed, and at its
+  end.
 - **Amplification**: to a source not proven by a cookie, the coordinator never answers with more bytes than it got. A
   heartbeat with a valid cookie gets the ack (25 bytes) and sometimes a probe (13 bytes), more than a short heartbeat,
   but its source has shown it is the one asking.

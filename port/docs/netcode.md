@@ -143,7 +143,7 @@ a join is turned away otherwise, with what differs on the multiplayer page (and 
    UPnP, the host forwards the port by hand in the router's settings (UDP, 27920, to the machine's LAN address). The
    firewall must let it in too: Windows asks the first time the server starts (allow it on private and, for players
    from the internet, public networks; the page says so before it starts), Linux firewalls need a rule
-   (`ufw allow 27920/udp`). No NAT traversal yet.
+   (`ufw allow 27920/udp`). A host left closed is joined by hole punching ("Playing").
 3. **A listed game** (`--public`, or `--unlisted` for a code without a place on the list) heartbeats to the coordinator from
    its game socket (`session/listing.cpp`, through ENet's `intercept`, which also takes the coordinator's acks and
    probes; `port/net/coordinator/README.md`) and prints `net: coordinator: code <code>, <reachable or not>` or that it
@@ -151,7 +151,7 @@ a join is turned away otherwise, with what differs on the multiplayer page (and 
    probes and lists, as the heartbeats themselves leave from whatever port the NAT picks; they also carry the game's
    code, which a restarted coordinator gives back, and the game's mode. A server that ends sends a goodbye: its listing
    goes at once. The coordinator's probe tells whether players can reach the game at its address; the
-   others need the direct connections still to come (step 5 of the plan below). Without an answer the game is hosted
+   others join it by hole punching ("Playing"). Without an answer the game is hosted
    all the same, without a code.
 4. **The others** join with the multiplayer page (QUICK PLAY, JOIN A FRIEND with the code or an address, BROWSE
    GAMES), or `./reg2 --connect <code or address>`, with `:<port>` after an address for another port.
@@ -1364,7 +1364,7 @@ transports sit behind `Transport`; a server listens on both, so the rest of the 
 No all-in-one library covers this for free on PC and web: EOS and Steamworks are closed and have no web, RakNet is
 archived, GameNetworkingSockets has no web, no UPnP and no list.
 
-**Hosting**: a "Host game" page (map, players, bots, name, optional password, public or not), then "Start": the game
+**Hosting**: a "Host game" page (map, players, bots, name, public or not), then "Start": the game
 starts the server as a child process and joins it on `127.0.0.1`. The server reads its stdin, a pipe, and stops when it
 closes, so it never outlives the game, crash included. Port 27920, then up to 27929 if taken. The game maps the port
 (a lease, renewed, removed at the end), the server registers with the coordinator, which probes it. The page shows
@@ -1385,8 +1385,7 @@ the probe fails and the host is joined by code, since the host's punch sends fir
 
 **The list**: one JSON API the game and the web app read. Each entry has a name, map, players, version, a code, and
 an address when the coordinator could reach it. Dedicated servers and open hosts show a real ping (a direct query, as
-every classic list); closed hosts and every entry seen from a browser show the host's region (as EOS lobbies and
-Among Us). Entries leave when their heartbeats stop.
+every classic list); closed hosts show none. Entries leave when their heartbeats stop.
 
 **The coordinator** (Go, one binary, a systemd unit, no database): the probe, codes (random, in memory, gone with the
 host), hole punching, the list. A heartbeat counts only once it echoes a stateless cookie sent to its source address
@@ -1407,15 +1406,12 @@ if we want those one day.
 
 **Steps**
 
-1. The host page, the child server, LAN and an address; UPnP (done, "Hosting a game").
-2. The data check (done: the build, `nyc.gci` and the map's files at the join and at a map change, "Hosting a game").
-3. The coordinator on the VPS: list, codes, probe, the in-game list (done: the server list and codes in "Playing", a
-   public game in "Hosting a game"; the coordinator isn't deployed yet).
-4. Validate libdatachannel before building on it: it builds on our toolchains (mingw, macOS, Emscripten), and its
+1. Done ("Hosting a game", "Playing"): the host page and its child server, LAN and addresses, UPnP, the data check,
+   the coordinator (list, codes, probe), hole punching on ENet's own socket (ICE with libjuice was weighed and left
+   out), quick play.
+2. Validate libdatachannel before building on it: it builds on our toolchains (mingw, macOS, Emscripten), and its
    unreliable channels add no delay under loss (`comfort.sh` at 100 ms with loss; OpenCE saw Firefox's SCTP stall
-   for seconds after a loss).
-5. Closed hosts by code or list: hole punching on ENet's own socket (done: "Playing"; ICE with libjuice was weighed
-   and left out, see there). Then `WebRtcTransport` for browsers.
-6. Later: hosting on web and Android, LAN discovery by broadcast, Discord's join button, admin (kick, ban, map,
-   say), quick play, a server package (a static Linux build, a Dockerfile). If the coordinator sees hole punching
-   fail often: IPv6 (a dual stack ENet such as zpl-c/enet).
+   for seconds after a loss). Then `WebRtcTransport` for browsers.
+3. Later: hosting on web and Android, LAN discovery by broadcast, Discord's join button, admin (kick, ban, map,
+   say), a server package (a static Linux build, a Dockerfile). If the coordinator sees hole punching fail often:
+   IPv6 (a dual stack ENet such as zpl-c/enet).
