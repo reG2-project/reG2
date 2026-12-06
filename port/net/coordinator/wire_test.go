@@ -99,6 +99,16 @@ func TestHeartbeatRoundTrip(t *testing.T) {
 	if got, _ := parseHeartbeat(odd.encode()); got.Name != "a?b?c" {
 		t.Fatalf("unprintable bytes kept: %q", got.Name)
 	}
+	blank := hb
+	blank.Name = "   "
+	if _, err := parseHeartbeat(blank.encode()); err == nil {
+		t.Fatal("blank name accepted")
+	}
+	big := hb
+	big.Name, big.Players, big.Max = "  padded ", 250, 255
+	if got, _ := parseHeartbeat(big.encode()); got.Name != "padded" || got.Max != maxPlayers || got.Players != maxPlayers {
+		t.Fatalf("name or players not clamped: %q %d/%d", got.Name, got.Players, got.Max)
+	}
 }
 
 func TestAckAndProbe(t *testing.T) {

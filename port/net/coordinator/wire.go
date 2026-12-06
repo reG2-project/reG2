@@ -49,7 +49,8 @@ const (
 	punchNotIPv4 = 2
 
 	maxLAN      = 4
-	punchAskLAN = 3 // what fits in a punch request after its cookie
+	maxPlayers  = 10 // the game's NET_MAX_PLAYERS
+	punchAskLAN = 3  // what fits in a punch request after its cookie
 )
 
 type heartbeat struct {
@@ -115,9 +116,12 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 			hb.Code, hb.Proof = string(rest[at:at+codeLen]), [8]byte(rest[at+codeLen:])
 		}
 	}
-	if hb.Players > hb.Max {
-		hb.Players = hb.Max
+	if hb.Name = strings.TrimSpace(hb.Name); hb.Name == "" {
+		return hb, errBadPacket
 	}
+	hb.Map = strings.TrimSpace(hb.Map)
+	hb.Max = min(hb.Max, maxPlayers)
+	hb.Players = min(hb.Players, hb.Max)
 	return hb, nil
 }
 
