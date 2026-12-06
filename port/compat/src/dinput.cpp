@@ -445,7 +445,7 @@ void port_SetTyping(bool on)
     if (pWindow && on)
     {
         const SDL_PropertiesID props = SDL_CreateProperties();
-        SDL_SetNumberProperty(props, SDL_PROP_TEXTINPUT_CAPITALIZATION_NUMBER, SDL_CAPITALIZE_NONE);
+        SDL_SetNumberProperty(props, SDL_PROP_TEXTINPUT_CAPITALIZATION_NUMBER, SDL_CAPITALIZE_LETTERS); // codes, names: capitals
         SDL_SetBooleanProperty(props, SDL_PROP_TEXTINPUT_AUTOCORRECT_BOOLEAN, false);
         SDL_StartTextInputWithProperties(pWindow, props);
         SDL_DestroyProperties(props);

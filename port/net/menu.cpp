@@ -1475,7 +1475,7 @@ void DrawField(Frontend* pFrontend, s32 y, bool selected)
 void DrawCells(Frontend* pFrontend, s32 y, bool selected)
 {
 #if defined(SDL_PLATFORM_ANDROID)
-    y = SDL_ScreenKeyboardShown(port_MainSDLWindow()) ? 16 : y; // above the on-screen keyboard
+    y = SDL_ScreenKeyboardShown(port_MainSDLWindow()) ? 6 : y; // above the on-screen keyboard and the logo
 #endif
     const u16 font = pFrontend->mNormalFont;
     for (int i = 0; i < 6; i++)
@@ -1594,8 +1594,13 @@ void DrawPage(Frontend* pFrontend)
     const Screen& s = gScreen;
     const MenuPage& page = pFrontend->mMenuPagesArray[kPage];
     const u16 normal = pFrontend->mNormalFont;
-    Small(s.title, kLeft, kTitleY, false, 15);
-    s32 y = kTopY;
+    s32 lift = 0;
+#if defined(SDL_PLATFORM_ANDROID)
+    // The on-screen keyboard covers the frame's lower half: the instruction moves up under the logo, with the cells
+    lift = (gPage == kCodePage || gPage == kAddressPage) && SDL_ScreenKeyboardShown(port_MainSDLWindow()) ? 25 : 0;
+#endif
+    Small(s.title, kLeft, kTitleY - lift, false, 15);
+    s32 y = kTopY - lift;
     for (const std::string& line : TextLines(s.text))
     {
         if (line[0] == '#')
