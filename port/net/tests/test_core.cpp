@@ -847,6 +847,16 @@ void TestListJson()
         CHECK(!net::ParseListedGames(b, &games));
         CHECK(!net::ParseListedGame(b, &g));
     }
+    // A hostile list: 4 MB of games, a long name, control and high bytes. 256 games and 64 printable bytes are kept
+    std::string flood = "[";
+    while (flood.size() < (4u << 20))
+    {
+        flood += "{},";
+    }
+    flood += "{}]";
+    CHECK(net::ParseListedGames(flood, &games) && games.size() == 256);
+    CHECK(net::ParseListedGames("[{\"name\":\"" + std::string(100000, 'W') + "\",\"map\":\"a\x01\x1b\xff\\u0007b\"}]", &games));
+    CHECK(games.size() == 1 && games[0].name == std::string(64, 'W') && games[0].map == "a????b");
     for (int i = 0; i < 20000; i++)
     {
         std::string noisy = list;

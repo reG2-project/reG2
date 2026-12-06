@@ -5,6 +5,9 @@
 
 namespace
 {
+const size_t kMaxGames = 256;
+const size_t kMaxText = 64; // a string's bytes kept: the longest the coordinator sends is 40
+
 // An object or an array of flat objects: their strings, numbers and booleans by key. Never reads past the text's end
 struct Json
 {
@@ -37,15 +40,16 @@ struct Json
         }
         for (; *p && *p != '"'; p++)
         {
+            char c = *p;
             if (*p == '\\' && p[1])
             {
                 p++;
-                out->push_back(*p == 'u' ? '?' : *p == 'n' || *p == 't' || *p == 'r' ? ' ' : *p);
+                c = *p == 'u' ? '?' : *p == 'n' || *p == 't' || *p == 'r' ? ' ' : *p;
                 p += *p == 'u' ? strnlen(p + 1, 4) : 0;
             }
-            else
+            if (out->size() < kMaxText)
             {
-                out->push_back(*p);
+                out->push_back(c >= 0x20 && c <= 0x7E ? c : '?');
             }
         }
         return Take('"');
@@ -122,6 +126,10 @@ bool net::ParseListedGames(const std::string& body, std::vector<ListedGame>* gam
             return false;
         }
         games->push_back(g);
+        if (games->size() == kMaxGames)
+        {
+            return true;
+        }
         json.Take(',');
     }
     return true;
