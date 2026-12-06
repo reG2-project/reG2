@@ -63,6 +63,7 @@ type heartbeat struct {
 	Cookie     [8]byte          // the last cookie message's, zeros before the first
 	LAN        []netip.AddrPort // the server's addresses on its LAN, for players behind the same router
 	Code       string           // the code it had, kept across a coordinator restart if free; "" for none
+	Token      [8]byte          // after the code: the acks' token, which moves the code to a new address; zeros for none
 }
 
 type ack struct {
@@ -109,6 +110,9 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 	if len(rest) > 0 {
 		if at := 1 + 6*int(rest[0]); len(rest) >= at+codeLen && validCode(string(rest[at:at+codeLen])) {
 			hb.Code = string(rest[at : at+codeLen])
+			if len(rest) >= at+codeLen+len(hb.Token) {
+				hb.Token = [8]byte(rest[at+codeLen:])
+			}
 		}
 	}
 	if hb.Players > hb.Max {
@@ -149,7 +153,11 @@ func (hb heartbeat) encode() []byte {
 	for _, a := range hb.LAN {
 		b = encodeAddr4(b, a)
 	}
-	return append(b, hb.Code...)
+	b = append(b, hb.Code...)
+	if hb.Token != ([8]byte{}) {
+		b = append(b, hb.Token[:]...)
+	}
+	return b
 }
 
 func (a ack) encode() []byte {

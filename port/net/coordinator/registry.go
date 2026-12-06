@@ -113,14 +113,32 @@ func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (
 	l := r.byAddr[addr]
 	var p *probe
 	if l == nil {
-		if r.perIP[addr.Addr()] >= r.cfg.MaxPerIP || len(r.byAddr) >= r.cfg.MaxListings {
+		// The same server from a new address (its NAT's mapping or its public IP changed): its code moves with it
+		moved := r.byCode[hb.Code]
+		if moved != nil && (hb.Token == [8]byte{} || moved.Token != hb.Token) {
+			moved = nil
+		}
+		sameIP, all := r.perIP[addr.Addr()], len(r.byAddr)
+		if moved != nil {
+			all--
+			if moved.Addr.Addr() == addr.Addr() {
+				sameIP--
+			}
+		}
+		if sameIP >= r.cfg.MaxPerIP || all >= r.cfg.MaxListings {
 			return ack{}, nil, errTooMany
+		}
+		if moved != nil {
+			r.remove(moved)
 		}
 		l = &listing{Addr: addr, Public: publicAddr(addr, hb), Code: hb.Code}
 		for l.Code == "" || r.byCode[l.Code] != nil {
 			l.Code = newCode()
 		}
 		rand.Read(l.Token[:])
+		if moved != nil {
+			l.Token = moved.Token
+		}
 		r.byAddr[addr], r.byCode[l.Code] = l, l
 		r.perIP[addr.Addr()]++
 		p = r.startProbe(l, now)
