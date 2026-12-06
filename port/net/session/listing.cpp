@@ -239,9 +239,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
             mNextHeartbeat = now;
         }
     }
-    else if (type == kProbe && size >= kProbeSize &&
-             (mPublic && from.host == mCoordinator.host ? Allow(mCoordinatorProbes, mCoordinatorProbeSecond, 4, now)
-                                                        : Allow(mProbes, mProbeSecond, 4, now)))
+    else if (type == kProbe && size >= kProbeSize && Allow(mProbes, mProbeSecond, 4, now))
     {
         uint8_t reply[kProbeSize];
         memcpy(reply, data, kProbeSize);

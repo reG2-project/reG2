@@ -69,9 +69,9 @@ class Listing
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
     int mCodeAcks = 0; // since <mCode> was given
-    // Probes answered this second: the coordinator's IP has its own count, so others' can't starve its probe
-    int mProbes = 0, mCoordinatorProbes = 0;
-    Clock::time_point mProbeSecond, mCoordinatorProbeSecond;
+    // Probes answered this second, from anyone: a probe may come from another IP than the coordinator's (-probe)
+    int mProbes = 0;
+    Clock::time_point mProbeSecond;
     std::unordered_map<uint64_t, int> mInfoSources; // info answers this second by address
     Clock::time_point mInfoSecond;
     struct PunchTarget
