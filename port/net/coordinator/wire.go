@@ -135,23 +135,6 @@ func printable(b []byte) string {
 	return s.String()
 }
 
-func (hb heartbeat) encode() []byte {
-	b := append(magic[:], msgHeartbeat, wireVersion)
-	b = binary.LittleEndian.AppendUint32(b, hb.Nonce)
-	b = binary.LittleEndian.AppendUint16(b, hb.PublicPort)
-	b = append(b, byte(hb.Players), byte(hb.Max), hb.Flags)
-	for _, s := range []string{hb.Name, hb.Map, hb.Build} {
-		b = append(b, byte(len(s)))
-		b = append(b, s...)
-	}
-	b = append(b, hb.Cookie[:]...)
-	b = append(b, byte(len(hb.LAN)))
-	for _, a := range hb.LAN {
-		b = encodeAddr4(b, a)
-	}
-	return append(b, hb.Code...)
-}
-
 func (a ack) encode() []byte {
 	b := append(magic[:], msgAck)
 	b = binary.LittleEndian.AppendUint32(b, a.Nonce)
@@ -162,19 +145,6 @@ func (a ack) encode() []byte {
 	}
 	b = append(b, flags, a.Interval)
 	return append(b, a.Token[:]...)
-}
-
-func parseAck(b []byte) (ack, error) {
-	var a ack
-	if packetType(b) != msgAck || len(b) < ackSize {
-		return a, errBadPacket
-	}
-	a.Nonce = binary.LittleEndian.Uint32(b[5:])
-	a.Code = string(b[9:15])
-	a.Reachable = b[15]&flagReachable != 0
-	a.Interval = b[16]
-	copy(a.Token[:], b[17:25])
-	return a, nil
 }
 
 func encodeProbe(typ byte, token [8]byte) []byte {
@@ -191,17 +161,6 @@ func parseProbe(b []byte, typ int) ([8]byte, error) {
 func encodeCookie(nonce uint32, cookie [8]byte) []byte {
 	b := binary.LittleEndian.AppendUint32(append(magic[:], msgCookie), nonce)
 	return append(b, cookie[:]...)
-}
-
-func parseCookie(b []byte) (nonce uint32, cookie [8]byte, err error) {
-	if packetType(b) != msgCookie || len(b) < cookieSize {
-		return 0, cookie, errBadPacket
-	}
-	return binary.LittleEndian.Uint32(b[5:]), [8]byte(b[9:17]), nil
-}
-
-func encodeGoodbye(token [8]byte) []byte {
-	return append(append(magic[:], msgGoodbye), token[:]...)
 }
 
 func parseGoodbye(b []byte) ([8]byte, error) {
@@ -237,18 +196,6 @@ func parsePunchAsk(b []byte) (punchAsk, error) {
 	}
 	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: strings.ToUpper(string(b[10:16])), Cookie: [8]byte(b[16:24]),
 		LAN: parseLAN(b[24:], punchAskLAN)}, nil
-}
-
-func (p punchAsk) encode() []byte {
-	b := append(magic[:], msgPunchAsk, wireVersion)
-	b = binary.LittleEndian.AppendUint32(b, p.Nonce)
-	b = append(b, p.Code...)
-	b = append(b, p.Cookie[:]...)
-	b = append(b, byte(len(p.LAN)))
-	for _, a := range p.LAN {
-		b = encodeAddr4(b, a)
-	}
-	return append(b, make([]byte, punchAskSize-len(b))...)
 }
 
 // encodeAddr4 is an IPv4 address and a port as the game reads them: the address's 4 bytes, the port little-endian.

@@ -1,10 +1,66 @@
 package main
 
 import (
+	"encoding/binary"
 	"net/netip"
 	"reflect"
 	"testing"
 )
+
+// The encoders and parsers of what the game sends or reads: the coordinator itself never needs them.
+
+func (hb heartbeat) encode() []byte {
+	b := append(magic[:], msgHeartbeat, wireVersion)
+	b = binary.LittleEndian.AppendUint32(b, hb.Nonce)
+	b = binary.LittleEndian.AppendUint16(b, hb.PublicPort)
+	b = append(b, byte(hb.Players), byte(hb.Max), hb.Flags)
+	for _, s := range []string{hb.Name, hb.Map, hb.Build} {
+		b = append(b, byte(len(s)))
+		b = append(b, s...)
+	}
+	b = append(b, hb.Cookie[:]...)
+	b = append(b, byte(len(hb.LAN)))
+	for _, a := range hb.LAN {
+		b = encodeAddr4(b, a)
+	}
+	return append(b, hb.Code...)
+}
+
+func parseAck(b []byte) (ack, error) {
+	var a ack
+	if packetType(b) != msgAck || len(b) < ackSize {
+		return a, errBadPacket
+	}
+	a.Nonce = binary.LittleEndian.Uint32(b[5:])
+	a.Code = string(b[9:15])
+	a.Reachable = b[15]&flagReachable != 0
+	a.Interval = b[16]
+	copy(a.Token[:], b[17:25])
+	return a, nil
+}
+
+func parseCookie(b []byte) (nonce uint32, cookie [8]byte, err error) {
+	if packetType(b) != msgCookie || len(b) < cookieSize {
+		return 0, cookie, errBadPacket
+	}
+	return binary.LittleEndian.Uint32(b[5:]), [8]byte(b[9:17]), nil
+}
+
+func encodeGoodbye(token [8]byte) []byte {
+	return append(append(magic[:], msgGoodbye), token[:]...)
+}
+
+func (p punchAsk) encode() []byte {
+	b := append(magic[:], msgPunchAsk, wireVersion)
+	b = binary.LittleEndian.AppendUint32(b, p.Nonce)
+	b = append(b, p.Code...)
+	b = append(b, p.Cookie[:]...)
+	b = append(b, byte(len(p.LAN)))
+	for _, a := range p.LAN {
+		b = encodeAddr4(b, a)
+	}
+	return append(b, make([]byte, punchAskSize-len(b))...)
+}
 
 func TestHeartbeatRoundTrip(t *testing.T) {
 	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagUnlisted, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234",
