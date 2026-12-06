@@ -23,7 +23,7 @@ go test ./...
 | `-heartbeat` | `10s` | The heartbeat interval asked of servers, whole seconds from 1 s to 120 s |
 | `-ttl` | `35s` | A listing without a heartbeat for this long goes, with its code |
 | `-probe-interval` | `30s` | Time between probes of a listing |
-| `-max-per-ip`, `-max-listings` | 4, 5000 | Listings per public IP, and in all |
+| `-max-per-ip`, `-max-listings` | 4, 500 | Listings per public IP, and in all |
 | `-key-file` | none | The key of the codes' proofs, made at the first start; without it, a new key each start and every game gets a new code after a restart |
 | `-deny` | none | A file of IP prefixes or addresses and name words (any case), one per line, `#` for comments: their listings are refused, and dropped when the file is read again on SIGHUP (`systemctl reload`) |
 | `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`); an IPv6 /48 gets 4 times the per-IP cap. At the total cap a new connection takes the place of the oldest one without a request under way |
@@ -40,9 +40,11 @@ a punch summary a minute. journald keeps it to its own limits: `SystemMaxUse=` o
 `ExecStart` with a drop-in (`systemctl edit reg2-coordinator`), then `systemctl reload reg2-coordinator` after each
 change of the file.
 
-To update: copy the old binary to `/usr/local/bin/reg2-coordinator.prev`, the new one in its place, then
+To update: copy the old binary to `/usr/local/bin/reg2-coordinator.prev`, put the new one in its place with
+`install -m 755 reg2-coordinator /usr/local/bin/` (`cp` can't write over a running binary: "Text file busy"), then
 `systemctl restart reg2-coordinator`. Games keep their codes (the key in `/var/lib/reg2-coordinator/key`) and list
-again at their next heartbeat. To roll back, put `.prev` back and restart.
+again at their next heartbeat, 10 s at most. To roll back,
+`install -m 755 /usr/local/bin/reg2-coordinator.prev /usr/local/bin/reg2-coordinator` and restart.
 
 UDP 27900 always stays direct: a reverse proxy can't carry it, and the coordinator must see each
 server's own address and port.
@@ -171,7 +173,7 @@ Both answer JSON with `Access-Control-Allow-Origin: *`.
 - `GET /servers`: the listed games (not the unlisted ones), the fullest first.
 - `GET /code/<code>`: one game, listed or not, or 404. Unknown codes spend a budget per IP (an IPv6 /64), 30 that
   refill at one per 20 s; an IP past it gets 429 for every lookup, known codes too, so guessing from one IP finds an
-  unlisted game's address about once in 40 days at worst (5000 games among 31^6 codes). An IPv6 /48 has 120 that refill
+  unlisted game's address about once in 6 months at worst (500 games among 27^6 codes). An IPv6 /48 has 120 that refill
   at one per 5 s, so the 65536 /64s of one customer's prefix don't multiply that. Past a global ceiling of 200 unknown
   codes a second (bursts of 2000), every lookup gets 429 too, so many IPs together can't tell known codes from unknown
   ones either. Punch requests (7) with a valid cookie spend the same budgets: past one, they get no answer.

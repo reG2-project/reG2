@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"io"
 	"net/netip"
 	"os"
 	"strings"
@@ -20,15 +21,23 @@ func loadDeny(path string) (*denyList, error) {
 		return nil, err
 	}
 	defer f.Close()
+	return parseDeny(f)
+}
+
+func parseDeny(r io.Reader) (*denyList, error) {
 	d := &denyList{}
-	s := bufio.NewScanner(f)
+	s := bufio.NewScanner(r)
 	for s.Scan() {
 		line := strings.TrimSpace(s.Text())
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
 		if p, err := netip.ParsePrefix(line); err == nil {
-			d.prefixes = append(d.prefixes, p.Masked())
+			// Sources are unmapped before the check, so an IPv4-mapped prefix must be too
+			if p = p.Masked(); p.Addr().Is4In6() && p.Bits() >= 96 {
+				p = netip.PrefixFrom(p.Addr().Unmap(), p.Bits()-96)
+			}
+			d.prefixes = append(d.prefixes, p)
 		} else if a, err := netip.ParseAddr(line); err == nil {
 			d.prefixes = append(d.prefixes, netip.PrefixFrom(a.Unmap(), a.Unmap().BitLen()))
 		} else {

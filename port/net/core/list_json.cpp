@@ -92,9 +92,12 @@ struct Json
         {
             return Nested();
         }
-        while (*p && *p != ',' && *p != '}' && *p != ']' && *p != ' ' && *p != '\n')
+        for (; *p && *p != ',' && *p != '}' && *p != ']' && *p != ' ' && *p != '\n'; p++)
         {
-            out->push_back(*p++);
+            if (out->size() < kMaxText)
+            {
+                out->push_back(*p >= 0x20 && *p <= 0x7E ? *p : '?');
+            }
         }
         return !out->empty();
     }

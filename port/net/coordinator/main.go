@@ -168,7 +168,7 @@ func main() {
 	flag.DurationVar(&cfg.Registry.TTL, "ttl", 35*time.Second, "a listing without a heartbeat for this long is dropped")
 	flag.DurationVar(&cfg.Registry.ProbeInterval, "probe-interval", 30*time.Second, "time between probes of a listing")
 	flag.IntVar(&cfg.Registry.MaxPerIP, "max-per-ip", 4, "listings per IP")
-	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 5000, "listings in all")
+	flag.IntVar(&cfg.Registry.MaxListings, "max-listings", 500, "listings in all")
 	keyFile := flag.String("key-file", "", "the key of the codes' proofs, made at the first start; none: a new one each start")
 	denyFile := flag.String("deny", "", "IP prefixes and name words to refuse listings of, one per line, read again on SIGHUP")
 	flag.Parse()

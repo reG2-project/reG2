@@ -836,6 +836,8 @@ void TestListJson()
     CHECK(net::ParseListedGames(" [ ] ", &games) && games.empty());
     net::ListedGame g;
     CHECK(net::ParseListedGame(list.substr(1, list.find('}')), &g) && g.version == "v0.9.0-abc1234");
+    // A value that isn't a string is kept as a string's would be: 64 bytes at most, printable
+    CHECK(net::ParseListedGame("{\"map\":A\"\xdd\x01" + std::string(100, 'x') + "}", &g) && g.map.size() == 64 && g.map.substr(0, 4) == "A\"??");
     for (size_t n = 0; n < list.size(); n++)
     {
         // Each truncation in a buffer of its own size, so reading past its end is caught
