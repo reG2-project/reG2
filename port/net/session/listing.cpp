@@ -21,6 +21,7 @@ enum
     kPunchTo = 9,
     kPunch = 10,
     kCookie = 12,
+    kGoodbye = 13,
 };
 const uint8_t kWireVersion = 1;
 const size_t kAckSize = 25;
@@ -155,6 +156,18 @@ void net::Listing::Update(const ListingInfo& info)
     }
 }
 
+void net::Listing::Goodbye()
+{
+    if (!mPublic || !mAcks)
+    {
+        return;
+    }
+    std::vector<uint8_t> b;
+    Header(b, kGoodbye);
+    b.insert(b.end(), mToken, mToken + sizeof(mToken));
+    mTransport->SendRaw(mCoordinator, b.data(), b.size());
+}
+
 void net::Listing::SetLanPort(uint16_t port)
 {
     mLanPort = port;
@@ -175,7 +188,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     if (mUnanswered == (mAcks == 0 ? 1 : 3))
     {
         printf("net: coordinator: no answer from %s\n", mCoordinatorText.c_str());
-        mCode.clear(); // its next ack is said again
+        mReachable = -2; // its next ack is said again
     }
     std::vector<uint8_t> b;
     Header(b, kHeartbeat);
@@ -185,7 +198,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     b.push_back((uint8_t)(mPublicPort >> 8));
     b.push_back((uint8_t)std::min(mInfo.players, 255));
     b.push_back((uint8_t)std::min(mInfo.max, 255));
-    b.push_back(0); // flags: no password, listed
+    b.push_back((uint8_t)((mInfo.unlisted ? 2 : 0) | (mInfo.gameType & 3) << 2)); // the coordinator's README
     PutString(b, mInfo.name, 32);
     PutString(b, mInfo.map, 20);
     PutString(b, mInfo.build, 40);
@@ -199,6 +212,7 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
         b.push_back((uint8_t)mLanPort);
         b.push_back((uint8_t)(mLanPort >> 8));
     }
+    b.insert(b.end(), mCode.begin(), mCode.end());
     b.resize(std::max(b.size(), kAckSize)); // the coordinator answers no more bytes than it gets
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
     mUnanswered++;
@@ -240,6 +254,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         Get32(data + 5) == mNonce)
     {
         const std::string code((const char*)data + 9, 6);
+        memcpy(mToken, data + 17, sizeof(mToken));
         mAcks++;
         mCodeAcks = code == mCode ? mCodeAcks + 1 : 1;
         mUnanswered = 0;

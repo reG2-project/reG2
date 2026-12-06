@@ -1005,6 +1005,8 @@ void net::Server::UpdateListing()
     info.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
     info.build = mConfig.build;
     info.max = (int)mSlots.size();
+    info.gameType = mConfig.game.gameType;
+    info.unlisted = mConfig.unlisted;
     mListing.SetPublicPort(mConfig.publicPort ? mConfig.publicPort : UpnpPort());
     info.players = 0;
     for (const Slot& s : mSlots)
@@ -1387,6 +1389,7 @@ void net::Server::Shutdown()
     Reject reject;
     reject.reason = "the server closed";
     WriteReject(w, reject);
+    mListing.Goodbye();
     int left = 0;
     for (const Slot& s : mSlots)
     {

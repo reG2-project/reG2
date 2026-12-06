@@ -45,6 +45,7 @@ const char kUsage[] =
     "  --upnp                open the port on the router (UPnP), for as long as the server runs\n"
     "  --exit-on-eof         end, as on SIGINT, when the standard input closes (the game's host page)\n"
     "  --public              list the game on the server list, with a join code (the coordinator, 37.120.165.27)\n"
+    "  --unlisted            a join code as --public gives, but not on the server list\n"
     "  --coordinator host[:port]  another coordinator (or GTA2_COORDINATOR), its UDP and HTTP port 27900\n"
     "  --public-port N       the router's port forwarded to this one, if another: the one listed (UPnP's otherwise)\n"
     "  The round flow: --minplayers N (2), --warmup s (60), --results s (15), --votes start,map,kick,\n"
@@ -81,7 +82,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     static const char* const kServerOnly[] = {"--window", "--port", "--map", "--maps", "--minplayers", "--warmup", "--results",
                                               "--votes", "--rounds", "--players", "--gametype", "--fraglimit", "--timelimit",
                                               "--tickms", "--interest", "--traffic", "--police", "--kit", "--zoom", "--packets", "--arena", "--bots", "--seed",
-                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--coordinator", "--public-port"};
+                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--unlisted", "--coordinator", "--public-port"};
     std::string serverOption;
     bool fragLimitGiven = false, interestGiven = false, listed = false;
     std::string coordinator;
@@ -105,9 +106,10 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         {
             o.exitOnEof = true;
         }
-        else if (a == "--public")
+        else if (a == "--public" || a == "--unlisted")
         {
             listed = true;
+            sc.unlisted = sc.unlisted || a == "--unlisted";
         }
         else if (a == "--public-port" && more)
         {

@@ -19,6 +19,8 @@ struct ListingInfo
 {
     std::string name, map, build;
     int players = 0, max = 0;
+    int gameType = 0; // 1 frags, 2 points, 3 tag
+    bool unlisted = false; // a join code, but not on the list
 };
 
 // The coordinator's "host[:port]": <option> (a server's --coordinator), else GTA2_COORDINATOR, else the official one
@@ -37,6 +39,8 @@ class Listing
     void SetLanPort(uint16_t port);
     // The game's state for the next heartbeat and info answers, and the heartbeat when it is due
     void Update(const ListingInfo& info);
+    // The server ends: off the list at once rather than when its heartbeats stop
+    void Goodbye();
 
   private:
     using Clock = std::chrono::steady_clock;
@@ -57,7 +61,8 @@ class Listing
     Clock::time_point mNextHeartbeat;
     int mInterval = 10; // seconds, the ack's
     int mUnanswered = 0; // heartbeats since the last ack
-    std::string mCode;
+    std::string mCode; // sent back in the heartbeats: the coordinator keeps it across its restart
+    uint8_t mToken[8] = {}; // the acks', proves a goodbye is ours
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
     int mCodeAcks = 0; // since <mCode> was given

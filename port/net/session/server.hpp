@@ -33,6 +33,7 @@ struct ServerConfig
     std::string title; // --title: the game's name
     uint16_t publicPort = 0; // --public-port: the port a router forwards to <port>, listed instead of the heartbeats' source port
     std::string coordinator; // --public: the coordinator it lists the game with ("host[:port]"), else empty
+    bool unlisted = false; // --unlisted: a join code from the coordinator, off the list
     engine::NetworkGame game; // game.players: <slots>
     int slots = 10; // the players on every map (--players, else NET_MAX_PLAYERS)
     float interestRadius = 24.0f; // at zoom 0 (ParseOptions scales it), blocks around a client's player and its view that its snapshots cover (players: always)
