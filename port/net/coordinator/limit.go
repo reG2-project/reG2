@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"net/http"
 	"net/netip"
 	"sync"
 	"time"
@@ -177,7 +178,8 @@ func (c *connCounter) release(ip netip.Addr) {
 	}
 }
 
-// capListener closes at once the connections past max in all, or past perIP from one IP but the trusted proxies'.
+// capListener closes at once the connections past perIP from one IP but the trusted proxies'. At max in all, a new
+// one takes the place of the oldest without a request under way (connState), so idle ones can't keep clients out.
 type capListener struct {
 	net.Listener
 	perIP   *connCounter
@@ -185,6 +187,40 @@ type capListener struct {
 	trusted func(netip.Addr) bool
 	mu      sync.Mutex
 	n       int
+	idle    map[net.Conn]time.Time
+}
+
+// connState is the http.Server's ConnState.
+func (l *capListener) connState(c net.Conn, st http.ConnState) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.idle == nil {
+		l.idle = map[net.Conn]time.Time{}
+	}
+	if st == http.StateNew || st == http.StateIdle {
+		l.idle[c] = time.Now()
+	} else {
+		delete(l.idle, c)
+	}
+}
+
+// evict closes the oldest connection without a request under way, false if there is none.
+func (l *capListener) evict() bool {
+	l.mu.Lock()
+	var oldest net.Conn
+	var at time.Time
+	for c, t := range l.idle {
+		if oldest == nil || t.Before(at) {
+			oldest, at = c, t
+		}
+	}
+	delete(l.idle, oldest)
+	l.mu.Unlock()
+	if oldest == nil {
+		return false
+	}
+	oldest.Close()
+	return true
 }
 
 type cappedConn struct {
@@ -207,12 +243,10 @@ func (l *capListener) Accept() (net.Conn, error) {
 		ap, _ := netip.ParseAddrPort(c.RemoteAddr().String())
 		ip := ap.Addr().Unmap()
 		perIP := !l.trusted(ip)
-		l.mu.Lock()
-		ok := l.n < l.max
-		if ok {
-			l.n++
+		ok := l.take()
+		if !ok && l.evict() {
+			ok = l.take()
 		}
-		l.mu.Unlock()
 		if ok && perIP && !l.perIP.acquire(ip) {
 			l.done(false, ip)
 			ok = false
@@ -223,6 +257,16 @@ func (l *capListener) Accept() (net.Conn, error) {
 		}
 		return &cappedConn{Conn: c, release: func() { l.done(perIP, ip) }}, nil
 	}
+}
+
+func (l *capListener) take() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.n >= l.max {
+		return false
+	}
+	l.n++
+	return true
 }
 
 func (l *capListener) done(perIP bool, ip netip.Addr) {

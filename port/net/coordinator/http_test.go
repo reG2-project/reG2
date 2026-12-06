@@ -121,8 +121,16 @@ func TestConnCaps(t *testing.T) {
 	if closed(d1) || closed(d2) || closed(d3) {
 		t.Fatal("proxy connections held to the per-IP cap")
 	}
-	if !closed(dial()) {
-		t.Fatal("connection past the total cap kept")
+	d4 := dial()
+	if closed(d4) || !closed(d1) || closed(d2) {
+		t.Fatal("a connection past the total cap didn't take the oldest idle one's place")
+	}
+	waitOpen(t, c.ln, 3, time.Second)
+	go d2.Write([]byte("GET /servers HTTP/1.1\r\nHost: x\r\n\r\n"))
+	time.Sleep(100 * time.Millisecond)
+	d5 := dial()
+	if closed(d5) || !closed(d3) {
+		t.Fatal("an idle connection outlived a newer one at the cap")
 	}
 }
 

@@ -26,7 +26,7 @@ go test ./...
 | `-max-per-ip`, `-max-listings` | 4, 5000 | Listings per public IP, and in all |
 | `-key-file` | none | The key of the codes' proofs, made at the first start; without it, a new key each start and every game gets a new code after a restart |
 | `-deny` | none | A file of IP prefixes or addresses and name words (any case), one per line, `#` for comments: their listings are refused, and dropped when the file is read again on SIGHUP (`systemctl reload`) |
-| `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`); an IPv6 /48 gets 4 times the per-IP cap |
+| `-max-conns`, `-max-conns-per-ip` | 2000, 16 | HTTP connections in all, and per IP (not counted for `-trusted-proxy`); an IPv6 /48 gets 4 times the per-IP cap. At the total cap a new connection takes the place of the oldest one without a request under way |
 
 ### Deployment
 
@@ -56,10 +56,10 @@ pointing at it:
 {
 	servers {
 		timeouts {
-			read_header 5s
+			read_header 3s
 			read_body 10s
 			write 10s
-			idle 1m
+			idle 15s
 		}
 		max_header_size 4KB
 	}

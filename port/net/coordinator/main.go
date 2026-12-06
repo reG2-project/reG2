@@ -89,8 +89,8 @@ func start(cfg config) (*coordinator, error) {
 	c := &coordinator{
 		udp: &udpServer{reg: reg, lim: udpLim, proven: provenLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,
 			misses: misses, lastPunch: map[punchKey]time.Time{}, punchEvery: cfg.PunchEvery},
-		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: cfg.Timeout,
-			WriteTimeout: cfg.Timeout, IdleTimeout: time.Minute},
+		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 3 * time.Second, ReadTimeout: cfg.Timeout,
+			WriteTimeout: cfg.Timeout, IdleTimeout: 15 * time.Second, ConnState: ln.connState},
 		ln:   ln,
 		lims: []*ipLimiter{udpLim, provenLim, httpLim, misses.perIP, misses.per48},
 	}
