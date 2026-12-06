@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"io"
 	"net/netip"
 	"os"
 	"strings"
@@ -20,8 +21,12 @@ func loadDeny(path string) (*denyList, error) {
 		return nil, err
 	}
 	defer f.Close()
+	return parseDeny(f)
+}
+
+func parseDeny(r io.Reader) (*denyList, error) {
 	d := &denyList{}
-	s := bufio.NewScanner(f)
+	s := bufio.NewScanner(r)
 	for s.Scan() {
 		line := strings.TrimSpace(s.Text())
 		if line == "" || strings.HasPrefix(line, "#") {
