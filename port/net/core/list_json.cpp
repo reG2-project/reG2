@@ -83,9 +83,9 @@ struct Json
             {
                 return false;
             }
-            std::string* text[] = {&g->name, &g->map, &g->version, &g->code, &g->address, &g->region};
-            const char* keys[] = {"name", "map", "version", "code", "address", "region"};
-            for (int i = 0; i < 6; i++)
+            std::string* text[] = {&g->name, &g->map, &g->version, &g->code, &g->address, &g->region, &g->mode};
+            const char* keys[] = {"name", "map", "version", "code", "address", "region", "mode"};
+            for (int i = 0; i < 7; i++)
             {
                 *text[i] = key == keys[i] ? value : *text[i];
             }

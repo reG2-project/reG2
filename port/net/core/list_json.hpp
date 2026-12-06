@@ -8,7 +8,7 @@ namespace net
 {
 struct ListedGame
 {
-    std::string name, map, version, code, address, region;
+    std::string name, map, version, code, address, region, mode; // mode: frags, points, tag or empty
     int players = 0, max = 0;
     bool reachable = false; // the coordinator's probe got through: <address> is joined directly
     bool sameBuild = false; // its version is this build's
