@@ -804,7 +804,7 @@ void JoinFailed(const std::string& error)
     }
     else
     {
-        Fail(title, "Couldn't join: " + error + (error.empty() || error.back() == '.' ? "" : "."), {kTryAgain, kBack});
+        Fail(title, "Couldn't join: " + error + (error.empty() || strchr(".?!", error.back()) ? "" : "."), {kTryAgain, kBack});
     }
 }
 
@@ -882,7 +882,7 @@ void HostFailed(const std::string& ended)
     }
     else
     {
-        Fail("Host a game", "Your game didn't start: " + ended + (ended.empty() || ended.back() == '.' ? "" : "."), {kRetryHost, kBack});
+        Fail("Host a game", "Your game didn't start: " + ended + (ended.empty() || strchr(".?!", ended.back()) ? "" : "."), {kRetryHost, kBack});
     }
 }
 
