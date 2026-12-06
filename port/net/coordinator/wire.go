@@ -21,20 +21,23 @@ const (
 	msgPunchReply = 8
 	msgPunchTo    = 9
 	msgPunchDone  = 11
+	msgGoodbye    = 13
 
 	wireVersion = 1
 
 	flagPassword  = 1 << 0
 	flagUnlisted  = 1 << 1
+	flagModeShift = 2 // bits 2-3: the game type, 1 frags, 2 points, 3 tag, 0 unknown
 	flagReachable = 1 << 0
 
 	maxName  = 32
 	maxMap   = 20
 	maxBuild = 40
 
-	ackSize    = 5 + 4 + 6 + 1 + 1 + 8
-	probeSize  = 5 + 8
-	cookieSize = 5 + 4 + 8
+	ackSize     = 5 + 4 + 6 + 1 + 1 + 8
+	probeSize   = 5 + 8
+	cookieSize  = 5 + 4 + 8
+	goodbyeSize = 5 + 8
 
 	punchAskSize   = 48
 	punchReplySize = 5 + 4 + 1 + 6
@@ -59,6 +62,7 @@ type heartbeat struct {
 	Build      string
 	Cookie     [8]byte          // the last cookie message's, zeros before the first
 	LAN        []netip.AddrPort // the server's addresses on its LAN, for players behind the same router
+	Code       string           // the code it had, kept across a coordinator restart if free; "" for none
 }
 
 type ack struct {
@@ -102,6 +106,11 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 		rest = rest[len(hb.Cookie):]
 	}
 	hb.LAN = parseLAN(rest, maxLAN)
+	if len(rest) > 0 {
+		if at := 1 + 6*int(rest[0]); len(rest) >= at+codeLen && validCode(string(rest[at:at+codeLen])) {
+			hb.Code = string(rest[at : at+codeLen])
+		}
+	}
 	if hb.Players > hb.Max {
 		hb.Players = hb.Max
 	}
@@ -140,7 +149,7 @@ func (hb heartbeat) encode() []byte {
 	for _, a := range hb.LAN {
 		b = encodeAddr4(b, a)
 	}
-	return b
+	return append(b, hb.Code...)
 }
 
 func (a ack) encode() []byte {
@@ -189,6 +198,17 @@ func parseCookie(b []byte) (nonce uint32, cookie [8]byte, err error) {
 		return 0, cookie, errBadPacket
 	}
 	return binary.LittleEndian.Uint32(b[5:]), [8]byte(b[9:17]), nil
+}
+
+func encodeGoodbye(token [8]byte) []byte {
+	return append(append(magic[:], msgGoodbye), token[:]...)
+}
+
+func parseGoodbye(b []byte) ([8]byte, error) {
+	if packetType(b) != msgGoodbye || len(b) < goodbyeSize {
+		return [8]byte{}, errBadPacket
+	}
+	return [8]byte(b[5:13]), nil
 }
 
 type punchAsk struct {

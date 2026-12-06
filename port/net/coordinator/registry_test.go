@@ -142,3 +142,47 @@ func TestPublicPort(t *testing.T) {
 		t.Fatalf("after the port changed %+v", e)
 	}
 }
+
+// A server sends the code it had: after a coordinator restart (a fresh registry) it gets it back if nobody took it.
+func TestCodeKept(t *testing.T) {
+	r := newRegistry(testCfg)
+	now := time.Unix(1000, 0)
+	a, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Code: "K7Q2MX"}, now)
+	if a.Code != "K7Q2MX" {
+		t.Fatalf("code %s, want the server's", a.Code)
+	}
+	b, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.6:1"), heartbeat{Name: "h", Max: 6, Code: "K7Q2MX"}, now)
+	if b.Code == "K7Q2MX" || !validCode(b.Code) {
+		t.Fatalf("a taken code given again: %s", b.Code)
+	}
+	if again, _, _ := r.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Code: "ABCDEF"}, now); again.Code != "K7Q2MX" {
+		t.Fatalf("a listing's code changed to %s", again.Code)
+	}
+}
+
+// A goodbye with the listing's token removes it at once and its code comes out of the next tick; a wrong token or
+// source does nothing.
+func TestGoodbye(t *testing.T) {
+	r := newRegistry(testCfg)
+	now := time.Unix(1000, 0)
+	addr := netip.MustParseAddrPort("203.0.113.5:1")
+	a, _, _ := r.heartbeat(addr, heartbeat{Name: "g", Max: 6, Flags: 2 << flagModeShift}, now)
+	if l := r.list(now); len(l) != 1 || l[0].Mode != "points" {
+		t.Fatalf("listed %+v", l)
+	}
+	if r.goodbye(addr, [8]byte{}) || r.goodbye(netip.MustParseAddrPort("203.0.113.5:2"), a.Token) {
+		t.Fatal("goodbye taken without the token or from another address")
+	}
+	if !r.goodbye(addr, a.Token) || len(r.list(now)) != 0 {
+		t.Fatal("still listed after the goodbye")
+	}
+	if exp, _ := r.tick(now); len(exp) != 1 || exp[0] != a.Code {
+		t.Fatalf("expired %v", exp)
+	}
+	if exp, _ := r.tick(now); len(exp) != 0 {
+		t.Fatalf("expired again %v", exp)
+	}
+	if _, _, err := r.heartbeat(addr, heartbeat{Name: "g", Max: 6}, now); err != nil {
+		t.Fatal("per-IP count not given back")
+	}
+}

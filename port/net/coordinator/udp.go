@@ -62,6 +62,11 @@ func (s *udpServer) handle(b []byte, from netip.AddrPort) {
 	case msgPunchDone:
 		s.punchDone(b, from)
 		return
+	case msgGoodbye:
+		if token, err := parseGoodbye(b); err == nil {
+			s.reg.goodbye(from, token)
+		}
+		return
 	}
 	if packetType(b) != msgHeartbeat || len(b) < ackSize || !from.Addr().Is4() {
 		return

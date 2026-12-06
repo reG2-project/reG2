@@ -78,3 +78,25 @@ func TestPunchAskLAN(t *testing.T) {
 		t.Fatalf("too many LAN addresses kept: %v", got.LAN)
 	}
 }
+
+func TestHeartbeatCode(t *testing.T) {
+	hb := heartbeat{Nonce: 7, Max: 6, Name: "g", Map: "m", Build: "b", LAN: []netip.AddrPort{netip.MustParseAddrPort("192.168.1.20:27920")},
+		Code: "K7Q2MX"}
+	if got, err := parseHeartbeat(append(hb.encode(), 0, 0)); err != nil || !reflect.DeepEqual(got, hb) {
+		t.Fatalf("%v %+v", err, got)
+	}
+	hb.LAN = nil
+	if got, _ := parseHeartbeat(hb.encode()); got.Code != "K7Q2MX" {
+		t.Fatalf("code without LAN addresses: %+v", got)
+	}
+	hb.Code = "K7Q2M0"
+	if got, _ := parseHeartbeat(hb.encode()); got.Code != "" {
+		t.Fatalf("invalid code kept: %q", got.Code)
+	}
+	if token, err := parseGoodbye(encodeGoodbye([8]byte{1, 2, 3, 4, 5, 6, 7, 8})); err != nil || token != [8]byte{1, 2, 3, 4, 5, 6, 7, 8} {
+		t.Fatalf("goodbye %v %v", err, token)
+	}
+	if _, err := parseGoodbye(encodeGoodbye([8]byte{})[:12]); err == nil {
+		t.Fatal("short goodbye accepted")
+	}
+}

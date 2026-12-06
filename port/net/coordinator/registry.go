@@ -73,6 +73,7 @@ type Entry struct {
 	Region    string `json:"region"`
 	Reachable bool   `json:"reachable"`
 	Password  bool   `json:"password"`
+	Mode      string `json:"mode,omitempty"`
 }
 
 type probe struct {
@@ -89,6 +90,7 @@ type registry struct {
 	byCode  map[string]*listing
 	byProbe map[[8]byte]*listing
 	perIP   map[netip.Addr]int
+	gone    []string // codes of listings ended by a goodbye since the last tick
 }
 
 func newRegistry(cfg registryConfig) *registry {
@@ -114,8 +116,8 @@ func (r *registry) heartbeat(addr netip.AddrPort, hb heartbeat, now time.Time) (
 		if r.perIP[addr.Addr()] >= r.cfg.MaxPerIP || len(r.byAddr) >= r.cfg.MaxListings {
 			return ack{}, nil, errTooMany
 		}
-		l = &listing{Addr: addr, Public: publicAddr(addr, hb), Code: newCode()}
-		for r.byCode[l.Code] != nil {
+		l = &listing{Addr: addr, Public: publicAddr(addr, hb), Code: hb.Code}
+		for l.Code == "" || r.byCode[l.Code] != nil {
 			l.Code = newCode()
 		}
 		rand.Read(l.Token[:])
@@ -156,18 +158,36 @@ func (r *registry) probeReply(from netip.AddrPort, token [8]byte, now time.Time)
 	return true
 }
 
-// tick drops listings whose heartbeats stopped and returns their codes, with the probes now due.
+func (r *registry) remove(l *listing) {
+	delete(r.byAddr, l.Addr)
+	delete(r.byCode, l.Code)
+	delete(r.byProbe, l.ProbeToken)
+	if r.perIP[l.Addr.Addr()]--; r.perIP[l.Addr.Addr()] <= 0 {
+		delete(r.perIP, l.Addr.Addr())
+	}
+}
+
+// goodbye drops the listing of addr at once when token is the one its acks carry.
+func (r *registry) goodbye(addr netip.AddrPort, token [8]byte) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	l := r.byAddr[addr]
+	if l == nil || l.Token != token {
+		return false
+	}
+	r.remove(l)
+	r.gone = append(r.gone, l.Code)
+	return true
+}
+
+// tick drops listings whose heartbeats stopped and returns their codes and those of goodbyes, with the probes now due.
 func (r *registry) tick(now time.Time) (expired []string, probes []probe) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for addr, l := range r.byAddr {
+	expired, r.gone = r.gone, nil
+	for _, l := range r.byAddr {
 		if now.Sub(l.LastSeen) >= r.cfg.TTL {
-			delete(r.byAddr, addr)
-			delete(r.byCode, l.Code)
-			delete(r.byProbe, l.ProbeToken)
-			if r.perIP[addr.Addr()]--; r.perIP[addr.Addr()] <= 0 {
-				delete(r.perIP, addr.Addr())
-			}
+			r.remove(l)
 			expired = append(expired, l.Code)
 		} else if now.Sub(l.ProbeSent) >= r.cfg.ProbeInterval {
 			probes = append(probes, *r.startProbe(l, now))
@@ -178,7 +198,8 @@ func (r *registry) tick(now time.Time) (expired []string, probes []probe) {
 
 func (r *registry) entry(l *listing, now time.Time) Entry {
 	e := Entry{Name: l.HB.Name, Map: l.HB.Map, Players: l.HB.Players, Max: l.HB.Max, Version: l.HB.Build,
-		Code: l.Code, Reachable: r.reachable(l, now), Password: l.HB.Flags&flagPassword != 0}
+		Code: l.Code, Reachable: r.reachable(l, now), Password: l.HB.Flags&flagPassword != 0,
+		Mode: [4]string{"", "frags", "points", "tag"}[l.HB.Flags>>flagModeShift&3]}
 	if e.Reachable {
 		e.Address = l.Public.String()
 	}
