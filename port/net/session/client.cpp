@@ -1583,6 +1583,18 @@ void net::Client::Leave()
     mTransport.reset(); // its destructor disconnects (enet_peer_disconnect_now)
 }
 
+void net::Client::HostEnded(const std::string& why)
+{
+    const long long now = NowMs();
+    mHostEndedMs = mHostEndedMs ? mHostEndedMs : now;
+    if (mLeft || mReplay || now - mHostEndedMs < 1000)
+    {
+        return;
+    }
+    printf("net: frame %u, our server ended: %s\n", mFrame, why.c_str());
+    LeaveToMenu("your game stopped");
+}
+
 void net::Client::LeaveToMenu(const char* why)
 {
     mLeft = true; // no reconnecting

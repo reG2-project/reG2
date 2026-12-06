@@ -1670,6 +1670,10 @@ void NetMenu_SetStatus(const std::string& why)
     {
         Fail(title, "The host ended the game.", {kBrowse, kBackToMain});
     }
+    else if (why == "your game stopped")
+    {
+        Fail(title, "Your game stopped.", {kRetryHost, kBackToMain});
+    }
     else
     {
         Fail(title, why == "lost the server" ? "Connection lost." : Upper(why.substr(0, 1)) + why.substr(1) + ".", {kReconnect, kBackToMain});

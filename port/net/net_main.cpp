@@ -216,6 +216,10 @@ void OnFrame(void*)
             const net::HostStatus host = net::GetHostStatus();
             code = host.code.size() == 6 ? host.code : "";
             router = RouterLine(host, code, gLan);
+            if (!host.running)
+            {
+                gClient->HostEnded(host.ended);
+            }
         }
         gClient->SetInvite(code, router);
     }

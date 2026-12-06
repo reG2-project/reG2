@@ -84,6 +84,9 @@ class Client
         mInvite = code;
         mRouter = router;
     }
+    // Our own hosted server's process ended (<why>, its last words): back to the menu once its goodbye, if it sent one,
+    // had a second to arrive, instead of reconnecting for 30 s to nothing
+    void HostEnded(const std::string& why);
     void Idle(); // between frames: a pong timed as it arrives, the rest kept for the frame
 
   private:
@@ -238,7 +241,7 @@ class Client
     std::string mLinkShown;
     LinkWarning mWarning; // the bad connection icon
     LinkLevel mWarningShown = kLinkGood;
-    long long mPingShownMs = 0, mLastSnapshotMs = 0, mReconnectMs = 0, mPingSentMs = 0;
+    long long mPingShownMs = 0, mLastSnapshotMs = 0, mReconnectMs = 0, mPingSentMs = 0, mHostEndedMs = 0;
     std::vector<TransportEvent> mPending; // what Idle polled, for the next frame
     int mReconnects = 0; // attempts since the connection dropped
     long long mLostMs = 0; // when it dropped
