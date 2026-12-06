@@ -87,7 +87,7 @@ func start(cfg config) (*coordinator, error) {
 		max: cfg.MaxConns, trusted: api.isTrusted}
 	c := &coordinator{
 		udp: &udpServer{reg: reg, lim: udpLim, cookies: newCookieJar(), conn: conn, probe: probeConn, interval: cfg.Heartbeat,
-			ipMisses: missLim, misses: misses},
+			ipMisses: missLim, misses: misses, punches: punchStats{logs: rate.NewLimiter(1, 60)}},
 		hub:  h,
 		http: &http.Server{Handler: api.handler(), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: time.Minute},
 		ln:   ln,

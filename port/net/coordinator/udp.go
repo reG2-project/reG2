@@ -26,6 +26,8 @@ type udpServer struct {
 
 type punchStats struct {
 	asked, ok, failed atomic.Int64
+	logs              *rate.Limiter // outcomes logged: anyone can send them, from any number of spoofed IPs
+	unlogged          atomic.Int64
 }
 
 func (s *udpServer) serve() {
@@ -189,6 +191,10 @@ func (s *udpServer) punchDone(b []byte, from netip.AddrPort) {
 	} else {
 		s.punches.failed.Add(1)
 	}
-	log.Printf("punch %s from %s: %s (asked %d, ok %d, failed %d)", code, from.Addr(), map[bool]string{true: "connected", false: "failed"}[ok],
-		s.punches.asked.Load(), s.punches.ok.Load(), s.punches.failed.Load())
+	if s.punches.logs != nil && !s.punches.logs.Allow() {
+		s.punches.unlogged.Add(1)
+		return
+	}
+	log.Printf("punch %s from %s: %s (asked %d, ok %d, failed %d, %d not logged)", code, from.Addr(), map[bool]string{true: "connected", false: "failed"}[ok],
+		s.punches.asked.Load(), s.punches.ok.Load(), s.punches.failed.Load(), s.punches.unlogged.Load())
 }
