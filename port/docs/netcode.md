@@ -158,7 +158,7 @@ a join is turned away otherwise, with what differs on the multiplayer page (and 
 
 On a LAN nobody forwards anything: the others join at the host's LAN address (`ip addr`, `ipconfig`: 192.168.x.y), the
 host's firewall still letting UDP 27920 in. A player whose name is taken, empty or longer than 15 characters plays under
-one the server gives ("PLAYER 2"). A server that ends (its window closed, Ctrl-C, a stop signal) tells its players, who
+one the server gives ("PLAYER 2"); accented letters lose their accents (JEROME). A server that ends (its window closed, Ctrl-C, a stop signal) tells its players, who
 go back to the multiplayer page, which says the host ended the game; one started again starts a new game, which they join again.
 
 ### A dedicated server
