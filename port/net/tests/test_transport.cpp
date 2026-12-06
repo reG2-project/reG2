@@ -91,6 +91,31 @@ void Losses(int lossPercent, int lossBurst, double* pRate, double* pBurst)
     *pBurst = runs ? (double)lost / runs : 0;
     delete t;
 }
+
+// A server's intercept that loses every datagram acking its verify (sequence 1 on channel 0xFF, acks come first)
+int ENET_CALLBACK DropVerifyAcks(ENetHost* host, ENetEvent*)
+{
+    const enet_uint8* p = host->receivedData;
+    const enet_uint8* end = p + host->receivedDataLength;
+    if (host->receivedDataLength < 2)
+    {
+        return 0;
+    }
+    p += ENET_NET_TO_HOST_16(*(const enet_uint16*)p) & ENET_PROTOCOL_HEADER_FLAG_SENT_TIME ? 4 : 2;
+    for (; p + sizeof(ENetProtocolAcknowledge) <= end; p += sizeof(ENetProtocolAcknowledge))
+    {
+        const ENetProtocolAcknowledge* ack = (const ENetProtocolAcknowledge*)p;
+        if ((ack->header.command & ENET_PROTOCOL_COMMAND_MASK) != ENET_PROTOCOL_COMMAND_ACKNOWLEDGE)
+        {
+            break;
+        }
+        if (ack->header.channelID == 0xFF && ENET_NET_TO_HOST_16(ack->receivedReliableSequenceNumber) == 1)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 } // namespace
 
 int main()
@@ -183,6 +208,43 @@ int main()
     }
     CHECK(failed);
     delete lone;
+    // The verify's acks all lost: the client's message completes the connection (it was refused until an ack came)
+    {
+        ENetAddress address;
+        address.host = ENET_HOST_ANY;
+        address.port = port + 2;
+        ENetHost* raw = enet_host_create(&address, 1, net::kChannelCount, 0, 0);
+        CHECK(raw);
+        raw->intercept = DropVerifyAcks;
+        net::Transport* joiner = net::CreateClientTransport("127.0.0.1", port + 2, &error);
+        CHECK(joiner);
+        bool connected = false, received = false;
+        for (int i = 0; i < 3000 && !received; i++)
+        {
+            while (joiner->Poll(e))
+            {
+                if (e.type == net::TransportEvent::kConnect)
+                {
+                    CHECK(joiner->Send(0, net::kChannelReliable, hello, sizeof(hello), true));
+                    joiner->Flush();
+                }
+            }
+            ENetEvent ev;
+            while (enet_host_service(raw, &ev, 0) > 0)
+            {
+                connected |= ev.type == ENET_EVENT_TYPE_CONNECT;
+                received |= ev.type == ENET_EVENT_TYPE_RECEIVE && ev.packet->dataLength == sizeof(hello);
+                if (ev.type == ENET_EVENT_TYPE_RECEIVE)
+                {
+                    enet_packet_destroy(ev.packet);
+                }
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        CHECK(connected && received);
+        delete joiner;
+        enet_host_destroy(raw);
+    }
     // The conditioner: independent losses come one at a time, bursts at the same mean rate in runs of about N
     double rate = 0, burst = 0;
     Losses(10, 0, &rate, &burst);

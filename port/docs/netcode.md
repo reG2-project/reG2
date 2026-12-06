@@ -1042,7 +1042,7 @@ port/net/
   eval/           measurements behind the design (sim_bench.cpp, neteval.cpp)
   tests/          the unit tests (ctest)
   scripts/        the network check, the stress run, the divergence tools, the bots' training
-  enet/           ENet 1.3.18, vendored (MIT)
+  enet/           ENet 1.3.18, vendored (MIT), one change marked "reG2" (protocol.c: the verify's ack implied)
   miniupnpc/      miniupnpc 2.3.5's client library, vendored (BSD): the port opened on the router (session/upnp.cpp)
 ```
 
