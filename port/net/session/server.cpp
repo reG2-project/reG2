@@ -1019,7 +1019,7 @@ void net::Server::UpdateStatus()
 void net::Server::UpdateListing()
 {
     ListingInfo& info = mListingInfo;
-    info.name = mConfig.title.empty() ? "reG2 server" : mConfig.title;
+    info.name = mConfig.title.find_first_not_of(" ") == std::string::npos ? "reG2 server" : mConfig.title;
     info.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
     info.build = mConfig.build;
     info.max = (int)mSlots.size();
