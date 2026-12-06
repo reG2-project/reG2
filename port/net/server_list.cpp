@@ -25,6 +25,8 @@ struct Job
     SDL_Mutex* lock = SDL_CreateMutex();
     std::string host, path, body;
     uint16_t port = 0;
+    std::string name; // looked up as a machine's name when the coordinator doesn't give a game
+    std::string machine; // its address, once the job is done, empty if it is no machine's
     net::FetchState state = net::kFetching;
     ~Job()
     {
@@ -100,17 +102,31 @@ int SDLCALL Run(void* data)
     std::shared_ptr<Job>* job = (std::shared_ptr<Job>*)data;
     std::string body;
     const net::FetchState state = HttpGet((*job)->host, (*job)->port, (*job)->path, &body);
+    std::string machine;
+    ENetAddress address;
+    char ip[64];
+    if (state != net::kFetched && !(*job)->name.empty() && enet_initialize() == 0)
+    {
+        // Here, not on the menu's thread: a name no machine has can take the resolver seconds
+        if (enet_address_set_host(&address, (*job)->name.c_str()) == 0 && enet_address_get_host_ip(&address, ip, sizeof(ip)) == 0)
+        {
+            machine = ip;
+        }
+        enet_deinitialize();
+    }
     SDL_LockMutex((*job)->lock);
     (*job)->body = body;
+    (*job)->machine = machine;
     (*job)->state = state;
     SDL_UnlockMutex((*job)->lock);
     delete job;
     return 0;
 }
 
-std::shared_ptr<Job> Start(const std::string& path)
+std::shared_ptr<Job> Start(const std::string& path, const std::string& name = "")
 {
     std::shared_ptr<Job> job = std::make_shared<Job>();
+    job->name = name;
     job->port = net::kCoordinatorPort;
     net::ParseAddress(net::CoordinatorAddress(), &job->host, &job->port);
     job->path = path;
@@ -335,15 +351,21 @@ bool net::IsJoinCode(const std::string& text)
 
 void net::LookUpCode(const std::string& code)
 {
-    gCodeJob = Start("/code/" + code);
+    gCodeJob = Start("/code/" + code, code);
 }
 
-net::FetchState net::CodeState(ListedGame* game)
+net::FetchState net::CodeState(ListedGame* game, std::string* machine)
 {
     std::string body;
     const FetchState state = State(gCodeJob, &body);
     if (state != kFetched)
     {
+        if (gCodeJob)
+        {
+            SDL_LockMutex(gCodeJob->lock);
+            *machine = gCodeJob->machine;
+            SDL_UnlockMutex(gCodeJob->lock);
+        }
         return state;
     }
     if (!ParseListedGame(body, game))

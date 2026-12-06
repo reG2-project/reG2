@@ -896,7 +896,8 @@ bool Input(Frontend* pFrontend)
     else if (gLookingUp)
     {
         net::ListedGame game;
-        const net::FetchState state = net::CodeState(&game);
+        std::string machine;
+        const net::FetchState state = net::CodeState(&game, &machine);
         if (state != net::kFetching)
         {
             gLookingUp = false;
@@ -904,11 +905,11 @@ bool Input(Frontend* pFrontend)
                       : state == net::kUnreachable ? "Couldn't reach the server list to look up the code."
                                                    : "";
         }
-        if (state == net::kNotFound || state == net::kUnreachable)
+        if ((state == net::kNotFound || state == net::kUnreachable) && !machine.empty())
         {
             // Not a game's code: a machine's name, as on a LAN
             std::string error;
-            gJoining = NetMenu_Join(gAddress, gName, &error);
+            gJoining = NetMenu_Join(machine, gName, &error);
             gStatus = gJoining ? "" : gStatus;
         }
         else if (state == net::kFetched)
