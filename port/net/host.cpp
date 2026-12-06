@@ -1,5 +1,6 @@
 // port/net (port/docs/netcode.md, "Hosting a game"): see host.hpp.
 #include "host.hpp"
+#include "transport/transport.hpp"
 #include <SDL3/SDL.h>
 #include <enet/enet.h>
 #include <stdio.h>
@@ -227,19 +228,13 @@ std::string net::LanAddress()
     {
         return "";
     }
-    // A UDP socket "connected" to a public address sends nothing: the system only picks the interface it would use
-    const ENetSocket socket = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
     ENetAddress address = {};
-    char text[64] = "";
     enet_address_set_host_ip(&address, "1.1.1.1");
-    address.port = 53;
-    if (socket != ENET_SOCKET_NULL && enet_socket_connect(socket, &address) == 0 && enet_socket_get_address(socket, &address) == 0)
+    address.host = net::LocalAddressToward(net::RawAddress{address.host, 53});
+    char text[64] = "";
+    if (address.host)
     {
         enet_address_get_host_ip(&address, text, sizeof(text));
-    }
-    if (socket != ENET_SOCKET_NULL)
-    {
-        enet_socket_destroy(socket);
     }
     enet_deinitialize();
     return text;
