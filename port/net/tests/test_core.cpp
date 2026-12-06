@@ -823,11 +823,12 @@ void TestListJson()
 {
     const std::string list = "[{\"name\": \"Sunday \\\"game\\\"\", \"map\": \"downtown-6p\", \"players\": 3, \"max\": 6, "
                              "\"version\": \"v0.9.0-abc1234\", \"code\": \"K7Q2MX\", \"address\": \"203.0.113.5:27920\", "
-                             "\"region\": \"\", \"reachable\": true, \"password\": false},\n {\"name\":\"B\",\"reachable\":false}]";
+                             "\"region\": \"\", \"reachable\": true, \"password\": false, \"mode\": \"tag\"},\n {\"name\":\"B\",\"reachable\":false}]";
     std::vector<net::ListedGame> games;
     CHECK(net::ParseListedGames(list, &games) && games.size() == 2);
     CHECK(games[0].name == "Sunday \"game\"" && games[0].map == "downtown-6p" && games[0].players == 3 && games[0].max == 6);
     CHECK(games[0].code == "K7Q2MX" && games[0].address == "203.0.113.5:27920" && games[0].reachable && !games[1].reachable);
+    CHECK(games[0].mode == "tag" && games[1].mode.empty());
     CHECK(net::ParseListedGames("[]", &games) && games.empty());
     CHECK(net::ParseListedGames(" [ ] ", &games) && games.empty());
     net::ListedGame g;
