@@ -542,7 +542,7 @@ Screen Build(const MenuPage& page)
             {
                 const char* name = a == kTryAgain          ? "Try again"
                                    : a == kReconnect      ? "Reconnect"
-                                   : a == kTryAnotherCode ? "Try another code"
+                                   : a == kTryAnotherCode ? "Another code"
                                    : a == kRetryHost      ? "Retry"
                                    : a == kGetUpdate      ? "Get the update"
                                    : a == kBackToMain     ? "Back to multiplayer"
@@ -739,6 +739,14 @@ void Change(int id, int step)
 void Fail(const std::string& title, const std::string& text, const std::vector<int>& actions, const std::string& hint = "")
 {
     gError = Error{title.substr(0, 60), text.substr(0, 200), hint, actions}; // a server's reason or name can be long
+    if (gFrom == kListPage)
+    {
+        const std::vector<int>::iterator browse = std::find(gError.actions.begin(), gError.actions.end(), (int)kBrowse);
+        if (browse != gError.actions.end())
+        {
+            gError.actions.erase(browse); // BACK goes to the list already
+        }
+    }
     gLookingUp = gQuick = gJoining = gStarting = false;
     if (gHosting)
     {
@@ -777,17 +785,19 @@ void OtherVersion(const std::string& title, const std::string& build)
                              : theirs == ours ? "This game runs another build of " + ours + ": both need the same build."
                                               : "This game runs version " + theirs + ". You have " + ours + ": both need the same version.";
     std::vector<int> actions;
-    if (Newer(theirs, ours))
+    const bool newer = Newer(theirs, ours);
+    if (newer)
     {
         actions.push_back(kGetUpdate);
     }
     actions.push_back(kBack);
-    Fail("Joining " + title, text, actions);
+    Fail("Joining " + title, text, actions, newer || theirs.empty() || theirs == ours ? "" : "The host needs to update. Pick another game meanwhile.");
 }
 
 void UnknownCode(const std::string& code)
 {
-    Fail("Join a friend", "No game has the code " + code + ". Check it with your friend: a code ends with its game.", {kTryAnotherCode, kBack});
+    gFrom = kCodePage; // BACK and Esc: another code too
+    Fail("Join a friend", "No game has the code " + code + ". Check it with your friend: the code stops working when their game ends.", {kTryAnotherCode});
 }
 
 // A join that failed with <error>: the page that says why, by what the netcode said
@@ -815,7 +825,8 @@ void JoinFailed(const std::string& error)
     }
     else
     {
-        Fail(title, "Couldn't join: " + error + (error.empty() || strchr(".?!", error.back()) ? "" : "."), {kTryAgain, kBack});
+        SDL_Log("Network page: couldn't join: %s", error.c_str());
+        Fail(title, "Couldn't join this game.", {kTryAgain, kBack});
     }
 }
 
@@ -880,7 +891,8 @@ void StartHosting()
     gPage = kProgressPage;
     if (!gStarting)
     {
-        Fail("Host a game", "Your game didn't start: " + error + ".", {kRetryHost, kBack});
+        SDL_Log("Network page: the game didn't start: %s", error.c_str());
+        Fail("Host a game", "Your game didn't start.", {kRetryHost, kBack});
     }
 }
 
@@ -893,7 +905,8 @@ void HostFailed(const std::string& ended)
     }
     else
     {
-        Fail("Host a game", "Your game didn't start: " + ended + (ended.empty() || strchr(".?!", ended.back()) ? "" : "."), {kRetryHost, kBack});
+        SDL_Log("Network page: the game didn't start: %s", ended.c_str());
+        Fail("Host a game", "Your game didn't start.", {kRetryHost, kBack});
     }
 }
 
@@ -1716,7 +1729,12 @@ void NetMenu_SetStatus(const std::string& why)
     }
     else
     {
-        Fail(title, why == "lost the server" ? "Connection lost." : Upper(why.substr(0, 1)) + why.substr(1) + ".", {kReconnect, kBackToMain});
+        // The client's own sentences are shown; anything else is a server's or a check's raw text, for the log only
+        const bool own = why == "kicked by vote" || why == "a player took your slot" || why == "the server put us out" ||
+                         why == "the server was restarted" || why == "the server has us back as another player";
+        SDL_Log("Network page: left the game: %s", why.c_str());
+        Fail(title, why == "lost the server" ? "Connection lost." : own ? Upper(why.substr(0, 1)) + why.substr(1) + "." : "Couldn't join this game.",
+             {kReconnect, kBackToMain});
     }
 }
 
