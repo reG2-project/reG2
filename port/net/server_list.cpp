@@ -120,14 +120,13 @@ int SDLCALL Run(void* data)
 
 #else
 // The browser's fetch, which the coordinator allows from any page (Access-Control-Allow-Origin); its callbacks run
-// between frames. A name isn't looked up: the page has no resolver, the join takes the name as it is
+// between frames. A code no game has is no machine's name either: the page has no resolver, nor a LAN to reach
 void Fetched(emscripten_fetch_t* fetch)
 {
     std::shared_ptr<Job>* job = (std::shared_ptr<Job>*)fetch->userData;
     const bool ok = fetch->status == 200 && fetch->numBytes <= kMaxBody;
     (*job)->body.assign(fetch->data ? fetch->data : "", ok ? (size_t)fetch->numBytes : 0);
     (*job)->state = ok ? net::kFetched : fetch->status && fetch->status != 200 ? net::kNotFound : net::kUnreachable;
-    (*job)->machine = (*job)->name;
     delete job;
     emscripten_fetch_close(fetch);
 }
