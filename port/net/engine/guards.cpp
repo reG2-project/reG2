@@ -214,6 +214,14 @@ void net::engine::GuardPeds()
             p->mObjective = objectives_enum::no_obj_0;
             p->mInternalObjective = objectives_enum::no_obj_0;
         }
+        // An objective's car that is gone (freed under a ped told to get out of it): Ped::ProcessMainObjective
+        // aligned the ped with its doors (CarDoorAlignmentSolver) and read the freed car (a server crash)
+        if (p->mTargetObjectiveCar && !cars.count(p->mTargetObjectiveCar) && !carriages.count(p->mTargetObjectiveCar))
+        {
+            p->mTargetObjectiveCar = NULL;
+            p->mObjective = objectives_enum::no_obj_0;
+            p->mInternalObjective = objectives_enum::no_obj_0;
+        }
     }
 }
 
