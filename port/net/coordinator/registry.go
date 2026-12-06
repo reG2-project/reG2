@@ -62,6 +62,7 @@ type listing struct {
 	ProbeSent  time.Time
 	ProbeToken [8]byte
 	LastReply  time.Time
+	PunchSeq   uint32 // the last punch-to's
 }
 
 // Entry is a listing as the HTTP API shows it.
@@ -264,14 +265,22 @@ func (r *registry) lookup(code string, now time.Time) (Entry, bool) {
 	return r.entry(l, now), true
 }
 
-// hostAddr returns where the server of code sends its heartbeats from (the mapping its NAT keeps open) and its LAN
-// addresses.
-func (r *registry) hostAddr(code string) (netip.AddrPort, []netip.AddrPort, bool) {
+// host is what a punch needs of the server of a code.
+type host struct {
+	Addr  netip.AddrPort   // where it sends its heartbeats from: the mapping its NAT keeps open
+	LAN   []netip.AddrPort // its LAN addresses
+	Token [8]byte          // its listing's, the key of the punch-to's MAC
+	Seq   uint32           // the next punch-to's sequence number
+}
+
+// hostAddr returns the server of code, and spends a punch-to sequence number of its listing.
+func (r *registry) hostAddr(code string) (host, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	l := r.byCode[code]
 	if l == nil {
-		return netip.AddrPort{}, nil, false
+		return host{}, false
 	}
-	return l.Addr, l.HB.LAN, true
+	l.PunchSeq++
+	return host{Addr: l.Addr, LAN: l.HB.LAN, Token: l.Token, Seq: l.PunchSeq}, true
 }

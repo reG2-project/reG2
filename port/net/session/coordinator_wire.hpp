@@ -122,6 +122,14 @@ inline bool GetString(const uint8_t*& p, const uint8_t* end, std::string* s)
     return true;
 }
 
+// A LAN's address: 10/8, 172.16/12, 192.168/16 (RFC 1918), 100.64/10 (a provider's NAT) or 169.254/16 (link-local)
+inline bool IsPrivate(uint32_t networkOrderHost)
+{
+    const uint8_t* b = (const uint8_t*)&networkOrderHost;
+    return b[0] == 10 || (b[0] == 172 && (b[1] & 0xF0) == 16) || (b[0] == 192 && b[1] == 168) || (b[0] == 100 && (b[1] & 0xC0) == 64) ||
+           (b[0] == 169 && b[1] == 254);
+}
+
 // A count byte and that many addresses at <p>: the count, 0 if it is over <max> or they don't fit before <end>
 inline size_t LanCount(const uint8_t* p, const uint8_t* end, size_t max)
 {

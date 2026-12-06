@@ -173,23 +173,23 @@ func (s *udpServer) punch(b []byte, from netip.AddrPort, now time.Time) {
 	if s.ipMisses.tokens(from.Addr(), now) < 1 {
 		return
 	}
-	host, lan, ok := s.reg.hostAddr(ask.Code)
-	joinerLAN := ask.LAN
-	if host.Addr() != from.Addr() {
+	h, ok := s.reg.hostAddr(ask.Code)
+	lan, joinerLAN := h.LAN, ask.LAN
+	if h.Addr.Addr() != from.Addr() {
 		lan, joinerLAN = nil, nil
 	}
 	switch {
 	case !ok:
 		s.ipMisses.allow(from.Addr(), now)
 		if s.misses.Allow() {
-			s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, host, nil), from)
+			s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, h.Addr, nil), from)
 		}
-	case !from.Addr().Is4() || !host.Addr().Is4():
-		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, host, nil), from)
+	case !from.Addr().Is4() || !h.Addr.Addr().Is4():
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, h.Addr, nil), from)
 	default:
 		s.punches.asked.Add(1)
-		s.conn.WriteToUDPAddrPort(encodePunchTo(from, joinerLAN), host)
-		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchOK, host, lan), from)
+		s.conn.WriteToUDPAddrPort(encodePunchTo(from, joinerLAN, h.Seq, h.Token), h.Addr)
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchOK, h.Addr, lan), from)
 	}
 }
 

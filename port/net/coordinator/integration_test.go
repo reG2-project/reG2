@@ -240,7 +240,7 @@ func TestPunch(t *testing.T) {
 	}
 	joiner.WriteToUDP(punchAsk{Nonce: 7, Code: a.Code, Cookie: cookie}.encode(), coord)
 	to := read(game, msgPunchTo)
-	if want := encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), nil); string(to) != string(want) {
+	if want := encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), nil, 1, a.Token); string(to) != string(want) {
 		t.Fatalf("punch-to %x, want %x", to, want)
 	}
 	reply := read(joiner, msgPunchReply)
@@ -256,7 +256,7 @@ func TestPunch(t *testing.T) {
 	// The joiner's LAN address goes to the server when both have the same public IP (here 127.0.0.1), not to another
 	joinerLAN := []netip.AddrPort{netip.MustParseAddrPort("192.168.1.30:40000")}
 	joiner.WriteToUDP(punchAsk{Nonce: 10, Code: a.Code, Cookie: cookie, LAN: joinerLAN}.encode(), coord)
-	if to, want := read(game, msgPunchTo), encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), joinerLAN); string(to) != string(want) {
+	if to, want := read(game, msgPunchTo), encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort(), joinerLAN, 2, a.Token); string(to) != string(want) {
 		t.Fatalf("punch-to with the LAN %x, want %x", to, want)
 	}
 	read(joiner, msgPunchReply)
@@ -266,7 +266,7 @@ func TestPunch(t *testing.T) {
 		other.WriteToUDP(punchAsk{Nonce: 11, Code: a.Code, LAN: joinerLAN}.encode(), coord)
 		_, otherCookie, _ := parseCookie(read(other, msgCookie))
 		other.WriteToUDP(punchAsk{Nonce: 11, Code: a.Code, Cookie: otherCookie, LAN: joinerLAN}.encode(), coord)
-		if to, want := read(game, msgPunchTo), encodePunchTo(other.LocalAddr().(*net.UDPAddr).AddrPort(), nil); string(to) != string(want) {
+		if to, want := read(game, msgPunchTo), encodePunchTo(other.LocalAddr().(*net.UDPAddr).AddrPort(), nil, 3, a.Token); string(to) != string(want) {
 			t.Fatalf("another IP's LAN passed on: %x", to)
 		}
 	}

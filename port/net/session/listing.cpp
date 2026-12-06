@@ -2,6 +2,7 @@
 #include "listing.hpp"
 #include "coordinator_wire.hpp"
 #include "../cmdline.hpp"
+#include "../core/hmac_sha256.hpp"
 #include <algorithm>
 #include <enet/enet.h>
 #include <random>
@@ -137,6 +138,29 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     mNextHeartbeat = now + std::chrono::seconds(mAcks == 0 && mUnanswered == 1 ? kNoAnswerS : mInterval);
 }
 
+// The coordinator's, keyed by the token of our listing (an address can be spoofed), and newer than the last taken
+bool net::Listing::PunchToValid(const uint8_t* data, size_t size)
+{
+    if (size < 12 || !mAcks)
+    {
+        return false;
+    }
+    const size_t seqAt = 12 + 6 * (size_t)data[11];
+    uint8_t mac[32];
+    if (data[11] > kLanMax || size < seqAt + 4 + 8)
+    {
+        return false;
+    }
+    HmacSha256(mToken, sizeof(mToken), data, seqAt + 4, mac);
+    const uint32_t seq = Get32(data + seqAt);
+    if (memcmp(mac, data + seqAt + 4, 8) != 0 || seq <= mPunchSeq)
+    {
+        return false;
+    }
+    mPunchSeq = seq;
+    return true;
+}
+
 bool net::Listing::Allow(int& count, Clock::time_point& second, int max, Clock::time_point now)
 {
     if (now - second >= std::chrono::seconds(1))
@@ -172,7 +196,11 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         Get32(data + 5) == mNonce)
     {
         const std::string code((const char*)data + 9, 6);
-        memcpy(mToken, data + 17, sizeof(mToken));
+        if (memcmp(mToken, data + 17, sizeof(mToken)) != 0)
+        {
+            memcpy(mToken, data + 17, sizeof(mToken));
+            mPunchSeq = 0; // a new listing's punch-tos count from 1
+        }
         mAcks++;
         mCodeAcks = code == mCode ? mCodeAcks + 1 : 1;
         mUnanswered = 0;
@@ -212,7 +240,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         reply[4] = kProbeReply;
         mTransport->SendRaw(from, reply, sizeof(reply));
     }
-    else if (type == kPunchTo && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && size >= 11 &&
+    else if (type == kPunchTo && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && PunchToValid(data, size) &&
              Allow(mPunches, mPunchSecond, 8, now))
     {
         // The joiner's address, then its LAN addresses when it is behind our router
@@ -220,6 +248,10 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         for (size_t i = 0; i <= lan; i++)
         {
             const RawAddress to = GetAddress(i == 0 ? data + 5 : data + 12 + 6 * (i - 1));
+            if (i > 0 && !IsPrivate(to.host))
+            {
+                continue;
+            }
             auto t = std::find_if(mPunchTargets.begin(), mPunchTargets.end(),
                                   [&](const PunchTarget& p) { return p.to.host == to.host && p.to.port == to.port; });
             if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)

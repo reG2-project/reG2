@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
 	"encoding/binary"
 	"errors"
 	"net/netip"
@@ -222,10 +224,15 @@ func encodePunchReply(nonce uint32, status byte, host netip.AddrPort, lan []neti
 	return b
 }
 
-func encodePunchTo(joiner netip.AddrPort, lan []netip.AddrPort) []byte {
+// encodePunchTo ends with a sequence number and a MAC keyed by the listing's token, so the server takes it only from
+// the coordinator, once.
+func encodePunchTo(joiner netip.AddrPort, lan []netip.AddrPort, seq uint32, token [8]byte) []byte {
 	b := append(encodeAddr4(append(magic[:], msgPunchTo), joiner), byte(len(lan)))
 	for _, a := range lan {
 		b = encodeAddr4(b, a)
 	}
-	return b
+	b = binary.LittleEndian.AppendUint32(b, seq)
+	m := hmac.New(sha256.New, token[:])
+	m.Write(b)
+	return m.Sum(b)[:len(b)+8]
 }

@@ -184,8 +184,8 @@ func TestListingTakeover(t *testing.T) {
 	if len(r.byAddr) != 1 || r.byAddr[old] != nil || r.perIP[old.Addr()] != 0 || r.perIP[moved.Addr()] != 1 {
 		t.Fatal("the old address still holds the listing")
 	}
-	if host, _, _ := r.hostAddr(a.Code); host != moved {
-		t.Fatalf("punches go to %v", host)
+	if h, _ := r.hostAddr(a.Code); h.Addr != moved {
+		t.Fatalf("punches go to %v", h.Addr)
 	}
 	if c, _, _ := r.heartbeat(old, heartbeat{Name: "x", Max: 6, Code: a.Code}, now); c.Code == a.Code {
 		t.Fatal("the old address took the code back without the proof")
