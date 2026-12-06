@@ -316,6 +316,20 @@ void port_InjectTestInput(unsigned frame)
         e.key.mod = it->mMod;
         e.key.down = it->mDown;
         SDL_PushEvent(&e);
+        // The text a real key gives a field, as the platform sends it after the key
+        static char sText[128][2];
+        const SDL_Keycode typed = SDL_GetKeyFromScancode(it->mScancode, it->mMod, false);
+        SDL_Window* pTextWindow = port_MainSDLWindow();
+        if (it->mDown && typed >= ' ' && typed < 127 && !(it->mMod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) && pTextWindow &&
+            SDL_TextInputActive(pTextWindow))
+        {
+            sText[typed][0] = (char)typed;
+            SDL_Event text = {};
+            text.type = SDL_EVENT_TEXT_INPUT;
+            text.text.windowID = SDL_GetWindowID(pTextWindow);
+            text.text.text = sText[typed];
+            SDL_PushEvent(&text);
+        }
         SDL_Log("test input: frame %u %s %s", frame, SDL_GetScancodeName(it->mScancode), it->mDown ? "down" : "up");
         it = Events().erase(it);
     }

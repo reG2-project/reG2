@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <deque>
+#include <string>
 #include <string.h>
 #include <vector>
 #include "port_platform.hpp"
@@ -428,7 +429,39 @@ class DirectInput : public IDirectInputA
 
 DirectInput sDirectInput;
 unsigned short sTypedChar[256]; // the character each key last typed, in the keyboard's layout with its shift (port_TypedChar)
+bool sTyping;
+std::string sTyped;
 } // namespace
+
+void port_SetTyping(bool on)
+{
+    if (on == sTyping)
+    {
+        return;
+    }
+    sTyping = on;
+    sTyped.clear();
+    SDL_Window* pWindow = port_MainSDLWindow();
+    if (pWindow && on)
+    {
+        const SDL_PropertiesID props = SDL_CreateProperties();
+        SDL_SetNumberProperty(props, SDL_PROP_TEXTINPUT_CAPITALIZATION_NUMBER, SDL_CAPITALIZE_NONE);
+        SDL_SetBooleanProperty(props, SDL_PROP_TEXTINPUT_AUTOCORRECT_BOOLEAN, false);
+        SDL_StartTextInputWithProperties(pWindow, props);
+        SDL_DestroyProperties(props);
+    }
+    else if (pWindow)
+    {
+        SDL_StopTextInput(pWindow);
+    }
+}
+
+std::string port_TakeTyped()
+{
+    std::string typed;
+    typed.swap(sTyped);
+    return typed;
+}
 
 unsigned short port_TypedChar(int dik)
 {
@@ -488,6 +521,18 @@ void port_OnInputEvent(const SDL_Event& e)
     }
     port_PadEvent(e);
     port_MouseEvent(e);
+    if (sTyping && e.type == SDL_EVENT_TEXT_INPUT && e.text.text)
+    {
+        sTyped += e.text.text;
+    }
+    else if (sTyping && e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_BACKSPACE)
+    {
+        sTyped += '\b'; // the on-screen keyboard's deletions come as this key too
+    }
+    else if (sTyping && e.type == SDL_EVENT_SCREEN_KEYBOARD_HIDDEN)
+    {
+        sTyped += '\r';
+    }
     if (e.type == SDL_EVENT_WINDOW_FOCUS_LOST)
     {
         // The releases of the keys held now would go to the next window.

@@ -33,7 +33,8 @@
 
 EXTERN_GLOBAL(HINSTANCE, gHInstance);
 void port_DrawPicture(s32 slot, s32 width, s32 height, const u32* pRgba, const f32* pXyuv, const u32* pColours, s32 count, bool nearest);
-unsigned short port_TypedChar(int dik); // compat/src/dinput.cpp: the character a key's last press typed, with shift
+void port_SetTyping(bool on); // compat/src/dinput.cpp: SDL's text input, the on-screen keyboard where there is one
+std::string port_TakeTyped(); // what was typed since, in order: '\b' a deletion, '\r' the on-screen keyboard closed
 int port_KeyLetter(int dik); // compat/src/dinput.cpp: the letter a key has in the keyboard's layout, 0 for none
 EXTERN_GLOBAL(SoundObject, snd1); // the frontend's sound: 1 up, 2 down, 5 enter, 6 back, 7 a key, 8 a deletion
 
@@ -207,30 +208,6 @@ std::vector<std::string> StatusLines(const std::string& text, u16 font)
     return lines;
 }
 
-// The character a key types into a field, uppercase as the frontend's fonts draw them: the keyboard
-// layout's (the game's own keyboard table has no shift), the keypad's and the space bar's where the layout gives none
-char KeyChar(int key)
-{
-    const unsigned short typed = port_TypedChar(key);
-    if (typed && typed < 128)
-    {
-        return (char)toupper(typed);
-    }
-    if (key >= DIK_NUMPAD7 && key <= DIK_NUMPAD9)
-    {
-        return (char)('7' + key - DIK_NUMPAD7);
-    }
-    if (key >= DIK_NUMPAD4 && key <= DIK_NUMPAD6)
-    {
-        return (char)('4' + key - DIK_NUMPAD4);
-    }
-    if (key >= DIK_NUMPAD1 && key <= DIK_NUMPAD3)
-    {
-        return (char)('1' + key - DIK_NUMPAD1);
-    }
-    return key == DIK_NUMPAD0 ? '0' : key == DIK_DECIMAL ? '.' : key == DIK_SPACE ? ' ' : 0;
-}
-
 std::string& Field(int f)
 {
     return gPage == kHostPage ? gTitle : f == kAddress ? gAddress : gName;
@@ -312,11 +289,36 @@ bool Clipboard(int k, std::string& text, size_t maxLength)
     return letter == 'C' || letter == 'V';
 }
 
-// A key pressed this frame into the field being typed into; Enter keeps it, Esc gives back what it was
+// What was typed this frame into the field, in order, then the keys: Enter keeps it, Esc gives back what it was
 void Type(const bool* pressed)
 {
     std::string& text = Field(gEditing);
     const size_t maxLength = MaxLength();
+    for (const char typed : port_TakeTyped())
+    {
+        if (typed == '\r')
+        {
+            gEditing = -1; // the on-screen keyboard closed
+            Save();
+            return;
+        }
+        if (typed == '\b')
+        {
+            if (!text.empty())
+            {
+                text.erase(text.size() - 1);
+                snd1.mObjectType = 8;
+            }
+            continue;
+        }
+        // The name entry drops what its font has no width for
+        const char c = (char)toupper((unsigned char)typed);
+        if (Allowed(c) && text.size() < maxLength)
+        {
+            text += c;
+            snd1.mObjectType = 7;
+        }
+    }
     for (int k = 0; k < 256; k++)
     {
         if (!pressed[k])
@@ -342,26 +344,7 @@ void Type(const bool* pressed)
             snd1.mObjectType = 6;
             return;
         }
-        if (k == DIK_BACK)
-        {
-            if (!text.empty())
-            {
-                text.erase(text.size() - 1);
-                snd1.mObjectType = 8;
-            }
-            continue;
-        }
-        if (Clipboard(k, text, maxLength))
-        {
-            continue;
-        }
-        // The name entry drops what its font has no width for
-        const char c = KeyChar(k);
-        if (Allowed(c) && text.size() < maxLength)
-        {
-            text += c;
-            snd1.mObjectType = 7;
-        }
+        Clipboard(k, text, maxLength);
     }
 }
 
@@ -845,6 +828,8 @@ bool Input(Frontend* pFrontend)
         return false;
     }
     pFrontend->mMenuScreen = Options_0; // the main menu's picture for "Multiplayer" (the game's: a level's)
+    // A pad types with its d-pad (PadKey): no on-screen keyboard over the page then
+    port_SetTyping(gEditing >= 0 && (!SDL_HasScreenKeyboardSupport() || !PortMenu::PadMode()));
     bool pressed[256];
     for (int k = 0; k < 256; k++)
     {

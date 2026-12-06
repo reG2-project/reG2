@@ -102,6 +102,10 @@ int port_KeyChar(int dik);
 // The character a key's last press typed, in the system's keyboard layout with shift (Latin-1, 0 none), for the
 // chat line (Hud.cpp): the game's tables (data/keyboard) are per key without shift, so a '/' behind shift never came
 unsigned short port_TypedChar(int dik);
+// Typing into a text field: SDL's text input (the on-screen keyboard where there is one) while on, and what was typed
+// since the last take in arrival order: UTF-8, '\b' a deletion, '\r' the on-screen keyboard closed.
+void port_SetTyping(bool on);
+std::string port_TakeTyped();
 void port_CaptureStart(); // then the next key (DIK or mouse code) or pad code pressed, -1 until then
 int port_CapturedKey();
 int port_CapturedPad();
