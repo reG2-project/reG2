@@ -1496,21 +1496,41 @@ void DrawList(Frontend* pFrontend)
         const bool selected = page.mCurrentOptionIdx == r;
         const u16 font = selected ? pFrontend->mSelectedFont : pFrontend->mNormalFont;
         const std::string players = std::to_string(g.players) + "/" + std::to_string(g.max);
-        Normal(players, right, y, font, true);
+#if defined(SDL_PLATFORM_ANDROID)
+        const bool below = true; // a phone's narrow list: the players go on the second line, the name gets the width
+#else
+        const bool below = false;
+#endif
+        if (!below)
+        {
+            Normal(players, right, y, font, true);
+        }
         const std::string whole = g.name.empty() ? "?" : g.name;
         std::string name = whole;
-        const s32 room = right - Width(players, font) - 12 - kLeft;
+        const s32 room = right - (below ? 0 : Width(players, font) + 12) - kLeft;
         while (name.size() > 1 && Width(name + (name.size() < whole.size() ? ".." : ""), font) > room)
         {
             name.pop_back();
         }
         Normal(name + (name.size() < whole.size() ? ".." : ""), kLeft, y, font);
         const bool full = g.max > 0 && g.players >= g.max;
-        const std::string state = !g.sameBuild ? "Other version" : full ? "Full" : g.pingMs < 0 ? "? ms" : std::to_string(g.pingMs) + " ms";
-        std::string where = g.map + (g.mode.empty() ? "" : "  " + g.mode);
-        while (where.size() > 1 && Width(where, gFrontendFont7) > right - Width(state, gFrontendFont7) - 10 - (kLeft + 3))
+        const std::string state = !g.sameBuild ? "Other version" : full ? "Full" : g.pingMs < 0 ? "?" : std::to_string(g.pingMs) + " ms";
+        const s32 stateLeft = right - Width(state, gFrontendFont7) - (below ? Width(players, gFrontendFont7) + 10 : 0);
+        if (below)
         {
-            where.pop_back();
+            Small(players, stateLeft, y + 19, false, selected ? 10 : -1);
+        }
+        // The map and the mode, the map alone when both don't fit, the map cut when it doesn't
+        const s32 whereRoom = stateLeft - 10 - (kLeft + 3);
+        std::string where = g.map + (g.mode.empty() ? "" : ", " + g.mode);
+        if (Width(where, gFrontendFont7) > whereRoom)
+        {
+            where = g.map;
+            while (where.size() > 1 && Width(where + "..", gFrontendFont7) > whereRoom)
+            {
+                where.pop_back();
+            }
+            where += where.size() < g.map.size() ? ".." : "";
         }
         Small(where, kLeft + 3, y + 19, false, selected ? 10 : -1);
         // Green, yellow, red by the ping (the small font's remaps)
