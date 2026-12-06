@@ -97,6 +97,11 @@ class Conditioner : public net::Transport
         mInner->SendRaw(to, data, size);
     }
 
+    std::string FailReason() const override
+    {
+        return mInner->FailReason();
+    }
+
   private:
     struct Held
     {

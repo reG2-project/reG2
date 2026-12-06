@@ -22,6 +22,8 @@ struct ClientConfig
     std::string build; // port_BuildId: the server takes only its own
     std::string host = "127.0.0.1";
     uint16_t port = kDefaultPort;
+    std::string code; // a join code: the server of it joined through the coordinator (CreatePunchTransport), not host:port
+    std::string coordinator; // "host[:port]", for <code>
     std::string name; // empty: the server gives one (PlayerName)
     std::string bot; // a bot brain plays instead of the controls ("simple"); empty: a person
     LinkShape link; // the link conditioner (tests)
@@ -148,6 +150,8 @@ class Client
     void SetNextInputs(uint32_t local);
     void SendCommands();
     uint32_t Lead() const; // ticks to run ahead of the newest snapshot
+    Transport* NewTransport(std::string* error) const; // to the config's server
+    std::string Where() const; // the config's server, for messages
     void Reconnect(); // the connection dropped: a new one, now and then, until the server has us back
     void Rejoined(const Welcome& welcome);
     void LeaveToMenu(const char* why); // off the server, and the game back to the frontend's network page

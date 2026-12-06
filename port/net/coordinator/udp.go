@@ -2,8 +2,10 @@ package main
 
 import (
 	"errors"
+	"log"
 	"net"
 	"net/netip"
+	"sync/atomic"
 	"time"
 
 	"github.com/pion/stun/v3"
@@ -16,6 +18,11 @@ type udpServer struct {
 	conn     *net.UDPConn // STUN and heartbeats
 	probe    *net.UDPConn // probes, from another port so the server's NAT mapping toward conn doesn't let them in
 	interval time.Duration
+	punches  punchStats
+}
+
+type punchStats struct {
+	asked, ok, failed atomic.Int64
 }
 
 func (s *udpServer) serve() {
@@ -43,6 +50,14 @@ func (s *udpServer) handle(b []byte, from netip.AddrPort) {
 		if resp := stunAnswer(b, from); resp != nil {
 			s.conn.WriteToUDPAddrPort(resp, from)
 		}
+		return
+	}
+	switch packetType(b) {
+	case msgPunchAsk:
+		s.punch(b, from)
+		return
+	case msgPunchDone:
+		s.punchDone(b, from)
 		return
 	}
 	if packetType(b) != msgHeartbeat || len(b) < ackSize || !from.Addr().Is4() {
@@ -115,3 +130,42 @@ func (s *udpServer) tick(now time.Time) []string {
 }
 
 func isClosed(err error) bool { return errors.Is(err, net.ErrClosed) }
+
+// punch has the server of a code send to a joiner's address, so its NAT lets the joiner's packets in, and tells the
+// joiner where to connect: the server's heartbeat address, after its LAN addresses when both share a public IP (a
+// router that doesn't loop back can't take the joiner to the public one). Both answers are smaller than the request.
+func (s *udpServer) punch(b []byte, from netip.AddrPort) {
+	ask, err := parsePunchAsk(b)
+	if err != nil {
+		return
+	}
+	host, lan, ok := s.reg.hostAddr(ask.Code)
+	if host.Addr() != from.Addr() {
+		lan = nil
+	}
+	switch {
+	case !ok:
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNoCode, host, nil), from)
+	case !from.Addr().Is4() || !host.Addr().Is4():
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchNotIPv4, host, nil), from)
+	default:
+		s.punches.asked.Add(1)
+		s.conn.WriteToUDPAddrPort(encodePunchTo(from), host)
+		s.conn.WriteToUDPAddrPort(encodePunchReply(ask.Nonce, punchOK, host, lan), from)
+	}
+}
+
+// punchDone is a joiner's word on how its punch went: only counted and logged, as anyone can send it.
+func (s *udpServer) punchDone(b []byte, from netip.AddrPort) {
+	if len(b) < punchDoneSize {
+		return
+	}
+	code, ok := printable(b[5:11]), b[11] == 1
+	if ok {
+		s.punches.ok.Add(1)
+	} else {
+		s.punches.failed.Add(1)
+	}
+	log.Printf("punch %s from %s: %s (asked %d, ok %d, failed %d)", code, from.Addr(), map[bool]string{true: "connected", false: "failed"}[ok],
+		s.punches.asked.Load(), s.punches.ok.Load(), s.punches.failed.Load())
+}

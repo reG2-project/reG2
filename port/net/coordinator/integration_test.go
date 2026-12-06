@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"testing"
 	"time"
 
@@ -248,5 +249,59 @@ func TestHeartbeatFlag(t *testing.T) {
 	}
 	if _, err := start(config{Heartbeat: 10 * time.Second, Registry: registryConfig{TTL: 5 * time.Second}}); err == nil {
 		t.Error("ttl shorter than the heartbeat accepted")
+	}
+}
+
+// A joiner's punch request: the server of the code is told the joiner's address, the joiner the server's; an unknown
+// code gets a refusal, and no answer is larger than the request.
+func TestPunch(t *testing.T) {
+	c, err := start(config{UDP: "127.0.0.1:0", Probe: "127.0.0.1:0", HTTP: "127.0.0.1:0", Heartbeat: time.Second,
+		Registry: registryConfig{TTL: 5 * time.Second, ProbeInterval: time.Minute, MaxPerIP: 4, MaxListings: 10}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go c.run(ctx)
+	coord := c.udp.conn.LocalAddr().(*net.UDPAddr)
+
+	read := func(conn *net.UDPConn, typ int) []byte {
+		buf := make([]byte, 1500)
+		conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+		for {
+			n, _, err := conn.ReadFromUDP(buf)
+			if err != nil {
+				t.Fatalf("no message %d: %v", typ, err)
+			}
+			if packetType(buf[:n]) == typ {
+				return append([]byte(nil), buf[:n]...)
+			}
+		}
+	}
+	game, _ := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	defer game.Close()
+	lan := netip.MustParseAddrPort("192.168.1.20:27920")
+	hb := heartbeat{Nonce: 1, Max: 6, Name: "Punch test", Map: "m", Build: "b", LAN: []netip.AddrPort{lan}}
+	game.WriteToUDP(hb.encode(), coord)
+	_, hb.Cookie, _ = parseCookie(read(game, msgCookie))
+	game.WriteToUDP(hb.encode(), coord)
+	a, _ := parseAck(read(game, msgAck))
+
+	joiner, _ := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+	defer joiner.Close()
+	joiner.WriteToUDP(punchAsk{Nonce: 7, Code: a.Code}.encode(), coord)
+	to := read(game, msgPunchTo)
+	if want := encodePunchTo(joiner.LocalAddr().(*net.UDPAddr).AddrPort()); string(to) != string(want) {
+		t.Fatalf("punch-to %x, want %x", to, want)
+	}
+	reply := read(joiner, msgPunchReply)
+	// The joiner shares the server's IP (127.0.0.1): it gets the LAN address too
+	want := encodePunchReply(7, punchOK, game.LocalAddr().(*net.UDPAddr).AddrPort(), []netip.AddrPort{lan})
+	if len(reply) > punchAskSize || string(reply) != string(want) {
+		t.Fatalf("reply %x", reply)
+	}
+	joiner.WriteToUDP(punchAsk{Nonce: 8, Code: "ZZZZZZ"}.encode(), coord)
+	if r := read(joiner, msgPunchReply); r[9] != punchNoCode {
+		t.Fatalf("unknown code answered %x", r)
 	}
 }

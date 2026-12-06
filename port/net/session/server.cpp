@@ -253,6 +253,7 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     {
         return false;
     }
+    mListing.SetLanPort(mConfig.port);
     UpdateListing();
     return true;
 }

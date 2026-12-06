@@ -221,3 +221,15 @@ func (r *registry) hostAllowed(code string, token [8]byte) bool {
 	l := r.byCode[code]
 	return l != nil && l.Token == token
 }
+
+// hostAddr returns where the server of code sends its heartbeats from (the mapping its NAT keeps open) and its LAN
+// addresses.
+func (r *registry) hostAddr(code string) (netip.AddrPort, []netip.AddrPort, bool) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	l := r.byCode[code]
+	if l == nil {
+		return netip.AddrPort{}, nil, false
+	}
+	return l.Addr, l.HB.LAN, true
+}

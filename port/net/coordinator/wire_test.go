@@ -1,19 +1,26 @@
 package main
 
-import "testing"
+import (
+	"net/netip"
+	"reflect"
+	"testing"
+)
 
 func TestHeartbeatRoundTrip(t *testing.T) {
 	hb := heartbeat{Nonce: 7, PublicPort: 27920, Players: 3, Max: 6, Flags: flagPassword, Name: "Sunday game", Map: "downtown-6p", Build: "v0.9.0-abc1234",
-		Cookie: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}
+		Cookie: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}, LAN: []netip.AddrPort{netip.MustParseAddrPort("192.168.1.20:27920")}}
 	got, err := parseHeartbeat(append(hb.encode(), 0, 0))
-	if err != nil || got != hb {
+	if err != nil || !reflect.DeepEqual(got, hb) {
 		t.Fatalf("%v %+v", err, got)
 	}
 	b := hb.encode()
-	if got, err := parseHeartbeat(b[:len(b)-1]); err != nil || got.Cookie != [8]byte{} {
+	if got, err := parseHeartbeat(b[:len(b)-7]); err != nil || got.Cookie != hb.Cookie || got.LAN != nil {
+		t.Fatalf("heartbeat without LAN addresses: %v %+v", err, got)
+	}
+	if got, err := parseHeartbeat(b[:len(b)-8]); err != nil || got.Cookie != [8]byte{} {
 		t.Fatalf("heartbeat without a whole cookie: %v %+v", err, got)
 	}
-	if _, err := parseHeartbeat(b[:len(b)-9]); err == nil {
+	if _, err := parseHeartbeat(b[:len(b)-16]); err == nil {
 		t.Fatal("truncated heartbeat accepted")
 	}
 	long := hb

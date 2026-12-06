@@ -18,6 +18,8 @@ enum
     kProbeReply = 4,
     kInfoRequest = 5,
     kInfo = 6,
+    kPunchTo = 9,
+    kPunch = 10,
     kCookie = 12,
 };
 const uint8_t kWireVersion = 1;
@@ -26,6 +28,8 @@ const size_t kProbeSize = 13;
 const size_t kCookieSize = 17;
 const size_t kInfoRequestSize = 112; // the largest info answer fits: 10 bytes and three strings of 32, 20 and 40
 const int kNoAnswerS = 3; // no ack this long after the first heartbeat: said once, the heartbeats go on
+const int kPunchEveryMs = 150, kPunchForMs = 3000; // a joiner's punches, renewed by each of its requests
+const size_t kPunchTargets = 16;
 
 void Header(std::vector<uint8_t>& b, uint8_t type)
 {
@@ -102,6 +106,18 @@ bool net::Listing::Start(Transport* transport, const std::string& coordinator, s
         mCoordinator.host = address.host;
         mCoordinator.port = port;
         mCoordinatorText = host + ":" + std::to_string(port);
+        // Our address on the LAN: the one the system sends to the coordinator from (a UDP connect sends nothing)
+        ENetSocket probe = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
+        ENetAddress local;
+        address.port = port;
+        if (probe != ENET_SOCKET_NULL && enet_socket_connect(probe, &address) == 0 && enet_socket_get_address(probe, &local) == 0)
+        {
+            mLanHost = local.host;
+        }
+        if (probe != ENET_SOCKET_NULL)
+        {
+            enet_socket_destroy(probe);
+        }
         mNonce = std::random_device()();
         mNextHeartbeat = Clock::now();
     }
@@ -117,6 +133,31 @@ void net::Listing::Update(const ListingInfo& info)
     {
         SendHeartbeat(now);
     }
+    // To a joiner its router keeps out: sending to it opens ours to its answers, again and again over a few seconds
+    // as a punch can be lost and a router can be slow to map
+    uint8_t punch[5];
+    memcpy(punch, net::kRawMagic, sizeof(net::kRawMagic));
+    punch[4] = kPunch;
+    for (size_t i = 0; i < mPunchTargets.size();)
+    {
+        PunchTarget& t = mPunchTargets[i];
+        if (now >= t.until)
+        {
+            mPunchTargets.erase(mPunchTargets.begin() + i);
+            continue;
+        }
+        if (now >= t.next)
+        {
+            mTransport->SendRaw(t.to, punch, sizeof(punch));
+            t.next = now + std::chrono::milliseconds(kPunchEveryMs);
+        }
+        i++;
+    }
+}
+
+void net::Listing::SetLanPort(uint16_t port)
+{
+    mLanPort = port;
 }
 
 void net::Listing::SetPublicPort(uint16_t port)
@@ -149,6 +190,15 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     PutString(b, mInfo.map, 20);
     PutString(b, mInfo.build, 40);
     b.insert(b.end(), mCookie, mCookie + sizeof(mCookie));
+    const bool lan = mLanHost && mLanPort && (ENET_NET_TO_HOST_32(mLanHost) >> 24) != 127;
+    b.push_back(lan); // our LAN addresses, for players behind our router (the coordinator's README, "Hole punching")
+    if (lan)
+    {
+        const uint8_t* ip = (const uint8_t*)&mLanHost;
+        b.insert(b.end(), ip, ip + 4);
+        b.push_back((uint8_t)mLanPort);
+        b.push_back((uint8_t)(mLanPort >> 8));
+    }
     b.resize(std::max(b.size(), kAckSize)); // the coordinator answers no more bytes than it gets
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
     mUnanswered++;
@@ -228,6 +278,26 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
         memcpy(reply, data, kProbeSize);
         reply[4] = kProbeReply;
         mTransport->SendRaw(from, reply, sizeof(reply));
+    }
+    else if (type == kPunchTo && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && size >= 11 &&
+             Allow(mPunches, mPunchSecond, 8, now))
+    {
+        RawAddress to;
+        memcpy(&to.host, data + 5, 4);
+        to.port = (uint16_t)(data[9] | data[10] << 8);
+        auto t = std::find_if(mPunchTargets.begin(), mPunchTargets.end(),
+                              [&](const PunchTarget& p) { return p.to.host == to.host && p.to.port == to.port; });
+        if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)
+        {
+            mPunchTargets.push_back(PunchTarget{to, now, now});
+            t = mPunchTargets.end() - 1;
+        }
+        if (t != mPunchTargets.end())
+        {
+            t->next = now;
+            t->until = now + std::chrono::milliseconds(kPunchForMs);
+        }
+        Update(mInfo); // the first punch at once
     }
     else if (type == kInfoRequest && size >= 9)
     {

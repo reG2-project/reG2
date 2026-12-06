@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/binary"
 	"errors"
+	"net/netip"
 	"strings"
 )
 
@@ -16,6 +17,10 @@ const (
 	msgProbe      = 3
 	msgProbeReply = 4
 	msgCookie     = 12
+	msgPunchAsk   = 7
+	msgPunchReply = 8
+	msgPunchTo    = 9
+	msgPunchDone  = 11
 
 	wireVersion = 1
 
@@ -30,6 +35,16 @@ const (
 	ackSize    = 5 + 4 + 6 + 1 + 1 + 8
 	probeSize  = 5 + 8
 	cookieSize = 5 + 4 + 8
+
+	punchAskSize   = 48
+	punchReplySize = 5 + 4 + 1 + 6
+	punchDoneSize  = 5 + 6 + 1
+
+	punchOK      = 0
+	punchNoCode  = 1
+	punchNotIPv4 = 2
+
+	maxLAN = 4
 )
 
 type heartbeat struct {
@@ -41,7 +56,8 @@ type heartbeat struct {
 	Name       string
 	Map        string
 	Build      string
-	Cookie     [8]byte // the last cookie message's, zeros before the first
+	Cookie     [8]byte          // the last cookie message's, zeros before the first
+	LAN        []netip.AddrPort // the server's addresses on its LAN, for players behind the same router
 }
 
 type ack struct {
@@ -82,6 +98,13 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 	}
 	if len(rest) >= len(hb.Cookie) {
 		hb.Cookie = [8]byte(rest)
+		rest = rest[len(hb.Cookie):]
+	}
+	if len(rest) > 0 && int(rest[0]) <= maxLAN && len(rest) >= 1+6*int(rest[0]) {
+		for i := 0; i < int(rest[0]); i++ {
+			a := rest[1+6*i:]
+			hb.LAN = append(hb.LAN, netip.AddrPortFrom(netip.AddrFrom4([4]byte(a[:4])), binary.LittleEndian.Uint16(a[4:])))
+		}
 	}
 	if hb.Players > hb.Max {
 		hb.Players = hb.Max
@@ -116,7 +139,12 @@ func (hb heartbeat) encode() []byte {
 		b = append(b, byte(len(s)))
 		b = append(b, s...)
 	}
-	return append(b, hb.Cookie[:]...)
+	b = append(b, hb.Cookie[:]...)
+	b = append(b, byte(len(hb.LAN)))
+	for _, a := range hb.LAN {
+		b = encodeAddr4(b, a)
+	}
+	return b
 }
 
 func (a ack) encode() []byte {
@@ -165,4 +193,48 @@ func parseCookie(b []byte) (nonce uint32, cookie [8]byte, err error) {
 		return 0, cookie, errBadPacket
 	}
 	return binary.LittleEndian.Uint32(b[5:]), [8]byte(b[9:17]), nil
+}
+
+type punchAsk struct {
+	Nonce uint32
+	Code  string
+}
+
+func parsePunchAsk(b []byte) (punchAsk, error) {
+	if packetType(b) != msgPunchAsk || len(b) < punchAskSize || b[5] != wireVersion {
+		return punchAsk{}, errBadPacket
+	}
+	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: string(b[10:16])}, nil
+}
+
+func (p punchAsk) encode() []byte {
+	b := append(magic[:], msgPunchAsk, wireVersion)
+	b = binary.LittleEndian.AppendUint32(b, p.Nonce)
+	b = append(b, p.Code...)
+	return append(b, make([]byte, punchAskSize-len(b))...)
+}
+
+// encodeAddr4 is an IPv4 address and a port as the game reads them: the address's 4 bytes, the port little-endian.
+func encodeAddr4(b []byte, a netip.AddrPort) []byte {
+	ip := a.Addr().As4()
+	b = append(b, ip[:]...)
+	return binary.LittleEndian.AppendUint16(b, a.Port())
+}
+
+func encodePunchReply(nonce uint32, status byte, host netip.AddrPort, lan []netip.AddrPort) []byte {
+	b := append(magic[:], msgPunchReply)
+	b = binary.LittleEndian.AppendUint32(b, nonce)
+	b = append(b, status)
+	if status != punchOK {
+		return append(b, make([]byte, 6)...)
+	}
+	b = append(encodeAddr4(b, host), byte(len(lan)))
+	for _, a := range lan {
+		b = encodeAddr4(b, a)
+	}
+	return b
+}
+
+func encodePunchTo(joiner netip.AddrPort) []byte {
+	return encodeAddr4(append(magic[:], msgPunchTo), joiner)
 }

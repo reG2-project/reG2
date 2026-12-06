@@ -77,8 +77,7 @@ const int kRows = 4; // games shown at once, scrolled by the selection and the w
 const s16 kRowY = 226;
 const s16 kRowStep = 32; // a game's two lines: its name and players in the normal font, its map and ping in the small one
 const int kRefresh = 0; // the list page's first option, the games' rows after it
-const char* const kNeedsDirect = "This game's host can't be reached directly, its router keeps the port closed. Joining it "
-                                 "needs the direct connections of a later version.";
+const char* const kPunching = "Its router keeps the port closed: opening a path through it...";
 
 std::string gAddress = "37.120.165.27", gName, gStatus; // the address: the last one joined, the public server the first time
 enum Page
@@ -781,16 +780,13 @@ void PollHost()
     }
 }
 
-// A game of the list or a code's: joined at its address if the coordinator reached it, else why not
+// A game of the list or a code's: joined at its address if the coordinator reached it, else by its code through the
+// coordinator, which opens a path through the host's router (hole punching)
 void JoinListed(const net::ListedGame& g)
 {
     if (!g.sameBuild)
     {
         gStatus = "This game runs reG2 " + (g.version.empty() ? std::string("of another version") : g.version) + ", you run " + port_BuildId() + ".";
-    }
-    else if (!g.reachable || g.address.empty())
-    {
-        gStatus = kNeedsDirect;
     }
     else if (gName.empty())
     {
@@ -798,9 +794,10 @@ void JoinListed(const net::ListedGame& g)
     }
     else
     {
+        const bool direct = g.reachable && !g.address.empty();
         std::string error;
-        gJoining = NetMenu_Join(g.address, gName, &error);
-        gStatus = gJoining ? "" : error;
+        gJoining = direct ? NetMenu_Join(g.address, gName, &error) : NetMenu_JoinCode(g.code, gName, &error);
+        gStatus = !gJoining ? error : direct ? "" : kPunching;
     }
 }
 

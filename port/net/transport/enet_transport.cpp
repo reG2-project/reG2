@@ -4,12 +4,27 @@
 #include "transport.hpp"
 #include "../core/protocol.hpp"
 #include <enet/enet.h>
+#include <algorithm>
+#include <random>
 #include <string.h>
 #include <unordered_map>
 
 namespace
 {
 bool gInitialised;
+enum
+{
+    kPunchAsk = 7,
+    kPunchReply = 8,
+    kPunch = 10,
+    kPunchDone = 11,
+};
+const size_t kPunchAskSize = 48;
+const int kPunchAsks = 6; // a request every kPunchAskMs, then the coordinator is taken as unreachable
+const enet_uint32 kPunchAskMs = 500;
+const enet_uint32 kPunchAgainMs = 1500; // the host asked to punch again, while connecting
+const enet_uint32 kPunchGiveUpMs = 9000; // after the coordinator's reply
+const size_t kPunchLanMax = 4;
 class EnetTransport;
 std::unordered_map<ENetHost*, EnetTransport*> gTransports; // the intercept's way back to its host's transport
 
@@ -34,6 +49,10 @@ class EnetTransport : public net::Transport
     }
     ~EnetTransport() override
     {
+        if (mPunch == kConnecting)
+        {
+            PunchDone(false); // given up while connecting
+        }
         gTransports.erase(mHost);
         for (size_t i = 0; i < mPeers.size(); i++)
         {
@@ -52,18 +71,38 @@ class EnetTransport : public net::Transport
 
     bool Wait(net::TransportEvent& event, int ms) override
     {
+        if (mPunch != kNoPunch)
+        {
+            Punch();
+        }
+        if (mFailed)
+        {
+            mFailed = false;
+            event.data.clear();
+            event.type = net::TransportEvent::kDisconnect;
+            event.peer = 0;
+            return true;
+        }
         ENetEvent e;
-        for (int wait = ms; enet_host_service(mHost, &e, (enet_uint32)wait) > 0; wait = 0)
+        for (int wait = mPunch != kNoPunch ? 0 : ms; enet_host_service(mHost, &e, (enet_uint32)wait) > 0; wait = 0)
         {
             event.data.clear();
             switch (e.type)
             {
                 case ENET_EVENT_TYPE_CONNECT:
+                    if (mPunch == kConnecting && !Won(e.peer))
+                    {
+                        continue;
+                    }
                     Configure(e.peer);
                     event.type = net::TransportEvent::kConnect;
                     event.peer = Add(e.peer);
                     return true;
                 case ENET_EVENT_TYPE_DISCONNECT:
+                    if (mPunch == kConnecting)
+                    {
+                        continue; // a try ENet gave up on: Punch gives up at its deadline
+                    }
                     event.type = net::TransportEvent::kDisconnect;
                     event.peer = Remove(e.peer);
                     return true;
@@ -137,7 +176,11 @@ class EnetTransport : public net::Transport
         {
             return false;
         }
-        if (mRaw)
+        if (mPunchCode.size() && mHost->receivedAddress.host == mCoordinator.host && mHost->receivedAddress.port == mCoordinator.port)
+        {
+            PunchReply(mHost->receivedData, mHost->receivedDataLength);
+        }
+        else if (mRaw)
         {
             net::RawAddress from;
             from.host = mHost->receivedAddress.host;
@@ -155,7 +198,158 @@ class EnetTransport : public net::Transport
                                                  // setting is a message to the peer: only once connected)
     }
 
+    std::string FailReason() const override
+    {
+        return mFailReason;
+    }
+
+    void StartPunch(const ENetAddress& coordinator, const std::string& code)
+    {
+        mCoordinator = coordinator;
+        mPunchCode = code;
+        mPunchNonce = std::random_device()();
+        mPunch = kAsking;
+        mNextAskMs = enet_time_get();
+    }
+
   private:
+    // Asks the coordinator, then connects to the host's addresses, again when due, or gives up
+    void Punch()
+    {
+        const enet_uint32 now = enet_time_get();
+        if (mPunch == kAsking && (int32_t)(now - mNextAskMs) >= 0)
+        {
+            if (mAsks == kPunchAsks)
+            {
+                mPunch = kNoPunch;
+                mFailed = true;
+                mFailReason = "Couldn't reach the server list to open a path to this host.";
+                return;
+            }
+            Ask();
+            mAsks++;
+            mNextAskMs = now + kPunchAskMs;
+        }
+        else if (mPunch == kConnecting && (int32_t)(now - mGiveUpMs) >= 0)
+        {
+            PunchDone(false);
+            StopTries(NULL);
+            mPunch = kNoPunch;
+            mFailed = true;
+        }
+        else if (mPunch == kConnecting && (int32_t)(now - mNextAskMs) >= 0)
+        {
+            Ask(); // the coordinator has the host punch again
+            mNextAskMs = now + kPunchAgainMs;
+        }
+    }
+
+    void Ask()
+    {
+        uint8_t b[kPunchAskSize] = {};
+        memcpy(b, net::kRawMagic, sizeof(net::kRawMagic));
+        b[4] = kPunchAsk;
+        b[5] = 1; // the wire's version
+        memcpy(b + 6, &mPunchNonce, 4);
+        memcpy(b + 10, mPunchCode.data(), 6);
+        SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b, sizeof(b));
+    }
+
+    // A connect to each of the host's addresses at once, kept until one connects or we give up: a new one would
+    // leave the host a half-open peer, and it takes 4 at most from one IP. ENet resends from 100 ms (not its 500),
+    // doubling: 7 sends in 6.3 s
+    void Try()
+    {
+        for (const ENetAddress& to : mTargets)
+        {
+            ENetPeer* peer = enet_host_connect(mHost, &to, net::kChannelCount, 0);
+            if (peer)
+            {
+                peer->roundTripTime = 100;
+                peer->roundTripTimeVariance = 0;
+                enet_peer_timeout(peer, 0, kPunchGiveUpMs, kPunchGiveUpMs);
+                mTries.push_back(peer);
+            }
+        }
+    }
+
+    void StopTries(ENetPeer* keep)
+    {
+        for (ENetPeer* peer : mTries)
+        {
+            if (peer != keep)
+            {
+                enet_peer_reset(peer);
+            }
+        }
+        mTries.clear();
+    }
+
+    // A try connected: the first is the connection, the others go
+    bool Won(ENetPeer* peer)
+    {
+        if (std::find(mTries.begin(), mTries.end(), peer) == mTries.end())
+        {
+            enet_peer_reset(peer);
+            return false;
+        }
+        StopTries(peer);
+        mPunch = kNoPunch;
+        mPending = peer;
+        PunchDone(true);
+        return true;
+    }
+
+    void PunchReply(const uint8_t* data, size_t size)
+    {
+        uint32_t nonce;
+        if (mPunch != kAsking || size < 16 || data[4] != kPunchReply || (memcpy(&nonce, data + 5, 4), nonce != mPunchNonce))
+        {
+            return;
+        }
+        if (data[9] != 0)
+        {
+            mPunch = kNoPunch;
+            mFailReason = data[9] == 1 ? "No game has this code any more." : "This game's host has no IPv4 address.";
+            mFailed = true;
+            return;
+        }
+        // The host's addresses on its LAN first (sent when we share its public IP: its router may not loop back),
+        // then its public one
+        mTargets.clear();
+        const size_t lan = size > 16 && data[16] <= kPunchLanMax && size >= 17 + 6 * (size_t)data[16] ? data[16] : 0;
+        for (size_t i = 0; i <= lan; i++)
+        {
+            const uint8_t* a = i < lan ? data + 17 + 6 * i : data + 10;
+            ENetAddress to;
+            memcpy(&to.host, a, 4);
+            to.port = (enet_uint16)(a[4] | a[5] << 8);
+            mTargets.push_back(to);
+        }
+        mPunch = kConnecting;
+        const enet_uint32 now = enet_time_get();
+        mGiveUpMs = now + kPunchGiveUpMs;
+        mNextAskMs = now + kPunchAgainMs;
+        Try();
+        mFailReason = "Couldn't connect to this host: its router and yours both block the connection. Try a dedicated server.";
+    }
+
+    // The coordinator counts the punches that worked and the ones that didn't
+    void PunchDone(bool connected)
+    {
+        if (mPunchCode.empty())
+        {
+            return;
+        }
+        uint8_t b[12];
+        memcpy(b, net::kRawMagic, sizeof(net::kRawMagic));
+        b[4] = kPunchDone;
+        memcpy(b + 5, mPunchCode.data(), 6);
+        b[11] = connected;
+        SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b, sizeof(b));
+        mPunchCode.clear();
+    }
+
     void Configure(ENetPeer* peer)
     {
         enet_peer_throttle_configure(peer, 5000, ENET_PEER_PACKET_THROTTLE_SCALE, 0); // never drop unreliable sends
@@ -193,6 +387,20 @@ class EnetTransport : public net::Transport
     net::RawHandler mRaw;
     ENetPeer* mPending = NULL;
     std::vector<ENetPeer*> mPeers;
+    ENetAddress mCoordinator = {};
+    std::string mPunchCode, mFailReason; // the code while its punch's outcome isn't sent
+    uint32_t mPunchNonce = 0;
+    enum
+    {
+        kNoPunch,
+        kAsking, // the coordinator
+        kConnecting, // to the host's addresses
+    } mPunch = kNoPunch;
+    bool mFailed = false; // a kDisconnect to give
+    int mAsks = 0;
+    enet_uint32 mNextAskMs = 0, mGiveUpMs = 0;
+    std::vector<ENetAddress> mTargets;
+    std::vector<ENetPeer*> mTries;
 };
 } // namespace
 
@@ -241,39 +449,81 @@ net::Transport* net::CreateServerTransport(uint16_t port, uint32_t maxPeers, std
     return new EnetTransport(host);
 }
 
-net::Transport* net::CreateClientTransport(const char* hostName, uint16_t port, std::string* error)
+namespace
+{
+ENetHost* CreateClientHost(size_t peers, std::string* error)
 {
     if (!Init(error))
     {
         return NULL;
     }
-    ENetHost* host = enet_host_create(NULL, 1, kChannelCount, 0, 0);
+    ENetHost* host = enet_host_create(NULL, peers, net::kChannelCount, 0, 0);
     if (!host)
     {
         *error = "can't create a client host";
         return NULL;
     }
     Limit(host);
-    // A name is looked up once: a lookup blocks the frame (up to the resolver's timeout while the network is down), and
-    // a client reconnects every 3 s during an outage (Client::Reconnect)
+    host->intercept = PeersPerAddress;
+    return host;
+}
+
+// A name is looked up once: a lookup blocks the frame (up to the resolver's timeout while the network is down), and
+// a client reconnects every 3 s during an outage (Client::Reconnect)
+bool Resolve(const char* hostName, uint16_t port, ENetAddress* address, std::string* error)
+{
     static std::unordered_map<std::string, enet_uint32> sResolved;
-    ENetAddress address;
     auto known = sResolved.find(hostName);
     if (known != sResolved.end())
     {
-        address.host = known->second;
+        address->host = known->second;
     }
-    else if (enet_address_set_host(&address, hostName) == 0)
+    else if (enet_address_set_host(address, hostName) == 0)
     {
-        sResolved[hostName] = address.host;
+        sResolved[hostName] = address->host;
     }
     else
     {
-        enet_host_destroy(host);
         *error = std::string("unknown host ") + hostName;
+        return false;
+    }
+    address->port = port;
+    return true;
+}
+} // namespace
+
+net::Transport* net::CreatePunchTransport(const char* coordinatorHost, uint16_t coordinatorPort, const std::string& code, std::string* error)
+{
+    ENetAddress coordinator;
+    ENetHost* host = CreateClientHost(1 + kPunchLanMax, error);
+    if (!host)
+    {
         return NULL;
     }
-    address.port = port;
+    if (code.size() != 6 || !Resolve(coordinatorHost, coordinatorPort, &coordinator, error))
+    {
+        enet_host_destroy(host);
+        *error = code.size() != 6 ? "a join code has 6 characters" : *error;
+        return NULL;
+    }
+    EnetTransport* t = new EnetTransport(host);
+    t->StartPunch(coordinator, code);
+    return t;
+}
+
+net::Transport* net::CreateClientTransport(const char* hostName, uint16_t port, std::string* error)
+{
+    ENetHost* host = CreateClientHost(1, error);
+    ENetAddress address;
+    if (!host)
+    {
+        return NULL;
+    }
+    if (!Resolve(hostName, port, &address, error))
+    {
+        enet_host_destroy(host);
+        return NULL;
+    }
     EnetTransport* t = new EnetTransport(host);
     ENetPeer* peer = enet_host_connect(host, &address, kChannelCount, 0);
     if (!peer)

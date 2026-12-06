@@ -39,7 +39,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 | Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list, with a join code: the coordinator at 37.120.165.27, or `--coordinator host[:port]`, or `GTA2_COORDINATOR`), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (2), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
-| Client | `--connect host[:port]`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
+| Client | `--connect host[:port]` or `--connect <code>` (through the coordinator: hole punching), `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
 | Either end | `--lag ms`, `--jitter ms`, `--loss %`, `--lossburst N`, `--spike ms:on:every`: a link conditioner on this end's sends (losses in bursts of N on average; ms more delay for `on` s every `every` s); `--mtu N`: the link's MTU (IP packets, 1280 by default, which fits the VPNs people play over: Tailscale 1280, WireGuard 1420, Hamachi 1404; 1428 the most) |
 | Any | `--data <folder>` (the game folder, or its `data/`: else `GTA2_DIR`...), `--help` |
 
@@ -188,11 +188,31 @@ else wget, in the background, as the update check) and shows four games at a tim
 wheel: the name and players, then the map and, for a game the coordinator reached, the ping of an info query to its
 address (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second apart),
 else the host's region when the coordinator knows it; **other version** for another build. Choosing a reachable game
-joins its address; another build's says which it runs, an unreachable one that it needs the direct connections still
-to come. **Refresh** fetches again. A 6-character code in the address field (the coordinator's alphabet) is looked up
+joins its address; another build's says which it runs. An unreachable one (its router keeps the port closed) is
+joined by hole punching, below. **Refresh** fetches again. A 6-character code in the address field (the coordinator's alphabet) is looked up
 with `GET /code/<code>` and joined the same way; when no game has it, or the coordinator doesn't answer, it is joined as
 a machine's name, so a LAN machine named like a code still works. Without the coordinator the page says it couldn't reach the server
 list.
+
+**Hole punching.** A game the coordinator couldn't reach is joined by its code through the coordinator
+(`CreatePunchTransport`, the wire in `port/net/coordinator/README.md`, "Hole punching"): the page says it opens a path
+through the host's router. The client asks the coordinator from its ENet socket; the coordinator tells the host that
+socket's public address, and the client the host's heartbeat address. The host punches from its game socket every
+150 ms for 3 s, which opens its router to the client, and the client's ENet connects to that address, its first
+packets opening its own router; it asks again every 1.5 s, so the host punches on, and ENet resends its connect from
+100 ms on, doubling, for 9 s. A client with the host's public IP (the same house) also gets the host's LAN address,
+which the host puts in its heartbeats (the one it reaches the coordinator from), and connects to both at once: many
+routers don't loop back to their public address. Nothing but ENet carries the game, and the coordinator only introduces the two. `--connect
+<code>` does the same from the command line, and a client that lost a punched server punches again to reconnect. It
+works when both routers keep one public port per socket (most home routers); a router that picks a new port per
+destination (symmetric NAT: CGNAT, mobile data, some business firewalls) on either side, with the other filtering by
+port as Linux and most routers do, can't be punched without a relay, and the page says "Couldn't connect to this host:
+its router and yours both block the connection. Try a dedicated server." The client tells the coordinator whether it
+got in, which logs and counts it. `port/net/scripts/nat_test.sh` checks it through two emulated routers, with
+loss on them, and two machines behind one router. ICE (libjuice) was weighed and left out: it opens the same NAT
+cases, and its only gains here, more LAN candidates and IPv6, cost either a STUN responder with ICE's credentials in the
+host's ENet socket or every ENet datagram carried through libjuice (as GameNetworkingSockets does with its own
+protocol). A hook for a TURN relay would sit in the coordinator's reply (another address to connect to).
 
 **The pause menu.** Escape (a pad's Start) in a network game is the client's: it opens single player's pause menu
 (`port/src/pause_menu.cpp`, not while a chat line is typed) over the game going on. Nothing is paused: the client keeps
@@ -1315,7 +1335,8 @@ introduces players and lists games, game traffic never goes through it.
 | Game | SDL3 processes | The host page starts the server (the same binary with `--server`) |
 | Game | ENet (as now) | Direct connections: LAN, an address, dedicated servers, hosts whose port is open |
 | Game | miniupnpc | Open the host's port on the router (UPnP-IGD; NAT-PMP and PCP add little at home, Godot and OpenCE skip them too) |
-| Game | libdatachannel (WebRTC; datachannel-wasm in a browser) | Hosts the router keeps closed, and browsers |
+| Game | ENet hole punching through the coordinator | Hosts the router keeps closed (done: "Playing") |
+| Game | libdatachannel (WebRTC; datachannel-wasm in a browser) | Browsers |
 | VPS | A small Go service (pion/stun, coder/websocket, the standard library) | Public list, join codes, reachability check, WebRTC signalling |
 
 Nothing in our code is per OS: SDL3, ENet and libdatachannel own the sockets, processes and NAT traversal. Both
@@ -1330,7 +1351,7 @@ closes, so it never outlives the game, crash included. Port 27920, then up to 27
 each step and the result: the code to share (`K7Q2MX`), the address when it is reachable. The host quitting ends the
 game for everyone ("the server closed"), as on any listen server. Windows asks once to let the game through its
 firewall: the page says so just before. Linux firewalls (ufw, firewalld) never ask: when one drops incoming packets,
-the probe fails and the host is joined by code, since ICE sends first and the firewall lets the answers in.
+the probe fails and the host is joined by code, since the host's punch sends first and the firewall lets the answers in.
 
 **Joining**: from the list (a click), a code or an address. The game picks the path:
 
@@ -1338,7 +1359,7 @@ the probe fails and the host is joined by code, since ICE sends first and the fi
 |---|---|---|
 | LAN, an address | ENet | Nothing |
 | A dedicated server, a host whose port opened | ENet | The list |
-| A host the router or its firewall keeps closed | WebRTC: ICE finds a direct path (hole punching) | Signalling only |
+| A host the router or its firewall keeps closed | ENet, after hole punching on its own socket | Introduces the two |
 | A browser, to any server | WebRTC (dedicated servers accept it too) | Signalling only |
 | Both behind strict NAT (mobile data, CGNAT) | None without a relay | The game says so plainly |
 
@@ -1373,7 +1394,8 @@ if we want those one day.
 4. Validate libdatachannel before building on it: it builds on our toolchains (mingw, macOS, Emscripten), and its
    unreliable channels add no delay under loss (`comfort.sh` at 100 ms with loss; OpenCE saw Firefox's SCTP stall
    for seconds after a loss).
-5. `WebRtcTransport`: closed hosts by code or list, then browsers.
+5. Closed hosts by code or list: hole punching on ENet's own socket (done: "Playing"; ICE with libjuice was weighed
+   and left out, see there). Then `WebRtcTransport` for browsers.
 6. Later: hosting on web and Android, LAN discovery by broadcast, Discord's join button, admin (kick, ban, map,
    say), quick play, a server package (a static Linux build, a Dockerfile). If the coordinator sees hole punching
    fail often: IPv6 (a dual stack ENet such as zpl-c/enet).
