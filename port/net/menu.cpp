@@ -404,6 +404,12 @@ Screen Build(const MenuPage& page)
     {
         case kMainPage:
             s.title = "Multiplayer";
+#if defined(SDL_PLATFORM_EMSCRIPTEN)
+            // No game transport in a browser yet, and an https page can't fetch the coordinator's plain HTTP
+            s.text = "Online play needs the desktop or Android version for now.";
+            s.options = {{kBack, "Back", ""}};
+            break;
+#endif
             s.options = {{kQuickPlay, "Quick play", ""}, {kJoinFriend, "Join a friend", ""}, {kBrowse, "Browse games", ""}};
             if (kCanHost)
             {
@@ -498,14 +504,14 @@ Screen Build(const MenuPage& page)
             if (gHosting)
             {
                 const net::HostStatus host = net::GetHostStatus();
-                const std::string code = host.coordinator.compare(0, 5, "code ") ? "" : host.coordinator.substr(5, 6);
-                const bool answered = !host.coordinator.empty();
-                const bool closed = !host.upnp.empty() && !isdigit((unsigned char)host.upnp[0]);
+                const std::string code = host.code.size() == 6 ? host.code : "";
+                const bool answered = !code.empty() || host.code == "none";
+                const bool closed = host.upnp == "closed";
                 s.title = "Starting " + gTitle;
                 s.text = Step(host.port ? 1 : 0, "Game started") +
                          Step(!host.port ? -1 : answered ? 1 : 0, code.empty() && answered ? "No code: the game list didn't answer" : "Code ready") +
                          (code.empty() ? "" : "#" + code + "\n") +
-                         Step(!host.port ? -1 : host.upnp.empty() ? 0 : 1, closed ? "Router closed: friends join with the code" : "Opening your router");
+                         Step(!host.port ? -1 : host.upnp == "pending" ? 0 : 1, closed ? "Router closed: friends join with the code" : "Opening your router");
                 s.hint = code.empty() ? "This can take a few seconds." : "Your friends can already join with the code. Taking you in...";
             }
             else if (gQuick)
@@ -727,7 +733,7 @@ void Change(int id, int step)
 
 void Fail(const std::string& title, const std::string& text, const std::vector<int>& actions, const std::string& hint = "")
 {
-    gError = Error{title, text, hint, actions};
+    gError = Error{title.substr(0, 60), text.substr(0, 200), hint, actions}; // a server's reason or name can be long
     gLookingUp = gQuick = gJoining = gStarting = false;
     if (gHosting)
     {
@@ -896,7 +902,7 @@ void PollHost()
         HostFailed(host.ended);
         return;
     }
-    if (!host.port || host.coordinator.empty())
+    if (!host.port || host.code.empty() || host.code == "pending")
     {
         return;
     }
@@ -987,8 +993,7 @@ void PollJoin(Frontend* pFrontend)
     else if (gLookingUp)
     {
         net::ListedGame game;
-        std::string machine;
-        const net::FetchState state = net::CodeState(&game, &machine);
+        const net::FetchState state = net::CodeState(&game);
         if (state == net::kFetching)
         {
             return;
@@ -998,13 +1003,6 @@ void PollJoin(Frontend* pFrontend)
         {
             SDL_Log("Network page: code %s is %s's game at %s", gTarget.code.c_str(), game.name.c_str(), game.address.c_str());
             JoinListed(game);
-        }
-        else if (!machine.empty())
-        {
-            Target t;
-            t.address = machine; // not a game's code: a machine's name, as on a LAN
-            t.title = gTarget.code;
-            BeginJoin(t);
         }
         else if (state == net::kNotFound)
         {
@@ -1080,6 +1078,8 @@ void ListMove(MenuPage& page, int step, int scroll)
     page.mCurrentOptionIdx = (u16)(at - (int)gFirst);
     snd1.mObjectType = step < 0 || scroll < 0 ? 1 : 2;
 }
+
+void Escape(Frontend* pFrontend);
 
 // Enter on an option
 void Enter(Frontend* pFrontend, int id)
@@ -1164,6 +1164,11 @@ void Enter(Frontend* pFrontend, int id)
             ShowPage(pFrontend, kMainPage);
             break;
         case kBack:
+            if (gPage == kMainPage)
+            {
+                Escape(pFrontend);
+                break;
+            }
             ShowPage(pFrontend, gPage == kErrorPage ? gFrom : kMainPage);
             snd1.mObjectType = 6;
             break;

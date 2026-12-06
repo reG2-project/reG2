@@ -7,9 +7,7 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <enet/enet.h>
-#if defined(SDL_PLATFORM_EMSCRIPTEN)
-    #include <emscripten/fetch.h>
-#else
+#if !defined(SDL_PLATFORM_EMSCRIPTEN)
 extern "C"
 {
     #include "miniupnpc/src/connecthostport.h"
@@ -27,8 +25,6 @@ struct Job
     SDL_Mutex* lock = SDL_CreateMutex();
     std::string host, path, body;
     uint16_t port = 0;
-    std::string name; // looked up as a machine's name when the coordinator doesn't give a game
-    std::string machine; // its address, once the job is done, empty if it is no machine's
     net::FetchState state = net::kFetching;
     ~Job()
     {
@@ -42,7 +38,7 @@ const Uint64 kFetchMs = 8000;
 #if !defined(SDL_PLATFORM_EMSCRIPTEN)
 // HTTP/1.0 on a socket from miniupnpc's connect (no curl or wget, which Android lacks): the body comes unchunked until
 // the connection closes, read as it comes so an answer too large or too slow is cut short. The coordinator answered
-// (an HTTP error is kNotFound) or not
+// that it has no such thing (404: kNotFound) or not
 net::FetchState HttpGet(const std::string& host, uint16_t port, const std::string& path, std::string* body)
 {
     if (enet_initialize() != 0) // Windows' sockets
@@ -89,7 +85,7 @@ net::FetchState HttpGet(const std::string& host, uint16_t port, const std::strin
         return net::kUnreachable;
     }
     body->assign(answer, headers + 4, std::string::npos);
-    return status == 200 ? net::kFetched : net::kNotFound;
+    return status == 200 ? net::kFetched : status == 404 ? net::kNotFound : net::kUnreachable;
 }
 
 int SDLCALL Run(void* data)
@@ -97,60 +93,26 @@ int SDLCALL Run(void* data)
     std::shared_ptr<Job>* job = (std::shared_ptr<Job>*)data;
     std::string body;
     const net::FetchState state = HttpGet((*job)->host, (*job)->port, (*job)->path, &body);
-    std::string machine;
-    ENetAddress address;
-    char ip[64];
-    if (state != net::kFetched && !(*job)->name.empty() && enet_initialize() == 0)
-    {
-        // Here, not on the menu's thread: a name no machine has can take the resolver seconds
-        if (enet_address_set_host(&address, (*job)->name.c_str()) == 0 && enet_address_get_host_ip(&address, ip, sizeof(ip)) == 0)
-        {
-            machine = ip;
-        }
-        enet_deinitialize();
-    }
     SDL_LockMutex((*job)->lock);
     (*job)->body = body;
-    (*job)->machine = machine;
     (*job)->state = state;
     SDL_UnlockMutex((*job)->lock);
     delete job;
     return 0;
 }
 
-#else
-// The browser's fetch, which the coordinator allows from any page (Access-Control-Allow-Origin); its callbacks run
-// between frames. A code no game has is no machine's name either: the page has no resolver, nor a LAN to reach
-void Fetched(emscripten_fetch_t* fetch)
-{
-    std::shared_ptr<Job>* job = (std::shared_ptr<Job>*)fetch->userData;
-    const bool ok = fetch->status == 200 && fetch->numBytes <= kMaxBody;
-    (*job)->body.assign(fetch->data ? fetch->data : "", ok ? (size_t)fetch->numBytes : 0);
-    (*job)->state = ok ? net::kFetched : fetch->status && fetch->status != 200 ? net::kNotFound : net::kUnreachable;
-    delete job;
-    emscripten_fetch_close(fetch);
-}
 #endif
 
-std::shared_ptr<Job> Start(const std::string& path, const std::string& name = "")
+std::shared_ptr<Job> Start(const std::string& path)
 {
     std::shared_ptr<Job> job = std::make_shared<Job>();
-    job->name = name;
     job->port = net::kCoordinatorPort;
     net::ParseAddress(net::CoordinatorAddress(), &job->host, &job->port);
     job->path = path;
     const std::string url = "http://" + job->host + ":" + std::to_string(job->port) + path;
     SDL_Log("Network page: fetching %s", url.c_str());
 #if defined(SDL_PLATFORM_EMSCRIPTEN)
-    emscripten_fetch_attr_t attr;
-    emscripten_fetch_attr_init(&attr);
-    strcpy(attr.requestMethod, "GET");
-    attr.attributes = EMSCRIPTEN_FETCH_LOAD_TO_MEMORY;
-    attr.timeoutMSecs = kFetchMs;
-    attr.onsuccess = Fetched;
-    attr.onerror = Fetched;
-    attr.userData = new std::shared_ptr<Job>(job);
-    emscripten_fetch(&attr, url.c_str());
+    job->state = net::kUnreachable; // no sockets nor threads: the web's page offers no list (menu.cpp)
 #else
     SDL_Thread* thread = SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job));
     if (thread)
@@ -180,6 +142,10 @@ net::FetchState State(const std::shared_ptr<Job>& job, std::string* body)
 
 void Finish(net::ListedGame& g)
 {
+    // Bounded, as a row is fitted to its width each frame
+    g.name.resize(std::min<size_t>(g.name.size(), 40));
+    g.map.resize(std::min<size_t>(g.map.size(), 40));
+    g.mode.resize(std::min<size_t>(g.mode.size(), 8));
     g.sameBuild = g.version == std::string(port_BuildId()).substr(0, 40);
     g.map = net::MapTitle(g.map); // the name players know it by, if this game has the map
 }
@@ -189,7 +155,8 @@ std::vector<net::ListedGame> gGames;
 net::FetchState gListState = net::kFetched;
 
 // The info queries to the listed servers with an address, from a thread and a socket of their own so the ping isn't
-// counted in frames: sent up to three times a second apart, answers taken as they come
+// counted in frames: sent up to three times a second apart, answers taken as they come. The thread owns the sockets'
+// initialisation (enet_initialize in StartPings, enet_deinitialize as it ends)
 struct Pings
 {
     SDL_Mutex* lock = SDL_CreateMutex();
@@ -236,6 +203,7 @@ int SDLCALL Ping(void* data)
     const ENetSocket socket = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
     if (socket == ENET_SOCKET_NULL)
     {
+        enet_deinitialize();
         return 0;
     }
     enet_socket_set_option(socket, ENET_SOCKOPT_NONBLOCK, 1);
@@ -276,7 +244,17 @@ int SDLCALL Ping(void* data)
         }
     }
     enet_socket_destroy(socket);
+    enet_deinitialize();
     return 0;
+}
+
+// A public IPv4 address (network order): not loopback, private, link-local, CGNAT, multicast or reserved, so the list
+// can't have the game probe its LAN
+bool Pingable(enet_uint32 host)
+{
+    const uint8_t* b = (const uint8_t*)&host;
+    return !(b[0] == 0 || b[0] == 10 || b[0] == 127 || b[0] >= 224 || (b[0] == 169 && b[1] == 254) || (b[0] == 172 && (b[1] & 0xF0) == 16) ||
+             (b[0] == 192 && b[1] == 168) || (b[0] == 100 && (b[1] & 0xC0) == 64));
 }
 
 void StartPings()
@@ -291,13 +269,25 @@ void StartPings()
         uint16_t port = 0;
         net::ParseAddress(gGames[i].address, &host, &port);
         ENetAddress& a = gPings->to[i];
-        a.port = gGames[i].reachable && port && enet_address_set_host_ip(&a, host.c_str()) == 0 ? port : 0;
+        a.port = gGames[i].reachable && port && enet_address_set_host_ip(&a, host.c_str()) == 0 && Pingable(a.host) ? port : 0;
     }
-    SDL_Thread* thread = enet_initialize() == 0 ? SDL_CreateThread(Ping, "server list pings", new std::shared_ptr<Pings>(gPings)) : NULL;
+#if !defined(SDL_PLATFORM_EMSCRIPTEN)
+    if (enet_initialize() != 0)
+    {
+        return;
+    }
+    std::shared_ptr<Pings>* pings = new std::shared_ptr<Pings>(gPings);
+    SDL_Thread* thread = SDL_CreateThread(Ping, "server list pings", pings);
     if (thread)
     {
         SDL_DetachThread(thread);
     }
+    else
+    {
+        delete pings;
+        enet_deinitialize();
+    }
+#endif
 }
 
 // The pings answered so far, with what the servers say of themselves now
@@ -375,21 +365,15 @@ bool net::IsJoinCode(const std::string& text)
 
 void net::LookUpCode(const std::string& code)
 {
-    gCodeJob = Start("/code/" + code, code);
+    gCodeJob = Start("/code/" + code);
 }
 
-net::FetchState net::CodeState(ListedGame* game, std::string* machine)
+net::FetchState net::CodeState(ListedGame* game)
 {
     std::string body;
     const FetchState state = State(gCodeJob, &body);
     if (state != kFetched)
     {
-        if (gCodeJob)
-        {
-            SDL_LockMutex(gCodeJob->lock);
-            *machine = gCodeJob->machine;
-            SDL_UnlockMutex(gCodeJob->lock);
-        }
         return state;
     }
     if (!ParseListedGame(body, game))
