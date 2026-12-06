@@ -282,20 +282,26 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
     else if (type == kPunchTo && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port && size >= 11 &&
              Allow(mPunches, mPunchSecond, 8, now))
     {
-        RawAddress to;
-        memcpy(&to.host, data + 5, 4);
-        to.port = (uint16_t)(data[9] | data[10] << 8);
-        auto t = std::find_if(mPunchTargets.begin(), mPunchTargets.end(),
-                              [&](const PunchTarget& p) { return p.to.host == to.host && p.to.port == to.port; });
-        if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)
+        // The joiner's address, then its LAN addresses when it is behind our router
+        const size_t lan = size > 11 && data[11] <= 4 && size >= 12 + 6 * (size_t)data[11] ? data[11] : 0;
+        for (size_t i = 0; i <= lan; i++)
         {
-            mPunchTargets.push_back(PunchTarget{to, now, now});
-            t = mPunchTargets.end() - 1;
-        }
-        if (t != mPunchTargets.end())
-        {
-            t->next = now;
-            t->until = now + std::chrono::milliseconds(kPunchForMs);
+            const uint8_t* a = i == 0 ? data + 5 : data + 12 + 6 * (i - 1);
+            RawAddress to;
+            memcpy(&to.host, a, 4);
+            to.port = (uint16_t)(a[4] | a[5] << 8);
+            auto t = std::find_if(mPunchTargets.begin(), mPunchTargets.end(),
+                                  [&](const PunchTarget& p) { return p.to.host == to.host && p.to.port == to.port; });
+            if (t == mPunchTargets.end() && mPunchTargets.size() < kPunchTargets)
+            {
+                mPunchTargets.push_back(PunchTarget{to, now, now});
+                t = mPunchTargets.end() - 1;
+            }
+            if (t != mPunchTargets.end())
+            {
+                t->next = now;
+                t->until = now + std::chrono::milliseconds(kPunchForMs);
+            }
         }
         Update(mInfo); // the first punch at once
     }

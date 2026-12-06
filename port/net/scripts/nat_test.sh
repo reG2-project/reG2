@@ -4,12 +4,13 @@
 # router an nftables masquerade that drops what it didn't ask for, as home routers do.
 # usage: BIN=build64/reg2 DATA=<game data> port/net/scripts/nat_test.sh <out dir> [host NAT] [player NAT]
 #   NAT: cone (the port kept: one mapping per socket, endpoint-independent) or symmetric (a random port per
-#   destination). Without COMFORT, one bot joins by code and the run says whether it got in; COMFORT=1 runs
-#   comfort.sh's game (MINUTES, LINK...) through the punched path. CLIENT_BIN: the player's binary (a .exe runs under
-#   wine, in WINE_HOST / WINE_PLAYER: two prefixes, as wineserver makes the sockets in its own namespace), HOST_BIN
-#   the host's. TARGET: what the bot joins instead of the code (100.64.0.11:27920, the host directly). REPEAT=N: N
+#   destination); host NAT public: the host on the internet, no router. Without COMFORT, one bot joins by code and
+#   the run says whether it got in; COMFORT=1 runs comfort.sh's game (MINUTES, LINK...) through the punched path.
+#   CLIENT_BIN: the player's binary (a .exe runs under wine, in WINE_HOST / WINE_PLAYER: two prefixes, as wineserver
+#   makes the sockets in its own namespace), HOST_BIN the host's. TARGET: what the bot joins instead of the code (100.64.0.11:27920, the host directly). REPEAT=N: N
 #   joins one after the other, and how many got in. LOSS=N: each router drops N% of the UDP it forwards, either way.
 #   Player NAT "same": the player behind the host's router, which doesn't loop back to its public address.
+#   FIREWALL=1: a stateful firewall on the host and player machines too (ufw's default: only replies come in).
 set -u
 OUT=$(realpath -m "${1:?out dir}")
 HOST_NAT=${2:-cone}
@@ -94,11 +95,34 @@ table inet filter {
 }
 EOF
 }
+# public <ip> <machine var>: a machine on the internet itself, no router
+public() {
+  local m
+  newns m
+  ip link add "$2w" type veth peer name "$2b"
+  ip link set "$2b" master br0 up
+  ip link set "$2w" netns "$m"
+  in_ns "$m" sh -e -c "ip link set lo up; ip link set $2w name eth0; ip addr add $1/24 dev eth0; ip link set eth0 up"
+  eval "$2=$m"
+}
 if [ "$PLAYER_NAT" = same ]; then
   router r1 100.64.0.11 10.1.0 "$HOST_NAT" HOST PLAYER
+elif [ "$HOST_NAT" = public ]; then
+  public 100.64.0.11 HOST
+  router r2 100.64.0.12 10.2.0 "$PLAYER_NAT" PLAYER
 else
   router r1 100.64.0.11 10.1.0 "$HOST_NAT" HOST
   router r2 100.64.0.12 10.2.0 "$PLAYER_NAT" PLAYER
+fi
+# FIREWALL=1: each machine's own stateful firewall, as ufw's default (replies and the loopback in, nothing else)
+if [ -n "${FIREWALL:-}" ]; then
+  for m in "$HOST" "$PLAYER"; do
+    in_ns "$m" nft -f - <<EOF
+table inet fw {
+  chain input { type filter hook input priority 0; policy drop; iif lo accept; ct state established,related accept; }
+}
+EOF
+  done
 fi
 
 "$OUT/coordinator" -udp 100.64.0.1:27900 -http 100.64.0.1:27900 -probe 100.64.0.1:0 -heartbeat 5s > "$OUT/coordinator.log" 2>&1 &

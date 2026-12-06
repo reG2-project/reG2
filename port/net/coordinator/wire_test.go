@@ -63,3 +63,18 @@ func TestCookieMessage(t *testing.T) {
 		t.Fatal("cookie round trip")
 	}
 }
+
+func TestPunchAskLAN(t *testing.T) {
+	p := punchAsk{Nonce: 3, Code: "ABCDEF", Cookie: [8]byte{1}, LAN: []netip.AddrPort{netip.MustParseAddrPort("10.0.0.5:4000")}}
+	b := p.encode()
+	if len(b) != punchAskSize {
+		t.Fatalf("%d bytes", len(b))
+	}
+	if got, err := parsePunchAsk(b); err != nil || !reflect.DeepEqual(got, p) {
+		t.Fatalf("%v %+v", err, got)
+	}
+	b[24] = punchAskLAN + 1
+	if got, _ := parsePunchAsk(b); got.LAN != nil {
+		t.Fatalf("too many LAN addresses kept: %v", got.LAN)
+	}
+}

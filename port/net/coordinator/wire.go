@@ -44,7 +44,8 @@ const (
 	punchNoCode  = 1
 	punchNotIPv4 = 2
 
-	maxLAN = 4
+	maxLAN      = 4
+	punchAskLAN = 3 // what fits in a punch request after its cookie
 )
 
 type heartbeat struct {
@@ -100,12 +101,7 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 		hb.Cookie = [8]byte(rest)
 		rest = rest[len(hb.Cookie):]
 	}
-	if len(rest) > 0 && int(rest[0]) <= maxLAN && len(rest) >= 1+6*int(rest[0]) {
-		for i := 0; i < int(rest[0]); i++ {
-			a := rest[1+6*i:]
-			hb.LAN = append(hb.LAN, netip.AddrPortFrom(netip.AddrFrom4([4]byte(a[:4])), binary.LittleEndian.Uint16(a[4:])))
-		}
-	}
+	hb.LAN = parseLAN(rest, maxLAN)
 	if hb.Players > hb.Max {
 		hb.Players = hb.Max
 	}
@@ -198,14 +194,29 @@ func parseCookie(b []byte) (nonce uint32, cookie [8]byte, err error) {
 type punchAsk struct {
 	Nonce  uint32
 	Code   string
-	Cookie [8]byte // the last cookie message's, zeros before the first
+	Cookie [8]byte          // the last cookie message's, zeros before the first
+	LAN    []netip.AddrPort // the joiner's addresses on its LAN, for a server behind the same router
+}
+
+// parseLAN reads a count and that many IPv4 addresses (4 bytes, port u16), none if they don't fit or are too many.
+func parseLAN(b []byte, max int) []netip.AddrPort {
+	if len(b) == 0 || int(b[0]) > max || len(b) < 1+6*int(b[0]) {
+		return nil
+	}
+	var lan []netip.AddrPort
+	for i := 0; i < int(b[0]); i++ {
+		a := b[1+6*i:]
+		lan = append(lan, netip.AddrPortFrom(netip.AddrFrom4([4]byte(a[:4])), binary.LittleEndian.Uint16(a[4:])))
+	}
+	return lan
 }
 
 func parsePunchAsk(b []byte) (punchAsk, error) {
 	if packetType(b) != msgPunchAsk || len(b) < punchAskSize || b[5] != wireVersion {
 		return punchAsk{}, errBadPacket
 	}
-	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: string(b[10:16]), Cookie: [8]byte(b[16:24])}, nil
+	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: string(b[10:16]), Cookie: [8]byte(b[16:24]),
+		LAN: parseLAN(b[24:], punchAskLAN)}, nil
 }
 
 func (p punchAsk) encode() []byte {
@@ -213,6 +224,10 @@ func (p punchAsk) encode() []byte {
 	b = binary.LittleEndian.AppendUint32(b, p.Nonce)
 	b = append(b, p.Code...)
 	b = append(b, p.Cookie[:]...)
+	b = append(b, byte(len(p.LAN)))
+	for _, a := range p.LAN {
+		b = encodeAddr4(b, a)
+	}
 	return append(b, make([]byte, punchAskSize-len(b))...)
 }
 
@@ -237,6 +252,10 @@ func encodePunchReply(nonce uint32, status byte, host netip.AddrPort, lan []neti
 	return b
 }
 
-func encodePunchTo(joiner netip.AddrPort) []byte {
-	return encodeAddr4(append(magic[:], msgPunchTo), joiner)
+func encodePunchTo(joiner netip.AddrPort, lan []netip.AddrPort) []byte {
+	b := append(encodeAddr4(append(magic[:], msgPunchTo), joiner), byte(len(lan)))
+	for _, a := range lan {
+		b = encodeAddr4(b, a)
+	}
+	return b
 }

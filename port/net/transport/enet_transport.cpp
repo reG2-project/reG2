@@ -211,6 +211,18 @@ class EnetTransport : public net::Transport
         mPunchCode = code;
         mPunchNonce = std::random_device()();
         mPunch = kAsking;
+        // The LAN address the system sends to the coordinator from (a UDP connect sends nothing), our socket's port
+        ENetSocket probe = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
+        ENetAddress local;
+        if (probe != ENET_SOCKET_NULL && enet_socket_connect(probe, &coordinator) == 0 && enet_socket_get_address(probe, &local) == 0 &&
+            ENET_NET_TO_HOST_32(local.host) >> 24 != 127)
+        {
+            mLan.host = local.host;
+        }
+        if (probe != ENET_SOCKET_NULL)
+        {
+            enet_socket_destroy(probe);
+        }
         mNextAskMs = enet_time_get();
     }
 
@@ -255,6 +267,14 @@ class EnetTransport : public net::Transport
         memcpy(b + 6, &mPunchNonce, 4);
         memcpy(b + 10, mPunchCode.data(), 6);
         memcpy(b + 16, mPunchCookie, sizeof(mPunchCookie));
+        // Our LAN address, which the host punches too when it shares our public IP (its firewall then lets us in). The
+        // socket has its port once it has sent: from the second request on, the one with the coordinator's cookie
+        ENetAddress bound;
+        mLan.port = mLan.port ? mLan.port : enet_socket_get_address(mHost->socket, &bound) == 0 ? bound.port : 0;
+        b[24] = mLan.host != 0 && mLan.port != 0;
+        memcpy(b + 25, &mLan.host, 4);
+        b[29] = (uint8_t)mLan.port;
+        b[30] = (uint8_t)(mLan.port >> 8);
         SendRaw(net::RawAddress{mCoordinator.host, mCoordinator.port}, b, sizeof(b));
     }
 
@@ -405,6 +425,7 @@ class EnetTransport : public net::Transport
     std::string mPunchCode, mFailReason; // the code while its punch's outcome isn't sent
     uint32_t mPunchNonce = 0;
     uint8_t mPunchCookie[8] = {};
+    ENetAddress mLan = {}; // host 0: unknown
     enum
     {
         kNoPunch,
