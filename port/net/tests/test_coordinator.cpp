@@ -127,7 +127,8 @@ std::vector<uint8_t> Ack(uint32_t nonce, const char* code, const uint8_t token[8
     b.push_back(1);
     b.push_back(10);
     PutBytes(b, token, 8);
-    b.resize(kAckSize);
+    const uint8_t proof[8] = {0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6, 0xA7};
+    PutBytes(b, proof, 8);
     return b;
 }
 
@@ -238,6 +239,32 @@ void TestPunchToAuthenticated()
     CHECK(punches(joiner) > 0 && punches(victim) == 0);
 }
 
+// The heartbeats after an ack name its code with its proof, and are never shorter than an ack
+void TestProofEchoed()
+{
+    Udp coord;
+    Server server(coord);
+    const uint8_t token[8] = {1};
+    List(server, coord, token);
+    server.listing.SetPublicPort(1234); // a heartbeat at once
+    for (int i = 0; i < 100; i++)
+    {
+        server.Run(5);
+        for (auto& d : coord.Receive())
+        {
+            const std::vector<uint8_t>& b = d.first;
+            if (Type(b.data(), b.size()) == kHeartbeat)
+            {
+                CHECK(b.size() >= kAckSize);
+                const std::string tail((const char*)b.data() + b.size() - 14, 14);
+                CHECK(tail == std::string("K7Q2MX\xA0\xA1\xA2\xA3\xA4\xA5\xA6\xA7"));
+                return;
+            }
+        }
+    }
+    CHECK(!"no heartbeat after the public port changed");
+}
+
 void TestPrivate()
 {
     const char* yes[] = {"10.1.2.3", "172.16.0.1", "172.31.255.255", "192.168.1.20", "100.64.0.1", "100.127.255.255", "169.254.3.4"};
@@ -263,6 +290,7 @@ int main()
     TestHmac();
     TestPrivate();
     TestPunchToAuthenticated();
+    TestProofEchoed();
     printf("test_coordinator: ok\n");
     return 0;
 }

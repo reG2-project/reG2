@@ -29,7 +29,7 @@ enum Message
     kGoodbye = 13,
 };
 const uint8_t kVersion = 1;
-const size_t kAckSize = 25;
+const size_t kAckSize = 33;
 const size_t kProbeSize = 13;
 const size_t kCookieSize = 17;
 const size_t kPunchAskSize = 48;

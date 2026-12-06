@@ -131,7 +131,11 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     {
         PutAddress(b, RawAddress{mLanHost, mLanPort});
     }
-    PutBytes(b, mCode.data(), mCode.size());
+    if (!mCode.empty())
+    {
+        PutBytes(b, mCode.data(), mCode.size());
+        PutBytes(b, mProof, sizeof(mProof));
+    }
     b.resize(std::max(b.size(), kAckSize)); // the coordinator answers no more bytes than it gets
     mTransport->SendRaw(mCoordinator, b.data(), b.size());
     mUnanswered++;
@@ -201,6 +205,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
             memcpy(mToken, data + 17, sizeof(mToken));
             mPunchSeq = 0; // a new listing's punch-tos count from 1
         }
+        memcpy(mProof, data + 25, sizeof(mProof));
         mAcks++;
         mCodeAcks = code == mCode ? mCodeAcks + 1 : 1;
         mUnanswered = 0;
@@ -222,10 +227,12 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
     else if (type == kCookie && mPublic && from.host == mCoordinator.host && from.port == mCoordinator.port &&
              size >= kCookieSize && Get32(data + 5) == mNonce)
     {
-        // A heartbeat counts only with the cookie of its source address: sent again at once, once per ack
+        // A heartbeat counts only with the cookie of its source address: sent again at once, once per ack, unless
+        // acked already (the next cookie, sent before ours runs out)
         memcpy(mCookie, data + 9, sizeof(mCookie));
+        const bool acked = mUnanswered == 0;
         mUnanswered = 0;
-        if (!mCookieResent)
+        if (!acked && !mCookieResent)
         {
             mCookieResent = true;
             mNextHeartbeat = now;

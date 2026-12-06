@@ -62,7 +62,8 @@ class Listing
     Clock::time_point mNextHeartbeat;
     int mInterval = 10; // seconds, the ack's
     int mUnanswered = 0; // heartbeats since the last ack
-    std::string mCode; // sent back in the heartbeats: the coordinator keeps it across its restart
+    std::string mCode; // sent back in the heartbeats with its proof: kept across a coordinator restart or a new address
+    uint8_t mProof[8] = {}; // the acks', for <mCode>
     uint8_t mToken[8] = {}; // the acks', proves a goodbye is ours and keys the punch-tos' MAC
     uint32_t mPunchSeq = 0; // the last punch-to's: one is taken once
     int mReachable = -1; // the last ack's, -1 before the probe could tell
