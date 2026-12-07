@@ -247,200 +247,221 @@ std::vector<Pixel> FirstPart(const std::vector<Pixel>& mark)
     return part;
 }
 
-// The colours a drawn mark takes from a glyph: its outline where the font has one, its fill row by row.
-struct Colours
+// How the font draws a stroke's edges, from a reference letter's stem (L or I): the colours from the outside in on
+// each side (anti-aliasing, outline, bevel, and on the shadowed sides the drop shadow), and the fill row by row (the
+// font's vertical gradient).
+struct Edges
 {
-    bool mOutlined;
-    u8 mOutline;
-    u8 mFill[256];
-    s32 mRows;
+    std::vector<u8> mSide[4]; // left, right, top, bottom
+    std::vector<u8> mFill;    // by row of the glyph box
+    s32 mInner;               // the stem's width inside its edges
 };
 
-Colours ColoursOf(const std::vector<Pixel>& ink)
+enum Side
 {
-    Colours c = {};
-    s32 rows = 0;
-    for (const Pixel& p : ink)
+    kLeft,
+    kRight,
+    kTop,
+    kBottom,
+};
+
+bool EdgesOf(const View& ref, Edges* pOut)
+{
+    const Ink ink = InkOf(ref);
+    if (!ink.mAny)
     {
-        rows = p.mY + 1 > rows ? p.mY + 1 : rows;
+        return false;
     }
-    c.mRows = rows > 256 ? 256 : rows;
-    std::vector<u8> grid(static_cast<size_t>(c.mRows) * 256, 0);
-    for (const Pixel& p : ink)
+    const s32 ym = ink.mTop + (ink.mBottom - ink.mTop) * 2 / 5;
+    s32 a = ink.mLeft;
+    while (a <= ink.mRight && !At(ref, a, ym))
     {
-        if (p.mY >= 0 && p.mY < c.mRows && p.mX >= 0 && p.mX < 256)
-        {
-            grid[p.mY * 256 + p.mX] = p.mColour;
-        }
+        a++;
     }
-    const auto at = [&](s32 x, s32 y) { return x >= 0 && y >= 0 && x < 256 && y < c.mRows ? grid[y * 256 + x] : 0; };
-    s32 borderCount[256] = {}, innerCount[256] = {}, borders = 0;
-    std::vector<s32> rowCount(static_cast<size_t>(c.mRows) * 256, 0);
-    for (s32 y = 0; y < c.mRows; y++)
+    s32 b = a;
+    while (At(ref, b + 1, ym))
     {
-        for (s32 x = 0; x < 256; x++)
-        {
-            const u8 v = at(x, y);
-            if (!v)
-            {
-                continue;
-            }
-            if (!at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1))
-            {
-                borderCount[v]++;
-                borders++;
-            }
-            else
-            {
-                innerCount[v]++;
-                rowCount[y * 256 + v]++;
-            }
-        }
+        b++;
     }
-    s32 outline = 0, inner = 0;
+    const s32 run = b - a + 1;
+    // The fill: the commonest colour inside the run's end pixels.
+    s32 count[256] = {};
+    for (s32 x = run >= 3 ? a + 1 : a; x <= (run >= 3 ? b - 1 : b); x++)
+    {
+        count[At(ref, x, ym)]++;
+    }
+    s32 fill = 1;
     for (s32 i = 1; i < 256; i++)
     {
-        outline = borderCount[i] > borderCount[outline] ? i : outline;
-        inner = innerCount[i] > innerCount[inner] ? i : inner;
+        fill = count[i] > count[fill] ? i : fill;
     }
-    c.mOutline = static_cast<u8>(outline);
-    c.mOutlined = inner && outline != inner && borderCount[outline] * 10 >= borders * 6 && !innerCount[outline];
-    for (s32 y = 0; y < c.mRows; y++)
+    Edges& e = *pOut;
+    for (std::vector<u8>& side : e.mSide)
     {
-        s32 best = 0;
-        for (s32 i = 1; i < 256; i++)
-        {
-            if (!c.mOutlined || i != outline)
-            {
-                best = rowCount[y * 256 + i] > rowCount[y * 256 + best] ? i : best;
-            }
-        }
-        c.mFill[y] = static_cast<u8>(rowCount[y * 256 + best] ? best : 0);
+        side.clear();
     }
-    // Rows without inner pixels take the nearest row's fill.
-    const u8 fallback = static_cast<u8>(inner ? inner : outline);
-    for (s32 y = 0; y < c.mRows; y++)
+    for (s32 x = a; x <= b && At(ref, x, ym) != fill && x - a < run / 2; x++)
     {
-        if (c.mFill[y])
-        {
-            continue;
-        }
-        for (s32 d = 1; d < c.mRows && !c.mFill[y]; d++)
-        {
-            const u8 up = y - d >= 0 ? c.mFill[y - d] : 0;
-            const u8 down = y + d < c.mRows ? c.mFill[y + d] : 0;
-            c.mFill[y] = up ? up : down;
-        }
-        c.mFill[y] = c.mFill[y] ? c.mFill[y] : fallback;
+        e.mSide[kLeft].push_back(At(ref, x, ym));
     }
-    return c;
+    for (s32 x = b; x >= a && At(ref, x, ym) != fill && b - x < run / 2; x--)
+    {
+        e.mSide[kRight].push_back(At(ref, x, ym));
+    }
+    const s32 left = static_cast<s32>(e.mSide[kLeft].size()), right = static_cast<s32>(e.mSide[kRight].size());
+    e.mInner = run - left - right > 1 ? run - left - right : 1;
+    const s32 xm = (a + left + b - right) / 2;
+    // Top and bottom down and up the stem's middle column, up to the colour a little further in.
+    s32 top = ink.mTop, bottom = ink.mBottom;
+    while (top < ink.mBottom && !At(ref, xm, top))
+    {
+        top++;
+    }
+    while (bottom > top && !At(ref, xm, bottom))
+    {
+        bottom--;
+    }
+    const u8 topInner = At(ref, xm, top + left + 2), bottomInner = At(ref, xm, bottom - right - 2);
+    for (s32 i = 0; i < left + 2 && top + i < bottom && At(ref, xm, top + i) != topInner; i++)
+    {
+        e.mSide[kTop].push_back(At(ref, xm, top + i));
+    }
+    for (s32 i = 0; i < right + 2 && bottom - i > top && At(ref, xm, bottom - i) != bottomInner; i++)
+    {
+        e.mSide[kBottom].push_back(At(ref, xm, bottom - i));
+    }
+    // The fill of each row from the middle column inside the edges, the nearest such row's past them.
+    const s32 from = top + static_cast<s32>(e.mSide[kTop].size());
+    const s32 to = bottom - static_cast<s32>(e.mSide[kBottom].size()) > from ? bottom - static_cast<s32>(e.mSide[kBottom].size()) : from;
+    e.mFill.assign(ref.mHeight > 0 ? ref.mHeight : 1, static_cast<u8>(fill));
+    for (s32 y = 0; y < ref.mHeight; y++)
+    {
+        const s32 row = y < from ? from : (y > to ? to : y);
+        const u8 c = At(ref, xm, row);
+        e.mFill[y] = c ? c : static_cast<u8>(fill);
+    }
+    return true;
 }
 
-std::vector<Pixel> PixelsOf(const View& v)
+// A band, column x0 + i from row tops[i] to bottoms[i], drawn as the font draws its strokes: the top and bottom
+// sides' colours down from the column's ends, the left and right sides' in from the band's ends, the row's fill
+// inside. Over the letter's own inside (past its edges on every side) the letter is kept, so no edge of the band
+// crosses it; the letter's edges under the band take the band's colours, so none crosses the band.
+std::vector<Pixel> PaintBand(s32 x0, const std::vector<s32>& tops, const std::vector<s32>& bottoms, s32 h, const View& letter,
+                             const Edges& edges)
 {
-    std::vector<Pixel> out;
-    for (s32 y = 0; y < v.mHeight; y++)
+    const s32 n = static_cast<s32>(tops.size());
+    const s32 size[4] = {static_cast<s32>(edges.mSide[kLeft].size()), static_cast<s32>(edges.mSide[kRight].size()),
+                         static_cast<s32>(edges.mSide[kTop].size()), static_cast<s32>(edges.mSide[kBottom].size())};
+    const auto depth = [&](s32 x, s32 y, s32 dx, s32 dy)
     {
-        for (s32 x = 0; x < v.mWidth; x++)
+        s32 d = 0;
+        while (d < 64 && At(letter, x + dx * (d + 1), y + dy * (d + 1)))
         {
-            if (const u8 c = At(v, x, y))
+            d++;
+        }
+        return d;
+    };
+    std::vector<Pixel> out;
+    for (s32 i = 0; i < n; i++)
+    {
+        const s32 x = x0 + i;
+        for (s32 y = tops[i]; y <= bottoms[i]; y++)
+        {
+            if (y < 0 || y >= h)
             {
-                out.push_back({x, y, c});
+                continue;
             }
+            if (At(letter, x, y) && depth(x, y, -1, 0) >= size[kLeft] && depth(x, y, 1, 0) >= size[kRight] &&
+                depth(x, y, 0, -1) >= size[kTop] && depth(x, y, 0, 1) >= size[kBottom])
+            {
+                continue;
+            }
+            // On a tie the shadowed sides first: a corner takes the shadow.
+            const s32 d[4] = {i, n - 1 - i, y - tops[i], bottoms[i] - y};
+            const s32 order[4] = {kBottom, kRight, kTop, kLeft};
+            s32 best = -1;
+            for (s32 k : order)
+            {
+                if (d[k] < size[k] && (best < 0 || d[k] < d[best]))
+                {
+                    best = k;
+                }
+            }
+            const u8 c = best >= 0 ? edges.mSide[best][d[best]] : edges.mFill[y < static_cast<s32>(edges.mFill.size()) ? y : edges.mFill.size() - 1];
+            out.push_back({x, y, c});
         }
     }
     return out;
 }
 
-// A stroke's core (shape[y * w + x], over the glyph's box shifted by baseX) in the colours: the fill row by row, and in
-// an outlined font a pixel of outline around it where it meets neither the core nor the letter.
-std::vector<Pixel> Paint(const std::vector<u8>& shape, s32 w, s32 h, const View& base, s32 baseX, const Colours& colours)
-{
-    std::vector<Pixel> out;
-    const auto in = [&](s32 x, s32 y) { return x >= 0 && y >= 0 && x < w && y < h && shape[y * w + x]; };
-    for (s32 y = 0; y < h; y++)
-    {
-        for (s32 x = 0; x < w; x++)
-        {
-            const s32 row = y < colours.mRows ? y : colours.mRows - 1;
-            if (in(x, y))
-            {
-                out.push_back({x, y, colours.mFill[row < 0 ? 0 : row]});
-                continue;
-            }
-            if (!colours.mOutlined || At(base, x - baseX, y))
-            {
-                continue;
-            }
-            bool near = false;
-            for (s32 a = 0; a < 9 && !near; a++)
-            {
-                near = in(x + a % 3 - 1, y + a / 3 - 1);
-            }
-            if (near)
-            {
-                out.push_back({x, y, colours.mOutline});
-            }
-        }
-    }
-    return out;
-}
-
-// A wave from (x0, y) for w pixels, rising and falling amp pixels, thick pixels high, into shape.
-void Wave(std::vector<u8>* pShape, s32 sw, s32 sh, s32 x0, f32 mid, f32 amp, s32 w, s32 thick)
+// A wave from x0 for w columns around row mid, rising and falling amp pixels, thick pixels high: each column's span,
+// joined to the previous one's on a steep part.
+void Wave(s32 w, f32 mid, f32 amp, s32 thick, std::vector<s32>* pTops, std::vector<s32>* pBottoms)
 {
     s32 prev = 0;
     for (s32 i = 0; i < w; i++)
     {
         const f32 t = w > 1 ? -0.1f + 1.2f * i / (w - 1) : 0.0f;
         const s32 y0 = static_cast<s32>(floorf(mid - amp * sinf(t * 6.2831853f) - (thick - 1) * 0.5f + 0.5f));
-        // Joined to the previous column's span: no gap on a steep part.
-        const s32 from = i && prev + thick < y0 ? prev + thick : y0;
-        const s32 to = i && prev > y0 + thick ? prev - 1 : y0 + thick - 1;
-        for (s32 y = from; y <= to; y++)
-        {
-            const s32 x = x0 + i;
-            if (y >= 0 && y < sh && x >= 0 && x < sw)
-            {
-                (*pShape)[y * sw + x] = 1;
-            }
-        }
+        pTops->push_back(i && prev + thick < y0 ? prev + thick : y0);
+        pBottoms->push_back(i && prev > y0 + thick ? prev - 1 : y0 + thick - 1);
         prev = y0;
     }
 }
 
-// A tilde in the acute's colours, over its rows down to the letter's top, as wide as the acute and a half.
-std::vector<Pixel> DrawTilde(const std::vector<Pixel>& acute, s32 letterTop, s32 targetCentre2, s32 boxW, s32 boxH)
+// A tilde over the rows an acute takes, down to just over the letter, as wide as the acute and a half. Where the
+// rows leave the font's edges no room to wave, a one pixel core with a one pixel outline instead.
+std::vector<Pixel> DrawTilde(const std::vector<Pixel>& acute, s32 letterTop, s32 targetCentre2, s32 boxH, const Edges& edges)
 {
     s32 left, right, top, bottom;
     Bounds(acute, &left, &right, &top, &bottom);
-    const Colours colours = ColoursOf(acute);
-    const s32 outline = colours.mOutlined ? 1 : 0;
-    // Its core's rows, inside the outline: an outline's bottom row may lie on the letter's.
-    const s32 coreTop = top + outline;
-    const s32 coreBottom = (outline ? letterTop : bottom) - outline;
-    const s32 h = coreBottom - coreTop + 1 > 2 ? coreBottom - coreTop + 1 : 2;
-    const s32 thick = outline ? 1 : (h * 2 + 2) / 5 > 1 ? (h * 2 + 2) / 5 : 1;
-    s32 w = (right - left + 1) * 3 / 2 - 2 * outline;
-    w = w < 4 ? 4 : w;
-    const s32 margin = 4;
-    const s32 sw = boxW + 2 * margin;
-    std::vector<u8> shape(static_cast<size_t>(sw) * boxH, 0);
-    const s32 x0 = (targetCentre2 - (w - 1)) / 2 + margin;
-    Wave(&shape, sw, boxH, x0, coreTop + (h - 1) * 0.5f, (h - thick) * 0.5f, w, thick);
-    const View none = {0, 0, 0, NULL};
-    std::vector<Pixel> out = Paint(shape, sw, boxH, none, 0, colours);
-    for (Pixel& p : out)
+    const s32 thick = static_cast<s32>(edges.mSide[kTop].size()) + 1 + static_cast<s32>(edges.mSide[kBottom].size());
+    const s32 lowest = letterTop - 1 > bottom ? letterTop - 1 : bottom;
+    const s32 h = lowest - top + 1;
+    s32 w = (right - left + 1) * 3 / 2;
+    if (h >= thick + 2)
     {
-        p.mX -= margin;
+        w = w < thick + 3 ? thick + 3 : w;
+        std::vector<s32> tops, bottoms;
+        Wave(w, lowest - (h - 1) * 0.5f, (h - thick) * 0.5f, thick, &tops, &bottoms);
+        const View none = {0, 0, 0, NULL};
+        return PaintBand((targetCentre2 - (w - 1)) / 2, tops, bottoms, boxH, none, edges);
+    }
+    const bool outlined = !edges.mSide[kTop].empty();
+    const s32 ring = outlined ? 1 : 0;
+    w = right - left + 3 < 5 ? 5 : right - left + 3;
+    std::vector<s32> tops, bottoms;
+    Wave(w, top + ring + 0.5f, 0.5f, 1, &tops, &bottoms);
+    const s32 x0 = (targetCentre2 - (w - 1)) / 2;
+    const auto core = [&](s32 x, s32 y) { return x >= x0 && x < x0 + w && y >= tops[x - x0] && y <= bottoms[x - x0]; };
+    std::vector<Pixel> out;
+    for (s32 y = top; y <= top + 2 + 2 * ring && y < boxH; y++)
+    {
+        for (s32 x = x0 - ring; x < x0 + w + ring; x++)
+        {
+            bool near = false;
+            for (s32 a = 0; a < 9 && ring && !near; a++)
+            {
+                near = core(x + a % 3 - 1, y + a / 3 - 1);
+            }
+            if (core(x, y))
+            {
+                out.push_back({x, y, edges.mFill[y < static_cast<s32>(edges.mFill.size()) ? y : edges.mFill.size() - 1]});
+            }
+            else if (near)
+            {
+                out.push_back({x, y, edges.mSide[kTop][0]});
+            }
+        }
     }
     return out;
 }
 
-// Ł's stroke: a slanted bar through the stem, in the letter's colours.
-std::vector<Pixel> DrawStroke(const View& base, const Ink& ink)
+// Ł's stroke: a slanted bar through the stem in the font's edges and fill, a little past the stem on the left and
+// further on the right.
+std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& edges)
 {
-    // The stem: the leftmost run of ink on the row halfway down the letter.
     const s32 midY = (ink.mTop + ink.mBottom) / 2;
     s32 stemL = ink.mLeft;
     while (stemL <= ink.mRight && !At(base, stemL, midY))
@@ -452,37 +473,29 @@ std::vector<Pixel> DrawStroke(const View& base, const Ink& ink)
     {
         stemR++;
     }
-    const Colours colours = ColoursOf(PixelsOf(base));
-    const s32 stemW = stemR - stemL + 1;
+    const s32 edgeLeft = static_cast<s32>(edges.mSide[kLeft].size()), edgeRight = static_cast<s32>(edges.mSide[kRight].size());
+    const s32 core = edges.mInner / 3 > 1 ? edges.mInner / 3 : 1;
+    const s32 thick = static_cast<s32>(edges.mSide[kTop].size()) + core + static_cast<s32>(edges.mSide[kBottom].size());
     const s32 height = ink.mBottom - ink.mTop + 1;
-    const s32 reach = height / 5 > 2 ? height / 5 : 2;
-    s32 thick = colours.mOutlined ? (stemW - 2) * 3 / 5 : (stemW * 2 + 2) / 5;
-    thick = thick < 1 ? 1 : thick;
-    const s32 margin = reach + 4;
-    const s32 w = base.mWidth + 2 * margin;
-    std::vector<u8> shape(static_cast<size_t>(w) * base.mHeight, 0);
+    const s32 reach = (height / 4 > 2 ? height / 4 : 2) + edgeRight;
+    const s32 reachLeft = edgeLeft + core;
     const f32 cx = (stemL + stemR) * 0.5f;
     const f32 cy = ink.mTop + height * 0.55f;
     const f32 slope = 0.6f;
-    // Little past the stem on the left, where it would widen the letter's box.
-    const s32 reachLeft = reach / 3 > 1 ? reach / 3 : 1;
-    for (s32 x = static_cast<s32>(cx - stemW * 0.5f - reachLeft + 0.5f); x <= static_cast<s32>(cx + stemW * 0.5f + reach); x++)
+    std::vector<s32> tops, bottoms;
+    for (s32 x = stemL - reachLeft; x <= stemR + reach; x++)
     {
         const s32 y0 = static_cast<s32>(floorf(cy - (x - cx) * slope - (thick - 1) * 0.5f + 0.5f));
-        for (s32 y = y0; y < y0 + thick; y++)
-        {
-            if (y >= 0 && y < base.mHeight)
-            {
-                shape[y * w + x + margin] = 1;
-            }
-        }
+        tops.push_back(y0);
+        bottoms.push_back(y0 + thick - 1);
     }
-    std::vector<Pixel> out = Paint(shape, w, base.mHeight, base, margin, colours);
-    for (Pixel& p : out)
-    {
-        p.mX -= margin;
-    }
-    return out;
+    return PaintBand(stemL - reachLeft, tops, bottoms, base.mHeight, base, edges);
+}
+
+bool FontEdges(GetGlyphFn getGlyph, void* pContext, Edges* pOut)
+{
+    View ref;
+    return (Get(getGlyph, pContext, 'L', &ref) && EdgesOf(ref, pOut)) || (Get(getGlyph, pContext, 'I', &ref) && EdgesOf(ref, pOut));
 }
 } // namespace
 
@@ -541,7 +554,11 @@ bool Compose(GetGlyphFn getGlyph, void* pContext, u16 letter, Canvas* pOut)
                     {
                         p.mY += ink.mTop - donorInk.mTop;
                     }
-                    mark = DrawTilde(mark, ink.mTop, centre2, base.mWidth, base.mHeight);
+                    Edges edges;
+                    if (FontEdges(getGlyph, pContext, &edges))
+                    {
+                        mark = DrawTilde(mark, ink.mTop, centre2, base.mHeight, edges);
+                    }
                 }
                 break;
             case kDot:
@@ -570,8 +587,14 @@ bool Compose(GetGlyphFn getGlyph, void* pContext, u16 letter, Canvas* pOut)
                 }
                 break;
             case kStroke:
-                mark = DrawStroke(base, ink);
+            {
+                Edges edges;
+                if (FontEdges(getGlyph, pContext, &edges))
+                {
+                    mark = DrawStroke(base, ink, edges);
+                }
                 break;
+            }
         }
     }
 
