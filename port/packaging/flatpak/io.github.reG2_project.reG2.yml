@@ -71,6 +71,7 @@ modules:
       - install -Dm644 port/3rdParty/libbink/LICENSE /app/share/licenses/$FLATPAK_ID/libbink.txt
       - install -Dm644 port/LICENSE /app/share/licenses/$FLATPAK_ID/reG2.txt
       - install -Dm644 port/NOTICE /app/share/licenses/$FLATPAK_ID/reG2-NOTICE.txt
+      - install -Dm644 port/resources/fonts/OFL.txt /app/share/licenses/$FLATPAK_ID/reG2-CJK-font-OFL.txt
     sources:
       - type: dir
         path: ../../..
