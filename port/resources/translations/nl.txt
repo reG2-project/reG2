@@ -4697,7 +4697,7 @@ Jagular XK
 [car83]
 Furore GT
 [car84]
-Wagen van de geheime dienst
+Geheime dienst
 [car85]
 Hotdog-dummy 4
 [car86]

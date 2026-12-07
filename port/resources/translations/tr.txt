@@ -5147,7 +5147,7 @@ Büyük Oto Hırsızlığı!
 [stl_car]
 ÇALINAN BOŞ ARAÇ
 [strtlev]
-BÖLGEDE OYUNA BAŞLA
+BÖLGEDE OYNA
 [sure]
 EMİN MİSİN?
 [svcanc]
