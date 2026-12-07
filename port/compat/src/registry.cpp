@@ -3,6 +3,8 @@
 // Keys and value names ignore case, as in the Windows registry.
 #include <windows.h>
 #include <SDL3/SDL.h>
+#include "../../src/languages.hpp"
+#include <algorithm>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -174,43 +176,64 @@ bool EnableMovieOnce()
     return true;
 }
 
-// Unless the stored language has its data\<code>.gxt: the system's first one there, else English, else
-// the first there. True if it changed the settings.
+// Unless the stored language has its data\<code>.gxt (a port language: its translation and e.gxt): the system's
+// first one there, else English, else the first there. True if it changed the settings.
 bool ChooseLanguage()
 {
     Key& option = GetKey("HKLM\\SOFTWARE\\DMA Design Ltd\\GTA2\\Option");
-    const auto installed = [](char code)
+    const auto installed = [](const std::string& code)
     {
+        if (code.size() > 1)
+        {
+            return PortLanguages::HasTranslation(code.c_str()) && GetFileAttributesA("data\\e.gxt") != INVALID_FILE_ATTRIBUTES;
+        }
         char path[] = "data\\?.gxt";
-        path[5] = code;
-        return code && strchr("efgisjr", code) && GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+        path[5] = code.empty() ? 0 : code[0];
+        return path[5] && strchr("efgisjr", path[5]) && GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
     };
     auto it = option.mValues.find("language");
-    if (it != option.mValues.end() && !it->second.second.mData.empty() && installed(it->second.second.mData[0]))
+    if (it != option.mValues.end() && !it->second.second.mData.empty())
     {
-        return false;
+        const auto& data = it->second.second.mData;
+        const std::string stored(data.begin(), std::find(data.begin(), data.end(), 0));
+        if (installed(stored))
+        {
+            return false;
+        }
     }
-    std::string order;
+    std::vector<std::string> order;
     if (SDL_Locale** ppLocales = SDL_GetPreferredLocales(NULL))
     {
         for (int i = 0; ppLocales[i]; i++)
         {
+            const char* pLanguage = ppLocales[i]->language;
             for (const char* pCode : {"ene", "frf", "deg", "iti", "ess"})
             {
-                if (strncmp(ppLocales[i]->language, pCode, 2) == 0)
+                if (strncmp(pLanguage, pCode, 2) == 0)
                 {
-                    order += pCode[2];
+                    order.push_back(std::string(1, pCode[2]));
                 }
+            }
+            if (strcmp(pLanguage, "pl") == 0)
+            {
+                order.push_back("pl");
+            }
+            if (strcmp(pLanguage, "pt") == 0)
+            {
+                order.push_back(ppLocales[i]->country && strcmp(ppLocales[i]->country, "BR") == 0 ? "pt_BR" : "pt_PT");
             }
         }
         SDL_free(ppLocales);
     }
-    for (const char code : order + "efgis")
+    for (const char* pCode : {"e", "f", "g", "i", "s"})
+    {
+        order.push_back(pCode);
+    }
+    for (const std::string& code : order)
     {
         if (installed(code))
         {
-            const char value[2] = {code, 0};
-            SetValue(option, "language", REG_SZ, value, sizeof(value));
+            SetValue(option, "language", REG_SZ, code.c_str(), static_cast<DWORD>(code.size() + 1));
             return true;
         }
     }

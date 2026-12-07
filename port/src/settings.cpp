@@ -11,6 +11,7 @@
 #include "cSampleManager.hpp"
 #include "debug.hpp"
 #include "map_0x370.hpp"
+#include "languages.hpp"
 #include "registry.hpp"
 #include "root_sound.hpp"
 #include "saves.hpp"
@@ -105,6 +106,8 @@ struct Language
 };
 const Language kLanguages[] = {{'e', L"ENGLISH"}, {'f', L"FRANCAIS"}, {'g', L"DEUTSCH"}, {'i', L"ITALIANO"}, {'s', L"ESPANOL"}};
 const s32 kNumLanguages = sizeof(kLanguages) / sizeof(kLanguages[0]);
+// The game's languages, then the port's (PortLanguages) from kNumLanguages on.
+const s32 kNumAllLanguages = kNumLanguages + PortLanguages::kLanguageCount;
 
 const wchar_t* const kTextSpeeds[] = {L"VERY FAST", L"FAST", L"NORMAL", L"SLOW", L"VERY SLOW"};
 const s32 kMaxFpsValues[] = {30, 60, 120, 144, 240, 0};
@@ -563,8 +566,22 @@ void SetOption(const char* name, DWORD type, const void* pData, DWORD size)
     }
 }
 
+bool AnyLanguageInstalled(s32 index)
+{
+    return index < kNumLanguages ? LanguageInstalled(kLanguages[index].mCode)
+                                 : PortLanguages::Available(PortLanguages::kLanguages[index - kNumLanguages].mCode);
+}
+
 s32 LanguageIndex()
 {
+    if (const PortLanguages::Language* pPort = PortLanguages::Selected())
+    {
+        const s32 index = kNumLanguages + static_cast<s32>(pPort - PortLanguages::kLanguages);
+        if (AnyLanguageInstalled(index))
+        {
+            return index;
+        }
+    }
     char code[16] = "e";
     gRegistry.Get_Option("language", reinterpret_cast<BYTE*>(code), sizeof(code));
     for (s32 i = 0; i < kNumLanguages; i++)
@@ -1506,8 +1523,19 @@ void Value(Id id, wchar_t* pOut)
             wcscpy(pOut, Translate(kTextSpeeds[Clamp(gRegistry.Get_Option_Int("text_speed", 3), 1, 5) - 1]));
             break;
         case kLanguage:
-            wcscpy(pOut, kLanguages[LanguageIndex()].mName);
+        {
+            const s32 index = LanguageIndex();
+            if (index < kNumLanguages)
+            {
+                wcscpy(pOut, kLanguages[index].mName);
+            }
+            else
+            {
+                const char* pName = PortLanguages::kLanguages[index - kNumLanguages].mName;
+                pOut[PortLanguages::ToGlyphs(gText_0x14, pName, strlen(pName), pOut, 63)] = 0;
+            }
             break;
+        }
         case kFullScreen:
             wcscpy(pOut, Translate(gRegistry.Get_Screen_Setting("start_mode", 1) ? L"ON" : L"OFF"));
             break;
@@ -1680,10 +1708,11 @@ void Change(Id id, s32 delta)
             s32 index = LanguageIndex();
             do
             {
-                index = Wrap(index + delta, kNumLanguages);
-            } while (!LanguageInstalled(kLanguages[index].mCode));
-            const char code[2] = {kLanguages[index].mCode, 0};
-            SetOption("language", REG_SZ, code, sizeof(code));
+                index = Wrap(index + delta, kNumAllLanguages);
+            } while (!AnyLanguageInstalled(index));
+            const char code[2] = {index < kNumLanguages ? kLanguages[index].mCode : 0, 0};
+            const char* pCode = index < kNumLanguages ? code : PortLanguages::kLanguages[index - kNumLanguages].mCode;
+            SetOption("language", REG_SZ, pCode, static_cast<DWORD>(strlen(pCode) + 1));
             delete gText_0x14;
             gText_0x14 = new TextTable();
             gText_0x14->Load();
