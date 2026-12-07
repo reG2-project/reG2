@@ -243,7 +243,7 @@ def main():
     ap.add_argument("--sheet", help="PNG contact sheet of the glyphs as the game colours and outlines them")
     ap.add_argument("--zoom", type=int, default=4)
     ap.add_argument("--sample", action="append", default=[])
-    ap.add_argument("--big", action="append", default=[], help="weight:em of a large font mask set, e.g. Bold:48")
+    ap.add_argument("--big", action="append", default=[], help="weight:em of a large font mask set, e.g. Black:48")
     ap.add_argument("--compare", action="store_true", help="the sheet compares weights, sizes and modes")
     args = ap.parse_args()
 
@@ -264,7 +264,7 @@ def main():
     renderer = Renderer(args.font, args.index, args.size, args.mode, args.threshold)
     chars = sorted(set(chars) | set("".join(args.sample)) - {" "}) if args.sample else chars
     bigs = [("/usr/share/fonts/noto-cjk/NotoSansCJK-%s.ttc" % b.split(":")[0], int(b.split(":")[1]))
-            for b in args.big or ["Bold:48", "Medium:24"]]
+            for b in args.big or ["Black:48", "Bold:24"]]
     data, glyphs = build(chars, renderer, bigs)
     if args.output:
         with open(args.output, "wb") as f:

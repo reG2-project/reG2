@@ -39,6 +39,7 @@ struct Model
     const std::vector<u8>* mpMasks;
     std::vector<u8> mSide[4];
     std::vector<u8> mFill;
+    u8 mShadow; // the drop shadow's colour, 0 for none
 };
 
 struct Built
@@ -171,8 +172,9 @@ bool Measure(const sprite_index* pRef, Model* pOut)
         const u8 c = At(pRef, xm, y < from ? from : (y > to ? to : y));
         m.mFill[y] = c ? c : static_cast<u8>(fill);
     }
-    // CJK strokes are thinner than the Latin stems: only the outer colours of each side, outline, bevel and shadow.
-    const size_t keep[4] = {2, 3, 2, 4};
+    // CJK strokes are thinner than the Latin stems: only each side's outer colours, the shadowed sides' darkest outside.
+    m.mShadow = m.mSide[kBottom].empty() ? 0 : m.mSide[kBottom][0];
+    const size_t keep[4] = {1, 2, 1, 2};
     for (s32 k = 0; k < 4; k++)
     {
         if (m.mSide[k].size() > keep[k])
@@ -240,30 +242,21 @@ Built* Build(u16 font_type, const Model& m, wchar_t text_char, u16 glyph)
         return it->second.get();
     }
     std::unique_ptr<Built> pBuilt(new Built());
-    // The mask grown by the outline (and on the shadowed sides the shadow), where the font has them.
-    const s32 grow[4] = {m.mSide[kLeft].empty() ? 0 : 1, m.mSide[kRight].empty() ? 0 : 2, m.mSide[kTop].empty() ? 0 : 1,
-                         m.mSide[kBottom].empty() ? 0 : 2};
-    const s32 w = m.mEm + grow[kLeft] + grow[kRight], h = m.mEm + grow[kTop] + grow[kBottom];
+    // The mask as it is, its edges painted inside its strokes, and a one pixel drop shadow: grown by the font's edges
+    // the strokes of dense characters (警, 赢) would close their gaps.
+    const s32 w = m.mEm + 1, h = m.mEm + 1;
     std::vector<u8> ink(w * h, 0);
     bool any = false;
     for (s32 y = 0; y < h; y++)
     {
         for (s32 x = 0; x < w; x++)
         {
-            bool on = false;
-            for (s32 j = -grow[kBottom]; j <= grow[kTop] && !on; j++)
-            {
-                for (s32 i = -grow[kRight]; i <= grow[kLeft] && !on; i++)
-                {
-                    on = MaskAt(m, glyph, x - grow[kLeft] + i, y - grow[kTop] + j);
-                }
-            }
-            ink[y * w + x] = on;
-            any = any || on;
+            ink[y * w + x] = MaskAt(m, glyph, x, y);
+            any = any || ink[y * w + x];
         }
     }
     const s32 width = w + 2;
-    const s32 top = m.mInkTop + (m.mInkHeight - m.mEm) / 2 - grow[kTop];
+    const s32 top = m.mInkTop + (m.mInkHeight - m.mEm) / 2;
     pBuilt->mPixels.assign(static_cast<size_t>(m.mHeight) * 256, 0);
     const auto in = [&](s32 x, s32 y) { return x >= 0 && y >= 0 && x < w && y < h && ink[y * w + x]; };
     for (s32 y = 0; y < h && any; y++)
@@ -302,15 +295,31 @@ Built* Build(u16 font_type, const Model& m, wchar_t text_char, u16 glyph)
             pBuilt->mPixels[row * 256 + x] = best >= 0 ? m.mSide[best][d[best]] : m.mFill[row];
         }
     }
+    for (s32 y = 0; y + 1 < h && any; y++)
+    {
+        for (s32 x = 0; x + 1 < w; x++)
+        {
+            const s32 row = top + y + 1;
+            if (in(x, y) && !in(x + 1, y + 1) && row >= 0 && row < m.mHeight)
+            {
+                pBuilt->mPixels[row * 256 + x + 1] = m.mShadow;
+            }
+        }
+    }
     pBuilt->mSprite = {pBuilt->mPixels.data(), static_cast<u8>(width), static_cast<u8>(m.mHeight), 0};
     Built* pResult = pBuilt.get();
     sBuilt[key] = std::move(pBuilt);
     return pResult;
 }
 
-s16 Remap(s32 palette_type, s16 palette)
+// The big message's '#' highlight: remap 5 in the kanji fonts, 0 in the Latin message font. Titles (201) pass 5.
+s16 Remap(u16 font_type, s32 palette_type, s16 palette)
 {
-    return palette_type == palette_types_enum::font_remaps_8 ? palette : -1;
+    if (palette_type != palette_types_enum::font_remaps_8)
+    {
+        return -1;
+    }
+    return font_type >= 203 && palette == 5 ? 0 : palette;
 }
 } // namespace
 
@@ -349,7 +358,7 @@ bool Glyph(u16 font_type, wchar_t text_char, u16 glyph_index, s32 palette_type, 
     {
         return false;
     }
-    const s16 remap = Remap(palette_type, palette);
+    const s16 remap = Remap(font_type, palette_type, palette);
     if (text_char < 0x100)
     {
         // Latin: the big font's own letter.
