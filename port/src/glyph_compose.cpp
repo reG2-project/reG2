@@ -1,4 +1,5 @@
 #include "glyph_compose.hpp"
+#include <algorithm>
 #include <math.h>
 #include <string.h>
 
@@ -464,10 +465,15 @@ std::vector<Pixel> DrawTilde(const std::vector<Pixel>& acute, s32 letterTop, s32
     return out;
 }
 
-// Ł's stroke: a slanted bar through the stem in the font's edges and fill, a little past the stem on the left and
-// further on the right.
-std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& edges)
+// Ł's stroke: a short slanted bar behind the stem, as thick as the letter's foot, in the font's edges and fill; a
+// foot and a half past the stem on the left, a stem and a half on the right, clear of the foot.
+std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& fontEdges)
 {
+    // Top and bottom without the fill's first rows: an edge no deeper than the sides' less their inner bevel.
+    Edges edges = fontEdges;
+    const s32 sideLeft = static_cast<s32>(edges.mSide[kLeft].size()), sideRight = static_cast<s32>(edges.mSide[kRight].size());
+    edges.mSide[kTop].resize(std::min(edges.mSide[kTop].size(), static_cast<size_t>(sideLeft > 2 ? sideLeft - 1 : 1)));
+    edges.mSide[kBottom].resize(std::min(edges.mSide[kBottom].size(), static_cast<size_t>(sideRight > 2 ? sideRight - 1 : 1)));
     const s32 midY = (ink.mTop + ink.mBottom) / 2;
     s32 stemL = ink.mLeft;
     while (stemL <= ink.mRight && !At(base, stemL, midY))
@@ -479,23 +485,42 @@ std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& edg
     {
         stemR++;
     }
-    const s32 edgeLeft = static_cast<s32>(edges.mSide[kLeft].size()), edgeRight = static_cast<s32>(edges.mSide[kRight].size());
-    const s32 core = edges.mInner / 3 > 1 ? edges.mInner / 3 : 1;
-    const s32 thick = static_cast<s32>(edges.mSide[kTop].size()) + core + static_cast<s32>(edges.mSide[kBottom].size());
-    const s32 height = ink.mBottom - ink.mTop + 1;
-    const s32 reach = (height / 4 > 2 ? height / 4 : 2) + edgeRight;
-    const s32 reachLeft = edgeLeft + core;
-    const f32 cx = (stemL + stemR) * 0.5f;
-    const f32 cy = ink.mTop + height * 0.55f;
+    const s32 edgeLeft = static_cast<s32>(edges.mSide[kLeft].size());
+    const s32 edgeTop = static_cast<s32>(edges.mSide[kTop].size()), edgeBottom = static_cast<s32>(edges.mSide[kBottom].size());
+    // The foot's thickness inside its edges, down the column just inside its right end.
+    const s32 footX = ink.mRight - static_cast<s32>(edges.mSide[kRight].size()) - 1;
+    s32 footTop = ink.mBottom;
+    while (footTop > ink.mTop && At(base, footX, footTop - 1))
+    {
+        footTop--;
+    }
+    s32 core = ink.mBottom - footTop + 1 - edgeTop - edgeBottom;
+    core = core < 2 ? 2 : (core > edges.mInner ? edges.mInner : core);
+    const s32 thick = edgeTop + core + edgeBottom;
+    const s32 x0 = stemL - edgeLeft - core * 3 / 2, x1 = stemR + edges.mInner * 3 / 2 + sideRight;
     const f32 slope = 0.6f;
+    const f32 cx = (stemL + stemR) * 0.5f;
+    f32 cy = ink.mTop + (ink.mBottom - ink.mTop + 1) * 0.55f;
+    // The bar's right end ends a row over the foot.
+    const f32 lowest = footTop - 2 + (x1 - cx) * slope - (thick - 1) * 0.5f;
+    cy = cy > lowest ? lowest : cy;
     std::vector<s32> tops, bottoms;
-    for (s32 x = stemL - reachLeft; x <= stemR + reach; x++)
+    for (s32 x = x0; x <= x1; x++)
     {
         const s32 y0 = static_cast<s32>(floorf(cy - (x - cx) * slope - (thick - 1) * 0.5f + 0.5f));
         tops.push_back(y0);
         bottoms.push_back(y0 + thick - 1);
     }
-    return PaintBand(stemL - reachLeft, tops, bottoms, base.mHeight, base, edges);
+    const View none = {0, 0, 0, NULL};
+    std::vector<Pixel> bar = PaintBand(x0, tops, bottoms, base.mHeight, none, edges), out;
+    for (const Pixel& p : bar)
+    {
+        if (!At(base, p.mX, p.mY))
+        {
+            out.push_back(p);
+        }
+    }
+    return out;
 }
 
 // Ł's stroke where the stem is at most two pixels inside its edges: a one pixel diagonal as a pixel artist draws it,
@@ -661,11 +686,21 @@ bool Compose(GetGlyphFn getGlyph, void* pContext, u16 letter, Canvas* pOut)
                     {
                         right--;
                     }
-                    for (Pixel& p : mark)
+                    // Each row keeps its colours in their order from the left: the shading stays on its side.
+                    std::vector<Pixel> mirrored = mark;
+                    for (Pixel& p : mirrored)
                     {
                         p.mX = right - (p.mX - l);
                         p.mY += ink.mBottom - donorInk.mBottom;
                     }
+                    const auto byX = [](const Pixel& a, const Pixel& b) { return a.mY != b.mY ? a.mY < b.mY : a.mX < b.mX; };
+                    std::sort(mark.begin(), mark.end(), byX);
+                    std::sort(mirrored.begin(), mirrored.end(), byX);
+                    for (size_t i = 0; i < mark.size(); i++)
+                    {
+                        mirrored[i].mColour = mark[i].mColour;
+                    }
+                    mark = mirrored;
                 }
                 break;
             case kStroke:
