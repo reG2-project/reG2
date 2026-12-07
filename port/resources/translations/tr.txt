@@ -1,0 +1,5190 @@
+[1001]
+ⅹ#Mükemmel! #Tüm# #Yakuza işlerini# bitirdin!#
+[1002]
+ⅺ#Tebrikler! #Tüm# #Zaibatsu işlerini# tamamladın!#
+[1003]
+Ⅼ#Hu-hu! #Bütün# #Loony işlerini# bitirdin!#
+[1005]
+ⅹKimse yüce Yakuza'ya ihanet edemez. Gelecek sadık suikastçılarındır, Kosai. Ödül olarak sana $40.000 veriyorum.
+[1006]
+ⅺTarzını beğendim, Gecko! Zorluk karşısında böyle bir profesyonellik $40.000 eder.
+[1007]
+ⅺBu çocukça tehditleri kökünden kazımak bitmeyen bir dert, Gecko. Ama artık $40.000 daha zenginsin.
+[1008]
+ⅺEtkileyici, Gecko! Bu güç gösterisi polislere, kendilerini besleyen Zaibatsu elini ısırmamayı hatırlatacak. Bu başarılı performans $40.000 eder.
+[1009]
+ⅬUuu, Jumbo! Bu yeni Dementia Limousine'e BAYILDIM! Bu incelik için al sana $40.000.
+[1010]
+ⅹMükemmel, Kosai! Şimdi #arabayı# #güvenli eve# geri getir.
+[1011]
+ⅹ#Yakuza bölgesine# git, orada güvende olursun, Kosai!
+[1012]
+ⅬSana Z-Type kullan demiştim.
+[1013]
+ⅬSana Miara kullan demiştim.
+[1014]
+Hiçbir işe yaramıyorsun!
+[1015]
+Tutuklandın!
+[1016]
+TÜM YAKUZA İŞLERİ TAMAM!
+[1017]
+TÜM LOONY İŞLERİ TAMAM!
+[1018]
+TÜM ZAIBATSU İŞLERİ TAMAM!
+[1019]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1020]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1021]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1022]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1023]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1024]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1025]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1026]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1027]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1028]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1029]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1030]
+ⅹBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1031]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1032]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1033]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1034]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1035]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1036]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1037]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1038]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1039]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1040]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1041]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1042]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1043]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1044]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1045]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1046]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1047]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1048]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1049]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1050]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1051]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1052]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1053]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1054]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1055]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1056]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1057]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1058]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1059]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1060]
+ⅬBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1061]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1062]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1063]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1064]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1065]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1066]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1067]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1068]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1069]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1070]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1071]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1072]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1073]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1074]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1075]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1076]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1077]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1078]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1079]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1080]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1081]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1082]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1083]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1084]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1085]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1086]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1087]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1088]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1089]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1090]
+ⅺBOŞ BRİFİNG! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1091]
+ⅹ#Yakuza için çalışmak istiyorsan daha çok saygı kazanmalısın!#
+[1092]
+ⅹ#Burası Yakuza bölgesi. İş için dönmeden önce birkaç #Zaibatsu adamı# #öldürmeni# öneririm.#
+[1093]
+ⅹ#Zaten bir Yakuza işi aldın. O iş bitince gel!#
+[1094]
+ⅹ#Yakuza'nın sana hiç saygısı yok! Gözden kaybol!#
+[1095]
+ⅹBOŞ BRİFİNG 1095! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1096]
+ⅹ#Yakuza, Loonies ile iş yapmaz. Defol!#
+[1097]
+ⅹ#Yakuza, Zaibatsu fahişeleriyle iş yapmaz. Çekil git!#
+[1098]
+ⅹ#Budala! Bu Yakuza işini zaten bitirdin!#
+[1099]
+ⅹ#Aptal! Bu Yakuza işini zaten berbat ettin!#
+[1100]
+ⅹBOŞ BRİFİNG 1100! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1101]
+Ⅼ#Hu-hu! Ha-ha! Loonies için çalışmak istiyorsan daha çok saygı lazım!#
+[1102]
+Ⅼ#Kaçıklar Diyarı'na hoş geldin! Bizi mutlu etmek istersen #Yakuza'ları gebert#!#
+[1103]
+Ⅼ#Hey sersem, zaten bir Loo-Loo-Loony işinde değil misin? İşin bitince gel-el-eeel!#
+[1104]
+Ⅼ#Uyarıyorum! Loonies'e saygı göster, yoksa sonun... lobotomi!#
+[1105]
+Ⅼ#Biz Loonies, Yakuza kokusundan hoşlanmayız, sen de leş gibi kokuyorsun. Kaka! Kakaaa!#
+[1106]
+Ⅼ#Loonies'e saygı göster, yoksa sonun lobotomi!#
+[1107]
+Ⅼ#Loonies o sıkıcı Zaibatsu tipleriyle iş yapmaz! Hadi, bas git!#
+[1108]
+Ⅼ#Bu işi zaten yaptın, üşütük!#
+[1109]
+Ⅼ#Hey kafadan kontak, bu Loony işini zaten batırdın!#
+[1110]
+ⅬBOŞ BRİFİNG 1110! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1111]
+ⅺ#Zaibatsu'nun SANA saygı duymasını mı bekliyorsun?#
+[1112]
+ⅺ#Burası Zaibatsu bölgesi: kapısı yalnızca #Loonies'i temizleyenlere# açık.#
+[1113]
+ⅺ#Zaten bir Zaibatsu işindesin. Ancak işin bittiğinde geri gel.#
+[1114]
+ⅺ#Zaibatsu'ya saygısızlık etmek... tavsiye edilmez.#
+[1115]
+ⅺ#Zaibatsu, Yakuza pislikleriyle pazarlık yapmaz. YÜRÜ!#
+[1116]
+ⅺ#Zaibatsu, Loony artıklarıyla pazarlık yapmaz. YÜRÜ!#
+[1117]
+ⅺBOŞ BRİFİNG 1117! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1118]
+ⅺ#Yanılıyorsun. Bu Zaibatsu işi zaten tamamlandı.#
+[1119]
+ⅺ#Hafızan pek kısa. Bu Zaibatsu işini zaten almış ve yüzüne gözüne bulaştırmıştın.#
+[1120]
+ⅺBOŞ BRİFİNG 1120! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1121]
+#Helal olsun, Gecko! Bu #$40.000# sonuna kadar hakkın.#
+[1124]
+İŞ TAMAM!
+[1125]
+İŞ YATTI!
+[1131]
+ⅺSelam Gecko, ben Trey Welsh. Polislere rüşvet için biraz temiz para lazım. Şehirde dönüp duran bir Üçüncü Dünya Bankası para nakil aracı var. Onu çal.
+[1132]
+ⅺÖnce Z-Men ekibini al, sonra işi anlatırım.
+[1133]
+ⅺZ-Men tarih oldu! Senin için iş bitti, Gecko.
+[1134]
+ⅺPara nakil aracı yoksa para da yok. Git kendine düzgün bir iş bul, soytarı.
+[1135]
+ⅺGecko, Z-Men seni bekliyor. Dikkatlerini çekmek için korna çal.
+[1137]
+ⅺBanka bu aracı bekliyor, o yüzden dikkatli ol, Gecko!
+[1138]
+ⅺÇantayı kap ve bas git oradan!
+[1139]
+ⅺPara nakil aracını da temiz parayı da güvenli eve getir. ÇABUK!
+[1140]
+ⅺZaibatsu'nun can dostu Rollo Tomassi'yi bul. Temiz parayı polise gidecek rüşvete o çevirir.
+[1141]
+ⅺRollo Tomassi Zaibatsu'nun adamıydı, Gecko. Onu haklamak KÖTÜ bir hamleydi.
+[1142]
+ⅺPaketi polise ver. Teşekkürlerimizle!
+[1143]
+ⅺHiç akıllıca değildi, Gecko.
+[1144]
+ⅮTrey Welsh'e selamımı söyle. Fiyatın artacağını da hatırlat.
+[1145]
+ⅺAdamın fiyatı birden düştü, Gecko. Bir araç bul ve güvenli eve git.
+[1146]
+ⅺBin şu para nakil aracına, salak!
+[1147]
+ⅮYETKİ KONTROL EDİLİYOR... ÜÇÜNCÜ DÜNYA BANKASI... 0-01882A... YETKİ... ONAYLANDI. İYİ GÜNLER.
+[1148]
+ⅺO kirli boku tek başına iç artık, Gecko. Elveda.
+[1149]
+ⅺHiç akıllıca değildi, Gecko. İş İPTAL.
+[1150]
+Hey, bizi bekle!
+[1151]
+İŞ YATTI!
+[1152]
+İŞ YATTI!
+[1153]
+İŞ YATTI!
+[1161]
+ⅺSelam Gecko! Ben Trey Welsh. Yakuza sokakları ucuz malla dolduruyor. Satıcılarıma mal yetiştirmen lazım, hem de ÇABUK. Yeni sevkiyatı al ve yola çık!
+[1162]
+ⅺElini çabuk tut Gecko, saate de göz kulak ol! Bu boku sokağa sürmek için sadece ÜÇ dakikan var!
+[1163]
+ⅺÇok yavaş, Gecko. Çok yavaş. Yoksa maldan biraz mı aşırdın?
+[1164]
+ⅺAmma rezalet, Gecko. Sana pizza dağıtmak daha çok yakışır.
+[1165]
+ⅺDaha hızlı, Gecko! Üç kaldı, millet kafayı bulmak istiyor.
+[1166]
+ⅺÖlü satıcı kimsenin işine yaramaz, hele benim hiç, Gecko.
+[1167]
+ⅺTik tak, saat işliyor, bu sokakta iki iş bekliyor.
+[1168]
+ⅺÖlü satıcı isteseydim tetikçi tutardım. Senin defterin dürüldü, Gecko.
+[1169]
+ⅺÜç tamam, bir kaldı. Hadi Gecko, kıpırda!
+[1170]
+ⅺSatıcıları ceset torbasına koymak senin işin değildi, Gecko.
+[1171]
+ⅺRüzgar gibi sürüyorsun, Gecko. Hizmetlerinden yine faydalanabiliriz. Şimdilik zahmetin için şu $20.000 senin.
+[1172]
+İŞ YATTI!
+[1173]
+İŞ YATTI!
+[1174]
+İŞ YATTI!
+[1175]
+İŞ YATTI!
+[1176]
+İŞ YATTI!
+[1177]
+İŞ YATTI!
+[1191]
+ⅹMerhaba Kosai, ben Johnny Zoo. Sağ kolumun Zaibatsu'ya bilgi sattığından şüpheleniyorum. Onu takip etmeni istiyorum.
+[1192]
+ⅹÖldü, Kosai. Ölüler konuşmaz. Bu iş bitti.
+[1193]
+ⅹSeni gördü, Kosai. Artık bu iş tarih oldu. Basit talimatlara uymayı öğrenirsen belki daha uzun yaşarsın.
+[1194]
+ⅹOnu kaybettin, Kosai. Bundan sonra işine odaklan, bu kadar hata yapmazsın.
+[1195]
+ⅹMükemmel, hainin inini buldun. Yakuza usulü acı çekmeli. Kadim işkence ustası Refried Noodle ile temasa geç.
+[1196]
+ⅹRefried Noodle bu şehirden bile yaşlıydı, Kosai. Onun ölümü senin büyük hatandır.
+[1197]
+ⅹBen Refried Noodle. İşte bir silah, gerekirse kullan.
+[1198]
+ⅹHain ve adamları ölmeli! Hepsini öldür, Kosai!
+[1199]
+ⅹSeni bir daha görürse bu işe veda edebilirsin, Kosai.
+[1200]
+ⅹBOŞ BRİFİNG 1200! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1201]
+ⅹBu sefer şanslısın, Kosai. Polislere rüşvet vermek için her zaman burada olmayacağım.
+[1202]
+İŞ YATTI!
+[1203]
+İŞ YATTI!
+[1204]
+İŞ YATTI!
+[1205]
+İŞ YATTI!
+[1221]
+ⅺBen Trey Welsh. Loonies şebeke suyuna uyuşturucu katıp benim uyuşturucu işimi baltaladı. İntikamımız basit olacak. Önce sana özel bir Loony Dementia lazım.
+[1222]
+ⅺLoony korumaları biraz diken üstünde. Sakın seni fark etmesinler.
+[1223]
+ⅺSenden alev alev yanan bir Dementia istemedim, Gecko. Kendine yeni bir patron bul.
+[1224]
+ⅺArabaya bomba döşetmek için $5.000 lazım, çalışmaya başla!
+[1225]
+ⅺTamam Gecko, plan şu... Dementia'yı bomba atölyesine götür ve patlayıcıyla donat. Sonra bombalı Dementia'yı Loony garajına geri götür ve kaçıkları aya postala.
+[1226]
+ⅺBu araba telepatiyle sürülmüyor, kıçını koltuğa geri koy!
+[1227]
+ⅺKaçıklar Kasabası'nda parti bitti, Gecko. Bombalı Dementia'yı Loony garajına bırak ve patlayıcıyı kur.
+[1228]
+ⅺDementia'ya bomba döşendi! Kaldır kıçını, atla arabaya ve Loony garajına sakin sakin sür.
+[1229]
+ⅺSabrımı zorlama, Gecko. Minibüse geri bin!
+[1230]
+ⅺBOŞ BRİFİNG 1230! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1231]
+ⅺVakit kaybetmeyi bırak, Gecko. Git Z-Men'i al!
+[1232]
+ⅺBOŞ BRİFİNG 1232! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1233]
+ⅺBOŞ BRİFİNG 1233! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1235]
+ⅺBOŞ BRİFİNG 1235! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1236]
+ⅺSenin gibi bir bok ancak kaldırıma yakışır, Gecko.
+[1237]
+İŞ YATTI!
+[1238]
+İŞ YATTI!
+[1239]
+İŞ YATTI!
+[1240]
+Hey, bizi bekle!
+[1241]
+ⅺKahretsin Gecko, bir grup azılı kaçık yolda. Takviye lazım, hem de hemen. Minibüsü al ve Zarelli'nin kuzeybatısında Z-Men'le buluş.
+[1242]
+ⅺKaç kere daha batırabileceğini sanıyorsun?
+[1243]
+ⅺMinibüsü hurdaya çevirdin! Telefonlara geri dön, Gecko.
+[1244]
+ⅺMinibüsü sifonu çekip gönderdin! Kıçını silecek başka birini bul, Gecko.
+[1245]
+ⅺHücreden kimseyi alamazsın, Gecko. Yalnızlığın tadını çıkar.
+[1246]
+ⅺŞimdi git Z-Men'i al.
+[1247]
+ⅺKorna çalınca Z-Men minibüse biner.
+[1248]
+ⅺZ-Men! Öldü! Gecko, bu iş senin için bitti.
+[1249]
+ⅺMükemmel Gecko, Z-Men'i aldın. Şimdi Loony garajına git ve o kaçık sürüsünün canına oku!
+[1251]
+ⅺBen Trey Welsh. Ufak çaplı Yute çetesi fazla şımardı, yeni Zaibatsu arabalarımızı ezip hurdaya satıyor. Cevap istiyorum. Kumarhanenin orada Solak diye bir gammaz var. Ne bildiğini öğren.
+[1253]
+ⅺSolak'ı öldürdün! Kendine yeni bir patron ve yeni bir iş bul.
+[1255]
+ⅺİşte Solak! Patronunun nerede saklandığını söyleyene kadar o orospu çocuğunu döv. Ama konuşmadan sakın öldürme, Gecko!
+[1256]
+Hey, ben bir bok bilmiyorum. Bilsem bile ne sana söylerdim ne de Trey Welsh'e.
+[1257]
+ⅺO Yute arabası lazımdı, Gecko! Evine git, pılını pırtını topla.
+[1258]
+ⅺGüney Rıhtımı'ndan bir Yute arabası çal, Gecko. Kimseden de laf yeme.
+[1259]
+ⅺYute patronunu mangalda pişirdin! Telefonlara geri dön, Gecko.
+[1260]
+ⅺPas garantisi geçersiz oldu, Gecko. İş akdin feshedildi.
+[1261]
+ⅺAraba ezme işinin arkasında daha büyük biri var gibi, Gecko. Yute patronunu Zaibatsu merkezine getir, ne bildiğini elektrot terapisiyle öğreniriz.
+[1262]
+Sakin ol, kabadayı! Aradığın herif Easy Rider Genelevi'nde keyif çatıyor.
+[1263]
+ⅺHey, sen benim şoförüm değilsin!
+[1264]
+ⅺKorna çal, Gecko. Salak Yute, şoförü onu almaya geldi sanacak.
+[1266]
+ⅺAferin Gecko, Yute patronunu aldın! Şimdi onu da Yute arabasını da Zaibatsu merkezine getir. İkisi de tek parça kalsın.
+[1267]
+ⅺArabada kal Gecko, dostumuz inip biraz sohbet edecek.
+[1268]
+ⅺSana dikkatli ol demiştim, Gecko. Hem arabayı kaybettin HEM de işi.
+[1269]
+ⅺHiçbir Zaibatsu adamının ölmesi planda yoktu. Biraz tatile çık, Gecko. Fena boka battın!
+[1270]
+ⅺİstediğimizi aldık. Dostumuzu Güney Rıhtımı'na götür, kendi hurda presinin nasıl çalıştığını bizzat görsün.
+[1271]
+Hey, beni bekle!
+[1272]
+ⅺArabaya bin, Gecko!
+[1273]
+ⅺGüney Rıhtımı'ndaki hurda presi, hatırladın mı?
+[1274]
+ⅺArabadan in, gerisini vinç halletsin, Gecko. Ama hiçbir yere gitme. İzle de Zaibatsu atıklarını nasıl geri dönüştürür, öğren.
+[1275]
+ⅺBOŞ BRİFİNG 1275! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1276]
+ⅺSana izle ve öğren demiştim, Gecko! Kaybol. Zaibatsu'nun midesi kaldırmayanlara ayıracak vakti yok.
+[1277]
+ⅺEğlenceli miydi? Şimdi Easy Rider Genelevi'ne yollan!
+[1278]
+İŞ YATTI!
+[1279]
+İŞ YATTI!
+[1280]
+İŞ YATTI!
+[1281]
+ⅹMerhaba Kosai, ben Johnny Zoo. Loonies'in mal yüzünden bana hala borcu var. Bir araç bul, Şehir Üniversitesi'ne git ve PARAMI AL!
+[1282]
+ⅹBOŞ BRİFİNG 1282! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1283]
+ⅹKorna çal, Kosai, Loonies seni bekliyor.
+[1284]
+ⅹÖlülerle iş yapamayız, Kosai. Bu iş senin için bitti.
+[1285]
+ⅬÖdemiyoruz! Geber, Yakuza'nın ayakçısı!
+[1286]
+ⅹKaçıkları öldür, Kosai!
+[1287]
+ⅹHey hayalperest, arabaya dön ve korna çal.
+[1288]
+ⅹKorna çal, budala!
+[1289]
+ⅹLoonies, Mary Jane Dondurmaları'na bayılır. Bir dondurma arabası bul ki Şehir Tımarhanesi'ne girebilesin. Sonra bu aptal çeteye bir ders veririz.
+[1290]
+ⅹDondurma arabasına patlayıcı döşetmek için $5.000 lazım.
+[1291]
+ⅹAraca bomba döşetmek için daha fazla para lazım. Naçizane bir önerim var: biraz katliama ne dersin?
+[1292]
+ⅹHem dondurma arabasını hem de vaktimi heba ettin. İş iptal, Kosai.
+[1293]
+ⅹGüzel, dondurma arabasını bombalamaya yetecek paran var. Hadi işe koyul!
+[1294]
+ⅹBOŞ BRİFİNG 1294! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1295]
+ⅹBOŞ BRİFİNG 1295! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1296]
+ⅹBOŞ BRİFİNG 1296! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1297]
+ⅹBOŞ BRİFİNG 1297! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1298]
+ⅹDondurma arabasını Loony Tımarhanesi'ne sür. İçeri girince Neşe Gazı tanklarını yok et.
+[1299]
+ⅹSabrım erimeden dondurma arabasına geri bin, Kosai.
+[1300]
+ⅹSana artık Mary Jane yok, Kosai. Amatörlerle çalışmam.
+[1301]
+ⅹBOŞ BRİFİNG 1301! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1302]
+ⅹDondurma arabasındaki bombayı kur ve tımarhaneden kaç. Hemen.
+[1303]
+ⅹSüper-fantastik, Kosai! Loonies, Neşe Gazı olmadan ne yapacağını bilemez. Emeğinin karşılığı olarak $40.000 senin.
+[1304]
+ⅹBelli ki en basit işi bile beceremeyecek kadar zayıfsın, Kosai. Yazık.
+[1305]
+ⅹAptallığın bana pahalıya patladı, Kosai. Seni Loonies'le baş başa bırakıyorum.
+[1306]
+ⅹPolislerle bu kadar içli dışlı olmana göz yummam, Kosai. Bundan sonra mesafeni koru.
+[1307]
+ⅹAptalcaydı, Kosai. Seni çıkarmak için birkaç tanıdığı devreye sokacağım.
+[1308]
+ⅹİşten kaçmanın en iyi yolu bu değil, Kosai. Kendine gel!
+[1309]
+ⅹO öldüğüne göre artık iş yapmak zor olacak, Kosai.
+[1310]
+İŞ YATTI!
+[1311]
+ⅬHey Jumbo, ben Elmo. Polisin yediemin otoparkında yeni bir Dementia Limousine var ve onu FENA istiyorum. Üniversitede arkadaşım Dodo ile buluş, sana yardım edecek.
+[1312]
+ⅬBOŞ BRİFİNG 1312! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1313]
+ⅬEyvah! Dodo öldü! Seni asla affedebileceğimi sanmıyorum, Jumbo.
+[1314]
+ⅬMerhaba, Elmo'nun özel arkadaşı. Harman Oteli'nin arkasına bir silahla birkaç bomba bıraktırdım. Gelmek isterdim ama bu akşam banyo günüm.
+[1315]
+ⅬBOŞ BRİFİNG 1315! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1316]
+ⅬYediemin otoparkının kapısındaki bekçi ölemeyecek kadar tatlı. Bir araç bul ve Lance ile buluş; seferi $1.000 karşılığında bekçiyi oyalar.
+[1317]
+ⅬLance... öldü, Jumbo. Kendine yeni bir iş bul.
+[1318]
+ⅬCiddi misin? Bin papelin altında kılımı kıpırdatmam.
+[1319]
+ⅬPara sende, şimdi git Lance'i al!
+[1320]
+ⅬBin papel! Bütün gece seninim, yakışıklı.
+[1321]
+ⅬLance! Öldü! Bu iş senin için bitti, Jumbo.
+[1322]
+ⅬLance'i yediemin otoparkının önünde indir ve aracı ona bırak, lazım olacak.
+[1323]
+ⅬLance'i bırakıp gidemezsin, Jumbo!
+[1324]
+ⅬYediemin otoparkına sür, acele et Jumbo!
+[1325]
+ⅬAraçtan in Jumbo, bekle bakalım Lance marifetini gösterecek mi.
+[1326]
+ⅬPolisi öldürebilirsin demedim, Jumbo. Kendini işten atılmış say.
+[1327]
+ⅬRüyalarımın arabası! Hurdaya döndü! Bir süre gözüme görünme, Jumbo.
+[1328]
+ⅬLance'in ahlaksız cazibesi işe yarıyor. Yediemin otoparkına gir ve öbür bekçiyi öldür, ondan hoşlanmıyorum.
+[1329]
+ⅬŞşş! Bekçi seni görmesin!
+[1330]
+ⅬSeni fark etti, Jumbo. Bu iş zorlaşacak.
+[1331]
+ⅬKapı kilitlerini molotof kokteylleriyle havaya uçur.
+[1332]
+ⅬO Dementia Limousine'i al ve gaza kök!
+[1333]
+ⅬBu araba çalıntı Jumbo, hemen geri bin!
+[1334]
+ⅬTamam Jumbo, limuzini tımarhaneye götür. Hiç çaktırmadan, tamam mı!
+[1335]
+ⅬDalga geçmeyi bırak ve tımarhaneye sür. Yağ gibi kardeşim, yağ gibi.
+[1336]
+İŞ YATTI!
+[1337]
+İŞ YATTI!
+[1338]
+İŞ YATTI!
+[1339]
+İŞ YATTI!
+[1340]
+İŞ YATTI!
+[1341]
+ⅹMerhaba Kosai, ben Johnny Zoo. Yetkililer en sevdiğim arabaya el koydu. Tazminat olarak bana bir özel tim minibüsü çalmanı istiyorum.
+[1342]
+ⅹÇok güzel, Kosai. Onu garajıma getir.
+[1343]
+ⅹNiye bu kadar oyalanıyorsun, Kosai? Özel tim minibüsüm nerede?
+[1344]
+ⅹBOŞ BRİFİNG 1344! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1345]
+ⅹBOŞ BRİFİNG 1345! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1346]
+ⅹBOŞ BRİFİNG 1346! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1347]
+ⅹBOŞ BRİFİNG 1347! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1348]
+ⅹBOŞ BRİFİNG 1348! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1349]
+ⅹBOŞ BRİFİNG 1349! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1350]
+ⅹİyi çalıyorsun, Kosai. Yakuza'nın senin gibi yetenekli birine çok işi olacak. Şimdilik $60.000 idare eder.
+[1351]
+ⅹTutuklanman büyük beceriksizlik, Kosai. Artık çalışamazsın!
+[1352]
+ⅹPerformansın acınacak halde, Kosai. Elveda.
+[1353]
+İŞ YATTI!
+[1354]
+İŞ YATTI!
+[1371]
+ⅹMerhaba Kosai, ben Johnny Zoo. Gama Rei'nin Şehir Hastanesi'nden hemen çıkması lazım. Estetik ameliyatta, o yüzden bir Medicar gerekiyor.
+[1372]
+ⅹMükemmel, Kosai. Şimdi Gama Rei'yi Şehir Hastanesi'nden al.
+[1373]
+ⅹMedicar'la ne yapıyorsun, Kosai? Yapman gereken bir iş var!
+[1374]
+ⅹSabırlı ol, Kosai. Gama Rei'nin yüzü daha yeni yapıldı.
+[1375]
+ⅹGama Rei öldü!
+[1376]
+ⅹMedicar'ı parçalayan adamın aklından zoru var, Kosai. Öyle insanlara iş verilmez.
+[1377]
+ⅹLoonies tetikçilerini göndermeden Gama Rei güvenli eve götürülmeli. Kıpırda!
+[1378]
+ⅹGama Rei, Loonies'in sırlarını çaldı, o yüzden deli gibi peşindeler. Arkasını kolla, Kosai.
+[1379]
+ⅹMedicar'a geri bin, Kosai!
+[1380]
+ⅹGama Rei'yi HEMEN güvenli eve götür!
+[1381]
+ⅹGama Rei bizim için önemli, Kosai. Performansından çok memnunuz. Al, $40.000 senin.
+[1382]
+ⅹHatalarının bedelini polislere ödemek benim tarzım değil, Kosai. Uyarıyorum, sabrım kısadır.
+[1383]
+ⅹSeni uyarmıştım, Kosai. Sen işi mahvettin, şimdi de polisler seni mahvedecek.
+[1384]
+İŞ YATTI!
+[1385]
+İŞ YATTI!
+[1386]
+ⅹHey, beni bekle!
+[1401]
+ⅹKosai! Ben Johnny Zoo! Ordunun kodamanları bana kızgın, egzotik arabalarımı dağıtmak için bir tank ve kara birlikleri yolluyorlar. Yardımın lazım.
+[1402]
+ⅹKahretsin, Kosai! O tank şaka yapmıyor.
+[1403]
+ⅹMuhteşem, Kosai! Ordu saldırırsa ilk arayacağım kişi sensin. Al, $60.000.
+[1404]
+ⅹBu askeri saldırıyı durduramaman bana pahalıya patladı, Kosai. Sana buradan elimin uzanmadığına şükret.
+[1405]
+ⅹGüzel arabalarım yok oldu! Şimdi otobüse mi bineceğim, Kosai?
+[1406]
+ⅹBOŞ BRİFİNG 1406! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1407]
+ⅹBOŞ BRİFİNG 1407! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1408]
+ⅹBOŞ BRİFİNG 1408! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1409]
+ⅹTank hala ilerliyor, Kosai. Bir daha tutuklanma.
+[1410]
+İŞ YATTI!
+[1411]
+İŞ YATTI!
+[1432]
+ⅬHey Jumbo! Ben Elmo. Canım sıkıldı, o yüzden bir çete savaşı başlatıyorum. Önce bir Zaibatsu Z-Type çal ve Johnny Zoo'nun en iyi üç Yakuza adamını ez.
+[1433]
+ⅬSüper, Jumbo! Loonies'den ayrılma, en çok biz eğleniriz. Al, oynaman için $60.000.
+[1434]
+ⅬUuu, Z-Type çok havalı, Jumbo. Şimdi o Yakuza'ları avlamaya git!
+[1435]
+ⅬBak Jumbo, planımın işlemesi için MUTLAKA bir Zaibatsu Z-Type kullanmalısın.
+[1436]
+ⅬO kadar kötü sürmek pratik ister. Görüşürüz, Jumbo.
+[1437]
+ⅬYakuza Kasabası'na hoş geldin, Jumbo! İyi avlar!
+[1438]
+ⅬYakuza bölgesine geri dön, Jumbo.
+[1439]
+ⅬHu-hu! Kesin acımıştır!
+[1440]
+ⅬVay vay! İşte buna tarz derim!
+[1441]
+ⅬHey! Kemikler, kemikler, çatır çatır kemikler!
+[1442]
+ⅬBir Yakuza Miara'sı çal ve Zaibatsu mahallesine sür. Sonra Trey Welsh'in en iyi üç Z-teğmenini ez. Ha ha ha!
+[1443]
+ⅬBak Jumbo, planımın işlemesi için MUTLAKA bir Yakuza Miara'sı kullanmalısın.
+[1444]
+ⅬSüper, Jumbo! Şimdi biraz kurumsal katliam için Zaibatsu mahallesine.
+[1445]
+ⅬHava tertemiz, burası Zaibatsu mahallesi olmalı. Beyler, kontağı çevirin, katliam başlasın!
+[1446]
+ⅬZaibatsu sokaklarında kan gölü istiyorum! Dal içeri!
+[1447]
+ⅬMmm, akşam yemeğine Zaibatsu!
+[1448]
+ⅬÖğle yemeğine Zaibatsu!
+[1449]
+ⅬAra öğünde de Zaibatsu!
+[1450]
+ⅬBir Yakuza kaçtı, Jumbo! Hiç iyi değil! Sana yine tuvalet temizlemek düştü.
+[1451]
+ⅬBir Yakuza kaçtı Jumbo, işsiz kalan kaltak da sen oldun.
+[1452]
+ⅬBir Yakuza kaçtı Jumbo, ben de salak benim sanıyordum.
+[1453]
+ⅬBir Zaibatsu kaçtı, Jumbo. Annenin dizinin dibine dön.
+[1454]
+ⅬBir Zaibatsu kaçtı! Batırdın, Jumbo. Barmenliğe geri dön.
+[1455]
+ⅬBir Zaibatsu kaçtı, Jumbo. Biliyor musun... artık senden hoşlanmıyorum.
+[1456]
+İŞ YATTI!
+[1457]
+İŞ YATTI!
+[1458]
+İŞ YATTI!
+[1459]
+İŞ YATTI!
+[1460]
+İŞ YATTI!
+[1461]
+İŞ YATTI!
+[1462]
+İŞ YATTI!
+[1463]
+ⅬHey Jumbo! Downtown'da Cosmo Trouble'la buluşmalısın. Sana kafayı yemiş, zırdeli bir işi var!
+[1464]
+ⅬJumbo, benim, Elmo. O telefon bir tezgahtı. Zırdeli kardeşim sana tuzak kurmuş, peşine üç ciddi tetikçi yollamış. Hemen onları öldürsen iyi olur!
+[1465]
+ⅬBOŞ BRİFİNG 1465! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1466]
+ⅬHelal Jumbo! O kaltağın canına OKUDUN.
+[1467]
+ⅬBelki o kadar da deli değilsin Jumbo, çünkü o tetikçilerin hepsi tarih oldu. Al, $40.000.
+[1468]
+ⅬSeni sersem, Jumbo! Tetikçiler kıçına kurşunu sıktı!
+[1469]
+ⅬPolisler seni yakalayınca bütün işler iptal, Jumbo!
+[1470]
+İŞ YATTI!
+[1471]
+İŞ YATTI!
+[1500]
+ⅬYo Jumbo, ben Elmo. Yeni Yakuza ilaçları delileri akıllandırıyor, bu da biz Loonies için kötü haber. Üniversiteden patlayıcıları al ve J-Lab'i birbirine kat.
+[1501]
+ⅬO bücür Yakuza bekçisini indir ve onun yerine patlayıcıları yerleştir. ÇABUK!
+[1502]
+ⅬJ-Lab'e geri gir.
+[1503]
+ⅹJ-Lab'e kimse izinsiz giremez!
+[1504]
+ⅹJ-Lab'de öleceksin, Loony!
+[1505]
+ⅬGüzel atış, Jumbo! Patlayıcıları onun yerine koy.
+[1506]
+ⅬBOŞ BRİFİNG 1506! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1507]
+ⅬMerdivenlerden çık ve şenliği izle, Jumbo. J-Lab sonsuza dek kepenk indirmek üzere!
+[1508]
+ⅬOh evet bebeğim, patlamasını izle! Alev alev yanan uyuşturucu en sevdiğim havai fişek.
+[1509]
+ⅬJ-Lab tarih oldu, Loonies de deliliğin kucağında güvende. Sen gerçekten çok havalı bir tipsin, Jumbo. Belki başka bir gün yine iş yaparız. Şimdilik al, $40.000.
+[1511]
+ⅬBOŞ BRİFİNG 1511! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1512]
+ⅬTüh!
+[1513]
+ⅬTutuklanmak pek akıllıca değildi, Jumbo.
+[1514]
+İŞ YATTI!
+[1515]
+İŞ YATTI!
+[1531]
+ⅬJumbo! Benim, Elmo. Pizza Cake restoranları en sevdiğim yemeğin içine ediyor. Şehir Üniversitesi'ne git, biraz patlayıcı al ve onlara yeni bir tarif öğret.
+[1532]
+ⅬBOŞ BRİFİNG 1532! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1533]
+ⅬTamam Jumbo, patlayıcıları Pizza Cake'e elden teslim et. Kaçmayı da unutma...
+[1534]
+ⅬTutuklandın! Bundan kötüsü olamaz, Jumbo.
+[1535]
+ⅬKötü planları iyi uyguluyorsun, Jumbo. Kutlamak için al sana kızarmış bir Pizza Cake ve $20.000.
+[1536]
+ⅬDinamit patlamadan BEŞ saniyen var. KAÇ!
+[1537]
+ⅬBOŞ BRİFİNG 1537! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1538]
+ⅬO boktan patlayıcılar da bir işe yaramadı. Dur! Bir Pizza Cake servis kamyonu geliyor. Onu patlat.
+[1539]
+İŞ YATTI!
+[1540]
+ⅬBOŞ BRİFİNG 1540! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1600]
+Ⅾ#Selam yabancı! #Downtown bölgesine# hoş geldin. Burada neler döndüğünü öğrenmek istiyorsan takıl biraz...#
+[1601]
+Ⅾ#Bunun gibi tarafsız bölgeler dışında şehir, birbiriyle kanlı bıçaklı üç çete arasında paylaşılmış: gri renkte #Zaibatsu#, yeşil renkte #Loonies# ve mavi renkte #Yakuza#.#
+[1602]
+Ⅾ#Ben kaba işlere girmem, birader. Kabadayılığını al kıçına sok.#
+[1603]
+Ⅾ#Koca şehirde tek başına yaşamayı dene bakalım, seni işe yaramaz bok çuvalı!#
+[1604]
+Ⅾ#Bir çete için çalışmak istiyorsan #renkli okları# takip edip #telefonlarına# git ve bir iş al. Ama önce yeterince #saygı# kazanmış ol...#
+[1605]
+ⅮSaygı# #her şeydir#, o yüzden kimi öldürdüğüne dikkat et. Bir çetenin kanını dökersen onların sana saygısı azalır ama rakip çetenin gözünde itibarın artar.#
+[1606]
+Ⅾ#Bak uyarıyorum: masum insanları öldürmeye başlarsan #polisler# canına okur.#
+[1607]
+Ⅾ#Bu arada, böyle bir #kilise# oyunu #kaydedebileceğin# yerdir. Ama sadece bir işi bitirdikten sonra ve ancak #$50.000# varsa.#
+[1608]
+Ⅾ#Bu şehirde işe başlamak için araç ve silah lazım, ben de ikisini de veriyorum. İşte araba... içinde de bir #tabanca# var.#
+[1609]
+Ⅾ#Pek akıllıca olmadı, değil mi?#
+[1610]
+Ⅾ#Kundakçı mısın, ha? O zaman kendine başka araç bul, ukala.#
+[1611]
+Ⅾ#Ben... ucuz bir gammazdım, bunu hak etmiştim... Ama senin gibi bir serseriden değil...#
+[1612]
+Ⅾ#Mal! Bu şehirde su altında giden bir araç yok!#
+[1613]
+Ⅾ#Çetelerin nerede iş çevirdiğini görmek mi istiyorsun? #Büyük pembe oku# takip ederek #Zaibatsu bölgesine# git ve gri takım elbiseli adamlara dikkat et. Bazıları kendine has #Z-Type# arabalar kullanır.#
+[1614]
+Ⅾ#Sıradaki durak #Kaçıklar Diyarı#, parlak yeşil gecelikli tiplerin yuvası. Arabaları da tepelerindeki gülen suratlardan hemen belli olur.#
+[1615]
+Ⅾ#Şimdi de #Yakuza bölgesine# uğrayalım. Bu tipler Milano'nun son mavi koleksiyonuyla şık giyinir ve hiç şakaları yoktur. O yüzden sakin ol.#
+[1616]
+Ⅾ#Şehrin nasıl bölündüğünü gördüğüne göre #büyük pembe oku# takip edip bana dön. Sana küçük bir şeyim var...#
+[1617]
+Ⅾ#Pek bir şey bilmem ama bildiğim her şeyi sana öğrettim. Al, bu benim #S-Uzi makineli tabancam#, zahmetin için de bir #özel jeton#.#
+[1618]
+ⅺ#Bu #gri oklar# her zaman en yakın #Zaibatsu telefonlarını# gösterir. Yeterince #saygı# gören orada iş bulur.#
+[1619]
+ⅺ#Dostlarına da söyle! Zaibatsu Şirketi, Loony nüfusunu asgaride tutmaya hazır herkese sözleşmeli iş teklif etmekle ilgileniyor.#
+[1621]
+Ⅼ#Hop hop! #Yeşil oklar# her zaman en yakın #Loony telefonlarını# gösterir, orada iş bulursun, yeter ki #saygı# kazanmış ol.#
+[1622]
+Ⅼ#Hu-hu! Biz Loonies, Yakuza kakalarını öldürmeyi sevenlere saygı duyarız.#
+[1623]
+ⅹ#Bu #mavi oklar# her zaman en yakın #Yakuza telefonunu# gösterir. Yeterince #saygı# gören herkese orada iş verilir.#
+[1624]
+ⅹ#Yakuza'nın saygısını istiyorsan Zaibatsu adamı öldürmeye başlasan iyi olur. Bu kadar basit. Nedenini... öğreneceksin!#
+[1625]
+İŞ YATTI!
+[1626]
+İŞ YATTI!
+[1627]
+İŞ YATTI!
+[1628]
+ⅹÖzel jetonlar# şehrin dört bir yanına saklanmıştır. Hepsini bulursan #özel çete etkinliklerinin# kapısı açılır.#
+[1631]
+ⅹKosai! Ben Johnny Zoo. Zaibatsu, Doktor ZitZaki ile yaptığımız deneyleri öğrendi. Acilen yardıma ihtiyacı var. Şehir Üniversitesi'nde park halindeki işaretli arabayı al.
+[1632]
+ⅹKritik bir anda beni yüzüstü bıraktın, Kosai, ama beceriksizliğini görmezden gelmeye hazırım.
+[1633]
+ⅹGenç ve pervasız, Kosai... Arabayı hurdaya çevireceğini tahmin etmeliydim.
+[1634]
+ⅹDoktor ZitZaki güvende, Yakuza'nın uyuşturucu üretimi devam edebilir. İyi iş çıkardın, al $20.000. Belki yine birlikte çalışırız, Kosai.
+[1635]
+ⅹBalığa mı çıktın, Kosai? Bu işi bitmiş say.
+[1636]
+ⅹDoktor ZitZaki Bölge Hastanesi'nde bekliyor. Onu bekletme.
+[1637]
+ⅹBeceriksizliğin ZitZaki'yi öldürdü! Bu, Yakuza ile bağlarını zedeler, Kosai.
+[1638]
+ⅹDoktor ZitZaki yabancılara karşı temkinlidir, Kosai. Güvenli olduğunu anlaması için korna çal.
+[1639]
+ⅹGüzel. Doktor ZitZaki'yi doğruca yeni J-Lab'e getir.
+[1640]
+ⅹZitZaki bizim için önemli! Arabaya geri bin!
+[1641]
+ⅹBu aptallığa son ver, Kosai. Doktor ZitZaki Bölge Hastanesi'nde bekliyor.
+[1642]
+ⅹÇekilmezsin, Kosai. Arabaya geri bin ve ZitZaki'yi teslim et. HEMEN.
+[1643]
+ⅹPolisler baş belası, Kosai, ama bu sefer sana yardım edebilirim.
+[1644]
+İŞ YATTI!
+[1645]
+İŞ YATTI!
+[1646]
+İŞ YATTI!
+[1647]
+Hey, beni bekle!
+[1648]
+ⅹKosai! Oraya geri dön ve korna çal!
+[1650]
+ⅹAh, Kosai! Ben Johnny Zoo. Banka hesabıma yasadışı yoldan para aktarılıyor ve içerideki adamım Hiroshi'ye yardım etmeni istiyorum. Sana ayarladığım aracı ve silahları al.
+[1651]
+ⅹSen onu almak için Şehir Bankası'na varana kadar Hiroshi parayı hesabıma geçirmiş olacak.
+[1652]
+ⅹÇabaların için teşekkürler, Kosai. Minnetle sana $20.000 veriyorum.
+[1653]
+ⅹBaşarma ihtimalin zaten hep düşüktü, Kosai. Bu işin adamı olduğundan pek emin değilim.
+[1654]
+ⅹO bekçileri öldürmekten zevk aldın, Kosai. Yakuza yolu budur! Bak, işte Hiroshi!
+[1655]
+ⅹKAHRETSİN! Biri polislere ihbar etmiş, Kosai! Aranma seviyen yükseldi. Al sana $5.000, arabayı boyat da polisler izini kaybetsin.
+[1656]
+ⅹArabalarımı hurdaya çevirmemeliydin, Kosai! Bu işten ÇIKTIN!
+[1657]
+ⅹAptalcaydı, Kosai.
+[1658]
+ⅹArabada kal, Kosai! Ben sana yol gösteririm.
+[1659]
+ⅹOyun oynamanın sırası değil, Kosai.
+[1660]
+ⅹÇok beceriksizce, Kosai. Bir dahaki sefere peşine polis düşerse aracı boyatmanı öneririm.
+[1661]
+ⅹBoya güzel olmuş, Kosai. Şimdi kıçını kaldır ve ödülünü almak için güvenli eve git.
+[1662]
+ⅹPolislere rüşvet vermek aranma seviyeni düşürmenin akıllıca bir yoludur, Kosai. Şimdi ödülünü almak için güvenli eve git.
+[1663]
+ⅹHiroshi öldü! Kahretsin, Kosai! Oyalanma, güvenli eve git!
+[1664]
+ⅹYerinde olsam oyalanmayı bırakırdım, Kosai.
+[1665]
+ⅹŞehir Bankası'nın iki bekçisi aradan çekilmeden Hiroshi dışarı çıkmaz. Ne bekliyorsun, Kosai?
+[1666]
+ⅹArabayı boyatmak için içinde kalmalısın, Kosai.
+[1667]
+ⅹSeni budala, Kosai! Banyo yapmak için daha uygun bir zaman seçemez miydin?
+[1668]
+ⅹArabayı hemen boyatman lazım, Kosai. Arabaya geri bin!
+[1669]
+ⅹTutuklanmanın havalı olduğunu sanıyor olabilirsin, Kosai, ama yanılıyorsun.
+[1670]
+ⅹTutuklanmak aranma seviyeni düşürür, Kosai, ama artık silahsızsın, savunmasızsın... VE İŞSİZSİN!
+[1671]
+İŞ YATTI!
+[1672]
+İŞ YATTI!
+[1673]
+İŞ YATTI!
+[1674]
+ⅹAPTAL! Bunu kolay kolay unutacağımı sanma!
+[1675]
+ⅹKosai! Peki ya Hiroshi?
+[1681]
+ⅺSelam Gecko, ben Trey Welsh. Bir muhbir Zaibatsu sırlarını polislere satıyor. Zarelli'deki karakolun önünde park halinde bir polis arabası var. Onu çal.
+[1682]
+ⅺİşleri ancak beladan uzak durursan bitirebilirsin, Gecko.
+[1683]
+ⅺO polis arabası lazımdı, Gecko. İstifan kabul edildi.
+[1684]
+ⅺBu bir denizaltı değil, Gecko. Batırdın.
+[1685]
+ⅺAferin, Gecko. Kıçını kaldır, Avalon'daki tren istasyonuna git ve yakında ölecek olan gammaz Shady ile buluş.
+[1686]
+ⅺPolis arabasına geri bin ve tren istasyonuna sür. Shady bekliyor!
+[1687]
+ⅺKahretsin! Shady gitti, hem de temelli. Sen de işi kaybettin, Gecko.
+[1688]
+ⅺŞimdi tren istasyonuna sür!
+[1689]
+ⅺZaibatsu düzenini güvende tutmak tam zamanlı bir iş, Gecko. İyi iş çıkardın, al $20.000.
+[1690]
+ⅺKorna çal, Gecko. Gelenin sen olduğunu bilmiyor.
+[1691]
+ⅺKornayı polis arabasının içinden çalmak daha kolay olur bence, Gecko.
+[1692]
+ⅺShady vaktinden önce öldü ve bu beni aptal durumuna düşürüyor, Gecko. Kaybol!
+[1693]
+ⅺHadi Gecko, korna çal!
+[1694]
+ⅺShady'yi Zarelli'nin kuzeydoğusundaki Zaibatsu hurda presine götür.
+[1695]
+ⅺLaklakı bırak Gecko, polis arabasına geri bin.
+[1696]
+ⅺZarelli'nin kuzeydoğusundaki Zaibatsu hurda presi, hatırladın mı?
+[1697]
+ⅺPolis arabasından in Gecko, gerisini vinç halletsin.
+[1698]
+ⅺVaktimi boşa harcama, Gecko. Polis arabasına geri bin ve şu kornayı çal!
+[1699]
+Hey, beni bekle!
+[1700]
+İŞ YATTI!
+[1701]
+ⅺHey, Gecko! Latin biyoloğumuz Doktor Cubana, şehirde dolaşan iki Yakuza arabasından birinde bilgi için işkence görüyor. O ötmeden arabaları yok et.
+[1702]
+ⅺİnsanların yerine yenisi bulunur ama sırların bulunmaz. Mükemmel iş Gecko, $60.000 eder.
+[1703]
+ⅺUstaca, Gecko, ama bir araba hala ortalıkta!
+[1704]
+ⅺHayal kırıklığına uğradım, Gecko. Başarısız olacağını beklemiyordum.
+[1705]
+ⅺDoktor Cubana öttü ve Yakuza bir sürü Zaibatsu ilaç sırrını ele geçirdi. Sağlamdın Gecko, ama yeterince değil.
+[1706]
+ⅺBOŞ BRİFİNG 1706! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1707]
+İŞ YATTI!
+[1708]
+İŞ YATTI!
+[1715]
+ⅺHey, Gecko! Ben Trey Welsh. Kaçak uyuşturucu işim için kullanılmış banknotlar lazım. Bekçi parayı toplayınca para nakil aracını çal, ama sakın görünme, yoksa iş yatar.
+[1716]
+ⅺAferin, Gecko. Artık senin için $60.000, benim için de aya gidecek kadar param var. Döndüğümde görüşürüz.
+[1717]
+ⅺBaşarısızlığın kıçıma batan bir diken, Gecko. Kendini istenmeyen adam say.
+[1718]
+ⅺPara nakil aracı hurdaya döndü, tıpkı Zaibatsu'daki itibarın gibi, Gecko.
+[1719]
+ⅺSenin temiz para anlayışın bu mu, Gecko? Ben de tecrübelisin sanıyordum.
+[1720]
+ⅺBekçiyi öldürmek planda yoktu, Gecko. Kendini işten çıkmış say.
+[1721]
+ⅺBekçi araca biner binmez para nakil aracını çal, Gecko.
+[1722]
+ⅺAracı HEMEN kap!
+[1723]
+ⅺBüyük sorun var Gecko, Yakuza peşine düştü. Güvenli eve varmadan onları atlat.
+[1724]
+ⅺBasit bir kapkaç işiydi, Gecko. Bunu nasıl batırdın, Allah aşkına?
+[1725]
+ⅺYakuza yaklaşıyor, Gecko. Kıçını kımıldat!
+[1726]
+ⅺİşte bu, Gecko! Bir Yakuza pisliği eksildi!
+[1727]
+ⅺAraca geri bin Gecko, o parayı güvenli eve götür.
+[1728]
+ⅺYakuza'nın işlerime burnunu sokmasından bıktım. Şu dövmeli pislikleri öldür!
+[1729]
+İŞ YATTI!
+[1730]
+İŞ YATTI!
+[1731]
+İŞ YATTI!
+[1732]
+İŞ YATTI!
+[1741]
+ⅬHey Jumbo, ben Elmo. Bu şehirdeki taksiler beni almıyor. Üç tanesini özel olarak mimledim. Git ilk taksiyi al.
+[1742]
+ⅬTaksilerin ne zaman yok edileceğine ben karar veririm, Jumbo. Belli ki bu işin adamı değilsin. Toz ol.
+[1743]
+ⅬKahretsin Jumbo, çok geç, piçler bizi çaktı! Şimdilik iş iptal.
+[1744]
+ⅬNehir taksisi dedikleri bu mu?
+[1745]
+ⅬBu düpedüz aptallıktı Jumbo, delilik değil!
+[1746]
+ⅬTaksi hurdaya döndü Jumbo, radyosu bile çalışmıyor!
+[1747]
+ⅬO su taksisi değil, Jumbo.
+[1748]
+ⅬHiç acıma, Jumbo. Taksiciler ÖLMELİ!
+[1749]
+ⅬŞimdi taksiyi Güney Rıhtımı'ndaki hurda presine götür ve ezdir.
+[1750]
+ⅬKaçak yolculuğun sırası değil, Jumbo. Taksiye geri bin ve işine bak.
+[1751]
+ⅬŞimdi taksiciyi gebert!
+[1752]
+ⅬAferin, Jumbo. Artık taksiler bir çırpıda geliyor! Seni çok sevdiğim için sana $60.000 veriyorum. Arayı açma!
+[1753]
+ⅬOyalanmayı bırak, Jumbo. Pres zamanı!
+[1754]
+ⅬTaksiden in ve presin sihrinin tadını çıkar, Jumbo.
+[1755]
+ⅬEyvah, yanlış pres, Jumbo. Beni aptal durumuna düşürdün, bu da kolay iş değildir!
+[1756]
+ⅬKahretsin Jumbo, bunlar iki kişi! Neyse... İkisini de gebert!
+[1757]
+ⅬNe bu kıpır kıpırlık? Taksiye geri bin ve işi bitir.
+[1758]
+ⅬTaksicileri öldür, Jumbo!
+[1759]
+ⅬBu çok EĞLENCELİ! Güney Rıhtımı'ndaki hurda presine geri dön, Jumbo.
+[1760]
+ⅬBiliyorsun Jumbo. Taksiden in, pres zamanı!
+[1761]
+ⅬArtık bedava yolculuk ediyorum, Jumbo. Çok güzel. Hadi eğlencesine son bir taksinin içine edelim.
+[1762]
+ⅬKahretsin Jumbo, bu taksiye koca bir çete doluşmuş. Hepsini öldür!
+[1763]
+ⅬTekrar hoş geldin, Jumbo! Şimdi o pislikleri öldür!
+[1764]
+ⅬBu işte kalmak istiyorsan Jumbo, taksiye geri bin.
+[1765]
+ⅬŞu taksiyi ezdir Jumbo, biliyorum sen de istiyorsun.
+[1766]
+ⅬTaksiden in ki onu taksi cennetine gönderelim.
+[1767]
+ⅬSüper Jumbo, ama hala taksi bulamıyorum. Biraz kaos yaratmamız lazım, başka bir taksi çal.
+[1768]
+İŞ YATTI!
+[1769]
+İŞ YATTI!
+[1770]
+İŞ YATTI!
+[1771]
+İŞ YATTI!
+[1772]
+ⅬHey Jumbo, ben Elmo. Futuro FM'in müziğine karıştırılan yeni bir Zaibatsu uyuşturucusu insanları ÇILDIRTIYOR. Bu, Loony itibarımız için kötü. Biraz patlayıcı bul ve bu deliliği HEMEN durdur.
+[1773]
+ⅬBOŞ BRİFİNG 1773! ALAN JACK VE WILLY MILLS'E BİLDİRİN!
+[1774]
+ⅬAh, Jumbo. Şimdi ne yapacağız? Toparlanıp üstümüzün tozunu silkeleyeceğiz ve her şeye baştan başlayacağız.
+[1775]
+ⅬSüper, patlayıcıları aldın. Futuro FM'de İSYAN var, onlara bir uğra Jumbo ve DJ'i kızart.
+[1776]
+ⅬBu son şansındı, Jumbo. Seninle bir daha asla çalışamam herhalde. Snif.
+[1777]
+ⅬGüzel atış, Jumbo. Bir Zaibatsu bekçisini indirdin!
+[1778]
+ⅬZaibatsu seni bekliyor Jumbo, ana kapılardan uzak dur. Bir arka kapı bul ve patlayıcıları jeneratörün yanına bırak.
+[1779]
+ⅬKıçını kaldır, Jumbo. Patlamasına BEŞ saniye var!
+[1780]
+ⅬUyuşturucuyla delirtmek ucuz bir şirket vurgunuydu ama sen oyunu bozdun, Jumbo. Al, $20.000. Hadi kafayı bulalım!
+[1781]
+İŞ YATTI!
+[1800]
+Ⅾ#Aferin evlat, #Yakuza#, #Zaibatsu# VE #Loony# patronlarının tepesini attırmayı başardın, şimdi hepsi ölmeni istiyor.#
+[1801]
+Ⅾ#Bu iş #çete patronlarına# koydu, artık seni becermeye yeminliler. Tabii sen önce onları becermezsen!#
+[1802]
+Ⅾ#Vay anasını evlat, hepsini yendin! Sana bir tavsiye: işler iyice boka sarmadan #Residential bölgesine# geç.#
+[1803]
+Ⅾ#Sen yarıştan çıktın, maymun surat. Buraya kadar gelebilmene bile şaşırdım.#
+[1804]
+Ⅾ#Hapiste güvende olacağını sanma. Çeteler HER YERDE!#
+[1805]
+Ⅾ#SÜPER! #Zaibatsu# Şirketi'nin işi bitti!#
+[1806]
+Ⅾ#UUU! Zırdeli #Loonies# için ışıklar söndü!#
+[1807]
+Ⅾ#HA! #Yakuza# Kardeşliği öksüz kaldı!#
+[1808]
+Ⅾ#İşte #Zaibatsu patronu#, Trey Welsh! GEBERT ONU!#
+[1809]
+Ⅾ#İşte #Loony patronu#, Elmo! YAKALA ONU!#
+[1810]
+Ⅾ#İşte #Yakuza patronu#, Johnny Zoo! İŞİNİ BİTİR!#
+[1811]
+Ⅾ#Yok yok yok! #İşteyken# oyunu #kaydedemezsin#. İşinin başına dön!#
+[1812]
+Ⅾ#Tamamdır! #Oyunun# #kaydedildi#!#
+[1813]
+İŞ YATTI!
+[1814]
+İŞ YATTI!
+[1900]
+KATLİAM!
+[1901]
+#Molotof kokteyliyle# #60 saniyede# #5 kişi# öldür!
+[1902]
+Aferin! Başardın, bebeğim!
+[1903]
+KATLİAM TAMAM!
+[1904]
+Tam bir rezalet çıkardın, seni eşek!
+[1905]
+KATLİAM YATTI!
+[1950]
+İŞ TAMAM!
+[1951]
+İŞ YATTI!
+[1952]
+EĞİTİM!
+[1953]
+SON İŞ!
+[1954]
+RADYO ZA-ZA!
+[1955]
+BOL MALZEMELİ PİZZA!
+[1956]
+İŞ YATTI!
+[1957]
+İŞ YATTI!
+[1958]
+İŞ YATTI!
+[1959]
+İŞ YATTI!
+[1960]
+İŞ YATTI!
+[1961]
+İŞ YATTI!
+[1962]
+İŞ YATTI!
+[1963]
+İŞ YATTI!
+[1964]
+İŞ YATTI!
+[1965]
+İŞ YATTI!
+[1966]
+İŞ YATTI!
+[1967]
+İŞ YATTI!
+[1968]
+İŞ YATTI!
+[1970]
+KİM DELİ?
+[1971]
+J-LAB'İ YOK ET!
+[1972]
+DEMENTIA PAKET OLSUN!
+[1973]
+TAKSİCİLER ÖLMELİ!
+[1974]
+BOL KEPÇE ÇETE SAVAŞI!
+[1975]
+ZITZAKI'Yİ GETİR!
+[1976]
+BANKA SOYGUNU!
+[1977]
+NEŞE GAZINI KES!
+[1978]
+GAMA REI'Yİ KAÇIR!
+[1979]
+HAİNİN PEŞİNDE!
+[1980]
+ÖZEL TİME ÖZEL OPERASYON!
+[1981]
+TANKI DURDUR!
+[1982]
+POLİS ARABASINA PRES!
+[1983]
+TEKERLEKLİ TEZGAH!
+[1984]
+KAÇIKLARI YALAYIP YUT!
+[1985]
+YUTE'LAR ÖLMELİ!
+[1986]
+BÜYÜK BANKA İŞİ!
+[1987]
+ZIRHLI ARAÇ KAPIŞMASI!
+[1988]
+PARA KAMYONU SOYGUNU!
+[1989]
+Başardın! #Downtown bölgesinden# çıkmak için #büyük pembe oku# takip et!
+[1990]
+ⅬBu aptalcaydı, Jumbo. Artık asla limuzinli bir Loony olamayacağım.
+[1991]
+ⅬTutuklanan herkesten elimi eteğimi çekerim.
+[1992]
+KATLİAM!
+[1993]
+KATLİAM TAMAM!
+[1994]
+KATLİAM YATTI!
+[1995]
+Defol, serseri! Burada oyunu kaydetmek #$50.000# tutar!
+[2001]
+ⅲUla Rooster, ben Billy Bob Bean. Montana bi pikabın kıçına yeni patlayıcılar bağlamış, gidip onu almanı istiyorum.
+[2002]
+ⅲSana pikabı al dedim Rooster, paramparça et demedim.
+[2003]
+ⅲŞişko Jim o kokuşmuş kıçını bowlinge götürmüş. Bombalı pikabı karavanının yanına park et de patlayıcıları bi deneyelim.
+[2004]
+ⅲŞişko Jim'in karavanına geri dön, Rooster.
+[2005]
+ⅲPatlayıcıları tetik parmağınla kur Rooster, ama oralarda takılma.
+[2006]
+ⅲSaat işliyor! Kaldır kıçını, in pikaptan Rooster, patlayacak!
+[2007]
+ⅲKeyfine gezmenin sırası değil, Rooster. Pikaba geri bin!
+[2008]
+ⅲO patlayıcıların kurulması lazım, Rooster. Pikaba geri bin ve bombayı ateşle!
+[2010]
+ⅲKoca karavan parkını havaya uçurmak niyetinde değildim be Rooster!
+[2011]
+ⅲŞuna bak hele, Rooster. Şişko Jim meğer başından beri evdeymiş!
+[2012]
+ⅲİşler yürüyor, Rooster. Montana ortalığı dağıtsın diye bi pikaba daha bomba döşemiş. Git al onu.
+[2013]
+ⅲPek parlak değilsin, Rooster. Kendini havaya uçurmak biraz salaklık gari.
+[2014]
+ⅲZaibatsu kendi bölgesine giden kilit geçidi barikatla kapatmış. O barikattan kurtulmak ileride işimize yarayabilir.
+[2015]
+ⅲKaldır kıçını, bin o bombalı araca, evlat!
+[2016]
+ⅲPatlayıcıları tetik parmağınla kur, Rooster!
+[2017]
+ⅲYer orasıydı, Rooster. Geri dön ve şu lanet pikabı park et!
+[2018]
+ⅲPikaptan in, patlayacak!
+[2019]
+ⅲPatlayıcıları pikabın içinden kur, Rooster!
+[2020]
+ⅲKoca bi hiçi havaya uçurmayı nerede öğrendin sen, Rooster? Git kendine başka iş bul!
+[2021]
+ⅲYuhuu! O Zaibatsu'lar neye uğradıklarını şaşırdı! Al, $30.000. Böyle devam edersen Bizim Oğlanlar'dan biri olabilirsin. Onlara iş hiç eksik olmaz, Rooster.
+[2022]
+ⅲUla Rooster! Ben Billy Bob Bean. Zaibatsu'yla SRS'in bizi rahat bırakmamasına fena halde kızgınım, o yüzden birbirlerinin başına bela olmalarını istiyorum. Git bi Zaibatsu Z-Type çal.
+[2023]
+ⅲİşte bu! SRS bölgesine sür ve bilim adamlarını öldürmeye başla!
+[2024]
+ⅲElinde Z-Type yok, Rooster! Git bi tane bul!
+[2025]
+ⅲNe halt ediyorsun, Rooster? O Z-Type artık hiçbir işe yaramaz.
+[2026]
+ⅲÖldürme vakti, Rooster! Zaibatsu Z-Type'la 50 bilim adamını ez.
+[2027]
+ⅲÖdün mü koptu, Rooster? SRS yerleşkesine geri dön!
+[2028]
+ⅲBaşardın, Rooster! Şimdi bi SRS Meteor'u çal ve Zaibatsu Village'a sür.
+[2029]
+ⅲBOŞ BRİFİNG 2029! STEVE BANKS VEYA STEVE TAYLOR'A BİLDİRİN!
+[2030]
+ⅲZaibatsu Village'a in ve Zaibatsu'ları öldürmeye başla!
+[2031]
+ⅲSana Meteor çal dedim, Rooster. Hadi evlat!
+[2032]
+ⅲAlkolik kör ninem gibi sürüyorsun, Rooster. Meteor olmadan sen bi hiçsin. Telefonlara geri dön. }
+[2033]
+ⅲŞu SRS Meteor'uyla o Zaibatsu'lardan 50 tanesini öldür, Rooster!
+[2034]
+ⅲNereye gidiyon, Rooster? HEMEN Village'a dön.
+[2035]
+ⅲYuhuu! Zaibatsu bilim adamlarını öldürüyor, bilim adamları Zaibatsu'yu... Sen adamın dibisin Rooster! Bu güzel iş için al sana $30.000.
+[2036]
+ⅲBOŞ BRİFİNG 2036! STEVE BANKS VEYA STEVE TAYLOR'A BİLDİRİN!
+[2037]
+ⅲSüre sınırı yok evlat, ama burada beklerken ayılıyorum!
+[2039]
+ⅲBeş para etmezsin, evlat. SRS bölgesinde işi batırdın!
+[2041]
+ⅲSen bi hiçsin, evlat. #The Village'da# işi batırdın!
+[2042]
+ⅲÖldürme vakti, Rooster! Zaibatsu Z-Type'la 20 bilim adamını ez.
+[2043]
+ⅲŞu SRS Meteor'uyla o Zaibatsu'lardan 20 tanesini öldür, Rooster!
+[2051]
+ⅲUla Rooster, ben Billy Bob Bean. Canım birkaç Zaibatsu tetikçisi gebertmek istiyor ama onlar haberi almış, ben de silah çekmekte biraz yavaşım. Benim için onları avlamaya başlar mısın?
+[2052]
+ⅲBirini haklamışsın, Rooster! Vay anasını, yedi tane daha geliyor!
+[2053]
+ⅲHey gidi, tetikçi avı sezonu açıldı! Altı kaldı!
+[2054]
+ⅲNe ÇİRKİN bir orospu çocuğu! Beş tane kaldı, Rooster!
+[2055]
+ⅲÖzel pastırma mı yedin, Rooster? Benim hesabıma göre dört tane daha var!
+[2056]
+ⅲVay canına, amma HIZLISIN! Üç Zaibatsu katili kaldı!
+[2057]
+ⅲBunlar benim harcım değil, Rooster! İki suikastçı kaldı!
+[2058]
+ⅲHadi Rooster, öldürülecek bi katil kaldı!
+[2059]
+ⅲHay Allah'ım, Rooster! Hayatımda çok salakça boklar gördüm ama bu hepsini geçer!
+[2060]
+ⅲGaliba bu kadar, Rooster! Vay anasını, sen bir numaralı suikastçı avcısısın!
+[2061]
+ⅲHey! Zaibatsu'nun paralı askeri Flambo Cortez kasabada! Grand Central tren istasyonunun otoparkında, sıkı korunuyor ama onun da o hanım evladı adamlarının da hakkından gelirsin, BİLİYORUM.
+[2062]
+ⅲO mis kokulu Zaibatsu'lara patronun kim olduğunu iyi gösterdin! Al, $50.000.
+[2063]
+ⅺHa! Ben Flambo Cortez, paralı asker makinem de özel Z-Yapımı!
+[2064]
+ⅲHay Allah'ım! Ben de seni bi şey sanıyordum Rooster, ama meğer beş para etmezmişsin.
+[2065]
+ⅲBu Flambo'nun süslü, korumalı bi aracı var, Rooster. Bi araç bombası hazırla ve yanına park et, eğlencesine.
+[2070]
+Roketatarla 60 saniyede 20 kişi öldür!
+[2071]
+KATLİAM!
+[2072]
+KATLİAM TAMAM!
+[2073]
+KATLİAM YATTI!
+[2101]
+ⅲUla Rooster! Ben Billy Bob Bean. Emniyet müdürü pırıl pırıl yeni bi Benson bekliyor ama başımın etini yedi, o yüzden ona bi sürpriz yapmak istiyorum. Bana bi Benson çal!
+[2102]
+ⅲBu araç da tıpkı senin gibi hiçbi boka yaramıyor, Rooster. Bana yeni bi Benson lazım!
+[2103]
+ⅲBence emniyet müdürü Benson'ını tek parça bekliyor, Rooster.
+[2104]
+ⅲŞükürler olsun, Rooster! Bu Benson'ı Buckwheat'in vincine götür ve İŞARETİ bekle!
+[2105]
+ⅲMontana patlayıcıları karavan parkında hazırlamış ama $5.000 istiyor. Gerekirse para için adam öldürürsün artık, Rooster!
+[2106]
+ⅲBurası Buckwheat'in vinci değil, Rooster! Benson'a geri bin!
+[2107]
+ⅲSaat işliyor, Rooster. Benson'ı Montana'nın bomba atölyesine götür!
+[2108]
+ⅲBenson'ı Buckwheat'in vincine götürebilir miyiz LÜTFEN, Rooster?
+[2109]
+ⅲBaşka bi tır çekicisi bul Rooster, hem de ÇABUK.
+[2110]
+ⅲDorseyi parçalamak çok salakçaydı, Rooster. Şimdi Benson'ı neyle taşıyacağız?
+[2111]
+ⅲSakin ol, Rooster. Şimdi geri dön ve dorseyi al.
+[2112]
+ⅲDorseyi Buckwheat'in vincine sür Rooster, şu Benson'ı yükle!
+[2113]
+ⅮOh, bebeğim! Yeni Benson'ım! Yeşil tepeler, geliyoruz! Al, $50.000.
+[2114]
+ⅲDwight T'nin bi dorsesi var. Bi tır çekicisi bul Rooster, Benson'ı taşıyacak aracımız olsun.
+[2115]
+ⅲTır çekicisine geri bin, Rooster!
+[2116]
+ⅲDorseyi park et, Buckwheat yükünü boşaltsın.
+[2117]
+ⅲAllah'ın belası orospu çocuğu! O tembel kıçını Buckwheat'in vincine götürür müsün artık!
+[2118]
+ⅲBu Benson'ı sağ salim teslim et Rooster, belki benim Mary-Joe Bean'e asılmana göz yumarım.
+[2119]
+ⅲİşte buna tır çekicisi derim, Rooster. Şimdi git Dwight T'nin dorsesini al.
+[2120]
+ⅲİnsanın batırabileceği kadar batırdın, evlat. Artık senin gibilerin yardımına ihtiyacımız yok. Yallah!
+[2121]
+ⅲHey! Yanılmıyorsam Rooster, burada yapılacak lanet olası bi iş var.
+[2122]
+ⅲAdam Benson bekliyordu Rooster, alüminyum folyo değil!
+[2123]
+ⅲBeni oyalamandan bıktım, evlat. Kendine bi tır çekicisi bul!
+[2124]
+ⅲDorse kendi kendine gitmez, Rooster. O tır çekicisine geri bin!
+[2125]
+ⅲDorseyi polis vincinin yanına bırak!
+[2126]
+ⅲSağır mısın evlat? Dorseyi polis vincinin yanına bırak dedim!
+[2127]
+ⅲDorseyi al, Rooster!
+[2128]
+ⅲO tır çekicisine geri bin, Rooster.
+[2129]
+ⅲBakalım Montana'nın havai fişekleri bu domuzu nasıl kızartacak! Ciyakla bakalım, domuzcuk!
+[2130]
+ⅲBen sana bunu mu yap dedim, Rooster?
+[2151]
+ⅲUla Rooster, ben Billy Bob. Jungle Montana'ya doğum gününde bi tankla sürpriz yapmak istiyorum. Askeri üsse gidip bana bi tane çalmaya ne dersin?
+[2152]
+ⅲO askeri üssü çok iyi korurlar, Rooster. Anladın sen onu!
+[2153]
+ⅲKıçını kurtar oradan evlat, doğruca Mobile RV'ye, çabuk!
+[2154]
+ⅲO tankı istiyorum Rooster, geri bin!
+[2155]
+ⅲDoğum günü kartını bile almıştım Rooster, sen hediyeyi mahvettin. Şimdi fena kızdım.
+[2156]
+ⅲTemiz iş, Rooster. Şu $50.000 senin, beni yakında ara, duydun mu? Mobile RV'de senin gibilere iş hiç eksik olmaz.
+[2160]
+ⅲRooster! Ben Billy Bob! Oğlanlarla SRS taraflarında biraz eğlence arıyoruz. Sen de Bizim Oğlanlar'dansın, eğlenceye katılmak ister misin? Beş Meteor'u ilk patlatan Kral olur!
+[2161]
+ⅲİşte geldik, Rooster! Şu Meteor'ları dağıtmaya başla!
+[2162]
+ⅲNereye gidiyon evlat? SRS bölgesine geri dön!
+[2163]
+ⅲBunun tadını aldın galiba, Rooster! Hadi, şimdi Zaibatsu'nun hakkından gelelim. The Village'a git. Yuhuu!
+[2164]
+ⅲAteşle oynayan elini yakar, evlat!
+[2165]
+ⅲŞu güzel Z-Type'lara bak! İlk BEŞİ patlatan Kral olur!
+[2166]
+ⅲAllah kahretsin, Rooster! Kıçını The Village'a geri getir.
+[2167]
+ⅲBu eğlenceden FENA kafayı bulduk, evlat! Al, sana $70.000 ikramiye. Hadi Rooster, RV'de Kral Karaoke gecesi var ve ilk sıra SENDE!
+[2168]
+ⅲNe o evlat, o ödlek göbeğine hedef dövmesi mi yaptırdın?
+[2211]
+ⅲUla Rooster, ben Billy Bob. Yıllar önce Alma Mater Hapishanesi'nin gardiyanlarıyla başım fena derde girmişti, şimdi intikam zamanı. Ama önce seni içeri sokmamız lazım...
+[2212]
+ⅲAlma Mater'e girmek istiyorsan evlat, tutuklanman lazım. Polisler senin Beany rakısı sattığını sanmalı.
+[2213]
+ⅲRakıcımızla striptiz kulübünün önünde buluş, polisler seni hemen bulur. İçeride, Alma Mater'de seninle temasa geçeriz.
+[2214]
+ⅮDuyduğuma göre bana Beany rakısı getirmişsin?
+[2215]
+KODESİ BOYLADIN!
+[2216]
+ⅲFena değil evlat, içeri girdin. Şimdi Kambur'u bul, talimatların onda.
+[2217]
+ⅮBaşardın! Vay anasını! Al şu acil durum kartını, gardiyan odasından bi üniforma ve bi S-Uzi makineli tabanca kap.
+[2218]
+ⅲSen ateş etmeye başlayınca mahkumlar isyan edecek. İsyan başlayınca bütün gardiyanları öldür.
+[2219]
+ⅮKAHRETSİN! İSYAN çıktı!
+[2220]
+ⅲSüper atış, Rooster. Hapishane kapılarını açmak için acil durum kartını kilit mekanizmalarında kullanman lazım.
+[2223]
+ⅲAcil durum kartı kilit mekanizmalarını aşırı ısıtacak ve hapishane kapıları açılacak.
+[2224]
+ⅲHey Rooster, kapılar açıldı! Vay anasını, köprü hala kalkık! O boşluğu geçmek için bi araç kullanman lazım.
+[2225]
+ⅲPolisler seni arıyor, Rooster. Disgracelands'e git ve üstünü değiş.
+[2226]
+ⅲPolisler geliyor! Araca geri bin ve SÜR!
+[2227]
+ⅲHerkesi öldürdün Rooster, anlaşma bu değildi. Şimdi Bizim Oğlanlar kan istiyor!
+[2228]
+ⅲYuhuu! O kıç tokatlayan, bok yalayan gardiyanlar son kez yüzüstü yatıyor. Rooster, sen gerçekten baş belalarının şahısın! Al, şu $70.000 senin.
+[2229]
+ⅲSeni Alma Mater'e sokmak kolay değil Rooster, o yüzden işlerin içine etmeyi bırak!
+[2230]
+ⅲSen kendini toparlayamazsan o gardiyanlardan nasıl intikam alacağım?
+[2231]
+ⅲTutuklanmak planın parçası olsaydı sana söylerdim, Rooster. Bence telefonlara geri dönsen iyi olur.
+[2232]
+HAPİSHANE
+[2272]
+ⅳMerhaba THC-303, ben Dr. LaBrat. Zaibatsu ajanları gizli SRS verilerini ele geçirdi, onları geri istiyorum. Bir #taksi# #çal# ve onu tek parça tut; fazla hasar polislerin dikkatini çeker.
+[2273]
+ⅳBOŞ BRİFİNG 2273! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2274]
+ⅳBir Z-ajanını öldürmek seni Zaibatsu'nun gözetimine sokar, THC-303. Fişlenmiş adamlar benim işime yaramaz!
+[2275]
+ⅳSana söylemiştim THC-303, #taksiyi# tek parça tutmak önemliydi. Bu işten ÇIKTIN.
+[2276]
+ⅳİlk Zaibatsu ajanı #saat kulesinin# yanında bekliyor. Hiçbir şeyden şüphelenmiyor.
+[2277]
+ⅳ#Taksiden# inme, THC-303!
+[2278]
+ⅳ#Korna# çal, THC-303.
+[2279]
+ⅺ#Taksi#! Erken geldin. Diğerleri nerede?
+[2280]
+ⅳGüzel, THC-303. #İkinci# Z-ajanını al.
+[2281]
+ⅺNihayet! Taksi!
+[2282]
+ⅳAferin, THC-303. Şimdi #üçüncü# Z-adamını bul.
+[2283]
+ⅳNerede kaldın! İşte Z-kimliğim.
+[2284]
+ⅳSadece #bir# Z-ajanı kaldı, THC-303.
+[2285]
+ⅺUuu, burada parti mi var?
+[2286]
+ⅳZaibatsu dostlarımızı #güneydoğu rıhtım vincine# götür, THC-303.
+[2287]
+ⅳArabadan in, THC-303. Zaibatsu'ların ölümünü izle!
+[2288]
+ⅳVerimli ve etkili bir iş, THC-303. İşte #$30.000#. Onu verimli kullan.
+[2300]
+ⅳAh, THC-303. Ben Dr. LaBrat. #Zaibatsu# ile #Rednecks# barış görüşmesi istiyor, ben de bu fırsatı bir deney yapmak için kullanacağım. Eski #fabrika otobüsünü# al, planımı sana açıklayayım.
+[2301]
+ⅳÖnce #Redneck# heyetini #Mobile RV'deki# #Cobbs Bakkalı'ndan# al.
+[2302]
+ⅳNe yazık ki THC-303, #otobüs# planımın başarısı için kritikti. Kovuldun.
+[2303]
+ⅳLütfen #otobüse# geri bin, THC-303. Bir planım var, hatırladın mı?
+[2304]
+ⅲTamam çocuklar, #otobüse# binin. Tükürmek yok!
+[2305]
+ⅳŞimdi #Ol' Banjo'ya# sür ve biraz daha köylü takımı al.
+[2306]
+ⅲHadi, atlayın!
+[2307]
+ⅳHemen Zaibatsu #Village'a# sür, THC-303. #Zaibatsu# delegelerini al.
+[2308]
+ⅺBinin, Z-ajanları. Ama Rednecks ile konuşmayın.
+[2309]
+ⅳPekala THC-303, alınacak tek bir #Zaibatsu# grubu kaldı.
+[2310]
+ⅺHerkes otobüse, Z-Men.
+[2311]
+ⅳŞimdi dikkatli ol, THC-303. Hepsini #Bilim Araştırma Merkezi'ne# getir, hem de çabuk.
+[2312]
+ⅳİyi iş çıkardın, THC-303. Şimdi #otobüsten# in, gerisini SRS klonlarım halletsin.
+[2313]
+ⅳBir delegeyi öldürdün, THC-303. Ateşkes bozuldu ve kusursuz planım paramparça.
+[2314]
+ⅳTHC-303, seni ahmak. Şimdi bir çete savaşının eşiğindeyiz.
+[2315]
+ⅳTebrikler THC-303. Benim himayemde yeteneklerinin geliştiğini görüyorum. Emeğin için işte #$30.000#.
+[2316]
+ⅳAh, THC-303. Ben Dr. LaBrat. #Zaibatsu# ile #Rednecks# barış görüşmesi istiyor, ben de bu fırsatı bir deney yapmak için kullanacağım. Eski #limuzini# al, planımı sana açıklayayım.
+[2317]
+ⅳNe yazık ki THC-303, #limuzin# planımın başarısı için kritikti. Kovuldun.
+[2318]
+ⅳLütfen #limuzine# geri bin, THC-303. Bir planım var, hatırladın mı?
+[2319]
+ⅲTamam çocuklar, #limuzine# binin. Tükürmek yok!
+[2320]
+ⅳİyi iş çıkardın, THC-303. Şimdi #limuzinden# in, gerisini SRS klonlarım halletsin.
+[2351]
+ⅳAh, THC-303! Ben Dr. LaBrat. SRS araştırmaları #Zaibatsu# nüfusunun arttığını gösteriyor. Lütfen #The Village'a# git ve sayılarını daha kabul edilebilir bir istatistiksel medyana indir.
+[2352]
+ⅳBOŞ BRİFİNG #2352#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2353]
+ⅳİşte #The Village'dasın#, THC-303. Hangilerini öldürdüğün umurumda değil, yeter ki #47# tanesini öldür.
+[2354]
+ⅳNe yapıyorsun THC-303? Henüz yeterince #Zaibatsu# öldürmedin. #The Village'a# geri dön.
+[2355]
+ⅳBOŞ BRİFİNG #2355#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2356]
+ⅳHadi THC-303! Öldür! Öldür! Öldür!
+[2357]
+ⅳDevam et, THC-303!
+[2358]
+ⅺBOŞ BRİFİNG #2358#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2359]
+ⅳBOŞ BRİFİNG #2359#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2360]
+ⅳBOŞ BRİFİNG #2360#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2361]
+ⅳBOŞ BRİFİNG #2361#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2362]
+ⅳBOŞ BRİFİNG #2362#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2363]
+ⅳBOŞ BRİFİNG #2363#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2364]
+ⅳHımm... #Zaibatsu# sana fazla geldi demek, THC-303. Olasılıkları yanlış hesaplamışım.
+[2365]
+ⅳHarika iş THC-303, #$50.000# eder.
+[2366]
+ⅳİşte #The Village'dasın#, THC-303. Hangilerini öldürdüğün umurumda değil, yeter ki #17# tanesini öldür.
+[2391]
+ⅳMerhaba THC-303, ben Dr. LaBrat. Profesör bir #Redneck# üzerinde #deney# yapmak istiyor ve #Dede# dedikleri adamı seçti. Önce onların güvenini kazanman lazım...
+[2392]
+ⅳ#Opry otoparkına# git ve Dede'nin torunu Dirk ile buluş. #Dede'yi# kaçırmak için onun #pikabı# lazım.
+[2393]
+ⅳBu iş senin için bitti, THC-303. #Pikap# olmadan #Dede'yi# asla alamazsın.
+[2394]
+ⅲSelam şehirli! Yarışa mı geldin? Kaçan #ÜÇ# #Loony'yi# avlayıp gebertme rekorumu kıran #pikabımı# kazanır.
+[2395]
+ⅲŞu güzel arabalardan birini seç, saat işlemeye başlasın!
+[2396]
+ⅲHızlı sür şehirli, belki #pikabımı# kazanırsın. Arabadan inmeye uğraşma, kapılar kilitli! Hu-haa!
+[2397]
+ⅲİşin bu aşamasında #Rednecks# öldürmek akıllıca değildi, THC-303. Artık devam etmenin anlamı yok.
+[2398]
+ⅳRedneck araçlarını parçalamak sana dost kazandırmaz, THC-303.
+[2399]
+ⅲHazır mısın? Dikkat! Bas evlat! #BAS!#
+[2400]
+ⅲAllah kahretsin, sen ne hızlı bi orospu çocuğusun! Bunu demekten nefret ediyorum ama... #pikabım# senin, şehirli!
+[2401]
+ⅳAferin, THC-303. Şimdi #Ol' Banjo'ya# git ve #Dede'yi# al.
+[2402]
+ⅳAHMAK, #pikabı# tek parça tutmayı bile beceremedin, THC-303! Bu iş BİTTİ.
+[2403]
+ⅳProfesör'ün kafasındaki iş için ölü bir ihtiyarın hiçbir faydası yok, THC-303. İşten çıktın.
+[2404]
+ⅳBeni bekletme, THC-303. #Pikaba# geri bin ve #Dede'yi# #araştırma merkezine# getir!
+[2405]
+ⅳBOŞ BRİFİNG #2405#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2406]
+ⅳİşte #Dede#. Yaşlı ve kör ama Dirk'ün #pikabının# sesini tanıması lazım... Dikkatini çekmek için #korna# çal.
+[2407]
+ⅲHey delikanlı! Kornaya yüklenme! Geliyorum.
+[2408]
+ⅳTemiz iş, THC-303. Soğukkanlı bir operatörsün. Tüm emeğin için teşekkürlerimizle birlikte lütfen #$50.000# kabul et.
+[2409]
+ⅳMuhteşem, THC-303. #Dede'yi# #araştırma merkezine# tek parça halinde getir. #Rednecks# seni yakalamasın.
+[2410]
+ⅳBu aptalcaydı, THC-303. Artık bu işi bitirmenin hiçbir yolu yok!
+[2411]
+ⅳVay be şehirli, kıçın kurşun gibi ağırmış! Defol buradan!
+[2412]
+ⅳ#Pikaba# geri bin THC-303, #Dede'yi# al!
+[2415]
+ⅳTHC-303, ben Dr. LaBrat. Sarhoş #Rednecks# yüksek güçlü #jeneratörlerimizi# hedef tahtası olarak kullanıyor. Hemen git ve enerji kaynağımızı korumaya hazırlan.
+[2416]
+ⅳEn az #BİR jeneratörün# sağlam kalması lazım THC-303, o yüzden onları iyi savun. #Rednecks# harekete geçti. Yedek güç #İKİ dakika içinde# devreye girer.
+[2417]
+ⅳTHC-303, bir jeneratörü kaybettik! #Rednecks'i# öldür!
+[2418]
+ⅳBir jeneratör çöktü, THC-303! #Rednecks'i# öldür!
+[2419]
+ⅳBir jeneratör gitti, THC-303! #Rednecks'i# öldür!
+[2420]
+ⅳKötü performansın bize pahalıya patladı, THC-303. Şimdilik bu kadar. #Çıkabilirsin!#
+[2421]
+ⅳMükemmel, THC-303. Hala tam güçteyiz. İşte #$50.000#.
+[2422]
+ⅳSadece bir jeneratör kaybettin THC-303, yedek güce ihtiyacımız yok. İşte #$30.000#.
+[2423]
+ⅳEh THC-303, en azından yükü taşıyacak çalışır bir jeneratörümüz kaldı. İşte #$10.000#.
+[2424]
+ⅳBOŞ BRİFİNG #2424#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2460]
+DEDE, SENİ SEVİYORUZ!
+[2461]
+REDNECK BASKINI!
+[2462]
+TAKSİDE HAİN AVI!
+[2463]
+SU KESİNTİSİ!
+[2464]
+BİLİMSEL SÜRTÜŞME!
+[2465]
+YANGIN ŞENLİĞİ!
+[2466]
+Z OPERASYONU!
+[2467]
+KIRMIZI ALARM: VALDEZ!
+[2468]
+KANUNA KARŞI KAPKAÇ!
+[2469]
+AVM'DE CİNAYET!
+[2470]
+OYALAMA OPERASYONU!
+[2471]
+ⅳMerhaba THC-303, ben Dr. LaBrat. Prototip #uzaktan kumandalı taksimizin# iyi bir operatöre ihtiyacı var. Senin gibi. İyi iş çıkarırsan başka işler de verilir.
+[2472]
+ⅳ#Taksiyle# test pistinde #BEŞ# tur at. Rekoru kırarsan iş senin.
+[2473]
+BAŞLA!
+[2474]
+1
+[2475]
+2
+[2476]
+3
+[2477]
+4
+[2478]
+5
+[2484]
+ⅳMükemmel, THC-303! Rekoru kırdın. Ortalığın dağınıklığına aldırma, sistemi düzgün test etmeye vaktimiz olmadı.
+[2485]
+ⅳOlmadı, THC-303. Elinden gelen bu kadarmış, o da yetmedi.
+[2486]
+ⅳ#Uzaktan kumandalı taksiyle# şehirde test sürüşü yapabileceğini mi sanıyorsun? İş tam da bu.
+[2487]
+ⅳŞüpheli #ÜÇ# #SRS hainini# alman lazım, THC-303. Hadi, ilkini al.
+[2488]
+ⅳ#SRS haini# artık #taksinin# içinde, THC-303. PATLAT ONU!
+[2489]
+ⅳAh, tam da ihtiyacım olan şey: bir taksi.
+[2490]
+ⅳBu #SRS haini# de ölmeli!
+[2491]
+ⅳHer zaman kaza gibi görünmeli, THC-303. Bazen hevesine yeniliyorsun.
+[2492]
+ⅳHadi, THC-303!
+[2493]
+ⅳSeni çalışırken izlemek bir zevk, THC-303. Bu #$70.000# sonuna kadar hakkın.
+[2494]
+ⅳAh, çok yavaş, THC-303. Bütün gece uyumadın mı? Uykucu salyangoza iş yok!
+[2495]
+⅓İşte bir #taksi# daha, THC-303.
+[2511]
+ⅳTHC-303! Ben Dr. LaBrat. #H2000 Su Şirketi'ni# kapatmanı istiyoruz, soru sormak yok.
+[2512]
+ⅳ#DÖRT türbini# #yok et# ve yeni talimatları bekle. Ha, bir de bekçilere dikkat et.
+[2513]
+ⅳBöyle basit bir işi nasıl beceremezsin, THC-303? Kendine yeni bir iş bul.
+[2514]
+ⅳMükemmel, THC-303. Şimdi bir tek #jeneratörü# #yok etmen# kaldı, sonra H2000 Su Şirketi tesisatçı çağırsın! Ha ha ha!
+[2515]
+ⅳOradan hemen çık THC-303! Bekçiler peşine düştü!
+[2516]
+ⅳSana yardım edebilecek SRS klonlarım var, THC-303!
+[2517]
+ⅳAferin, THC-303. H2000 Su Şirketi artık susuz kaldı, biz de kurnaz planımıza devam edebiliriz. Olağanüstü katkın için #$70.000# senin.
+[2551]
+ⅺGecko! Ben Red Valdez. SRS #klon test merkezini# bombalamanı istiyorum, bir Redneck saldırısı gibi görünsün. Montana'nın #pikabı# ölümcül patlayıcılarla dolu. Onu çal.
+[2552]
+ⅺDuman tüten bir #pikapla# bina yıkılmaz, Gecko. Bu iş senin için bitti.
+[2553]
+ⅺİyi gidiyor, Gecko! #Pikabı# klon test merkezinin güney ucuna park et.
+[2554]
+ⅺİşini bitir, Gecko. #Pikabı# klon test merkezinin yanına park et.
+[2555]
+ⅺPatlayıcıları tetik parmağınla kur, Gecko. Ama oralarda bekleme!
+[2556]
+ⅺPatlayacak, Gecko! #Pikaptan# in!
+[2557]
+ⅺO #pikaba# geri bin, Gecko!
+[2558]
+ⅺ#Pikaba# geri bin ve patlayıcıları kur, Gecko!
+[2559]
+ⅺİyi komedinin sırrı zamanlamadır, Gecko. Ama ben senin zamanlamanı hiç komik bulmuyorum.
+[2560]
+ⅺVay anasını, Gecko! Ne PATLAMA ama! Ne GÜM ama! İyi iş çıkardın, al #$30.000#.
+[2561]
+ⅺBu SRS'i bir süre meşgul eder. Sen hasta bir adamsın Gecko, ama hoşuma gidiyor! Sana $15.000, bir de tarzın için $15.000 prim veriyorum.
+[2591]
+ⅺGecko! Ben Red Valdez. Yeni bir #SRS alev silahı# bir SRS zırhlı minibüsüyle şehrin öbür ucuna taşınıyor ve onu istiyorum.
+[2592]
+ⅺ#Zırhlı minibüsün# alışılmış yöntemlerle açılamayan yeni bir kilit mekanizması var. Belki şoförü polisler ikna edip indirebilir...
+[2593]
+ⅺTamam Gecko, plan şu: bir #polis arabası# #çal#.
+[2594]
+ⅺİşe yarar: yedek bir #polis üniforması#. Tam oturdu!
+[2595]
+ⅺPolis arabasını çalınca içinde kal, Gecko!
+[2596]
+ⅳBir sorun mu var, memur bey?
+[2597]
+ⅺ#Prototip alev silahı# eşsizdi Gecko, sen de aptallık edip onu yok ettin. Bence biraz mola ver.
+[2598]
+ⅺEğlenceli miydi, Gecko? Başka bir #polis arabası# çalsan iyi olur. HEMEN!
+[2599]
+ⅺMükemmel, Gecko. #Zırhlı minibüsü# #The Village'a# getir ve #garajıma# park et.
+[2600]
+ⅺEğlencenin sırası değil, Gecko. #Zırhlı minibüse# geri bin ve HEMEN #The Village'a# git!
+[2601]
+ⅺMuhteşem, Gecko. Bu #alev silahı# sadece bir #itfaiye aracıyla# birlikte çalışır. Ne bekliyorsun o zaman? Git bir itfaiye aracı bul!
+[2602]
+ⅺ#İtfaiye aracını# #The Village'a# getir!
+[2603]
+ⅺ#İtfaiye aracı# lazım, Gecko. HEMEN!
+[2604]
+ⅺVakit kaybetmeyi bırak, Gecko. Bana bir #itfaiye aracı# getir!
+[2605]
+ⅺSüper, Gecko! Z-teknisyenlerim #alev silahını# saniyeler içinde takar.
+[2606]
+ⅺO #itfaiye aracı# paha biçilmezdi, Gecko. İş akdin feshedildi!
+[2607]
+ⅺO, baş Z-teknisyenimizdi, Gecko! Onu ancak bir aptal öldürür.
+[2608]
+ⅺYeni itfaiye aracı hazır olduğuna göre bir deneyelim! #Mobile RV'ye# git ve en az #30# köylüyü mangal yap!
+[2609]
+ⅺZaibatsu oyun oynamaz, Gecko! #İtfaiye aracına# bin ve #Mobile RV'ye# sür.
+[2610]
+ⅺHarika! Mangal başına, Gecko!
+[2611]
+ⅺİş kızışıyor, Gecko! #İtfaiye aracına# geri bin ve köylüleri pişir.
+[2612]
+ⅺ#Mobile RV'ye# dön ve o köylüleri pişir!
+[2613]
+ⅺBen dur diyene kadar köylüleri yakmaya devam et!
+[2614]
+ⅺİş kızışıyor, Gecko! #İtfaiye aracına# geri bin ve köylüleri pişir!
+[2615]
+ⅺKavurucu, Gecko! Köylüler kızarıyor, suç da SRS'e kalıyor! Becerikli insanlara çok işimiz var. Bu arada lütfen #$30.000# kabul et.
+[2616]
+ⅺYeni itfaiye aracı hazır olduğuna göre bir deneyelim! #Mobile RV'ye# git ve en az #10# köylüyü mangal yap!
+[2641]
+ⅺGecko, ben Red Valdez. Köylülerle bilim adamları şehirde yeni kaçak mallar dolaştırıyor ve HEPSİNİ istiyorum. Bana mal yüklü #DÖRT# araç getir.
+[2642]
+ⅺ#Redneck bowling salonunda# hap dolu bir #pikap# var. Git al onu, Gecko.
+[2643]
+ⅺGüzel çaldın, Gecko! Şimdi #pikabı# #The Village'daki# #garajıma# park et.
+[2644]
+ⅺDalga geçmenin sırası değil, Gecko. #Pikabı# #The Village'a# getir.
+[2645]
+ⅺ#Pikap# hurdaya döndü! Bu işten ÇIKTIN, Gecko!
+[2646]
+ⅺŞehirde dolaşan bir #Meteor'da# #klon serumu# ve iki ateşli #biyo-sürtük# var. Durdur ve çal.
+[2647]
+ⅳNe yapıyorsun? Bu araba BİZİM.
+[2648]
+ⅺBeceriksizlik, Gecko! #Meteor# paramparça, #klon serumu# gitti, benim de taşaklarım su dolu balon gibi oldu. Kaybol!
+[2649]
+ⅺBomba gibi, Gecko! #Meteor'u# #The Village'daki# #garajıma# park et.
+[2650]
+ⅺO #Meteor'un# sokaktaki değeri çok yüksek, Gecko. Bin ve HEMEN #The Village'a# götür!
+[2651]
+ⅺSıradaki biraz çetrefilli, Gecko. #Disgracelands'ten# #Bean'in kırmızı limuzinini# çal.
+[2652]
+ⅺBekçiler Beany rakısıyla kafayı bulmuş Gecko, ama #Disgracelands'e# girmek yine de zor.
+[2653]
+ⅺBean'in tek bir #kırmızı limuzini# vardı, sen de onu duman ettin. Telefonlara geri dön, Gecko.
+[2654]
+ⅺBirkaç kalın hat çekeyim, bu bebekte kendimi #Kral# gibi hissedeceğim. #The Village'a# park et, çabuk!
+[2655]
+ⅺAraba klasik ama senin tarzın bunak işi, Gecko! #Bean'in limuzinine# bin ve #The Village'a# git.
+[2656]
+ⅺŞimdi bana belli bir #polis arabası# lazım, Gecko. Ama önce bir #tır çekicisi# bulman gerek.
+[2657]
+ⅺBir #dorse# alacaksın Gecko, o yüzden sana bir #tır çekicisi# lazım.
+[2658]
+ⅺ#Tır çekicisine# geri bin Gecko, o #vince# git!
+[2659]
+ⅺTek parça lazım olan tek #polis arabası# buydu Gecko, sen de içine ettin. Kuralları öğrenince beni ara.
+[2660]
+ⅺUcuz bir sirkteki palyaço gibisin, Gecko. #Dorseyi# #tır çekicisine# bağla.
+[2661]
+ⅺ#Vincimizin# #polis arabasını# indireceği #The Village'a# git.
+[2662]
+ⅺ#Polis arabasını# park et, Gecko. Polis-hırsız oynamak için sabırsızlanıyorum. Ha ha ha.
+[2663]
+ⅺBir numaralı gizli ajanımız olarak Zaibatsu tarzını iliklerine kadar yaşıyorsun, Gecko. Performansın #$50.000# eder. Benimle bir biyo-sürtüğü becermeye ne dersin?
+[2664]
+ⅺ#Dorseyi# çalmak zordu Gecko, ama senden daha fazlasını bekliyordum.
+[2665]
+ⅺNereye gideceğini biliyorsun, Gecko. Şimdi park et!
+[2666]
+ⅺŞu lanet #polis arabasını# park et!
+[2667]
+ⅺGüzel, Gecko. Şimdi #karakolun# arkasındaki #dorseyi# al.
+[2671]
+BOMBA GİBİ SAKSO!
+[2672]
+ÇİFTE KAZIK, TEK PRES!
+[2673]
+SEÇME VURUŞLAR!
+[2674]
+BENSON KIZARTMASI!
+[2791]
+ⅳSeninle iş yapacak kadar sana neden saygı duyalım? Bizi etkile!
+[2792]
+ⅳSen de kimsin? Bu bölgeden ayrılman ve ancak birkaç Zaibatsu pisliğini öldürdükten sonra dönmen tavsiye edilir.
+[2793]
+ⅳZaten bir işin var! Bitirince gel!
+[2794]
+ⅳSRS ile oyun oynamak tavsiye edilmez, genç adam.
+[2795]
+ⅳZaibatsu'nun dostlarıyla neden iş yapalım?
+[2796]
+ⅳZaibatsu'nun dostlarıyla iş yapmayı kesinlikle reddediyoruz.
+[2797]
+ⅳZaibatsu'nun dostlarına iş vermeyiz.
+[2798]
+ⅳBu işi zaten aldın ve bitirdin!
+[2799]
+ⅳBu işi zaten aldın ve berbat ettin!
+[2801]
+ⅲSana daha çok saygı duymamız için iyi bi sebebimiz olunca gel!
+[2802]
+ⅲSen de kimsin lan? Bölgemizden defol! Git birkaç bilim adamı pisliği öldür!
+[2803]
+ⅲBak salak, elindeki işi bitirince gel.
+[2804]
+ⅲBize bulaşırsan canına okuruz!
+[2805]
+ⅲBilim adamlarıyla yatıp kalkanlara iş vermeyiz!
+[2806]
+ⅲBilim adamı yalakalarıyla iş yapmayız!
+[2807]
+ⅲO bok yalayıcı bilim adamı tipleriyle iş yapmayız!
+[2808]
+ⅲBok kafalı! Bu işi zaten yaptın!
+[2809]
+ⅲBok kafalı! Bu işi zaten batırdın!
+[2811]
+ⅺŞu an sana pek saygımız yok. Kaybol!
+[2812]
+ⅺKendini ne sanıyorsun? Bölgemizden çık ve birkaç Redneck pisliği öldür!
+[2813]
+ⅺZaten bir iş yapıyorsun! Bitirince gel.
+[2814]
+ⅺUyarıyorum: yolumuza çıkmaya cüret edenlere tahammülümüz yoktur.
+[2815]
+ⅺRednecks'in saygı duyduğu kişilerle iş yapmayı reddediyoruz!
+[2816]
+ⅺRednecks'in saygı duyduğu HİÇ KİMSEYE ASLA iş vermeyiz!
+[2817]
+ⅺRednecks'in dostlarıyla asla iş yapmayız!
+[2818]
+ⅺBOŞ BRİFİNG
+[2819]
+ⅺBOŞ BRİFİNG
+[2850]
+ⅺGecko, ben Red Valdez. #SRS araştırma merkezine# sızmanı ve #soğuk füzyon jeneratörlerini# yok etmeni istiyorum. Birazdan birkaç Z-Men sana katılacak.
+[2851]
+ⅺBOŞ BRİFİNG 2851! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2852]
+ⅺBOŞ BRİFİNG 2852! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2853]
+ⅺBir Z-ajanını öldürdün! Çok aptalca, Gecko!
+[2854]
+ⅺDoğuştan kas yığınıyız! Bu cılız araca sığamayız!
+[2855]
+ⅺBOŞ BRİFİNG 2855! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2856]
+ⅺ#Araştırma merkezine# girmek imkansız görünüyor ama bir yol bulduk: çatılardaki rampaların üstünden geçip eski #demiryoluna# çıkacak ve onu takip edeceksin.
+[2867]
+ⅺUlaşım lazım, ajan! Hızlı bir araba öneririm.
+[2868]
+ⅺBOŞ BRİFİNG 2868! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2869]
+ⅺZ-Men'i bırakma, Gecko. Araca geri bin!
+[2870]
+ⅺSüper sürüş, Gecko! Araçtan in ve #roketatarla# #İKİ soğuk füzyon jeneratörünü# yok et.
+[2871]
+ⅺHer jeneratöre giden geçitlerde #patlamaya dayanıklı giysi dağıtıcıları# var, Gecko. Gözden kaçıramazsın. Ama #SRS bekçilerine# dikkat et, onlar o kadar affedici olmaz.
+[2872]
+ⅺ#Birinci jeneratör# YOK EDİLDİ!
+[2873]
+ⅺ#İkinci jeneratör# DÜMDÜZ EDİLDİ!
+[2874]
+ⅺSenin aksine Gecko, #soğuk füzyon jeneratörleri# hala çalışıyor.
+[2875]
+ⅺAferin, Gecko. Soğuk füzyon laboratuvar efsanesi olarak kalacak. Al, #$50.000#. Bizden kopma!
+[2876]
+ⅺ#Araştırma merkezine# girmek imkansız görünüyor ama bir yol bulduk!
+[2881]
+ⅺBen Red Valdez! Senin için sırada çok özel işlerim var, Gecko. Ama önce ne kadar sağlam olduğunu bilmem lazım. Bir #özel tim minibüsü# çalabilir misin?
+[2882]
+ⅺŞık iş, Gecko! #Özel tim minibüsünü# #garajıma# getir.
+[2883]
+ⅺVakit öldürmeyi bırak, Gecko. #Özel tim minibüsü# istiyorum!
+[2884]
+ⅺDemek bir özel tim ekibiyle başa çıkabiliyorsun. Peki bir #özel ajan arabası# çalacak cesaretin var mı, Gecko? Hadi bakalım!
+[2885]
+ⅺSüper, Gecko! #Özel ajan arabasını# #garajıma# park et.
+[2886]
+ⅺGECKO! #Özel ajan arabası# istemiştim, hatırladın mı?
+[2887]
+ⅺBOŞ BRİFİNG 2887! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2888]
+ⅺBOŞ BRİFİNG 2888! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2889]
+ⅺBOŞ BRİFİNG 2889! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2890]
+ⅺÖnünde parlak bir gelecek görüyorum, Gecko. Muhteşem performansın için sana... #$50.000# nasıl olur?
+[2891]
+ⅺZaibatsu'nun adını ağzına alırsan işkence sonsuza dek sürer, Gecko.
+[2892]
+ⅺBelli ki aklımdaki daha zorlu işlere uygun değilsin, Gecko. Acınası becerilerini geliştirmek için biraz zaman ayırmanı öneririm.
+[2900]
+ⅺZaibatsu ile konuşuyorsun. Muhtemelen şu an bazılarımızı görüyorsun: gri giyinmiş havalı tipler.
+[2901]
+ⅺSaygımızı mı istiyorsun? O pis köylüleri temizlemeyi dene!
+[2902]
+ⅲBurası Rednecks bölgesi, evlat! Şu an bazılarımızı görüyosundur: muhteşem kızıl saçlı, yakışıklı ahali.
+[2903]
+ⅲSaygımızı mı istiyon? Git şu ukala bilim adamlarından birkaçını gebert!
+[2904]
+ⅳBilim adamlarıyla konuşuyorsun, genç adam. Muhtemelen şu an bazılarımızı görüyorsun: sarılar içindeki zeki beyefendiler.
+[2905]
+ⅳSaygımızı ister misin? Birkaç Zaibatsu'yu ortadan kaldırmayı seçersen çok etkileniriz.
+[2910]
+HEY! Artık bu bölgeden çıkacak kadar paran var. Çıkmak istiyorsan oku takip et!
+[2911]
+Bu bölgeden çıkacak kadar paran yok. $3.000.000 lazım!
+[2940]
+ⅺAh, Gecko! Ben Red Valdez. Zor durumlarla ne kadar iyi başa çıktığını merak ediyorum. Birazdan birkaç Z-Men sana katılacak. Hedefin AVM.
+[2941]
+ⅺSEN, BİZİM o acınası küçük araca sığmamızı mı bekliyorsun?
+[2942]
+ⅺBir yere yürüyerek gitmek Zaibatsu politikasına aykırıdır. Bize bir araç getir!
+[2943]
+ⅺArabaya geri bin, Gecko. Z-Men seni takip etmeye programlandı.
+[2944]
+ⅺPlan şu. AVM'de 100 bilim adamı öldür, ama araç kullanmak yok, anladın mı! Baskı altında ateş gücünü ne kadar iyi kullandığını görmek istiyorum.
+[2945]
+ⅺAVM'ye dön Gecko, bilim adamlarını öldür!
+[2946]
+ⅺAcı bir hayal kırıklığıydı, Gecko.
+[2947]
+ⅺÖvgüye değer dövüş becerileri, Gecko! Acımasızlığının takdiri olarak al, #$70.000#.
+[2948]
+ⅺPlan şu. AVM'de 20 bilim adamı öldür, ama araç kullanmak yok, anladın mı! Baskı altında ateş gücünü ne kadar iyi kullandığını görmek istiyorum.
+[2954]
+TANK BAYRAMI!
+[2955]
+TOPLU PATLATMA!
+[2956]
+KODES PENALTISI!
+[2957]
+YA BATARSIN YA ÇIKARSIN!
+[2958]
+SAHTE ATEŞKES!
+[2959]
+LABRAT'IN PLANI!
+[2960]
+ⅺGecko, ben Red Valdez. Bir oyalama lazım, polislerin dikkatini dağıtacak bir şey. Yeni talimatlar için #videocuya# git.
+[2961]
+ⅺBOŞ BRİFİNG #2961#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2962]
+Ⅾ#Karakolun# içine girmek için #merdivenlerden# çık ve #boruların# üstünden geç. Çıkışı açmak için çatıdaki #jeneratörü# yok et, sonra üstünde #özel ajan arabası# olan #dorseyi# çal.
+[2963]
+ⅺAptal! #Dorse# yok olunca bu iş imkansız!
+[2964]
+ⅺBOŞ BRİFİNG #2964#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2965]
+ⅺBOŞ BRİFİNG #2965#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2966]
+ⅺBOŞ BRİFİNG #2966#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2967]
+ⅺBOŞ BRİFİNG #2967#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2968]
+ⅺBOŞ BRİFİNG #2968#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2969]
+ⅺKAHRETSİN! #Jeneratörü# patlatınca #alarm# çaldı! #Kamyonu# al Gecko, bas git oradan!
+[2970]
+ⅺPolislerin dikkatini dağıt ve #BİR dakika# boyunca #tutuklanmaktan# #kaçın#. Planladığım küçük işi halletmem için bu kadarı yeter.
+[2971]
+ⅺ#Kamyon# yok olduysa operasyon bitti demektir, Gecko.
+[2972]
+ⅺBOŞ BRİFİNG #2972#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2973]
+ⅺ#Dorseyi# ayırmaya nasıl cüret edersin! Unut gitsin, iş İPTAL!
+[2974]
+ⅺBOŞ BRİFİNG #2974#! STEVE BANKS VE STEVE TAYLOR'A BİLDİRİN!
+[2975]
+ⅺMükemmeldi, Gecko. Ha ha! Belki bir gün keyfimin sebebini seninle paylaşırım. Şimdilik al, #$70.000#.
+[2996]
+İşin bitince gel!
+[2997]
+Oyunun kaydedildi!
+[2998]
+İş yattı!
+[2999]
+İş tamam!
+[3001]
+ⅫBOŞ BRİFİNG 3001! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3002]
+ⅫBOŞ BRİFİNG 3002! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3003]
+ⅫBOŞ BRİFİNG 3003! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3004]
+ⅫBOŞ BRİFİNG 3004! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3005]
+ⅫBOŞ BRİFİNG 3005! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3006]
+ⅫBOŞ BRİFİNG 3006! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3007]
+ⅫBOŞ BRİFİNG 3007! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3008]
+ⅫBOŞ BRİFİNG 3008! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3009]
+ⅫBOŞ BRİFİNG 3009! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3010]
+Ⅾ#Tankla# #60 saniyede# #20 kişi# vur!
+[3011]
+Ⅾ#Tankla# #60 saniyede# #20 araç# patlat!
+[3012]
+Ⅾ#Araç makineli tüfeğiyle# #60 saniyede# #20 kişi# vur!
+[3013]
+Ⅾ#Araç makineli tüfeğiyle# #60 saniyede# #20 araç# patlat!
+[3014]
+Ⅾ#Araç mayınlarıyla# #60 saniyede# #20 polis arabası# patlat!
+[3015]
+ⅮBu #arabayla# #60 saniyede# #20 kişi# öldür!
+[3016]
+ⅮBu #S-Uzi makineli tabancayla# #60 saniyede# #20 kişi# öldür!
+[3017]
+Ⅾ#S-Uzi makineli tabancayla# #60 saniyede# #20 araç# patlat!
+[3018]
+Ⅾ#Molotof kokteyliyle# #60 saniyede# #20 kişi# öldür!
+[3019]
+Ⅾ#Molotof kokteyliyle# #60 saniyede# #20 araç# patlat!
+[3020]
+Ⅾ#Roketatarla# #60 saniyede# #20 kişi# öldür!
+[3021]
+Ⅾ#Roketatarla# #60 saniyede# #20 araç# patlat!
+[3022]
+Ⅾ#Alev silahıyla# #60 saniyede# #20 kişi# öldür!
+[3023]
+Ⅾ#Alev silahıyla# #60 saniyede# #20 kişi# öldür!
+[3024]
+Ⅾ#Elektro Silahla# #60 saniyede# #20 kişi# öldür!
+[3025]
+Ⅾ#Elektro Silahla# #60 saniyede# #20 kişi# öldür!
+[3026]
+Ⅾ#Elektro Silahla# #60 saniyede# #20 araç# patlat!
+[3027]
+Ⅾ#Elektro Silahla# #60 saniyede# #20 araç# patlat!
+[3028]
+Ⅾ#Pompalıyla# #60 saniyede# #20 kişi# öldür!
+[3029]
+Ⅾ#Pompalıyla# #60 saniyede# #20 araç# patlat!
+[3030]
+ⅫBOŞ BRİFİNG 3030! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3031]
+ⅭBOŞ BRİFİNG 3031! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3032]
+ⅭBOŞ BRİFİNG 3032! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3033]
+ⅭBOŞ BRİFİNG 3033! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3034]
+ⅭBOŞ BRİFİNG 3034! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3035]
+ⅭBOŞ BRİFİNG 3035! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3036]
+ⅭBOŞ BRİFİNG 3036! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3037]
+ⅭBOŞ BRİFİNG 3037! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3038]
+ⅭBOŞ BRİFİNG 3038! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3039]
+ⅭBOŞ BRİFİNG 3039! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3040]
+ⅭBOŞ BRİFİNG 3040! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3041]
+ⅭBOŞ BRİFİNG 3041! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3042]
+ⅭBOŞ BRİFİNG 3042! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3043]
+ⅭBOŞ BRİFİNG 3043! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3044]
+ⅭBOŞ BRİFİNG 3044! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3045]
+ⅭBOŞ BRİFİNG 3045! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3046]
+ⅭBOŞ BRİFİNG 3046! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3047]
+ⅭBOŞ BRİFİNG 3047! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3048]
+ⅭBOŞ BRİFİNG 3048! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3049]
+ⅭBOŞ BRİFİNG 3049! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3050]
+ⅭBOŞ BRİFİNG 3050! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3051]
+ⅭBOŞ BRİFİNG 3051! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3052]
+ⅭBOŞ BRİFİNG 3052! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3053]
+ⅭBOŞ BRİFİNG 3053! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3054]
+ⅭBOŞ BRİFİNG 3054! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3055]
+ⅭBOŞ BRİFİNG 3055! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3056]
+ⅭBOŞ BRİFİNG 3056! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3057]
+ⅭBOŞ BRİFİNG 3057! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3058]
+ⅭBOŞ BRİFİNG 3058! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3059]
+ⅭBOŞ BRİFİNG 3059! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3060]
+ⅭBOŞ BRİFİNG 3060! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3061]
+ⅺBOŞ BRİFİNG 3061! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3062]
+ⅺBOŞ BRİFİNG 3062! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3063]
+ⅺBOŞ BRİFİNG 3063! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3064]
+ⅺBOŞ BRİFİNG 3064! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3065]
+ⅺBOŞ BRİFİNG 3065! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3066]
+ⅺBOŞ BRİFİNG 3066! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3067]
+ⅺBOŞ BRİFİNG 3067! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3068]
+ⅺBOŞ BRİFİNG 3068! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3069]
+ⅺBOŞ BRİFİNG 3069! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3070]
+ⅺBOŞ BRİFİNG 3070! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3071]
+ⅺBOŞ BRİFİNG 3071! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3072]
+ⅺBOŞ BRİFİNG 3072! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3073]
+ⅺBOŞ BRİFİNG 3073! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3074]
+ⅺBOŞ BRİFİNG 3074! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3075]
+ⅺBOŞ BRİFİNG 3075! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3076]
+ⅺBOŞ BRİFİNG 3076! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3077]
+ⅺBOŞ BRİFİNG 3077! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3078]
+ⅺBOŞ BRİFİNG 3078! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3079]
+ⅺBOŞ BRİFİNG 3079! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3080]
+ⅺBOŞ BRİFİNG 3080! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3081]
+ⅺBOŞ BRİFİNG 3081! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3082]
+ⅺBOŞ BRİFİNG 3082! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3083]
+ⅺBOŞ BRİFİNG 3083! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3084]
+ⅺBOŞ BRİFİNG 3084! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3085]
+ⅺBOŞ BRİFİNG 3085! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3086]
+ⅺBOŞ BRİFİNG 3086! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3087]
+ⅺBOŞ BRİFİNG 3087! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3088]
+ⅺBOŞ BRİFİNG 3088! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3089]
+ⅺBOŞ BRİFİNG 3089! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3090]
+ⅺBOŞ BRİFİNG 3090! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3091]
+ⅫBizimle dans edebilmen için sana daha çok saygı duymamız gerek!
+[3092]
+ⅫBurası karmik Krishna mahallesi. #Birkaç Rus öldür#, seni sevgimizle kucaklayalım!
+[3093]
+ⅫAynı anda yalnızca bir Krishna görevi, Çekirge! Zaten bir işin var.
+[3094]
+ⅫKrishna'yı üzersen sonun yakındır!
+[3095]
+ⅫSenin gibilerle iş yapmayız!
+[3096]
+ⅫKrishna'nın, Rus Mafyası'nın dostlarıyla hiçbir ahengi olamaz.
+[3097]
+ⅫKrishna'nın Zaibatsu dostlarına ayıracak vakti yok.
+[3098]
+ⅫBu iş büyük bir huzur içinde tamamlandı.
+[3099]
+ⅫSakin ol: bu işi zaten berbat ettin.
+[3100]
+İŞ TAMAM!
+[3101]
+ⅭSana yeterince saygı duymadan nasıl iş verelim?
+[3102]
+ⅭBurası Rus Mafyası bölgesi. İş istiyorsan #birkaç Zaibatsu öldür#!
+[3103]
+ⅭElinde zaten bir Rus işi var, Yoldaş. Bitince dön.
+[3104]
+ⅭRus Mafyası'na saygı göster!
+[3105]
+ⅭSenin gibilerle iş yapmayız.
+[3106]
+ⅭRus Mafyası, Krishna'nın dostlarıyla alışveriş yapmaz!
+[3107]
+ⅭRus Mafyası, Zaibatsu'nun dostlarıyla ASLA çalışmaz!
+[3108]
+ⅭBu iş zaten tamamlandı!
+[3109]
+ⅭBu işi zaten denedin ve berbat ettin!
+[3110]
+HAY BOK!
+[3111]
+ⅺZaibatsu'dan iş istiyorsan önce saygımızı kazanmalısın!
+[3112]
+ⅺBurası Zaibatsu bölgesi. Burada hoş karşılanmak için #Krishnacıları temizlemelisin#!
+[3113]
+ⅺZaten bir Zaibatsu işindesin. Ancak bitince dön!
+[3114]
+ⅺZaibatsu'ya saygısızlık etmenin sonu... tatsız olur!
+[3115]
+ⅺZaibatsu, Krishna ile pazarlık yapmaz!
+[3116]
+ⅺZaibatsu, Rus Mafyası ile anlaşma yapmaz!
+[3117]
+ⅺSenin gibilerle iş yapmayız.
+[3118]
+ⅺAptal! Bu Zaibatsu işi zaten tamamlandı!
+[3119]
+ⅺBu Zaibatsu işi zaten alındı ve batırıldı!
+[3120]
+Ⅻ#Kovski Rusları#, #Büyük Üstat'ın# başına ödül koydu. #Rus suikastçıları# bul ve #yok et#!
+[3121]
+ⅫBOŞ BRİFİNG 3121! SEAN TAYLOR VE BILLY THOMSON'A BİLDİRİN!
+[3122]
+Ⅻ#Rus bölgesindesin#, Çekirge. #Suikastçıları# ortaya çıkarmak için #birkaç Rus öldür#.
+[3123]
+Ⅻ#Rus bölgesine# GERİ dön. #Suikastçıları# çekmek için SAYGISIZLIK kazanman lazım.
+[3124]
+ⅫBOŞ BRİFİNG #3124#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3125]
+ⅫBOŞ BRİFİNG #3125#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3126]
+ⅫAferin, Çekirge. Artık #Rus suikastçılar# peşine düştü.
+[3127]
+ⅫBiraz ortalığı karıştırdın, Çekirge. Şimdi #ikinci bir Rus katil dalgası# peşine düştü.
+[3128]
+ⅫOrtalığı ayağa kaldırdın, Çekirge. Şimdi #en iyi Rus tetikçileri# seni hedef aldı.
+[3129]
+ⅫŞükürler olsun, Çekirge! Ama kuytularda hala #başka Rus suikastçılar# var. Onları ortaya çıkarmak için birkaç #Rus# daha #öldür#!
+[3130]
+ⅫBirkaç Rus katil daha öldü! Teşekkürler, Çekirge. Ama ortalıkta HALA #başka Rus suikastçılar# var! Dikkat çekmek için #daha çok Rus öldürsen# iyi olur!
+[3131]
+ⅫGouranga, bebeğim! #Rus suikastçıların# hepsi tarih oldu!
+[3132]
+ⅫBOŞ BRİFİNG #3132#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3133]
+ⅫBOŞ BRİFİNG #3133#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3134]
+ⅫBOŞ BRİFİNG #3134#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3135]
+ⅫBOŞ BRİFİNG #3135#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3136]
+ⅫBOŞ BRİFİNG #3136#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3137]
+ⅫBOŞ BRİFİNG #3137#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3138]
+ⅫBOŞ BRİFİNG #3138#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3139]
+ⅫBOŞ BRİFİNG #3139#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3140]
+ⅫBOŞ BRİFİNG #3140#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3141]
+Ⅻ#Büyük Üstat güvende#, artık ilgini bekleyen bir sürü körpe, genç mürit var, Çekirge. Bu arada al, #$60.000#.
+[3142]
+ⅭBOŞ BRİFİNG #3142#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3143]
+ⅭBOŞ BRİFİNG #3143#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3144]
+ⅭBOŞ BRİFİNG #3144#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3145]
+ⅺBOŞ BRİFİNG #3145#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3146]
+ⅺBOŞ BRİFİNG #3146#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3147]
+ⅺBOŞ BRİFİNG #3147#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3148]
+ⅫAh, Çekirge! Ben Sunbeam. Sana çok eğlenceli bir işim var. Git birkaç sadık #Krishna# müridiyle #buluş#, gerisini sonra anlatırım.
+[3149]
+Ⅻ#Krishnacılar# #öldü#! #İşi tek başına bitirmen# gerekecek, Çekirge.
+[3150]
+ⅫSadık #Krishnacılar# #öldü#, Çekirge! Suikastçıları #kendi başına# #öldür#.
+[3151]
+ⅫBOŞ BRİFİNG #3151#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3160]
+ⅫÇekirge, ben Sunbeam. #Zaibatsu#, kutsal Krishna topraklarına alışveriş merkezleri dikiyor. #Şantiyelerine# bir #ziyarette# bulun ve bu yıkıma son ver.
+[3161]
+ⅫBOŞ BRİFİNG #3161#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3162]
+Ⅻ#Şantiye kapısını# kilitlemişler Çekirge, artık onu sadece #Çilingir Leo# açabilir. Onu #su kulelerinde# iş başında bulursun.
+[3163]
+ⅫBOŞ BRİFİNG #3163#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3164]
+Ⅻ#Leo# #öldüğüne# göre #şantiye kapısını# açmak imkansız, Çekirge!
+[3165]
+ⅫSunbeam'in dostlarına yardım etmem. Meşgulüm!
+[3166]
+ⅫTamam ufaklık, göster bana #kapıyı#.
+[3167]
+ⅫBOŞ BRİFİNG #3167#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3168]
+ⅫGeri çekil ufaklık, ben bu #kapıyı# açayım.
+[3169]
+ⅫGörüşürüz! Dikkat et de Krishnacılar beynini lapaya çevirmesin.
+[3170]
+Ⅻ#Şantiyeye# gir ve #Zaibatsu şantiye şefini# #öldür#.
+[3171]
+ⅫSenin için ilahi okuyacağız, Çekirge. Çevreyi kirleten bir #Zaibatsu kamyonunu# #yok et#.
+[3172]
+ⅫKrishna davasına yardım ediyorsun, Çekirge.
+[3173]
+ⅫBOŞ BRİFİNG #3173#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3174]
+ⅺDefol buradan, kel kafa!
+[3175]
+ⅺBunu da ruhunla iyileştir!
+[3176]
+ⅺBen spor olsun diye Krishnacı vururum! GEBER! GEBER! GEBER!
+[3177]
+ⅺDans et bakalım, Krishnacı!
+[3178]
+ⅺBuna dua et, keşiş bozuntusu!
+[3179]
+ⅺDurum senin için hiç iyi görünmüyor, Krishnacı!
+[3180]
+ⅫAferin Çekirge, inşaatı durdurdun! Ödülün #$40.000#. Bize ilahilerimizde eşlik et, inşa edecek tapınaklarımız var!
+[3181]
+Ⅻ#Jeneratörü# #yok ettin#, ufaklık! Tamam, göster bana şu #kapıyı#.
+[3182]
+ⅫKrishna istilası! MUHAFIZLAR! MUHAFIZLAR!
+[3183]
+ⅫMümin olmayanlar için acı duyma, Çekirge. #Şantiye# #yok edildi# ve Krishna mutlu.
+[3184]
+ⅫSen bir budalasın, Çekirge. #Kamyonu# ancak vakti gelince #yok et#!
+[3185]
+Ⅻ#Çilingir Leo# nerede? O önemli! Bul onu!
+[3186]
+ⅫSana #yardım etmeye# çalışıyorum. Yavaşla ve beni #kapıya# götür.
+[3187]
+ⅫTanrım, şu lanet #jeneratörü# bir türlü vuramıyorum!
+[3188]
+ⅫŞu pis #jeneratörü# #yok edersen# seninle bir anlaşma yaparız.
+[3200]
+KATLİAM!
+[3201]
+Ⅾ#Molotof kokteyliyle# #60 saniyede# #20 kişi# öldür!
+[3202]
+ⅮBunu nasıl geçebildin, aklım almıyor?
+[3203]
+KATLİAM TAMAM!
+[3204]
+ⅮBunda nasıl çuvallayabildin, aklım almıyor?
+[3205]
+KATLİAM YATTI!
+[3210]
+#Tankla# #120 saniyede# #20 kişi# vur!
+[3211]
+#Tankla# #120 saniyede# #20 araç# vur!
+[3212]
+#Araç makineli tüfeğiyle# #120 saniyede# #30 kişi# vur!
+[3213]
+Bu #araçla# #90 saniyede# #30 kişi# öldür!
+[3214]
+#Araç mayınlarıyla# #120 saniyede# #15 araç# patlat!
+[3215]
+#S-Uzi makineli tabancayla# #60 saniyede# #20 kişi# vur!
+[3216]
+#S-Uzi makineli tabancayla# #90 saniyede# #10 kişi# vur!
+[3217]
+#Molotof kokteyliyle# #60 saniyede# #10 kişi# öldür!
+[3218]
+#Molotof kokteyliyle# #90 saniyede# #15 araç# patlat!
+[3219]
+#Roketatarla# #60 saniyede# #20 kişi# vur!
+[3220]
+#Roketatarla# #120 saniyede# #10 araç# patlat!
+[3221]
+#Roketatarla# #60 saniyede# #20 araç# patlat!
+[3222]
+#Alev silahıyla# #60 saniyede# #20 kişi# yak!
+[3223]
+#Alev silahıyla# #90 saniyede# #10 kişi# yak!
+[3224]
+#Elektro Silahla# #60 saniyede# #20 kişi# kızart!
+[3225]
+#Elektro Silahla# #60 saniyede# #20 kişi# kızart!
+[3226]
+#Elektro Silahla# #120 saniyede# #10 kişi# kızart!
+[3227]
+#Elektro Silahla# #90 saniyede# #5 araç# patlat!
+[3228]
+#Pompalıyla# #60 saniyede# #20 kişi# vur!
+[3229]
+#Pompalıyla# #90 saniyede# #10 kişi# vur!
+[3230]
+ⅮDemek Industrial bölgesine kadar geldin... #Rus Mafyası# ile ters düşme, #Krishnacılara# kapılıp mürit olma, #Zaibatsu'ya# da yem olma. Bol şans!
+[3240]
+ⅭKOVSKI ALARMI! DAVETSİZ MİSAFİR!
+[3241]
+ⅭDAVETSİZLERİ GÖRDÜĞÜNÜZ YERDE VURUN!
+[3242]
+Ⅻ#Kamyon# #yok edildi# ve işin sona erdi, Çekirge.
+[3243]
+Ⅻ#Mad Island rıhtımına# sür ve mürit yapılacak #Rus işçilerini# al.
+[3244]
+ⅫKrishna'yı üzme, Çekirge. #Kamyona# geri bin!
+[3245]
+Ⅻ#İşçileri# #kamyona# çağırmak için #korna# çal.
+[3246]
+ⅫSakin ol Çekirge, #mümin olmayanlar geliyor#!
+[3247]
+Ⅻ#DÖRT grup# bekliyoruz, Çekirge. Eksik bırakma, hepsini al!
+[3248]
+Ⅻ#Krishna Presi'nin# yanındaki #Dönüşüm Evi'ne# hemen gel.
+[3249]
+Ⅻ#Mümin olmayanları# öldürmek pervasızlıktır ama #kamyonu# ancak bir budala yok eder. Aptallar için bir dua et.
+[3250]
+Ⅻ#Kamyonda# kal ve #Dönüşüm Evi'ne# sür, Çekirge.
+[3251]
+ⅫSenin sayende #Rus işçileri# kurtuldu, Çekirge! Sevgimizle al, #$60.000#.
+[3252]
+ⅫÇekirge! Ben Sunbeam. Güçlü #Rus işçilerini# mürit yapmamız lazım. #Lubyanka depolarından# bir #kamyon# #çal# ve #Mad Island rıhtımına# git. Dikkat et, bekçiler çok vahşi.
+[3253]
+ⅫBOŞ BRİFİNG #3253#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3254]
+ⅫNereye gidiyorsun? O #kamyonun# #Mad Island rıhtımında# olması lazım!
+[3255]
+Ⅻ#Rus işçilerini# öldürmek onları mürit yapmak değildir, Çekirge! İşi anlayınca geri gel.
+[3280]
+ⅫAh, Çekirge, ben Sunbeam. #Sadık Krishna müritlerim# #Zaibatsu elektrik santralinde# #esir#. Onları kurtar, Krishna da sana gülümsesin.
+[3281]
+ⅺBiz öyle dua etmeyiz, Krishnacı!
+[3282]
+ⅺBuna tap bakalım, dindar bozuntusu!
+[3283]
+ⅺKıçını Tibet'e kadar uçuracağım!
+[3284]
+ⅺDaha yüce bir güce boyun eğ, hippi!
+[3285]
+Ⅻ#Sadık müritlerim# bu #hücre bloğunda# tutuluyor. İçeri girmek için yukarıdaki #ÜÇ jeneratörü# #yok et#.
+[3286]
+ⅫÇok iyi gidiyorsun, genç Çekirge. #Kurtulan müritlerimi takip et# ve #onları her zarardan koru#.
+[3287]
+ⅫBizi #takip et#, Çekirge! #Araç# bulacağımız yeri biliyoruz.
+[3288]
+Ⅻ#Sadık müritlerim# #öldü#, Çekirge! Gitmelisin. Meditasyon yapmam lazım.
+[3289]
+ⅫMadem araç bulduk Çekirge, bizi #güvenli eve# #götürmelisin#. Öbür #limuzini# kullan, biz arkandan geliriz.
+[3290]
+ⅫGörünüşe göre yolumuzu #tehlike# kesiyor, Çekirge. #Yolu# ancak sen #açabilirsin#!
+[3291]
+Ⅻ#Z-muhafızları# #can verdi#! Çekirge'ye şükürler olsun!
+[3292]
+ⅫTüm #Z-muhafızlarını# ancak sen #ortadan kaldırabilirsin#, Çekirge!
+[3293]
+Ⅻ#Yol# hala #kapalıyken# gitmeye kalkmak aptallık olur, Çekirge.
+[3294]
+ⅫYol açık, Çekirge! Artık öbür #limuzini# alabilirsin, biz de seni #güvenli eve# kadar takip ederiz.
+[3295]
+Ⅻ#Zaibatsu# #peşine düşerse# onları durdurmalısın, Çekirge!
+[3296]
+ⅫDikkatsizlik ettin Çekirge, İKİ #limuzine# de ihtiyacımız vardı!
+[3297]
+ⅫSadık #Krishnacılarım#! O #limuzinde#! Kızardılar! Hatalarını düşünerek meditasyon yap, Çekirge.
+[3298]
+ⅫBOŞ BRİFİNG #3298#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3299]
+ⅫBOŞ BRİFİNG #3299#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3300]
+ⅫÇEKİRGE! Zaibatsu peşine düştü!
+[3301]
+ⅫKrishnacılarımı #bekle#, Çekirge! Onlarsız dönme!
+[3302]
+Ⅻ#Güvenli eve# git Çekirge, #müritlerimi# de kaybetme!
+[3303]
+Ⅻ#Ved Tapınağı# Çekirge ilahisiyle çınlıyor. Yine birlikte çalışacağız, genç dostum. Al #$80.000#, Krishna seni korusun.
+[3304]
+ⅫOh, ferahladım! #Sadık müritlerim# de #limuzinlerim# de #güvende#! Şu an sana karşı içim sevgi dolu, Çekirge.
+[3305]
+ⅫEğlencenin sırası değil, Çekirge. #Müritlerimi eve geri getir#!
+[3306]
+Ⅻ#Limuzine# geri bin ve #Krishnacılarımı# #evlerine# götür!
+[3307]
+ⅫZaibatsu kanı için gözyaşı dökmeyiz. #Aferin#, Çekirge.
+[3308]
+ⅫŞirket pisliklerini öldürmek Krishna'nın dileğidir. #Şükürler olsun#, Çekirge!
+[3309]
+ⅫNe güzel Çekirge, bir #jeneratörü# devre dışı bıraktın!
+[3310]
+ⅫŞükürler olsun Çekirge, yok edilecek #tek bir jeneratör kaldı#!
+[3320]
+Ⅻ#Kovski elektrik santrali# eski lastiklerle ve reaktör çekirdekleriyle çalışıyor, şehrimizi kirletiyor. #Yok edilmeli#. Onlara bir ziyarette bulun!
+[3321]
+Ⅻ#DÖRT bombayı# özel noktalara yerleştirerek o boğucu #Kovski elektrik santralini# #yok edebiliriz#...
+[3322]
+ⅫKendini işe ver Çekirge, #santrale# geri dön.
+[3323]
+ⅭDualarını et, çiçek çocuk!
+[3324]
+ⅭSen artık köpek yemisin, Krishnacı!
+[3325]
+ⅭYe bunu, Krishnacı!
+[3326]
+ⅭYan, Krishnacı! YAN!
+[3327]
+ⅭKrishnacıların tavuk tadında olduğunu duydum!
+[3328]
+ⅭŞarkı söyle bakalım, Krishnacı!
+[3329]
+ⅭKokla bunu, Krishnacı!
+[3330]
+ⅭSon duanı et, Krishnacı!
+[3331]
+ⅭBarış, sevgi ve BÜTÜN KRISHNACILARA ÖLÜM!
+[3332]
+ⅭSeni ben döndüreceğim, Krishnacı: canlıdan ölüye!
+[3333]
+ⅭSabahları lastik kokusunu severim!
+[3334]
+ⅭDans et, deli Krishnacı!
+[3335]
+ⅫHarika, Çekirge! Şimdi #ölü bekçinin# #durduğu yere# bir #bomba# koy.
+[3336]
+ⅫBu aptal Rus bekçiler senin dengin değil, Çekirge!
+[3337]
+ⅫBu aptal Rus bekçilere fazlasın, Çekirge!
+[3338]
+ⅫBu budala Rus bekçiler seninle boy ölçüşemez, Çekirge!
+[3339]
+ⅫDevam et, Çekirge! Hala #yerleştirmen# gereken #üç bomba# var.
+[3340]
+Ⅻ#İki bomba# kaldı, Çekirge!
+[3341]
+Ⅻ#Üç bomba yerleştirildi#! Bu iş senin elinde çocuk oyuncağı, Çekirge.
+[3342]
+Ⅻ#Bombalar# patlamaya #hazır#, Çekirge!
+[3343]
+ⅫBütün #bombalar# #yerinde#, Çekirge. Şimdi #yüksek bir yere# çık ve #Kovski elektrik santralinin# son, kokuşmuş nefesini vermesini izle!
+[3344]
+ⅫEmeğinin sonuçlarını izlemekten keyif alacağına eminim, Çekirge.
+[3345]
+ⅫUnutulmaz bir gösteriydi, Çekirge! Bu #$80.000# fazlasıyla hakkın.
+[3346]
+Ⅻ#Bombayı# #bekçinin# #durduğu yere# #koyman# şart.
+[3347]
+Ⅻ#Bomba#, #bekçinin# #durduğu yere# #konmalı#.
+[3348]
+Ⅻ#Bombayı# #bekçinin# #durduğu yere# #bırakmalısın#.
+[3349]
+Ⅻ#Bombayı# #bekçinin# #durduğu yere# #bırak#, sonra bas git oradan!
+[3350]
+ⅫBOŞ BRİFİNG #3350#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3351]
+ⅫÇekirge, ben Sunbeam. Sana harika bir fırsatım var. Sadık #Krishna# yardımcılarımla #buluş#, gerisini sonra anlatırım.
+[3352]
+ⅫKrishnacılar için sonra ağlarız. Şimdi işi #tek başına# #bitirmelisin#.
+[3360]
+ⅫÇekirge! Ben Sunbeam. Sadık #Krishnacılar# #Zaibatsu'nun kobayı# olarak tutuluyor. İnanç söndürücü ilaçlar etkisini göstermeden #onları kurtarmalısın#!
+[3361]
+ⅫEtkileyici, Çekirge! Bir #tankı# yok ettin!
+[3362]
+ⅫBir #tank# daha devre dışı! Krishna gülümsüyor, Çekirge.
+[3363]
+ⅫŞükürler olsun Çekirge, savunma yok edildi! Şimdi #Krishnacıların# #kaçmasına# yardım et.
+[3364]
+ⅺSavunmamızı becerdin Krishnacı, ama beni beceremezsin!
+[3365]
+ⅺSen amma sert bir kaltaksın! Al bakalım, BUNU DA KUTSA!
+[3366]
+ⅺErkek adamın işine asla #tank# gönderme!
+[3367]
+ⅫTalihsizlik oldu Çekirge, ama #Z-Lab kompleksi# çetin ceviz. İçeri girmek için #özel zırhlı aracımı# kullan.
+[3368]
+ⅫYüreğinde inançla sür, Çekirge. #Özel zırhlı araç# seni koruyacak.
+[3369]
+Ⅻ#Özel zırhlı araç# tek #korunağın#, Çekirge. Geri bin!
+[3370]
+ⅫBir #özel zırhlı aracı# yok etmek özel bir yetenek ister. Artık işi #korumasız# #bitirmen# gerek.
+[3371]
+ⅫBak bakalım, sadık #Krishnacılarım# hala imanlarında mı.
+[3372]
+ⅫKurtarıcımız sen misin? Yardım et! Etrafımızı saran #tankları# #yok et#, biz de seni izleriz, ey tek gerçek aşkımız.
+[3373]
+ⅫSabırlı ol Çekirge, sadık #Krishnacılarım# #Karma Bus'a# binecek.
+[3374]
+ⅫKurtarıcımız! Halsiziz... #Krishna Karma Bus'ın# #gücüne# ihtiyacımız var!
+[3375]
+ⅫÇok bitkinler, Çekirge! Bir #Krishna Karma Bus# bul!
+[3376]
+ⅫSakin ol Çekirge, hepsi #Karma Bus'a# binsin!
+[3377]
+ⅫŞampiyon Çekirge! Şimdi #Krishnacılarımı# #Ved Tapınağı'na# #getir#.
+[3378]
+ⅫKurtarıcımız! #Ved Tapınağı'na#, lütfen #bizi götür#!
+[3379]
+ⅫKurtarıcımız, #geri dön#! Bizi burada bırakma, yoksa... İMANIMIZI KAYBEDERİZ!
+[3380]
+Ⅻ#Başaramadın#, Çekirge! Sadık #Krishnacılarım# #ÖLDÜ#!
+[3381]
+ⅫVed Tapınağı mümin kardeşlerle dolup taşıyor! Emeğin için sana #$60.000# veriyoruz. Kalıp bizimle ilahi söylemeye ne dersin, Çekirge? Hari Hari Hari Ha...
+[3382]
+ⅫMeditasyon yap Çekirge, #Z-Lab kompleksi# sıkı korunuyor!
+[3400]
+ⅭYoldaş! Ben Jerkov! Önde gelen bir et işleme tesisi, eti ben sağlarsam askerlerim için özel sosisli yapacak. Bir #otobüs# çal ve #otobüs duraklarından# insan topla.
+[3401]
+ⅭNiye bu kadar geciktin? Etin nereden geldiği umurumda değil! Bir #otobüs durağı# bul ve yolcu al. Yeterince olunca haber veririm.
+[3402]
+ⅭŞoför #otobüste# kalmalı, Yoldaş!
+[3403]
+ⅭMükemmel Yoldaş, yiyecek dolu bir #otobüs#! Adamlarım seni #et işleme tesisinde# bekliyor.
+[3404]
+ⅭAferin, Yoldaş! Kıyma çekilmesini #Kafes'in# tepesinden denetle.
+[3405]
+Ⅽ#Otobüsü# çalamaman zayıf olduğunu kanıtlıyor, Yoldaş! İş İPTAL.
+[3406]
+ⅭAncak Batılı bir pislik iş bitmeden ortadan kaybolur, Yoldaş.
+[3407]
+Ⅽ#Kafes'te# kal, Yoldaş. Yolcuların işlendiğinden emin olmamız lazım.
+[3408]
+ⅮLütfen beni almayın! Bende yağdan başka bir şey yok!
+[3409]
+ⅮLütfen! Hayır! Sizin sosisiniz olmak istemiyorum!
+[3410]
+ⅭÇabuk! Kaçmalarına izin vermeyin!
+[3411]
+ⅮBu, iş sağlığı ve güvenliği yönetmeliğinin rezil bir ihlalidir!
+[3412]
+ⅮNe bu öğütme sesi? AAAAAHHHH!
+[3413]
+ⅭSefiller kaçmaya çalışıyor! Vurun onları! Yoldaş, #olduğun yerde kal#!
+[3414]
+ⅭNeden gittin, Yoldaş? Çıldırmış yolcuları zaptedemedik, şimdi askerlerimi doyuracak kadar sosisli yapamıyoruz. Bu iş bitti.
+[3415]
+Ⅽ#Sosisli arabası# dolu. Mmm, #Kovski lokantasına# sür, Yoldaş.
+[3416]
+Ⅽ#Sosisli arabasını# şehrin öbür ucundaki #Kovski lokantasına# teslim et!
+[3417]
+Ⅽ#Sosisli arabasına# geri bin!
+[3418]
+Ⅽ#Sosisli arabası# gitti, Yoldaş. Şimdi Kovski'lerim kan istiyor!
+[3419]
+ⅭSosis haşlanır, kızartılmaz, Yoldaş!
+[3420]
+ⅭAç Kovski midelerini doyurmaya yardım ettin! İşte #$40.000#. Afiyet olsun, Yoldaş!
+[3421]
+Ⅽ#Otobüsü# önde gelen et işleme tesisine sür, HEMEN!
+[3422]
+ⅭYiyecek dolu #otobüsü# bırakma! Şoför koltuğuna geri otur!
+[3423]
+ⅭÇok aptalca, Yoldaş. Şimdi başka bir #otobüs# çalman lazım.
+[3424]
+Ⅽ#Otobüsü# doldur, Yoldaş! Yiyecek #otobüs duraklarından# gelecek!
+[3425]
+ⅭYoldaş! Ben Jerkov! Önde gelen bir et işleme tesisi, eti ben sağlarsam askerlerim için özel sosisli yapacak. Senin için hazırladığım #Krishna otobüsünü# al.
+[3426]
+ⅭSeni APTAL, Yoldaş! #Karma Bus'ı# hurdaya çevirdin! Artık bu işe devam etmenin anlamı yok.
+[3427]
+ⅭŞimdi #otobüsü# #Maharishi'ye# götür ve birkaç #Krishnacı# al.
+[3428]
+Ⅽ#Krishnacıların# dikkatini çekmek için #korna çal#, Yoldaş, sonra burada bekle.
+[3429]
+ⅭSana bekle dedim, Yoldaş! #Otobüsü# #Krishnacılara# geri götür ve taze eti al!
+[3430]
+ⅭŞimdi otur ve Krishna budalalarının otobüse binmesini #bekle#!
+[3431]
+ⅭOnları burada öldürmenin faydası yok, Yoldaş! Sana onları et işleme tesisine getirmen söylendi!
+[3432]
+ⅭHey, #Karma Bus'ta# daha fazla kel kafa için hala yer var! Sabırlı ol, Yoldaş!
+[3433]
+ⅫLütfen beni almayın! Bende yağdan başka bir şey yok!
+[3434]
+ⅫLütfen! Hayır! Sizin sosisiniz olmak istemiyorum!
+[3435]
+ⅫBu, iş sağlığı ve güvenliği yönetmeliğinin rezil bir ihlalidir!
+[3436]
+ⅫNe bu öğütme sesi? AAAAAHHHH!
+[3440]
+ⅭTamam Yoldaş, #Kutsal Ved Tapınağı'na# sür. Jerkov bol bol Krishna kanı dökmemizi istiyor!
+[3441]
+ⅭNe bu kapitalist sardalye kutusu? Bize #daha büyük# bir araç çal!
+[3442]
+ⅭElimde #ÜÇ# gerilla askeri var. Bir #araç# lazım!
+[3443]
+ⅭAskerleri HEMEN araca geri getir!
+[3444]
+ⅭTamam Yoldaş, #Kutsal Ved Tapınağı'ndayız#. İn ve sadık bir Rus olduğunu kanıtla!
+[3445]
+ⅭBen dur işareti verene kadar #yaya# olarak #Krishnacıları öldür#!
+[3446]
+Ⅽ#Tapınağa# dön Yoldaş, yoksa SENİ sosisli yaparız.
+[3447]
+ⅭParalı asker birliğimi kaybettin, Yoldaş! Bu Kovski usulü DEĞİL!
+[3448]
+Ⅽ#Tapınaktan# ayrılmak utanç verici. Zayıfsın, Yoldaş. Kovski olamadın ama işten oldun.
+[3449]
+ⅭGururla savaşıyorsun, Yoldaş! #Ved Tapınağı'nın içinde İKİ dakika dayan# ve #Krishnacıları öldür#.
+[3450]
+ⅭKrishnacılar vejetaryendir Yoldaş, ama köpekleri taşaklarını yer.
+[3451]
+ⅭArtık ilahi söylemiyorlar, Yoldaş. Bir gün benimle ve kadın arkadaşlarımla içmelisin! Şimdilik minnettarlığımı ve #$80.000# kabul et.
+[3452]
+ⅭAraç kullanmak korkaklıktır, Yoldaş. İşin geri kalanını kaldırabileceğini sanmıyorum.
+[3453]
+ⅭHey Yoldaş, ben Jerkov. Krishna'nın bedava aşkı benim kaltak işimi iflasa sürüklüyor. #Ivan'ı ve paralı asker dostlarını bul#, #biraz da bedava kan dökün#.
+[3454]
+ⅭZüper, Yoldaş! #Şu aşk kuklalarını biç#!
+[3455]
+ⅭDevam et, Yoldaş! #Geçitlerde cephane var#!
+[3456]
+ⅭMuhteşem, Yoldaş! Biraz daha Krishna yahnisi yap!
+[3457]
+ⅭÖLDÜR! ÖLDÜR! ÖLDÜR! Şu tarikatçıları devir, Yoldaş!
+[3460]
+ⅭKabul edilemez! Adamlarımı öldürmeye nasıl cüret edersin! Bu iş artık senin elinde değil.
+[3461]
+ⅭOğlum! ÖLDÜ! Bu senin marifetin, Yoldaş, ve bunun HESABINI VERECEKSİN!
+[3462]
+ⅭTamam, beni canlı alacaksın demek... Bana zarar verme! Ben hassasımdır!
+[3463]
+ⅭCanın cehenneme, aynasız! Bir #polis arabasından# başka bir şeye bineceğimi mi sandın? Ben tüyüyorum!
+[3464]
+ⅭOğlum birkaç adamımla #Lubyanka rıhtımında# bekliyor. Muhbiri ona götür.
+[3465]
+ⅭNereye gidiyorsun, Yoldaş? #Polis arabasına# geri bin ve HEMEN #Lubyanka rıhtımına# git!
+[3466]
+ⅭDemek muhbir bu... Aferin, Yoldaş. Şimdi #geri çekil#, yapacak işimiz var. Yumuşatın şunu, çocuklar!
+[3467]
+ⅭSeni görmek güzel, Yoldaş. Şimdi #polis arabasından# in de muhbirin suratını göreyim!
+[3468]
+ⅭOnu oğluma geri götür Yoldaş, şu muhbir pisliğin suratını görsün!
+[3469]
+ⅭYeter, çocuklar! Şimdi sıra bende... Geri çekilin!
+[3470]
+ⅭAnama laf eden yaşamaz... GEBER!
+[3471]
+ⅭÖvgüye değer bir iş, Yoldaş. Bugünkü çalışmandan çok memnunum! İşte takdirim: #$80.000#!
+[3472]
+ⅭMuhbirin kaçmasına izin verme, Yoldaş! Yakaladığında da mutlaka bir #polis arabasına# sok!
+[3473]
+ⅭNereye gidiyorsun, Yoldaş? Geri dön ve muhbiri bul!
+[3474]
+ⅭMuhbiri bir daha geride bırakma, Yoldaş!
+[3480]
+ⅫAh, Çekirge, ben Sunbeam. Krishna'nın araç temizleme programı polisler yüzünden durdu. İşimize devam edebilmemiz için bana bir #polis arabası# #çal#!
+[3481]
+ⅫBOŞ BRİFİNG #3481#! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3482]
+ⅫÇabuk ol Çekirge, #polis arabasını# #vinçlere# #teslim et#!
+[3483]
+ⅫÇok yavaşsın, Çekirge. Bana HEMEN bir #polis arabası# #çal#!
+[3484]
+ⅫSen inince #vinç# #polis arabasını# alacak!
+[3485]
+ⅫAferin, Çekirge. Mesajı iyice anlatmak için birkaç #polis arabası# daha #ezelim#.
+[3486]
+ⅫŞükürler olsun, Çekirge. Bir #polis arabası# daha #ez#, Krishnacılar da seni sevgiye boğsun.
+[3487]
+Ⅻ#Polis arabalarını ezmezsen# bu işin anlamı kalmaz, Çekirge!
+[3488]
+ⅫNeşe seninle olsun, Çekirge! İşte #$40.000#. Senin onuruna çırılçıplak bir Krishna festivali yapacağız. Bizden kopma.
+[3489]
+Vakit kaybetmeyi bırak! Ezilmesi için #polis arabasını# #vinçlere# #getir#!
+[3520]
+ⅭHey Yoldaş, ben Jerkov! Zaibatsu satıcıları uyuşturucu işimize ortak olmaya kalkıyor. Park ettiğimiz #Z-Type'ı# #al# ve dengeyi yeniden kurmamıza yardım et.
+[3522]
+ⅭBenim emrim olmadan adam öldürmeye kalkmamalısın, Yoldaş! Bu iş artık senin değil.
+[3523]
+Ⅽ#Z-Type'ı# parçaladın! İşin geri kalanını şimdilik unutabilirsin, Yoldaş.
+[3524]
+Ⅽİlk #Z-satıcısı# #Bayano'daki# #tren istasyonunda# bekliyor, Yoldaş.
+[3525]
+ⅭVakit kaybetmeyi bırak, Yoldaş! HEMEN #Z-Type'a# geri bin!
+[3526]
+Ⅽ#Z-satıcısının# dikkatini çekmek için #korna# #çal#, Yoldaş.
+[3527]
+ⅺYani şey, mal burada, sen de buradasın, abi. Kafa ya!
+[3528]
+ⅭMükemmel, Yoldaş. İkinci #Z-satıcısını# #Bayano'daki# #hastaneden# al.
+[3529]
+ⅺVakit geldi mi bile? Hay aksi, daha malı bitirmedim. Neyse...
+[3530]
+Ⅽ#İki Z-satıcısı# kaldı, Yoldaş. Birini #Escobar enerji çekirdeklerinde# bulursun.
+[3531]
+ⅺHey, ben kaltağımı bekliyordum! Neyse, iş iştir herhalde...
+[3532]
+ⅭSon #Z-satıcısını# #Sennora'dan# al, bu bölgede yine üstünlük bizde olsun!
+[3533]
+ⅺHey! Burada parti var galiba!
+[3534]
+ⅭBu Z-satıcıları nefeslerini ne kadar tutabiliyor acaba? Görelim bakalım... #Onları vince götür#!
+[3535]
+Ⅽ#İn#, Yoldaş. Bu işteki rolün neredeyse bitti.
+[3536]
+ⅭBence bir dahaki sefere bunları sosisli yapalım, arabaya da yazık olmasın.
+[3537]
+ⅭSenin sayende nihayet sokakta iyi iş yapıyoruz, Yoldaş. Eminim yine birlikte çalışacağız. Şimdilik işte #$40.000#.
+[3538]
+Ⅽ#Vince# sür, Yoldaş. Nehir bekliyor...
+[3560]
+ⅭBen Jerkov, Yoldaş. Polis koruması iyi para getiriyor ve o pastadan pay istiyorum. Piyasayı karıştırmak için #İKİ polis arabasını yok etmeye# #BEŞ dakikan# var.
+[3561]
+ⅭGüzel, Yoldaş! #Bir tane daha# yapabilir misin?
+[3564]
+ⅭPolis arabaları kolay hedeftir, Yoldaş. İki tanesini bile yok edememen yüz kızartıcı.
+[3565]
+ⅭSenin sayende sağlık sigortası primleri az önce arttı, Yoldaş. Şimdi işi ciddiye almak istiyorum... #Bir özel tim minibüsü patlat#!
+[3566]
+ⅭSaldırganlık iyidir, Yoldaş. Patlatacak #bir özel tim minibüsü daha# kaldı!
+[3567]
+ⅭPolis arabalarını yok etmenin senin için bile yeterince basit bir iş olacağını sanmıştım, Yoldaş. Ne kadar yanılmışım...
+[3568]
+ⅭBirkaç özel ajan arabasını nasıl yok edemezsin, aklım almıyor... İşe yaramazsın!
+[3569]
+ⅭSenin elinde her şey çocuk oyuncağı, Yoldaş! Son olarak devletle de rekabet etmek niyetindeyiz, yani #İKİ özel ajan arabası patlatman# lazım!
+[3570]
+ⅭOrtalık ısınıyor! Patlatacak #bir özel ajan arabası# kaldı!
+[3573]
+ⅭSenin sayende şehrin acil durum hizmetleri dertte, Yoldaş. Minnetimizle şu #$60.000# al ve Kovski başarısının devamına kadeh kaldır!
+[3574]
+ⅭPolis arabalarını astımlı bir avukat gibi kovalıyorsun. Özel sektör hızlı ilerler, Yoldaş. Hızlanınca geri gel.
+[3575]
+ⅭPolisler kaplumbağa teröristleri beklemez, Yoldaş. Belki biraz daha spor yapman lazım.
+[3576]
+ⅭÖzel ajanlar sana fazla geldi, Yoldaş. Belki bu iş için tecrübeli Kovski Ruslarından birini bulurum.
+[3577]
+ⅭBen Jerkov, Yoldaş. Polis koruması iyi para getiriyor ve o pastadan pay istiyorum. Piyasayı karıştırmak için #bir polis arabasını yok etmeye# #BEŞ dakikan# var.
+[3578]
+ⅭSenin sayende sağlık sigortası primleri az önce arttı, Yoldaş. Şimdi işi ciddiye alalım... #Bir özel tim minibüsü patlat#!
+[3579]
+ⅭSenin elinde her şey çocuk oyuncağı, Yoldaş! Son olarak devletle de rekabet etmek niyetindeyiz, yani #bir özel ajan arabası patlatman# lazım!
+[3600]
+ⅭHey Yoldaş, ben Jerkov. #Karma suikastçıları# geliyor ve bütün iyi Kovski'lerim sarhoş. #Beni korumalısın#!
+[3601]
+ⅭBir Karma suikastçısını indirdin, Yoldaş! #YEDİ tane kaldı#!
+[3602]
+ⅭBir Krishnacı daha toprağı boyladı, Yoldaş! Şimdi #öldürecek ALTI tane# var!
+[3603]
+ⅭDert edecek biri eksildi, Yoldaş. Ama hala #BEŞ tane var#!
+[3604]
+ⅭAferin, Yoldaş. Artık #vurulacak DÖRT tetikçi# kaldı!
+[3605]
+ⅭMükemmel! #ÜÇ tane kaldı#, Yoldaş!
+[3606]
+ⅭOrtam geriliyor, Yoldaş! Sadece #İKİ suikastçı kaldı#!
+[3607]
+Ⅽ#Son# bir Krishna katili #kaldı#, Yoldaş!
+[3608]
+ⅭSeni aptal salak, Yoldaş! Şimdi bu işi halletmek için başka kaynaklara bakmam lazım.
+[3609]
+ⅭOlağanüstü, Yoldaş! Karma suikastçılarını yaradanlarına kavuşturdun!
+[3610]
+ⅭBaş Karma suikastçısı #Nova Bright# bir #zırhlı otobüste# pusuda bekliyor. Onu yok et, Yoldaş!
+[3611]
+ⅭKrishna'ya selamımı söyle, Bay Bright. Aferin, Yoldaş! Bakalım... Bence #$60.000# hak ettin.
+[3612]
+ⅭBasit silahlar bu ruhani #Karma Bus'a# işlemez, Yoldaş. Bu işi ancak #bombalı bir araç# görür!
+[3613]
+ⅭÇok çalıştın, Yoldaş, ama yeterince değil!
+[3640]
+ⅭYoldaş! Benim, Jerkov! Dün gece Zaibatsu yöneticileri poker masamda her şeylerini kaybettiler, şimdi intikam istiyorlar. Değerli Kovski arabalarımı ezmek için #ÜÇ tank# gönderildi.
+[3641]
+Ⅽ#Tanklar# ucuz Batı çöpü! #Onları yok et# ve yeni Kovski arabalarımı koru!
+[3642]
+ⅭMükemmel, Yoldaş! Sağlamsın, kötü kokuyorsun ama bir Rus gibi sıkı çalışıyorsun! İşte #$60.000#. Yine iş yapabiliriz.
+[3643]
+ⅭZaibatsu'nun kağıt oynadığı gibi dövüşüyorsun, Yoldaş: gözlerin kapalı.
+[3644]
+ⅭÇıtır çıtır Kovski arabaları için saygım sıfır, Yoldaş. Tuvalet fırçana geri dön.
+[3645]
+ⅺDualarını et, ufaklık!
+[3646]
+ⅺHA! Senin cılız etin kemiğin bizim Zaibatsu zitanyumumuza denk değil!
+[3647]
+ⅺArtık büyüklerle Rus ruleti oynuyorsun!
+[3648]
+ⅭBu işin altından kalkacağını biliyordum, Yoldaş!
+[3649]
+ⅭHurdalığa iki Zaibatsu tankı! Savaşmaya devam et, Yoldaş.
+[3650]
+ⅭBir tank neredeyse tepemizde, Yoldaş!
+[3651]
+ⅭYoldaş! Benim, Jerkov! Dün gece Zaibatsu yöneticileri poker masamda her şeylerini kaybettiler, şimdi intikam istiyorlar. Değerli Kovski arabalarımı ezmek için #İKİ tank# gönderildi.
+[3670]
+TÜM KRISHNA İŞLERİ TAMAM!
+[3671]
+ⅫAferin, Çekirge! TÜM Krishna işlerini tamamladın!
+[3672]
+TÜM RUS İŞLERİ TAMAM!
+[3673]
+ⅭMuhteşem, Yoldaş! TÜM Rus işlerini tamamladın!
+[3674]
+TÜM ZAIBATSU İŞLERİ TAMAM!
+[3675]
+ⅺTebrikler, Gecko! TÜM Zaibatsu işlerini tamamlamayı başardın!
+[3676]
+Ⅾİşin bitince gel!
+[3677]
+#Oyunun# #kaydedildi#!
+[3680]
+ⅮTebrikler evlat! Yaptıkların #Rus, Krishna VE Zaibatsu patronlarını fena kızdırdı#, şimdi HEPSİ seni şehrin yüzünden silmek istiyor!
+[3681]
+ⅮÜç patron da kıçını yere çivilemek için kişisel bir haçlı seferine çıktı. #Ya onları öldüreceksin ya da öleceksin#, başka seçeneğin yok.
+[3682]
+ⅮMUHTEŞEM! #Üç patronu da# indirdin! Vay anasını, bu az buz iş değil!
+[3683]
+ⅮBatırdın, bebeğim! Bu iş senin için bitti.
+[3684]
+ⅮPatronları şimdi nasıl temizleyeceksin?
+[3685]
+Ⅾ#Uno Carb'ın# fişi temelli çekildi!
+[3686]
+Ⅾ#Sunbeam# için ışıklar söndü!
+[3687]
+Ⅾ#Jerkov# bir daha kimseye kazık atamayacak!
+[3688]
+Ⅾİşte #Uno Carb#! Öldür onu!
+[3689]
+ⅮŞurada #Sunbeam#! Yakala onu!
+[3690]
+Ⅾİşte #Jerkov#! Gebert onu!
+[3724]
+ⅺZaibatsu'ya hoş geldin!
+[3725]
+ⅺZaibatsu, Krishnacılardan nefret eder. Saygımızı kazanmak için #Krishnacıları öldür#!
+[3726]
+ⅭRus Mafyası'na hoş geldin, Yoldaş!
+[3727]
+ⅭRus Mafyası kapitalist Zaibatsu'dan nefret eder! #Zaibatsu adamlarını öldür#, sana saygı duyalım.
+[3728]
+ⅫKrishna'ya hoş geldin!
+[3729]
+ⅫKrishna, Rus Mafyası'ndan huzursuzdur. #Rusları ortadan kaldıranlara# saygı duyarız.
+[3730]
+İŞ YATTI!
+[3731]
+İŞ YATTI!
+[3732]
+İŞ YATTI!
+[3733]
+İŞ YATTI!
+[3734]
+İŞ YATTI!
+[3735]
+İŞ YATTI!
+[3736]
+İŞ YATTI!
+[3737]
+İŞ YATTI!
+[3738]
+İŞ YATTI!
+[3739]
+İŞ YATTI!
+[3740]
+İŞ YATTI!
+[3741]
+İŞ YATTI!
+[3742]
+İŞ YATTI!
+[3743]
+İŞ YATTI!
+[3744]
+İŞ YATTI!
+[3745]
+İŞ YATTI!
+[3746]
+İŞ YATTI!
+[3747]
+İŞ YATTI!
+[3748]
+İŞ YATTI!
+[3749]
+İŞ YATTI!
+[3750]
+İŞ YATTI!
+[3751]
+İŞ YATTI!
+[3752]
+TAMAM! Artık bu bölgeden çıkacak kadar paran var. Şehirden çıkmak istiyorsan #oku# takip et!
+[3753]
+Bu bölgeden çıkacak kadar paran yok. #$5.000.000# lazım!
+[3760]
+ⅺHey Gecko, ben Uno Carb. YASAL ilaçları karaborsada iki katına satıyorum. Bu işte payın olsun istiyorsan git #Ziggy Pole# ile buluş.
+[3761]
+ⅺÖlü satıcılar para kazandırmaz, Gecko. Kendini Zaibatsu'dan saymaya nasıl cüret edersin!
+[3762]
+ⅺİş basitti Gecko, ama yine de ortalığı batırdın!
+[3763]
+ⅺSelam, sen Gecko olmalısın. Bir Mitsi ister misin? Hayır mı? O zaman bu parayı Uno'ya götürsen iyi olur.
+[3764]
+ⅭKovski'ler beni bir Z-adamıyla iş yaparken görürse ölürüm. Bir Kovski arabasıyla gel, sonra ne yapabileceğimize bakarız.
+[3765]
+ⅺBak adamım, takip ediliyorum. Konuşamam. Dilsiz adamım dolarları sana verir.
+[3766]
+ⅭZaibatsu serserilerine verecek param yok! Uno Carb'a söyle, gidip kendini becersin!
+[3767]
+ⅭBu fazla göze batıyor! Bir #Kovski arabası# bul, sonra iş yaparız.
+[3768]
+ⅭHıh. Uno'ya söyle, Kovski'ler daha iyi keyif ilacı istiyor, yeni Mitsi gibi.
+[3769]
+ⅺSıradaki adam Zaibatsu'da hızla yükseliyor. Sorun çıkarmaz, Gecko!
+[3770]
+ⅺParayı kaçıran Kovski'yi ve acınası küçük çetesini öldür, Gecko.
+[3771]
+ⅺZaibatsu'nun halkla ilişkilerine hiç katkın yok, Gecko. İşi bitirmesi için Z-algı yöneticilerini çağıracağım.
+[3772]
+ⅺDevam et, Gecko. Sıradaki satıcı üst düzey bir Kovski, zorluk çıkarabilir.
+[3773]
+ⅺSon satıcının ne yapacağı hiç belli olmaz, o yüzden soğukkanlı ol, Gecko.
+[3774]
+ⅺSana soğukkanlı ol dediğimde kimseyi soğutma demek istiyorum, Gecko. Kendine hakim olunca gel.
+[3775]
+ⅺBaşarılı bir iş, Gecko. Kovski pislikleri beni sinir ediyor ama sen onların hakkından profesyonelce geldin.
+[3776]
+ⅺMükemmel Gecko, parayı aldın. Şimdi Büzük Arıtma Tesisi'ne uç ve ödeme niyetine bir Kovski kamyonu çal.
+[3777]
+ⅺ#Kovski kamyonunda# kullanabileceğimiz kaçak #reaktör yakıtı# var. Ruslara bir ders vermek için #kamyonu# çal.
+[3778]
+ⅺKovski'lerin kaçak malı kesinlikle dengesizdi Gecko, tıpkı senin performansın gibi.
+[3779]
+ⅺ#Zaibatsu güvenli evine# dikkatli sür. Unutma, bu dorse dolu, Gecko!
+[3780]
+ⅺKaybedecek vaktin yok, Gecko. #Kamyona# bin!
+[3783]
+ⅺBu işte tam bir Zaibatsu'ydun, Gecko! Sana borçlu olduğum #$40.000# üstüne bir de #$20.000#. Biraz dinlen ama bizden kopma.
+[3784]
+ⅺÖn kapı sağlam. Arkadan bir yol bul, sonra girişi açmak için içerideki eski #Sovyet jeneratörlerini# yok et.
+[3785]
+ⅺMükemmel, giriş açıldı. Kaçak #kamyonu# HEMEN bana getir, Gecko!
+[3786]
+ⅭBiraz anarşi ister misin, Z-adamı?
+[3787]
+ⅭBen sadece molotof kokteyli içerim! Ha ha ha!
+[3788]
+ⅭZ-adamı yakında Ö-adamı olacak... Ö, ölü demek! HA HA HA!
+[3789]
+ⅭSeni öldürürüm, Zaibatsu!
+[3790]
+ⅺKaçmak için o #jeneratörleri# devre dışı bırakman lazım, Gecko. O yüzden #kamyondan# in!
+[3800]
+ⅺGecko, ben Uno Carb. Krishna'nın mürit toplaması ve Kovski karaborsası Zaibatsu'nun işlerini baltalıyor. Bize bir çete savaşı lazım. Sen bir #Bulwark# çal, ben de sana bir plan vereyim.
+[3801]
+ⅺGüzel. Şimdi #Krishna mahallesine# sür ve birkaç ufak turuncu adam ez.
+[3802]
+ⅺ#Bulwark'a# geri bin ve emirlere uy!
+[3803]
+ⅺKRISHNACILARI EZ!
+[3804]
+ⅺ#Bulwark'ı# #Krishna mahallesine# geri götür!
+[3805]
+ⅺMükemmel, Gecko! En az #ELLİ# Krishnacı çivilendi! Şimdi bir #Krishna otobüsü# çal ve #Rus bölgesine# sür.
+[3806]
+ⅺSavaş çıkarmak için Krishnacıları MUTLAKA bir #Rus Bulwark'ıyla# temizlemelisin, Gecko!
+[3807]
+ⅺ#Krishna otobüsünü# aldın, Gecko. Şimdi acele et, #Rus bölgesine# git ve #ELLİ# Kovski'yi infaz et.
+[3808]
+ⅺ#Krishna otobüsünde# kal Gecko, planıma uy!
+[3809]
+ⅺKOVSKI'LERİ EZ GEÇ!
+[3810]
+ⅺ#Krishna otobüsünü# HEMEN #Rus bölgesine# sür!
+[3811]
+ⅺHarika iş, Gecko! En az #ELLİ# Kovski öldü ve topyekün bir çete savaşı patlamak üzere!
+[3812]
+ⅺZaibatsu işleri için güvenilir suikastçılar lazım, Gecko! Daha tecrübeli olunca gel.
+[3813]
+ⅺBir savaş çıkarmaya çalışıyoruz, Gecko. #Rusları# bir #Krishna otobüsüyle# öldür!
+[3814]
+ⅺNereye gidiyorsun, Gecko? Bir #Bulwark'a# geri bin ve HEMEN #Krishna mahallesine# dön!
+[3815]
+ⅺHarika! Krishnacılar ile Kovski'ler birbirinin gırtlağına çökmüş, Zaibatsu satışları da tavan yapmış. #$60.000# sonuna kadar hakkın. Yine birlikte çalışmalıyız, Gecko.
+[3816]
+ⅺNereye gidiyorsun, Gecko? Bir #Krishna otobüsüne# geri bin ve HEMEN #Rus bölgesine# dön!
+[3817]
+ⅺMükemmel, Gecko! En az #YİRMİ# Krishnacı çivilendi! Şimdi bir #Krishna otobüsü# çal ve #Rus bölgesine# sür.
+[3818]
+ⅺ#Krishna otobüsünü# aldın, Gecko. Şimdi acele et, #Rus bölgesine# git ve #YİRMİ# Kovski'yi infaz et.
+[3819]
+ⅺHarika iş, Gecko! En az #YİRMİ# Kovski öldü ve topyekün bir çete savaşı patlamak üzere!
+[3840]
+YIKIM ŞANTİYESİ!
+[3841]
+POLİS ARABASI HURDAYA!
+[3842]
+KAZAK DÖNÜŞÜMÜ!
+[3843]
+SUNBEAM SÖZLEŞMESİ!
+[3844]
+DÖNÜŞÜMDEN KAÇIŞ!
+[3845]
+ÇATIDA KURTARMA!
+[3846]
+ELEKTRİK SANTRALİ!
+[3847]
+ÇETE SAVAŞI!
+[3848]
+BÜYÜK OTO HIRSIZLIĞI!
+[3849]
+HESAPLAŞMA!
+[3850]
+KAPI DIŞARI!
+[3851]
+KAZAYDI!
+[3852]
+BİR TANK ALAYIM LÜTFEN, BOB!
+[3853]
+ASKERİ ÜSTE ALARM!
+[3854]
+SOSİSLİ CİNAYETİ!
+[3855]
+MMM, RUS DENİZCİLER!
+[3856]
+MEMUR VURULDU!
+[3857]
+KARMA SUİKASTÇILARI!
+[3858]
+TANK ÜSTÜNE TANK!
+[3859]
+VED KATLİAMI!
+[3860]
+SÜPER MUHBİRİ KURTAR!
+[3861]
+SON İŞ!
+[3880]
+ⅺHey Gecko, benim, Uno Carb. Biraz bela çıkarmak istersen #Krishna Presi'ndeki# #Jefferson'ı# çalmayı dene.
+[3882]
+ⅺBaşardın, Gecko! Şimdi #Jefferson'ı# #Zaibatsu enerji çekirdeklerine# park et.
+[3883]
+ⅺO #Jefferson# çalıntı, Gecko. Geri bin ve teslim et!
+[3884]
+ⅺBeceriksizlik, Gecko! #Jefferson# yok oldu. Görünüşe göre yeteneklerini fena halde yanlış değerlendirmişim.
+[3885]
+ⅺ#Rus bölgesindeki# bir #Kovski Bulwark'ı# teslimat yapmayı bekliyor. Kap kaç, Gecko.
+[3886]
+Ⅽ#Bulwark'ımı# parçaladın! Geberteceğim seni, Z-çocuk!
+[3887]
+ⅺ#Bulwark# kül oldu, mal da gitti, Gecko. Bu sefer laf kalabalığıyla bile sıyıramazsın!
+[3888]
+ⅺEtkileyici, Gecko. #Bulwark'ı# ve kargosunu #Zaibatsu enerji çekirdeklerine# teslim et.
+[3889]
+ⅺ#Bulwark'a# geri bin, Gecko!
+[3890]
+ⅺ#Mad Island# yakınlarında içinde iki ateşli kaltak olan işaretsiz bir araba var. Alışveriş listende sıradaki o, Gecko!
+[3891]
+ⅺAraba #rıhtım# yakınındaki adada, Gecko. Oraya ancak bu çatılardan geçerek ulaşabilirsin.
+[3892]
+ⅺAraba da kaltaklar da hurdaya döndü, sen de kesinlikle onların yerini tutamazsın, Gecko!
+[3893]
+ⅺBabaya gel! #Arabayı# ve #kaltakları# #Zaibatsu enerji çekirdeği güvenli evime# getir.
+[3894]
+ⅺBen kızıştım, kaltaklar soğuyor, Gecko. Arabaya geri bin!
+[3895]
+ⅺ#Polis arabası dorsesini# bağla, Gecko.
+[3896]
+ⅺO #tır çekicisi# lazım, Gecko. Geri bin!
+[3897]
+ⅺ#Tır çekicisine# geri bin ve #vince# git, Gecko!
+[3898]
+ⅺKahrolası Gecko. İlk kez o arabada tutuklanmıştım. Manevi değeri vardı.
+[3899]
+ⅺBu Zaibatsu tarzı değil, Gecko! #Dorseyi# HEMEN yeniden bağla!
+[3900]
+ⅺSüper, Gecko! #Zaibatsu enerji çekirdeği vincine# git ve kargonu bırak.
+[3901]
+ⅺ#Polis arabasını# park et Gecko, bu gece işi zevkle birleştiririz!
+[3902]
+ⅺCredex Gold Kartımla biraz eğlenmeyi hak ettin, Gecko. Şimdilik işte #$40.000#. Bizden kopma, yetenekli operatör bulmak zor.
+[3903]
+ⅺBu delilik, Gecko! Bitmesine bu kadar az kalmışken işi nasıl batırırsın?
+[3904]
+ⅺ#Polis arabasını# her zamanki yere park et, Gecko.
+[3905]
+ⅺ#Polis arabasına# geri bin ve park et, Gecko!
+[3906]
+ⅺBOŞ BRİFİNG 3906! BILLY THOMSON VE SEAN TAYLOR'A BİLDİRİN!
+[3907]
+ⅺBeceriklisin Gecko, ama son araç zekanı sınayacak. İstediğim #polis arabası# #Azeri Heights'taki# bir #dorsenin# üstünde... Yani bir #tır çekicisi# çal!
+[3908]
+ⅺUmarım #Jefferson'ımı# çalmaya çalışmıyorsundur!
+[3909]
+ⅺBu #Jefferson# özel, Z-adamı. Ölmen gerekecek!
+[3910]
+ⅺBunu da kredi kartına yaz, imansız!
+[3911]
+ⅺTanrı yok, kurtuluş yok: kurallar bu!
+[3912]
+ⅺOyalanmayı bırak ve #dorseyi# #vinçlere# götür, Gecko!
+[3913]
+ⅺ#Tedium rıhtımı# yakınlarında içinde iki ateşli kaltak olan işaretsiz bir araba var. Alışveriş listende sıradaki o, Gecko!
+[3914]
+ⅺAraba #rıhtım# yakınındaki adada, Gecko. Oraya ancak bu geçitten ulaşabilirsin.
+[3920]
+ⅺGecko, ben Uno Carb. Ruslar, Zaibatsu'nun yapay zeka beyinleriyle dolu bir #kamyonu# ele geçirdi. Hepsini #Tedium rıhtımından# geri çal.
+[3921]
+ⅺTam bir beceriksizlik, Gecko. Cılız bir çocuk bile senden iyi oynardı!
+[3922]
+ⅺBeklendiği gibi giriş kilitli, Gecko. Arka kapıyı dene!
+[3923]
+ⅺİstihbaratım kötüymüş, arka kapı da kilitli. #Kasacı Satchmo'yu# seninle buluşacak şekilde programlayacağım. Kıpırda!
+[3924]
+ⅺ#Kasacı Satchmo'nun# ölümü girişin kilitli kalması demek, sen de işten çıktın.
+[3925]
+ⅮGöster bana kilidi Z-adamı, parmaklarım sihrini konuştursun.
+[3926]
+ⅺBir saat sesi duyuyorum! Kapıda tuzak olabilir, geri çekil.
+[3927]
+ⅺBu parmaklar her şeyi yapar, evlat. Kimse Satchmo'ya tuzak kuramaz!
+[3928]
+ⅺHay bok. Saat dur...
+[3929]
+ⅺSatchmo zaten yaşlanıyordu. Şimdi bir #Kovski Bulwark'ı# çal ve Zaibatsu sinsiliğiyle içeri girmeyi dene!
+[3930]
+ⅺŞşş! Bir saat sesi duyuyorum, gittikçe de yükseliyor!
+[3931]
+ⅺAkıllıca, Gecko. Kapıya sür ve şu budala Kovski'leri kandır.
+[3932]
+ⅺ#Kovski Bulwark'ını# kullan Gecko, içeri girmek için tek şansın bu!
+[3933]
+ⅺBir #Kovski Bulwark'ı# lazım, Gecko. Kovski'ler başka kimseye kapı açmaz.
+[3934]
+ⅺMükemmel, içeridesin Gecko. Şimdi yapay zeka beyinleri yüklü #kamyonumu# geri çal.
+[3935]
+ⅭBuraya nasıl girdin? GEBER!
+[3936]
+ⅭÇek bakalım borumu, Z-adamı!
+[3937]
+ⅭGEBER, PİSLİK! GEBER!
+[3938]
+ⅭYeri öp, Zaibatsu!
+[3939]
+ⅭYoldaşlarımı öldürdün! Öleceksin!
+[3940]
+ⅺNihayet #kamyondasın#, Gecko! Şimdi #güvenli eve# dön.
+[3941]
+ⅺParanoyak Kovski'ler her şeyi kilitler, Gecko! Açmak için kapının üstündeki #jeneratörleri# indir.
+[3942]
+ⅺHarika iş, Gecko. Kapı açılmış olmalı, şimdi #kamyona# bin ve SÜR. Arkanı kolla!
+[3943]
+ⅺKapı AÇIK! Yapay zeka beyinlerimi #güvenli eve# götür. ÇABUK!
+[3944]
+ⅺBir #jeneratör# gitti, Gecko. Şimdi ikincisini patlat!
+[3945]
+ⅭSENİ BECERECEĞİM, ZAIBATSU!
+[3946]
+ⅭKOVSKI'LER İNTİKAM ALACAK!
+[3947]
+ⅺ#Kamyonuma# ne oldu, Gecko? O yapay zeka beyinleri olmadan Zaibatsu ajanlarım aptallaşır: senin gibi. KAYBOL!
+[3948]
+ⅺArkamı döner dönmez çöküyorsun, Gecko. Bana tempoya ayak uydurabilen Zaibatsu ajanları lazım!
+[3949]
+ⅺBu #kamyon# geri getirilmeli, Gecko. Geri bin!
+[3950]
+ⅺÖrnek bir iş, Gecko. Z-ajanlarımın hepsi pırıl pırıl yeni yapay zeka beyinleri taşıyor ve Zaibatsu yine zirvede. İşte #$60.000#. Bizden kopma.
+[3952]
+ⅺSatchmo 140 kilo ve işini ağırdan alır. Bul onu hemen!
+[3953]
+ⅺBeni geride bırakma evlat, sana yardım etmem gerekiyor!
+[3960]
+ⅭYoldaş! Benim, Jerkov! Özel gangsterlerimden bazıları bir muhbir hakkında bilgi sahibi ama #Zaibatsu enerji çekirdeğinde# mahsur kaldılar. #Onları kurtar#, bildiklerini de!
+[3961]
+ⅭKaçırılan Kovski'lerde pis bir muhbir hakkında #hayati bilgi# var. Çıkar onları, Yoldaş!
+[3962]
+Ⅽ#Kapı kilitli#, Yoldaş. Sıkışan kilitleri açmak için #jeneratörleri bombalamayı# dene.
+[3963]
+ⅭMükemmel! Bir jeneratör yok edildi!
+[3964]
+Ⅽİkinci jeneratör kaput!
+[3965]
+ⅭÇok profesyonel, Yoldaş. Sadece bir jeneratör çalışıyor.
+[3966]
+ⅺHey! Burada olmaman lazım!
+[3967]
+ⅺHey! Güvenlik iznin var mı?
+[3968]
+ⅺAlarm! Bombacı var!
+[3969]
+ⅺGüç kaybediyoruz! GEBER!
+[3970]
+ⅺAl sana elektrik, Kovski!
+[3971]
+ⅺHoşça kal, deli Rus köftesi!
+[3972]
+ⅺSusma hakkını kullanmaya başlayabilirsin!
+[3973]
+ⅺYe bunu, Kovski!
+[3974]
+ⅭÇok yavaşsın, Yoldaş. Zaibatsu gangsterlerimi tıp bilimine bağışladı!
+[3975]
+ⅭMuhteşem, kapı açıldı! Kovski'lerimi bul!
+[3976]
+ⅭVakit kaybediyorsun! Kapı açık, adamlarım bekliyor.
+[3977]
+ⅭSadık Kovski'lerimi koru, birinde hayati bilgi var! KIPIRDA!
+[3978]
+ⅭBerbattı, Yoldaş. Muhbir hala ortalıkta, senin beceriksizliğin yüzünden de Kovski'lerim sokaklarda çürüyor.
+[3979]
+ⅭZaibatsu kokunu aldı! #Adamlarımı koru#, ben de kapının dışarıdan açılmasını ayarlarım.
+[3980]
+ⅭHaber yayıldı Yoldaş, #ÜÇ suikastçı yaklaşıyor#. Kapının açılmasını ayarlayacağım. Sen arkanı kolla.
+[3981]
+ⅭGüzel! Şirket katilini çiviledin!
+[3982]
+ⅭHa! Zaibatsu suikastçıları tam bir şaka!
+[3983]
+ⅺZaibatsu Ajanı Alfa hedefi gördü!
+[3984]
+ⅺZaibatsu Ajanı Epsilon hedefi gördü!
+[3985]
+ⅺZaibatsu Ajanı Kappa hedefi gördü!
+[3986]
+ⅭÇok profesyonel, Yoldaş. Adamlarımı #Rus bölgesindeki# #Vanka Amca'ya# götür. Gangsterlerin bilgisini çözebilecek tanıdığım tek kişi o.
+[3987]
+ⅭKovski'lerimi kaybettin! Bul onları, Yoldaş!
+[3988]
+ⅭVakit dar, Yoldaş. Onları bir daha bırakma.
+[3989]
+ⅭSöyle bana, muhbir kim?
+[3990]
+ⅭAraçtan in, Vanka Amca tercüme etsin.
+[3991]
+ⅭNE! Aptallık etme, Yoldaş. Buraya geri gel ve araçtan in.
+[3992]
+ⅭTalimatlar açıktı, Yoldaş. Adamlarımı nasıl taşıyamazsın?
+[3993]
+Ⅽ#Vanka Amca'yı öldürdün#, Yoldaş! Sağır Kovski'lerimden şimdi nasıl bilgi alacağım?
+[3994]
+ⅭDiyor ki... "Adamın birinde Jerkov'un #karısı# hakkında #pis#... bilgiler var ve bunları #polislere#... #tek tek anlatacakmış#".
+[3995]
+ⅭOğlum bu muhbirin hakkından kendisi gelmek istiyor. #Bir polis arabası çal#, sana yeni talimatları ileteyim.
+[3996]
+ⅭO polis üniforması sana tam oturdu, Yoldaş! Muhbiri bul ve arabasının önüne kır. #Sireni açmayı# unutma, siren açık değilse inmez!
+[3997]
+ⅭNereye gidiyorsun, Yoldaş? Hemen #polis arabasına# bin!
+[3998]
+ⅭMuhbiri öldürme ayrıcalığını ve zevkini oğlumdan esirgemeye nasıl cüret edersin! İşten ÇIKTIN!
+[3999]
+ⅭCanın cehenneme, aynasız! Beni asla canlı alamayacaksın!
+[4000]
+ⅺGecko, ben Uno Carb. Şehir güvenlik birimleri haddini aşmaya başladı, Zaibatsu'nun hala şakası olmadığını göstermemiz lazım. Bana bir #özel tim minibüsü# getir.
+[4001]
+ⅺSüper, Gecko! #Özel tim minibüsünü# #garajıma# teslim et!
+[4002]
+ⅺVakit kaybetmeyi bırak, Gecko. Bir #özel tim minibüsü# lazım.
+[4003]
+ⅺSırada bir #özel ajan arabası# var. Hadi Gecko, YÜRÜ!
+[4004]
+ⅺZaibatsu tarzın var, Gecko. Bu #aracı# #garajıma# teslim et.
+[4005]
+ⅺSağlığını düşünüyorsan Gecko, bana HEMEN bir #özel ajan arabası# getir!
+[4006]
+ⅺMükemmel. Gecko, #tank çalacak# kadar taşağı olan tanıdığım tek ajan sensin. Ne bekliyorsun?
+[4007]
+ⅺKendini aştın, Gecko. Bu canavarı #garajıma# park et!
+[4008]
+ⅺBana #bir tank çalacaktın# hani, Gecko? Bekliyorum!
+[4009]
+ⅺBu küçük güç gösterisi güvenlik güçlerinin yüzündeki kendini beğenmiş gülümsemeyi sildi. İyi iş çıkardın, işte #$80.000#.
+[4040]
+ⅺGecko, ben Uno Carb. Çaldığın son tank tuzaklıymış, garajımı havaya uçurdu. Onları rezil etmek için bana doğrudan #askeri üsten# #bir tank daha çal#.
+[4041]
+ⅺ#Askeri üs# sıkı korunuyor. İçeri girmek için biraz kafanı çalıştır!
+[4042]
+ⅺÇabuk ol, Gecko! #Tankı# #garajıma# getir!
+[4043]
+ⅺZaibatsu'daki itibarım bu #tanka# bağlı, Gecko. Geri bin!
+[4044]
+ⅺ#Tankımı# nasıl yok edersin, Gecko? Ben rezil oldum, sen de işsiz kaldın.
+[4045]
+ⅺOrdu neye uğradığını şaşırdı, Gecko. Sen bir numarasın! İşte #$80.000#. Benim için değil, benimle çalışmalısın!
+[4046]
+ⅮBu #askeri üs# sadece devlet programlı katiller içindir!
+[4047]
+ⅮBu bölgeye giriş yasak! Soru yok!
+[4048]
+ⅮAkademide bana senden bahsetmediler!
+[4049]
+ⅮAskeri üssü canım pahasına korurum, Z-haydut.
+[4050]
+ⅮAcil durum! Biri bekçileri geçti!
+[4051]
+ⅺBu suikastçı iyiye benziyor!
+[4052]
+ⅺCahil askeri kaslara yenilmek Zaibatsu tarzı değil. Bu iş sana büyük geldi, Gecko!
+[4060]
+ⅺHey Gecko, ben Uno Carb. Rakip çetelerden #ÜÇ# kilit ajanı etkisiz hale getirmeni istiyorum. Önce özel bir paket alman lazım...
+[4061]
+ⅫBiz Krishna'yız! Buraya giremezsin!
+[4062]
+ⅫO cihaz GÜVENLİ DEĞİL!
+[4063]
+ⅺ#Özel pakete# ne oldu, Gecko? İşi bitirmesi için bir profesyonel mi tutayım?
+[4064]
+ⅺMükemmel Gecko, #özel paket# sende. ÇOK dikkatli ol, son derece #dengesiz#.
+[4065]
+ⅺ#Özel paketi# kafayı yemiş Rus silah sapığı #Bilovski'ye# teslim et.
+[4066]
+ⅭVay anasını! Bana #silahı# ver, ben de birkaç gün içinde sana #Zaibatsu giriş kodlarını# vereyim!
+[4067]
+ⅺİnsan sadece plana göre öldürmeli, Gecko. Zaibatsu yöntemi budur: tarzla ortadan kaldır.
+[4068]
+ⅭHA HA! Şimdi Uno Carb'ı ve bütün aptal veletlerini öldüreceğim!
+[4069]
+ⅭÇalışmıyor! Ne bu BOK?
+[4070]
+ⅭKusura bakma, tetik sıkışmış. Geri çekil!
+[4071]
+ⅺBaşardın, Gecko! İşin ikinci kısmı için bir #sosisli arabası# lazım.
+[4072]
+ⅺSelam, seninle buluşmam söylendi. Ben sosislileri yüklerken sen orada kal!
+[4073]
+ⅺBu araç işe yaramaz! Bir #sosisli arabası# lazım!
+[4074]
+ⅺYaya olarak sosisli satamazsın! Bir #sosisli arabası# bul!
+[4075]
+ⅺGüzel, Gecko. Şimdi başka bir #Z-ajanıyla# buluş, sana ölümcül bir malı var.
+[4076]
+ⅺ#Sosisli arabasını# bırakma, bu işin başarısı için şart.
+[4077]
+ⅺO Zaibatsu'nun en iyi ajanlarından biriydi, Gecko. Bu işi onsuz yapamazsın.
+[4078]
+ⅺBu verimsiz, Gecko. Ben sadece başladığı işi bitirebilenleri işe alırım.
+[4079]
+ⅺHedef #sosisli arabanı# bekliyor olacak, Gecko. Bu sosislilerin #zehirli# olduğunu unutma...
+[4080]
+ⅺSabırsız aptal! Zehir yavaş etkiliydi! Onu öldürmek düşüncesizlikti Gecko, Zaibatsu tarzı değil.
+[4081]
+ⅺZehirli sosislileri teslim edemedin, Gecko. Hedefimiz ortadan kayboldu ve iş yarım kaldı.
+[4082]
+ⅺBu ölümcül kargoya hiç özen göstermedin, Gecko. Şimdi işi eğitimli Zaibatsu adamları bitirecek.
+[4083]
+ⅺİkinci hedef mutlaka ölmeli, Gecko!
+[4084]
+ⅺBu sosislilerin tadı... bir tuhaf. AAAAHHH! ZEHİR!
+[4085]
+ⅺŞimdi şu sosislileri teslim et, Gecko! İkinci hedef ÖLMELİ!
+[4086]
+ⅺZehirli sosisliler lazım, Gecko. #Sosisli arabasına# geri bin!
+[4087]
+ⅺAh, seni bekliyordum! Bir sosisli lütfen. Eee... bana bir bilgin var mı?
+[4088]
+ⅺÇok temiz, Gecko. Şimdi sırada halledilecek bir Rus var... Çatıdaki Z-irtibatınla buluş.
+[4089]
+ⅺBen de ne aptalım. Bu işin adamı olduğuna inanmaya başlamıştım, Gecko. Şimdi işi bir Z-ekibi bitirecek.
+[4090]
+ⅺZ-irtibatını öldürdün! Bu iş senin için bitti, Gecko.
+[4091]
+ⅺRusları Zaibatsu usulü temizlemek için o limuzin lazımdı! Artık işten vazgeçmek zorundayız.
+[4092]
+ⅺBir Kovski limuzinini uzaktan kumandalı hale getirdim. Onu Rus bölgesine sür.
+[4093]
+ⅺKovski'ler bu limuzini arıyor, daha birkaç saat önce çalındı!
+[4094]
+ⅺTuzak kurulmuştu ve sen mahvettin, Gecko. Bir Zaibatsu böyle davranmaz!
+[4095]
+ⅺGüvenli bir çatıdayken nasıl başaramazsın, Gecko? Sana yardım lazım...
+[4096]
+ⅺO limuzin plan için hayatiydi, Gecko! Sende hiç Zaibatsu disiplini yok.
+[4097]
+ⅺTuzak kuruldu, Gecko. Rus limuzinini Krishna mahallesine sür.
+[4098]
+ⅺBunu planlamamıştım, Gecko. İz Zaibatsu'ya kadar sürülebilir!
+[4099]
+ⅺLimuzini kıpırdatma, Gecko. Arkana yaslan ve kusursuz işleyen bir Zaibatsu tuzağını izle...
+[4100]
+ⅺSüper, Gecko! Rusların ölümü Krishnacıların üstüne kaldı ve bütün kilit ajanlar temizlendi. İşte #$40.000#. Limuzini patlat, artık işimize yaramaz.
+[4101]
+ⅺRusları kaybettin! Geri dön ve bul onları!
+[4102]
+ⅺOnları bırakma Gecko, Krishnacılar için lazımlar!
+[4200]
+ⅫSakarlığın işi yarıda bıraktı ve Krishna'ya pahalıya patladı, Çekirge.
+[4201]
+ⅫAh, Çekirge! Seni böyle başarısız görmek ne yazık.
+[4202]
+ⅫBu işi bırakmanın... ilginç bir yoluydu, Çekirge.
+[4203]
+ⅫBu işi sonuna kadar götürecek gücü kendinde bulamaman ne yazık, Çekirge.
+[4204]
+ⅫGüzel çabaydı Çekirge, ama sonuç talihsiz.
+[4205]
+ⅫPolisler sana üzerine uzun uzun meditasyon yapacağın şeyler bırakacak, Çekirge. Tekrar görüşene dek...
+[4206]
+ⅫAh, Çekirge, erdemli yanınla buluşmanın sırası değil.
+[4207]
+ⅫÜmitsizliğe kapılma, Çekirge! Gönlümüzde sana yine yer bulacağız!
+[4208]
+ⅫPolislerin senin çalışma tarzını takdir etmemesi ne yazık, Çekirge!
+[4209]
+ⅫGüçlü ol, Çekirge! Unutma, demir parmaklıklar hapishane yapmaz... Ama öfkeli polislerin elinde çok acıtır.
+[4210]
+ⅺNe oldu, Gecko? İşi gerçek bir profesyonel mi bitirsin?
+[4211]
+ⅺBu verimsiz, Gecko. Ben sadece başladığı işi bitirebilenleri işe alırım.
+[4212]
+ⅺBen de ne aptalım. Bu işin adamı olduğuna inanmaya başlamıştım, Gecko. İşi bitirmesi için bir Z-ekibi mi çağırayım?
+[4213]
+ⅺPlanı mahvettin, Gecko! Bir Zaibatsu böyle davranmaz!
+[4214]
+ⅺSana güvenip iş veriyorum, sen çöküyorsun, Gecko. Bana tempoya ayak uydurabilen Zaibatsu ajanları lazım!
+[4215]
+ⅺÇeneni tut Gecko, belki hizmetlerine yeniden başvurmaya gönlüm razı olur.
+[4216]
+ⅺPolislere desteğimiz seni her seferinde kurtarmaya yetmez, Gecko!
+[4217]
+ⅺBu iş senin için bitti, Gecko. Belki yeni işlere girişmeden önce tekniğini geliştirmelisin.
+[4218]
+ⅺBöyle devam edersen Alma Mater Hapishanesi'nde kalıcı ikamet bulabilirsin.
+[4219]
+ⅺZaibatsu seninle ilişkisini az önce kesti, Gecko!
+[4220]
+ⅭBir işi bitirmekten kaçmanın ne korkakça bir yolu, Yoldaş!
+[4221]
+ⅭBu rezil çabadan sonra sokakta çürüsen umurumuzda değil, Yoldaş.
+[4222]
+ⅭBuna nasıl bir iş ahlakı diyorsun, Yoldaş?
+[4223]
+ⅭNe felaket! Belli ki hiç dayanıklılığın yok, Yoldaş!
+[4224]
+ⅭBunu planlamamışken nasıl böyle bir rezalet çıkarırsın, Yoldaş?
+[4225]
+ⅭNe inanılmaz bir beceriksizlik, Yoldaş! Batılı bir pislikten de bu beklenirdi zaten.
+[4226]
+ⅭGüçlü bir Kovski tutuklanma lüksüne asla izin vermez.
+[4227]
+ⅭPolisler bütün Kovski'lerden nefret eder, Yoldaş. Tutuklanman büyük ihtimalle çok acılı olacak.
+[4228]
+Ⅽİşten kaytarmanın rezil bir yolu bu, Yoldaş!
+[4229]
+ⅭPolislerle fazla samimi oluyorsun, Yoldaş. Beni hayal kırıklığına uğratıyorsun!
+[4310]
+#Tankla# #120 saniyede# #30 kişi# vur!
+[4311]
+#Tankla# #120 saniyede# #30 araç# vur!
+[4312]
+#Araç makineli tüfeğiyle# #120 saniyede# #60 kişi# vur!
+[4313]
+Bu #araçla# #90 saniyede# #60 kişi# öldür!
+[4314]
+#Araç mayınlarıyla# #120 saniyede# #20 polis arabası# patlat!
+[4315]
+#S-Uzi makineli tabancayla# #60 saniyede# #40 kişi# vur!
+[4316]
+#S-Uzi makineli tabancayla# #90 saniyede# #20 polis# vur!
+[4317]
+#Molotof kokteyliyle# #60 saniyede# #20 kişi# öldür!
+[4318]
+#Molotof kokteyliyle# #90 saniyede# #30 araç# patlat!
+[4319]
+#Roketatarla# #60 saniyede# #40 kişi# vur!
+[4320]
+#Roketatarla# #120 saniyede# #20 polis arabası# patlat!
+[4321]
+#Roketatarla# #60 saniyede# #15 araç# patlat!
+[4322]
+#Alev silahıyla# #60 saniyede# #40 kişi# yak!
+[4323]
+#Alev silahıyla# #90 saniyede# #20 polis# yak!
+[4324]
+#Elektro Silahla# #60 saniyede# #40 kişi# kızart!
+[4325]
+#Elektro Silahla# #60 saniyede# #40 kişi# kızart!
+[4326]
+#Elektro Silahla# #90 saniyede# #20 polis# kızart!
+[4327]
+#Elektro Silahla# #90 saniyede# #10 polis arabası# patlat!
+[4328]
+#Pompalıyla# #60 saniyede# #40 kişi# vur!
+[4329]
+#Pompalıyla# #90 saniyede# #20 polis# vur!
+[5000]
+EK SÜRE KAZANDIN!
+[5001]
+1. SIRA! KRAL SENSİN, BEBEĞİM! 12 ARAÇ!
+[5002]
+2. SIRA! İŞİNİN EHLİSİN! 11 ARAÇ!
+[5003]
+3. SIRA! SENİ GİDİ GÖSTERİŞÇİ! 10 ARAÇ!
+[5004]
+4. SIRA! ÇITIR ÇITIR! 9 ARAÇ!
+[5005]
+5. SIRA! HIZLI ÇOCUK! 8 ARAÇ!
+[5006]
+6. SIRA! KAHRAMANIM! 7 ARAÇ!
+[5007]
+7. SIRA! BOMBASTİK! 6 ARAÇ!
+[5008]
+8. SIRA! CEHENNEMDE YAN, BEBEĞİM! 5 ARAÇ!
+[5009]
+9. SIRA! SENİ HANIM EVLADI! SADECE 4 ARAÇ!
+[5010]
+10. SIRA! SÜRÜNGEN! SADECE 3 ARAÇ!
+[5011]
+11. SIRA! NE UĞRAŞIYORSUN, BİRADER? 2 ÇÖP ARAÇ!
+[5012]
+12. SIRA! TAM BİR AMİPSİN! 1 SEFİL ARAÇ!
+[5013]
+Süre bitmeden bütün dondurma arabalarını yok et. Onları bulmak için okları takip et. Başaramazsan seni de dondururlar! HA! HA! HA!
+[5014]
+KRAL SENSİN!
+[5015]
+SÜRE BİTTİ, BİRADER!
+[5016]
+1. SIRA! DÜNYA ŞAMPİYONU! 12 ARAÇ!
+[5017]
+2. SIRA! AZILI HERİF! 11 ARAÇ!
+[5018]
+3. SIRA! AZRAİL! 10 ARAÇ!
+[5019]
+4. SIRA! VER GELSİN, BEBEĞİM! 9 ARAÇ!
+[5020]
+5. SIRA! YAN BEBEĞİM, YAN! 8 ARAÇ!
+[5021]
+6. SIRA! KUNDAKÇI KRAL! 7 ARAÇ KIZARTTIN!
+[5022]
+7. SIRA! BU GECE KIZARTMA VAR! 6 ARAÇ!
+[5023]
+8. SIRA! HIZLAN KEDİCİK, ÖLDÜR ÖLDÜR! 5 ARAÇ!
+[5024]
+9. SIRA! HİÇ UĞRAŞMIYORSUN, ENAYİ! 4 ARAÇ!
+[5025]
+10. SIRA! ÖLÜ KÖPEKLER BİLE SENDEN HIZLI SÜRER! 3 ARAÇ!
+[5026]
+11. SIRA! KAPLUMBAĞA MISIN? BİR DAHA DENE! 2 ARAÇ!
+[5027]
+12. SIRA! HIZDAN KORKUYOR MUSUN, EVLAT? BİRAZ GAYRET! 1 ARAÇ!
+[5028]
+Tam bir EZİİİK! Birkaç çocuk işi dondurma arabasına ve bir avuç simit yiyen aynasıza yenildin! Anan seni boşuna doğurmuş! Defol buradan!
+[5029]
+İyi iş, enayi! O dondurma arabaları aradan çıktığına göre şehre kendi ahududu soslu kaosumuzu sunabilir ve HERKESE gerçek 'kan donduran dondurma'nın ne olduğunu gösterebiliriz!
+[5030]
+Polisler seni yakalayıp kedi maması yapmadan önce toplayabildiğin kadar güçlendirme topla.
+[5031]
+Ah, kusura bakma... Acıdı mı?
+[5032]
+Helal!
+[5033]
+1. SIRA! DÜNYA ŞAMPİYONU! 12 ARAÇ!
+[5034]
+2. SIRA! IŞIK HIZI! 11 ARAÇ!
+[5035]
+3. SIRA! UUU! BAY FREN İZİ! 10 ARAÇ!
+[5036]
+4. SIRA! MİSTER ŞIKLIK! 9 ARAÇ!
+[5037]
+5. SIRA! BÜYÜK POMPACI! 8 ARAÇ!
+[5038]
+6. SIRA! SENİ KOKUŞMUŞ! 7 ARAÇ!
+[5039]
+7. SIRA! BENZİNDEN Mİ TASARRUF EDİYORSUN? BİR DAHAKİNE HIZLAN! 6 ARAÇ!
+[5040]
+8. SIRA! SANA HARCANACAK KURŞUNA YAZIK! 5 ARAÇ!
+[5041]
+9. SIRA! ARABANI VURUP ACISINA SON VER! 4 ARAÇ!
+[5042]
+10. SIRA! İZCİ KIZLARA KATIL, EZİK! 3 ÇÖP ARAÇ!
+[5043]
+11. SIRA! SENİ ISLAK PAÇAVRA! 2 SEFİL ARAÇ!
+[5044]
+12. SIRA! NİYE UĞRAŞIYORSUN Kİ? 1 SEFİL ARAÇ!
+[5045]
+EZİİİK! HAFİF UYUŞTURUCUDA MISIN? BİRAZ GAYRET!
+[5050]
+ÇİKOLATASTİK!
+[5051]
+AHUDUDU SOSLU!
+[5052]
+BOŞALDIN!
+[5053]
+UUU... ACIDI MI?
+[5054]
+DONDURMA ARABALARINA ÖLÜM!
+[5055]
+ÇITIR ÇEREZ!
+[5056]
+KIZARDIN, BİRADER!
+[5057]
+KURŞUNA DOY, SERSERİ!
+[5058]
+BU KESİN ACITMIŞTIR!
+[5059]
+KUSURA BAKMA!
+[5060]
+XIN LOI, KARDEŞİM!
+[5061]
+LANET ACEMİ ŞOFÖRLER!
+[5062]
+TADINA BAK DA GÖR!
+[5063]
+GAZABIMI TAT, DONDURMACI!
+[5500]
+#Yarış #ÜÇ# tur sürecek! #Bonus puan# için adam öldür!#
+[5501]
+YARIŞ BİTTİ!
+[5502]
+İKİNCİ TUR!
+[5503]
+SON TUR!
+[5504]
+YARIŞ BAŞLADI!
+[5505]
+HEY! 30 KİŞİ YERDE! ÇARPAN X2
+[5506]
+UUU! 60 KİŞİ YERDE! ÇARPAN X3
+[5507]
+GÜZEL! 90 KİŞİ YERDE! ÇARPAN X4
+[5508]
+HARİKA! 120 KİŞİ YERDE! ÇARPAN X5
+[5509]
+MUHTEŞEM! 150 KİŞİ YERDE! ÇARPAN X6
+[5510]
+SÜRE DOLDU!
+[5511]
+Süre bitmeden puan için adam öldür!
+[5512]
+ZARARSIZ!
+[5513]
+ÇOĞUNLUKLA ZARARSIZ!
+[5514]
+ZAYIF!
+[5515]
+VASAT!
+[5516]
+VASATIN ÜSTÜNDE!
+[5517]
+YETENEKLİ!
+[5518]
+TEHLİKELİ!
+[5519]
+ÖLÜMCÜL!
+[5520]
+ÇOK ÖLÜMCÜL!
+[5521]
+ELİT!
+[5522]
+BİR NUMARALI HALK DÜŞMANI!
+[5523]
+GAZETELERE MANŞET OLDUN!
+[5524]
+SELAM, UZİ AŞIĞI!
+[5525]
+TETİĞİ HAFİF!
+[5526]
+NİŞANIN DÜZELİYOR!
+[5527]
+KURUSIKI MI ATIYORSUN, BİRADER?
+[5528]
+SAKIN İNTİHARA KALKMA!
+[5529]
+ANANIN KARNINA GERİ DÖN, BEBEK!
+[5530]
+SEN TAM BİR BOK NİŞANCISIN!
+[5531]
+KURŞUNUN TADI HOŞUNA MI GİTTİ?
+[5532]
+HEY! 15 KİŞİ YERDE! ÇARPAN X2
+[5533]
+UUU! 30 KİŞİ YERDE! ÇARPAN X3
+[5534]
+GÜZEL! 45 KİŞİ YERDE! ÇARPAN X4
+[5535]
+HARİKA! 60 KİŞİ YERDE! ÇARPAN X5
+[5536]
+MUHTEŞEM! 75 KİŞİ YERDE! ÇARPAN X6
+[6000]
+ⅮHelal olsun evlat! Şimdi Redneck, SRS VE Zaibatsu patronlarının HEPSİ kıçının peşinde!
+[6003]
+ⅮZaibatsu Şirketi'nin işi bitti!
+[6004]
+ⅮŞu Redneck ucubelerine iyi bir ders oldu!
+[6005]
+ⅮHa! Bilim adamlarının planları suya düştü!
+[6006]
+Ⅾİşte yeni Zaibatsu patronu, Red Valdex! Öldür onu!
+[6007]
+Ⅾİşte Redneck patronu, Billy Bob Bean. Çabuk! Yakala onu!
+[6008]
+ⅮHey! İşte SRS patronu, Doktor LaBrat! Gebert onu!
+[6009]
+Ⅾİnanılmaz! Üçünü de yendin! İşler daha da kötüleşmeden o sefil kıçını şehrin Industrial bölgesine taşısan iyi olur.
+[6100]
+KATLİAM!
+[6101]
+S-Uzi makineli tabancayla 60 saniyede 20 kişi öldür!
+[6102]
+Vay be birader! Başardın!
+[6103]
+KATLİAM TAMAM!
+[6104]
+Tüh, birader! Batırdın!
+[6105]
+KATLİAM YATTI!
+[6106]
+#Tankla# #120 saniyede# #20 kişi# vur!
+[6107]
+#Tankla# #120 saniyede# #20 araç# vur!
+[6108]
+#Araç makineli tüfeğiyle# #120 saniyede# #100 kişi# vur!
+[6109]
+Bu #araçla# #90 saniyede# #75 kişi# vur!
+[6110]
+#Araç mayınlarıyla# #120 saniyede# #20 polis arabası# patlat!
+[6111]
+#S-Uzi makineli tabancayla# #60 saniyede# #20 kişi# vur!
+[6112]
+#S-Uzi makineli tabancayla# #60 saniyede# #20 polis# vur!
+[6113]
+#Molotof kokteyliyle# #60 saniyede# #20 kişi# öldür!
+[6114]
+#Molotof kokteyliyle# #60 saniyede# #20 araç# patlat!
+[6115]
+#Roketatarla# #60 saniyede# #20 kişi# vur!
+[6116]
+#Roketatarla# #60 saniyede# #20 polis arabası# patlat!
+[6117]
+#Roketatarla# #60 saniyede# #20 araç# patlat!
+[6118]
+#Alev silahıyla# #60 saniyede# #20 kişi# yak!
+[6119]
+#Alev silahıyla# #60 saniyede# #20 polis# yak!
+[6120]
+#Elektro Silahla# #60 saniyede# #20 kişi# kızart!
+[6121]
+#Elektro Silahla# #60 saniyede# #20 kişi# yok et!
+[6122]
+#Elektro Silahla# #60 saniyede# #20 polis# kızart!
+[6123]
+#Elektro Silahla# #60 saniyede# #20 polis arabası# patlat!
+[6124]
+#Pompalıyla# #60 saniyede# #20 kişi# vur!
+[6125]
+#Pompalıyla# #60 saniyede# #20 polis# vur!
+[6126]
+#Tankla# #120 saniyede# #20 kişi# vur!
+[6127]
+#Tankla# #120 saniyede# #20 araç# vur!
+[6128]
+#Araç makineli tüfeğiyle# #120 saniyede# #30 kişi# vur!
+[6129]
+Bu #araçla# #90 saniyede# #30 kişi# öldür!
+[6130]
+#Araç mayınlarıyla# #120 saniyede# #15 polis arabası# patlat!
+[6131]
+#S-Uzi makineli tabancayla# #90 saniyede# #20 kişi# vur!
+[6132]
+#S-Uzi makineli tabancayla# #60 saniyede# #10 polis# vur!
+[6133]
+#Molotof kokteyliyle# #60 saniyede# #10 kişi# öldür!
+[6134]
+#Molotof kokteyliyle# #60 saniyede# #20 araç# patlat!
+[6135]
+#Roketatarla# #60 saniyede# #10 kişi# vur!
+[6136]
+#Roketatarla# #120 saniyede# #10 polis arabası# patlat!
+[6137]
+#Roketatarla# #60 saniyede# #15 araç# patlat!
+[6138]
+#Alev silahıyla# #60 saniyede# #20 kişi# yak!
+[6139]
+#Alev silahıyla# #90 saniyede# #10 polis# yak!
+[6140]
+#Elektro Silahla# #120 saniyede# #20 kişi# kızart!
+[6141]
+#Elektro Silahla# #60 saniyede# #20 kişi# yok et!
+[6142]
+#Elektro Silahla# #120 saniyede# #10 polis# kızart!
+[6143]
+#Elektro Silahla# #120 saniyede# #5 polis arabası# patlat!
+[6144]
+#Pompalıyla# #60 saniyede# #15 kişi# vur!
+[6145]
+#Pompalıyla# #90 saniyede# #10 polis# vur!
+[6146]
+Residential bölgesine hoş geldin: hödük #Redneck# çetesinin, ukala #SRS bilim adamlarının# ve tabii ki kurnaz #Zaibatsu# Şirketi'nin yuvası. Bol şans!
+[6147]
+WANG ARABA BONUSU!
+[6150]
+ⅲKendini işten ettin işte, Rooster.
+[6151]
+ⅲSen kendine sert adam mı diyon, Rooster?
+[6152]
+ⅲBu katıksız salaklıktı, Rooster. Neredeyse etkilendim.
+[6153]
+ⅲHay bok, Rooster. Seni en başta nasıl işe aldık, inanamıyorum.
+[6154]
+ⅲBunu nasıl batırdın, Rooster? Gerçekten çok salakçaydı.
+[6155]
+ⅲKendi iyiliğin için umarım polislerin keyfi yerindedir, Rooster.
+[6156]
+ⅲGittiğin yer tavuk çiftliğinden kalabalık, Rooster.
+[6157]
+ⅲPolislerle samimi olmak sana Mobile RV'de pek dost kazandırmaz, Rooster!
+[6158]
+ⅲEh Rooster, şimdilik işten çıktın.
+[6159]
+ⅲUmarım polisler o kaltak kıçını döve döve lapaya çevirir. Bir Redneck işini batırmak neymiş, öğrenirsin.
+[6160]
+ⅳYetersiz bir performanstı, THC-303. Bence en geri kafalı Redneck'e layık.
+[6161]
+ⅳHiç parlak değil, THC-303! Düşük kaliteli SRS klon dronlarını görevlendirmekten kaçınmayı umuyordum.
+[6162]
+ⅳBöyle yapılmaz, THC-303. İşten çıktığın gün gibi ortada.
+[6163]
+ⅳNe acınası, THC-303. Şimdi işi bizim için kim bitirecek?
+[6164]
+ⅳYazık, THC-303. Senin gibi sağlıklı genç bir numuneden çok daha fazlasını bekliyorduk.
+[6165]
+ⅳBelki de seçtiğin kariyeri yeniden düşünmelisin, THC-303.
+[6166]
+ⅳGöz alıcı, pardon, kelepçe takıcı bir performanstı THC-303, ama hiç verimli değildi.
+[6167]
+ⅳAlma Mater'de bilim adamı bulamazsın, THC-303. Tekrar görüşene dek... başının çaresine bak.
+[6168]
+ⅳUyarıyorum, THC-303. SRS ile bağlantılarına dair bir şey açık edersen klon dronlar seni gözaltında ortadan kaldırır.
+[6169]
+ⅳVaktimizi ne verimsiz kullandın, THC-303. Bundan sonra bu işin hakkını vermeni rica ederim.
+[6170]
+ⅺVaktimizi boşa harcayıp işi yarım bırakmaya nasıl cüret edersin, Gecko!
+[6171]
+ⅺKimileri bunun kabul edilemez davranışına yakışır bir son olduğunu söyleyebilir, Gecko.
+[6172]
+ⅺNe acı bir hayal kırıklığı, Gecko. Sanırım uygun ajanları başka yerde aramalıyım.
+[6173]
+ⅺBöyle acınası performanslarla Zaibatsu'da nasıl yükselmeyi umuyorsun, Gecko?
+[6174]
+ⅺBu iş yürümüyor, Gecko. Kendini işten ÇIKMIŞ say.
+[6175]
+ⅺBöyle uygunsuz bir davranış cezayı hak ediyor, Gecko.
+[6176]
+ⅺKendini polislerin eline teslim etmek Zaibatsu tarzı DEĞİL, Gecko.
+[6177]
+ⅺTutuklanmak Zaibatsu tarzı değil, Gecko!
+[6178]
+ⅺÇok gevşek bir işti, Gecko. Şimdi başka ajanları mı düşünmeliyim?
+[6179]
+ⅺSen tam bir zaman ve para israfısın, Gecko!
+[6180]
+Vay anasını evlat, tam son dakikada yetiştin. Adım Buster, emrine amadeyim. İşte anlaştığımız gibi $5.000.
+[6181]
+Aferin, Gecko! Bütün #Zaibatsu# işlerini bitirdin.
+[6182]
+Hay Allah'ım, Rooster! Bütün #Redneck# işlerini bitirdin.
+[6183]
+Mükemmel iş, THC-303! Bütün #SRS# işlerini bitirdin.
+[6184]
+TÜM SRS İŞLERİ TAMAM!
+[6185]
+TÜM REDNECK İŞLERİ TAMAM!
+[6186]
+TÜM ZAIBATSU İŞLERİ TAMAM!
+[7000]
+ⅹGeri dön ve anlaşmayı yap!
+[7001]
+ⅹOyalanmayı bırak ve o Loonies'le buluş!
+[7002]
+ⅹAptal! Bombalı dondurma arabası Neşe Gazı tanklarının yanına park edilmeli!
+[7003]
+ⅹNereye gidiyorsun? Gama Rei'yi al!
+[7004]
+ⅬGeri dön ve o taksiyi ezdir!
+[7005]
+Hey! Beni bekle, yakışıklı!
+[7006]
+Nereye gidiyorsun? Lance'i iş başında izle!
+[7007]
+ⅺNereye gidiyorsun? Merkez istasyona geri dön!
+[7008]
+ⅺHey! Hurda presine geri dön!
+[7009]
+ⅺHey Gecko, para nakil aracını oradan nasıl çalacaksın?
+[7010]
+Hey, nereye gidiyorsun? Geri gel ve bizi al!
+[7011]
+ⅺOradan nasıl korna çalacaksın?
+[7012]
+Hey! Beni bekle!
+[7013]
+ⅺGeri dön ve olanları izle!
+[7014]
+ⅺHey, prese geri dön!
+[7015]
+ⅺOnları oradan nasıl alacaksın?
+[7020]
+KATLİAM!
+[7021]
+#Alev silahıyla# #120 saniyede# #60 kişi# öldür!
+[7022]
+Aferin! Geçtin!
+[7023]
+KATLİAM TAMAM!
+[7024]
+Batırdın, göt kafalı!
+[7025]
+KATLİAM YATTI!
+[7030]
+KATLİAM!
+[7031]
+#Roketatarla# #60 saniyede# #10 araç# patlat!
+[7032]
+Güzel! İşi hallettin!
+[7033]
+KATLİAM TAMAM!
+[7034]
+Ortalığı amma batırdın!
+[7035]
+KATLİAM YATTI!
+[7040]
+KATLİAM!
+[7041]
+#S-Uzi makineli tabancayla# #120 saniyede# #70 kişi# öldür!
+[7042]
+Ooo-la-la! Sınıfı geçtin!
+[7043]
+KATLİAM TAMAM!
+[7044]
+Batırdın, bok kafalı!
+[7045]
+KATLİAM YATTI!
+[7050]
+KATLİAM!
+[7051]
+#Susturuculu S-Uzi'yle# #120 saniyede# #80 kişi# öldür!
+[7052]
+Mmm, güzel!
+[7053]
+KATLİAM TAMAM!
+[7054]
+Kaybettin, ezik!
+[7055]
+KATLİAM YATTI!
+[7060]
+KATLİAM!
+[7061]
+#Susturuculu S-Uzi'yle# #60 saniyede# #25 kişi# öldür!
+[7062]
+Muhteşem! Başardın!
+[7063]
+KATLİAM TAMAM!
+[7064]
+Ah, seni işe yaramaz bok çuvalı!
+[7065]
+KATLİAM YATTI!
+[7070]
+ⅬSen yarıştan çıktın, Jumbo!
+[7071]
+ⅬUuu Jumbo, kesin acımıştır.
+[7072]
+ⅬAh, Jumbo. Şimdi ne yapacağız? Toparlanıp üstümüzün tozunu silkeleyeceğiz ve her şeye baştan başlayacağız.
+[7073]
+ⅬBu düpedüz aptallıktı Jumbo, delilik değil!
+[7074]
+ⅬAh... Jumbo Jumbo Jumbo! Ne yazık!
+[7075]
+ⅬHi-hu! Çılgın kargaşan seni hapse soktu, Jumbo!
+[7076]
+ⅬSen DELİSİN, Jumbo! İçeride iyi eğlenceler... Mektup yazmayı da unutma!
+[7077]
+ⅬSuçu batıran cezayı yatar, Jumbo.
+[7078]
+ⅬHapisten işi nasıl bitireceksin, Dumbo Jumbo?
+[7079]
+ⅬSersem Jumbo! Polisler seni yakalayınca bütün işlerin iptal olduğunu bilmelisin!
+[7080]
+ⅺBaşarısızlığın acınası, Gecko!
+[7081]
+ⅺBeceriksizliğin Zaibatsu tarzı değil, Gecko!
+[7082]
+ⅺSenin gibi bir bok ancak kaldırıma yakışır, Gecko.
+[7083]
+ⅺPerformansın kabul edilemez, Gecko!
+[7084]
+ⅺBelli ki pek zekan yok, Gecko: ne yapayı var ne doğalı.
+[7085]
+ⅺUnutma Gecko, gözaltındaki bir Zaibatsu asla konuşmaz.
+[7086]
+ⅺHapishane bizim Gecko, ama ayrıcalık bekleme.
+[7087]
+ⅺProfesyoneller tutuklanmaz, Gecko!
+[7088]
+ⅺHiç akıllıca değildi, Gecko. İş İPTAL.
+[7089]
+ⅺHapse girmen üzücü, Gecko. Zaibatsu ise ÖZGÜR!
+[7090]
+ⅹPerformansın acınacak halde, Kosai. Elveda.
+[7091]
+ⅹKritik bir anda beni yüzüstü bıraktın, Kosai! İşten ÇIKTIN.
+[7092]
+ⅹDavranışın ancak bir keçinin onuruna yakışır, Kosai!
+[7093]
+ⅹAptalca bir hata yaptın, Kosai!
+[7094]
+ⅹBu iş senin için bitti, Kosai!
+[7095]
+ⅹDisiplinsizsin, Kosai. Yakuza yakalanmaz!
+[7096]
+ⅹZayıflığın iğrenç, Kosai!
+[7097]
+ⅹBöyle bir beceriksizlik kabul edilemez, Kosai.
+[7098]
+ⅹSeni aptal, Kosai! Şimdi işi kim bitirecek?
+[7099]
+ⅹTutuklanmak Yakuza'yı etkilemez, Kosai!
+[7100]
+KATLİAM!
+[7101]
+#Tankla# #60 saniyede# #35 kişi# öldür!
+[7102]
+Oley! Başardın!
+[7103]
+KATLİAM TAMAM!
+[7104]
+Ah, başaramadın. EZİK!
+[7105]
+KATLİAM YATTI!
+[7110]
+KATLİAM!
+[7111]
+#Tankla# #60 saniyede# #20 araç# patlat!
+[7112]
+EVET! Başardın!
+[7113]
+KATLİAM TAMAM!
+[7114]
+HAYIR! Batırdın!
+[7115]
+KATLİAM YATTI!
+[7120]
+KATLİAM!
+[7121]
+Hi hi! #İtfaiye aracıyla# #60 saniyede# #20 kişi# devir!
+[7122]
+VAY CANINA! HARİKAYDIN!
+[7123]
+KATLİAM TAMAM!
+[7124]
+EYVAH! BERBATTIN!
+[7125]
+KATLİAM YATTI!
+[7130]
+KATLİAM!
+[7131]
+#Molotof kokteyliyle# #60 saniyede# #10 kişi# öldür!
+[7132]
+YAŞA! Sen bambaşkasın!
+[7133]
+KATLİAM TAMAM!
+[7134]
+EYVAH! Ne boktan adamsın!
+[7135]
+KATLİAM YATTI!
+[7140]
+KATLİAM!
+[7141]
+#Molotof kokteyliyle# #120 saniyede# #30 kişi# öldür!
+[7142]
+İşte bu! Başardın!
+[7143]
+KATLİAM TAMAM!
+[7144]
+Hıh! Batırdın!
+[7145]
+KATLİAM YATTI!
+[7150]
+KATLİAM!
+[7151]
+#Roketatarla# #60 saniyede# #15 araç# patlat!
+[7152]
+Helal olsun!
+[7153]
+KATLİAM TAMAM!
+[7154]
+Hiç parlak değil!
+[7155]
+KATLİAM YATTI!
+[7160]
+KATLİAM!
+[7161]
+#Taksiyle# #180 saniyede# #50 kişi# ez!
+[7162]
+Süper-düper! Başardın!
+[7163]
+KATLİAM TAMAM!
+[7164]
+Süper-püper! Kaybettin!
+[7165]
+KATLİAM YATTI!
+[7170]
+KATLİAM!
+[7171]
+#Alev silahıyla# #60 saniyede# #10 kişi# öldür!
+[7172]
+VAY! Ne performans!
+[7173]
+KATLİAM TAMAM!
+[7174]
+OFF! Ne performans!
+[7175]
+KATLİAM YATTI!
+[7180]
+KATLİAM!
+[7181]
+#Alev silahıyla# #60 saniyede# #10 araç# yak!
+[7182]
+İNA-NIL-MAZ! Başardın!
+[7183]
+KATLİAM TAMAM!
+[7184]
+Eyvah. Batırdın!
+[7185]
+KATLİAM YATTI!
+[7190]
+KATLİAM!
+[7191]
+#Roketatarla# #180 saniyede# #30 kişi# öldür!
+[7192]
+Aferin! Başardın!
+[7193]
+KATLİAM TAMAM!
+[7194]
+Tüh! Batırdın!
+[7195]
+KATLİAM YATTI!
+[7200]
+KATLİAM!
+[7201]
+#Makineliyle# #120 saniyede# #40 kişi# öldür!
+[7202]
+Oh evet! Müthişti!
+[7203]
+KATLİAM TAMAM!
+[7204]
+Eyvah! Berbattı!
+[7205]
+KATLİAM YATTI!
+[7210]
+KATLİAM!
+[7211]
+#Makineliyle# #120 saniyede# #8 araç# patlat!
+[7212]
+Olağanüstü! Başardın!
+[7213]
+KATLİAM TAMAM!
+[7214]
+Rezalet! Batırdın!
+[7215]
+KATLİAM YATTI!
+[7220]
+KATLİAM!
+[7221]
+#Susturuculu makineliyle# #60 saniyede# #5 polis# öldür!
+[7222]
+İNANILMAZ! Başardın!
+[7223]
+KATLİAM TAMAM!
+[7224]
+İNANILMAZ! Beceremedin!
+[7225]
+KATLİAM YATTI!
+[7230]
+KATLİAM!
+[7231]
+#Susturuculu makineliyle# #60 saniyede# #4 araç# patlat!
+[7232]
+Güzel! İşi bitirdin!
+[7233]
+KATLİAM TAMAM!
+[7234]
+Kahretsin! Ne büyük vakit kaybıydı!
+[7235]
+KATLİAM YATTI!
+[8001]
+Satır tamam!
+[8002]
+Satır hatalı!
+[801]
+GTA2 ÖN GÖSTERİM
+[802]
+Selam evlat. Bunu söylemek istemezdim ama... Karnın patlayıcıyla dolu ve hayatı dolu dolu yaşamak için sadece 6 dakikan var. İyi eğlenceler!
+[B01]
+Tepedeki Kulübe
+[B02]
+Krishna Presi
+[B03]
+Haç
+[B04]
+Büzük Arıtma Tesisi
+[B05]
+Rus Karargahı
+[B06]
+Eczane
+[B07]
+Silah Evi
+[B08]
+Enerji Çekirdeği
+[B09]
+Emniyet Müdürlüğü
+[B10]
+Karakol
+[B11]
+Lubyanka Depoları
+[B12]
+Rus Vinçleri
+[B13]
+Zaibatsu Vinçleri
+[B14]
+Krishna Vinçleri
+[B15]
+Kule Meydanı
+[B16]
+Elektrik Santrali
+[B17]
+Mad Island
+[B18]
+Şantiye
+[B19]
+DeCon Laboratuvarı
+[B20]
+Askeri Üs
+[B21]
+Tedium Rıhtımı
+[B22]
+Azeri Heights Rıhtımı
+[B23]
+Lubyanka Rıhtımı
+[B24]
+Hastane
+[B25]
+İsa Kaydeder
+[accurcy]
+İsabet Bonusu!
+[arig]
+Bu araca zaten bomba döşenmiş!
+[b_fail]
+BONUS BÖLÜM YATTI!
+[b_pass]
+BONUS BÖLÜM TAMAM!
+[back]
+GERİ
+[bdone]
+Araca bomba döşendi! Hesap: $%d.
+[best]
+EN İYİ
+[bnk_job]
+BANKA İŞLERİ
+[bnslevs]
+BONUS BÖLÜMLERİ OYNA
+[bomb_on]
+BOMBA KURULDU!
+[bonslev]
+BONUS BÖLÜM
+[bonus_l]
+SÜRE BİTTİ!
+[bonus_w]
+BONUS TAMAM!
+[bspc_i]
+GERİ SİL
+[bus_hi]
+KAÇIRILAN OTOBÜS
+[c00]
+Tabanca
+[c01]
+S-Uzi Makineli Tabanca
+[c02]
+Roketatar
+[c03]
+Elektro Silah
+[c04]
+Molotof Kokteyli
+[c05]
+El Bombası
+[c06]
+Pompalı
+[c07]
+Elektro Cop
+[c08]
+Alev Silahı
+[c09]
+Susturuculu S-Uzi
+[c10]
+Çift Tabanca
+[c11]
+yok
+[c12]
+yok
+[c13]
+yok
+[c14]
+yok
+[c15]
+Araç Bombası
+[c16]
+Kaygan Yağ
+[c17]
+Araç Mayını
+[c18]
+Araç Makineli Tüfeği
+[c19]
+Tank Topu
+[c20]
+Tazyikli Su Topu
+[c21]
+Araç Alev Silahı
+[c22]
+Cip Silahı
+[c23]
+Anında Araç Bombası
+[c24]
+yok
+[c25]
+yok
+[c26]
+yok
+[c27]
+yok
+[c28]
+Çarpan +1
+[c29]
+Can +1
+[c30]
+Sağlık
+[c31]
+Zırh
+[c32]
+Hapisten Bedava Çıkış Kartı
+[c33]
+Polis Rüşveti
+[c34]
+Ölümsüzlük*
+[c35]
+Çift Hasar
+[c36]
+Hızlı Doldurma
+[c37]
+Elektro Parmak
+[c38]
+Saygı!
+[c39]
+Görünmezlik
+[c40]
+Hazır Çete
+[c41]
+yok
+[c42]
+yok
+[c43]
+yok
+[c44]
+yok
+[car0]
+Romero
+[car1]
+Wellard
+[car10]
+Bulwark
+[car11]
+Otobüs
+[car12]
+Polis Arabası
+[car13]
+Minx
+[car14]
+Eddy
+[car16]
+Panto
+[car17]
+İtfaiye Aracı
+[car18]
+Shark
+[car19]
+GT-A1
+[car2]
+Aniston BD4
+[car21]
+Çöp Kamyonu
+[car22]
+Silahlı Land Roamer
+[car23]
+Sosisli Arabası
+[car24]
+Sosisli Maketi 1
+[car25]
+Sosisli Maketi 2
+[car26]
+Sosisli Maketi 3
+[car27]
+Dondurma Arabası
+[car28]
+Dementia Limousine
+[car29]
+Dementia
+[car3]
+Pacifier
+[car30]
+Land Roamer
+[car31]
+Jefferson
+[car32]
+Uzun Limuzin
+[car33]
+Spor Limuzin
+[car34]
+Medicar
+[car35]
+Benson
+[car36]
+Schmidt
+[car37]
+Miara
+[car38]
+Big Bug
+[car39]
+Morton
+[car4]
+G4 Para Nakil Aracı
+[car40]
+Maurice
+[car41]
+Pikap
+[car42]
+A-Type
+[car44]
+Arachnid
+[car45]
+Spritzer
+[car46]
+Stinger
+[car47]
+Meteor
+[car48]
+Meteor
+[car49]
+Hachura
+[car5]
+Beamer
+[car50]
+B-Type
+[car51]
+Taxi Xpress
+[car52]
+Özel Tim Minibüsü
+[car53]
+Michelli Roadster
+[car54]
+Tank
+[car55]
+Tanker
+[car56]
+Taksi
+[car57]
+T-Rex
+[car58]
+Çekici
+[car59]
+Tren
+[car6]
+Yük Vagonu
+[car60]
+Lokomotif
+[car61]
+Platform Vagon
+[car62]
+Trance-Am
+[car63]
+Tır Çekicisi
+[car64]
+Tır Çekicisi SX
+[car65]
+Konteyner
+[car66]
+Oto Taşıyıcı
+[car67]
+TV Minibüsü
+[car68]
+Minibüs
+[car69]
+U-Jerk Truck
+[car7]
+Kapalı Kasa Kamyon
+[car70]
+Z-Type
+[car71]
+Rumbler
+[car72]
+Hurda 0
+[car73]
+Hurda 1
+[car74]
+Hurda 2
+[car75]
+Hurda 3
+[car76]
+Hurda 4
+[car77]
+Hurda 5
+[car78]
+Hurda 6
+[car79]
+Hurda 7
+[car8]
+Bug
+[car80]
+Hurda 8
+[car81]
+Hurda 9
+[car82]
+Jagular XK
+[car83]
+Furore GT
+[car84]
+Özel Ajan Arabası
+[car85]
+Sosisli Maketi 4
+[car86]
+Karma Bus
+[car_cst]
+ARAÇ HASAR BEDELİ
+[car_dam]
+HASAR VERİLEN ARAÇ
+[car_des]
+YOK EDİLEN ARAÇ
+[carjack]
+KAÇIRILAN ARAÇ
+[carjaka]
+Araba Korsanı!
+[cdone]
+Tertemiz, plakalar değişti. Hesap: $%d.
+[charctr]
+OYUNCU
+[clrchar]
+OYUNCUYU SİL
+[clrsl_i]
+OYUNCUYU SİL
+[cmpltd]
+BÖLGE TAMAM!
+[comms1]
+%s oyundan çıktı!
+[connect]
+Bağlanıyor...
+[contnue]
+DEVAM
+[cop_kl]
+ÖLDÜRÜLEN POLİS
+[copkill]
+Polis Avcısı!
+[credits]
+******************** #WBİR* #WROCKSTAR* #WYAPIMI* #WBİR* #WDMA DESIGN* #WOYUNU***** #CGTA2**** #WBAŞ PROGRAMCI* #BKEITH HAMILTON** #WBAŞ SANATÇI* #BIAN MCQUE** #WPROGRAMCILAR* #BBRIAN BAIRD* #BIAIN ROSS* #BGRAEME WILLIAMSON* #BDAN LEYDEN** #WHARİTA EDİTÖRÜ* #BSHAUN MCKILLOP** #WSANATÇILAR* #BMARTIN GOOD* #BALISDAIR WOOD* #BANDREW STRACHAN** #WTASARIMCILAR* #BSTEPHEN BANKS* #BWILLIAM MILLS* #BBILLY THOMSON** #WSES YÖNETİCİSİ* #BCOLIN ANDERSON** #WSES PROGRAMLAMA* #BRAYMOND USHER* #BADRIAN HIRST* #BPAUL SCARGILL** #WSES EFEKTLERİ* #BALLAN WALKER* #BCOLIN ANDERSON** #WEK SES EFEKTLERİ* #BFIONA ROBERTSON** #WMÜZİK* #BCRAIG CONNER* #BSTUART ROSS* #BPAUL SCARGILL* #BCOLIN ANDERSON* #BBERT REID** #WEK MÜZİK* #BMOVING SHADOW** #WBONUS BÖLÜM TASARIMI* #BLORNE CAMPBELL* #BMIKE STIRLING** #WÇOK OYUNCULU BÖLÜM TASARIMI* #BALAN DOBSON* #BCRAIG FILSHIE** #WMENÜ TASARIMI* #BJEREMY BLAKE** #WEK DESTEK* #BANDY SCOTT* #BMIKE DAILLY* #BAARON PUZEY* #BDAVID PATERSON* #BDAVE LEES* #BANDREW PATTERSON* #BCRAIG STEWART* #BBRIAN LAWSON* #BNIGEL CONROY* #BADRIAN HIRST* #BWAYNE SMITHSON*** #GDMA TEST EKİBİ** #WTEST SORUMLUSU* #BCRAIG ARBUTHNOTT** #WBAŞ TEST UZMANLARI* #BALAN JACK* #BSTEVE TAYLOR* #BSEAN TAYLOR** #WTEKNİK DESTEK* #BJULIAN GLENDINNING* #BKENNETH GIBLIN* #BNEIL MORTON** #WYERELLEŞTİRME* #BSARAH BENNETT* #BPAOLA CONSOLARO* #BMATTHIAS WEHNER* #BMATTHIEU CATTILON* #BCHRYSTELLE SIGNOR* #BANTONELLA ESPOSITO* #BSYLVIE FLAMANC* #BCARLES FERRER* #BJ. CHIROL* #BSTEPHANIE THOMPSON* #BCARMEN CALVO-RODRIGUEZ* #BCORINNE FRYDMAN* #BTHIERRY GENRE** #WBELGELENDİRME* #BMICHAEL KEILLOR** #WTEŞEKKÜRLER* #BSTEVE HODGSON* #BAARON GARBUT* #BDONALD ROBERTSON* #BPAUL KUROWSKI* #BALAN CAMPBELL* #BPATRICK KERR* #BIAN THOMSON* #BCHRIS STAMP* #BADAM FOWLER* #BKEN FEE* #BPENNY MALCOLM* #BSARAH DAVIDSON* #BCATHERINE PHILLIP* #BKATHY HILL* #BERIC SCHUMACHER*** #WPROGRAMLAMA DESTEĞİ* #BKEVIN HOARE* #BGREG BICK* #BANDY BROWNBILL* #BRAY LARABIE*** #GTAKE2 TEST EKİBİ** #WBAŞ TEST UZMANI* #BADAM RABIN** #WTEST UZMANLARI* #BEDDIE HAYDEN* #BGARY SIMS* #BPHIL RODKOFF* #BNICK HUGGINS* #BNICK SNEDDON* #BCHRIS LACEY* #BLEE BROWN* #BGREG MATHEWS* #BSTEPHEN ORR* #BED ZOLNIERYK* #BADAM HOLBROUGH* #BBRIAN SHELTON* #BBLAIR RENAUD* #BPETE ARMSTRONG* #BSERGEI KUPREJANOV* #BJAY PENNEY* #BFILIP GRACZ* #BJIM THOMPSON* #BMARK LLOYD* #BTIM BATES* #BCHARLIE KINLOCH* #BJIM COLLINS* #BDENBY GRACE* #BLEE JOHNSON* #BKIT BROWN* #BJAMES CREE* #BPAUL BYERS* #BKEVIN HOBSON* #BANDY MASON* #BJULIAN TURNER* #BMATT HEWITT* #BGREG DIMECH* #BRICH HUIE* #BNEIL MCCAFFREY*** #GEK TEST EKİBİ** #WTEST MÜDÜRÜ* #BSTEVE LYCETT** #WTEST SORUMLULARI* #BLEE CAMPBELL* #BPHIL ECKFORD** #WBAŞ TEST UZMANLARI* #BSTEVE WOODWARD* #BERIC NEILSON** #WTEST UZMANLARI* #BMARTIN BERRIDGE* #BDANIEL WEBSTER* #BERIC BOOKER* #BSTEPHANO RIALLO* #BSAM ATTENBOROUGH* #BCHRIS PRITCHARD* #BCHRIS GREATBACH* #BRICHARD ARROWSMITH* #BJONATHAN WILSON* #BSIMON GILMAN* #BWAYNE MELLORS* #BLUKE WARHURST** #WCD TEKNİSYENİ* #BJAMES MCCARTHY*** #CROCKSTAR* #CYAPIM EKİBİ** #BJERONIMO BARRERA* #BTERRY DONOVAN* #BDAN HOUSER* #BJAMIE KING** #WAMBALAJ* #BKAREN MUI* #BJUNG KWAK** #WSANAT YÖNETMENİ* #BJEREMY BLAKE** #WÜRÜN MÜDÜRÜ* #BMATT GORMAN** #WÖZEL TEŞEKKÜRLER* #BOYSTER PARTNERS***** #WMILES SOUND SYSTEM KULLANIR.* #BCOPYRIGHT (C) 1991-1998* #BRAD GAME TOOLS, INC.*** MILESLOGO***** #WBINK VIDEO KULLANIR.* #BCOPYRIGHT (C) 1997-1999* #BRAD GAME TOOLS, INC.*** BINKLOGO***** #GMÜZİK** #WBULAMATARI* #WTAXI DRIVERS* #B(MR. CLARKE & KEY WILDE)* #BSESLENDİREN: BULAMATARI* #BYAPIMCI* #BTHE REV. PETE FUHRY* #B(P)&(C) 1996 CLARKE/WILDE* #BYAYINCI* #BWORM-HOLE PRODUCTIONS**** #WFLYTRONIX - PENDULUM* #B(D. DEMIERRE)* #BTÜM ENSTRÜMANLAR* #BD. DEMIERRE* #BYAPIMCI: D. DEMIERRE**** #WFLYTRONIX - PAST ARCHIVES* #B(D. DEMIERRE)* #BTÜM ENSTRÜMANLAR* #BD. DEMIERRE* #BYAPIMCI: D. DEMIERRE**** #WANNA - DO IT ON YOUR OWN* #B(C. CONNER)* #BVOKAL: ANNA STEWART* #BGİTARLAR VE LAP STEEL* #BSTUART ROSS* #BDİĞER TÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WTESTING - MY TINY WORLD* #B(C. CONNER)* #BVOKAL: DEE FAULDS* #BGİTARLAR: ALLAN WALKER* #BDİĞER TÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI* #BCRAIG CONNER* #BALLAN WALKER** #WPUSSYWILLOWS - REAL LOVE* #B(C. CONNER)* #BVOKAL* #BDONNA DOUGLAS &* #BCRAIG CONNER* #BGİTARLAR: STUART ROSS* #BDİĞER TÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WTHE ONE - SOUTHPARK* #B(C. CONNER)* #BVOKAL: IVAN THOMPSON* #BTÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WCONOR & JAY - VEGAS ROAD* #B(J. WEMYSS/C. CONNER)* #BVOKAL: JULIE WEMYSS* #BGİTARLAR: STUART ROSS* #BDİĞER TÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WAPOSTLES OF FUNK* #WYELLOW BUTTER* #B(S. ROSS)* #BTÜM ENSTRÜMANLAR* #BSTUART ROSS* #BYAPIMCI: STUART ROSS**** #WDAVIDSON - ALL I WANNA DO* #B(DAVIDSON)* #BSESLENDİREN VE YAPIMCI* #BDAVIDSON* #B(P)&(C)1999 APRICOT RECORDS* #BYAYINCI: INCA MUSIC**** #WSTIKKI FINGERZ* #WHOLDIN' IT OUT FOR YOU* #B(MÜZİK: C. ANDERSON,* #BSÖZ: P. MACKIE)* #BVOKAL: PAUL MACKIE* #BGERİ VOKAL* #BPAUL MACKIE* #BCOLIN ANDERSON* #BNEIL HORSBURGH* #BDAVUL: ANDY WHYTE* #BGİTARLAR VE BAS* #BCOLIN ANDERSON* #BYAPIMCI* #BCOLIN ANDERSON**** #WTRACK 7 - I WANNA PHUNK* #B(TRACK 7)* #BSESLENDİREN VE YAPIMCI* #BTRACK 7* #B(P)&(C) 1999 APRICOT RECORDS* #BYAYINCI: INCA MUSIC**** #WNEGRO VS. CONNER -* #WSHOWIN' ME LOVE* #B(C. CONNER,* #BRAP: R. DE NEGRO)* #BVOKAL* #BROBBOTT DE NEGRO* #BTÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WE=MC GOOD TIMES -* #WJACKING IN HILLTOWN* #B(P. SCARGILL/ R. DE NEGRO)* #BVOKAL* #BROBBOTT DE NEGRO* #BBAS: STUART ROSS* #BDİĞER TÜM ENSTRÜMANLAR* #BPAUL SCARGILL* #BYAPIMCI: PAUL SCARGILL**** #WREED - L.E.D.* #B(S. ROSS)* #BTÜM ENSTRÜMANLAR* #BSTUART ROSS* #BYAPIMCI: STUART ROSS**** #WNUMB - HOW'S IT DONE* #B(S. ROSS)* #BTÜM ENSTRÜMANLAR* #BSTUART ROSS* #BYAPIMCI: STUART ROSS**** #WBERT REID'S GUITAR TRIO* #WA COOL DAY IN DOWNTOWN* #BKAYIT YERİ* #BESCOBAR JAZZ CAFE* #BSES MÜHENDİSİ: BİLİNMİYOR**** #WSTYLUS EXODUS -* #WTOUCAN PIE* #B(C. ANDERSON)* #BBAS: BRIAN SOCHA* #BDAVUL: JOHN GURNEY* #BPİYANO, ELEKTRİKLİ PİYANO* #BVE ORG: STUART ROSS* #BGİTARLAR VE SENTEZLEYİCİLER* #BCOLIN ANDERSON* #BYAPIMCI* #BCOLIN ANDERSON**** #WTAMMY BONESS & THE* #WSWINGIN MAMMARIES -* #WTHE DINER* #B(J. WEYMSS/ C. CONNER)* #BVOKAL: JULIE WEYMSS* #BGİTARLAR: STUART ROSS* #BDİĞER TÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WCOW TASTES GOOD -* #WSURF CITY* #B(C. ANDERSON)* #BDAVUL* #BJOHN (ONE TAKE) GURNEY* #BHAMMOND SOLO:* #BSTUART ROSS* #BGİTARLAR, BAS VE KLAVYE* #BCOLIN ANDERSON* #BYAPIMCI* #BCOLIN ANDERSON**** #WSPANGLY FEET* #WDAZED & CONFUZED* #B(S. ROSS)* #BVOKAL: INNES RICARD* #BDİĞER TÜM ENSTRÜMANLAR* #BSTUART ROSS* #BYAPIMCI: STUART ROSS**** #WREV. ROONEY &* #WTHE ROCKSTA CHOIR* #WGOD BLESS* #WALL THE UNIVERSE* #B(C. CONNER)* #BVOKAL: GERARD ROONEY* #BGERİ VOKAL* #BCRAIG CONNER & GARY PENN* #BGİTAR: STUART ROSS* #BDİĞER TÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WVOICE BOX - COMPUTER LUST* #B(S. ROSS)* #BTÜM ENSTRÜMANLAR* #BSTUART ROSS* #BYAPIMCI: STUART ROSS**** #WFUTURE LOOP - GARAGE ACID* #B(P. SCARGILL)* #BTÜM ENSTRÜMANLAR* #BPAUL SCARGILL* #BYAPIMCI: PAUL SCARGILL**** #WSTERLIN -* #WSTANDING ON MY OWN* #B(C. CONNER)* #BVOKAL: CRAIG CONNER* #BGİTARLAR: STUART ROSS* #BDİĞER TÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WZONEBOYS - AMAZING GRACE* #B(ANONİM)* #BVOKAL: THE BOYS* #BYAPIMCI: CRAIG CONNER**** #WTOYS ARE REAL - FLYMUTHA* #B(P. SCARGILL)* #BVOKAL: A. STEENKAMP* #BTÜM ENSTRÜMANLAR* #BPAUL SCARGILL* #BYAPIMCI: PAUL SCARGILL**** #W4 HOW MUCH 4 - O2N* #B(C. CONNER)* #BTÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #WIDO - BALL BLASTER* #B(S. ROSS)* #BTÜM ENSTRÜMANLAR* #BSTUART ROSS* #BYAPIMCI: STUART ROSS**** #WTSUNAMI - F.A.G. FILTER* #B(S. ROSS)* #BTÜM ENSTRÜMANLAR* #BSTUART ROSS* #BYAPIMCI: STUART ROSS**** #WEZ ROLLERS - SHORT CHANGE* #B(A. BANKS & J. HURREN)* #BTÜM ENSTRÜMANLAR* #BA. BANKS & J. HURREN* #BYAPIMCI* #BA. BANKS & J HURREN**** #WSCRAPYARD MONGRELS* #WI LOVE THIS FEELING* #W(STONED AGAIN)* #B(P. SCARGILL/A. STEENKAMP)* #BVOKAL* #BA. STEENKAMP* #BI. THOMPSON* #BC. CONNER* #BGİTAR: C. ANDERSON* #BYAPIMCI: PAUL SCARGILL**** #WMUSIC FOR GTA2 FILM INTRO* #B(C. CONNER)* #BVOKAL: ANNA STEWART* #B& ROBBOTT DE NEGRO* #BTÜM ENSTRÜMANLAR* #BCRAIG CONNER* #BYAPIMCI: CRAIG CONNER**** #CTEŞEKKÜRLER* #WERIC, ANDY & PAMELA* #BMEDIASPEC UK* #WPAUL,* #BPAW PAW PRODUCTIONS**** #CNEW YORK DJ VE* #CREKLAM KAYITLARI** #WYAZAN VE YÖNETEN* #BMICHAEL KEILLOR** #WSES YAPIMCISI* #BCRAIG CONNER*** #WSESLENDİRME SANATÇILARI* #BGARY PENN* #BIAN FULTON* #BINNES RICARD* #BBRUCE KRONENBURG* #BDANIEL MCDONALD* #BDAVID DEBLINGER* #BFRED NEWMAN* #BJILL TASKER* #BKIM BROCKINGTON* #BMELINA BRUIN* #BNEAL FEINBERG* #BSAIKO YOSHIDA* #BSTEVE MILLER* #BLYNN LAMBERT** #WTEŞEKKÜRLER* #BSHELDON STEIGER* #BKEVIN & NEIL* #BORGANIC STUDIOS NYC******* #GGTA2 FİLMİ*** #WYAZAN* #BDAN HOUSER** #WBAŞROLDE* #BSCOTT MASLEN* #WROLÜNDE* #BCLAUDE SPEED** #WGÖRÜNTÜ YÖNETMENİ* #BROB BENEVIDES** #WKURGU* #BJOSH SCHWARZ** #WSES VE MİKSAJ* #BALLAN WALKER** #WTELESİNE* #BCOMPANY 3** #WMÜZİK* #BCRAIG CONNER** #WYÖNETMEN* #BALEX DE RAKOFF** #WYAPIMCI* #BJAMIE KING************ #WGELİŞTİRME MÜDÜRÜ* #BJIM WOODS** #WKREATİF MÜDÜR* #BGARY PENN************ #WTEKNİK YAPIMCILAR* #BWAYNE SMITHSON* #BGARY J. FOREMAN******** #WYAPIMCI* #BCOLIN MACDONALD******** #WYÜRÜTÜCÜ YAPIMCILAR* #BSAM HOUSER* #BDAVID JONES******** #WBİR* #WROCKSTAR* #WYAPIMI* #WBİR* #WDMA DESIGN* #WOYUNU****** #CGTA2*****************
+[del_i]
+SİL
+[delch_i]
+HARFİ SİL
+[demded]
+OYUNCU ÖLDÜ!
+[demquit]
+OYUNCU ÇIKTI!
+[demtime]
+SÜRE BİTTİ!
+[down_i]
+AŞAĞI
+[dst_all]
+Yerle Bir!
+[ed_det]
+İSMİ DÜZENLE
+[edtname]
+İSMİ DÜZENLE
+[edtnm_i]
+İSMİ DÜZENLE
+[elvis_d]
+Elvis Binayı Terk Etti!
+[em_dest]
+Tıbbi Acil Durum!
+[ent_i]
+ENTER
+[entrnam]
+İSİM GİR
+[esc_i]
+ESC
+[evsnrtg]
+FİRARİLİK PUANI
+[excutin]
+Seri İnfaz!
+[fined]
+ANINDA CEZA!
+[fined1]
+CEZA YEDİN!
+[firearm]
+SİLAHLI SUÇLAR
+[fly_car]
+ÇILGIN AKROBASİ BONUSU!
+[fr_ent1]
+GTA2 OYNAMAK İÇİN LÜTFEN EBEVEYN
+[fr_ent2]
+KİLİDİ KODUNU GİRİN
+[fr_pmpt]
+EBEVEYN KİLİDİ KODU:
+[fr_rnt1]
+EBEVEYN KİLİDİ KODU
+[fr_rnt2]
+HATALI, LÜTFEN EKTEKİ KILAVUZU
+[fr_rnt3]
+KONTROL EDİP KODU TEKRAR GİRİN
+[frag_gm]
+LEŞ MAÇI
+[frags_h]
+LEŞ
+[fried]
+KÖMÜR OLDUN!
+[g_over]
+OYUN BİTTİ!
+[gam_cmp]
+OYUN TAMAMLANDI!
+[ganga1]
+Loony
+[ganga2]
+Yakuza
+[ganga3]
+Zaibatsu
+[ganga4]
+Redneck
+[ganga5]
+SRS
+[ganga6]
+Krishna
+[ganga7]
+Rus
+[gencide]
+Soykırım!
+[gng_kl]
+ÖLDÜRÜLEN ÇETECİ
+[hi_empt]
+BOŞ
+[hi_for]
+BÖLGE REKORLARI
+[hi_scre]
+REKORLARI GÖR
+[hijack]
+KAÇIRMA
+[kffail]
+KATLİAM YATTI!
+[kfpass]
+KATLİAM TAMAM!
+[kfstart]
+KATLİAM!
+[kills_h]
+ÖLDÜRME
+[last]
+SON
+[leagtab]
+LİG TABLOSUNU GÖR
+[league]
+LİG TABLOSU
+[left_i]
+SOL
+[loading]
+HAZIRLAN...
+[m01]
+Azeri Heights
+[m02]
+Krimea
+[m03]
+Lubyanka
+[m04]
+Pravda
+[m05]
+Ved Tapınağı
+[m06]
+Tabernacle
+[m07]
+Narayana
+[m08]
+Maharishi
+[m09]
+Sennora
+[m10]
+Escobar
+[m11]
+Bayano
+[m12]
+Lattero
+[m13]
+Petula
+[m14]
+Tedium
+[m15]
+Gonad
+[m16]
+Cayman
+[m17]
+Xenoton
+[m18]
+The Village
+[m19]
+Mobile RV Park
+[m20]
+Tabasco
+[m21]
+Guntersville
+[m22]
+Redemption
+[m23]
+Xanadu
+[m24]
+Dominatrix
+[m25]
+Largo
+[m26]
+Stromberg
+[m27]
+Belmont
+[m28]
+Morton
+[m29]
+Wormley
+[m30]
+Arbo
+[m31]
+Zarelli
+[m32]
+Omnitron
+[m33]
+Romanova
+[m34]
+Sunnyside
+[m35]
+Azimuth
+[m36]
+Barking
+[m37]
+Fruitbat
+[m38]
+Funabashi
+[m39]
+Ukita
+[m40]
+Shiroto
+[m41]
+Kyabetsu
+[m42]
+Avalon
+[m43]
+Altamount
+[m44]
+Flotsam
+[mainmen]
+ANA MENÜYE DÖN
+[mfail]
+İŞ YATTI!
+[mpkill1]
+Kendini öldürdün
+[mpkill2]
+İndirdin:
+[mpkill3]
+seni öldürdü
+[mpkill4]
+indirdi:
+[mpkill5]
+intihar etti
+[mult_d]
+BERABERE!
+[mult_l]
+KAYBETTİN!
+[mult_q]
+KAÇAK!
+[mult_w]
+KAZANDIN!
+[murder]
+ÖLDÜRÜLEN SİVİL
+[name_i]
+İSİM GİR
+[nespray]
+Ona elimi bile sürmem! Defol buradan!
+[netui01]
+&Katıl
+[netui02]
+&Oluştur
+[netui03]
+İptal
+[netui04]
+İsim
+[netui05]
+Reddet
+[netui06]
+&Başlat
+[netui07]
+Gönder
+[netui08]
+Ağda GTA2
+[netui09]
+Oyun Hızı
+[netui10]
+Oyun Hızı: Yavaş
+[netui11]
+Oyun Hızı: Normal
+[netui12]
+Oyun Hızı: Hızlı
+[netui13]
+Gereken Oyuncu:
+[netui14]
+Polisler
+[netui15]
+Polisler AÇIK
+[netui16]
+Polisler KAPALI
+[netui17]
+Kazanmak İçin Leş
+[netui18]
+Kazanmak İçin Puan
+[netui19]
+Leş Maçı
+[netui20]
+Puan Maçı
+[netui21]
+Süre Sınırı (Dakika)
+[netui22]
+Ebelemece
+[nexbons]
+SONRAKİ BONUS BÖLÜMÜ OYNA
+[nicetry]
+İYİ DENEMEYDİ!
+[nicked]
+ENSELENDİN!
+[no]
+OLMAZ!
+[no_cd1]
+LÜTFEN OYUNDAN ÇIK
+[no_cd2]
+VE
+[no_cd3]
+GTA2 CD'SİNİ TAK
+[nspray]
+Paran olunca gel!
+[nspraya]
+Paran yetmiyor! $%d lazım.
+[nxt_lvl]
+SONRAKİ BÖLGEYİ OYNA
+[options]
+SEÇENEKLER
+[pause]
+DURAKLATILDI
+[pbon]
+Toplanan: %d/%d
+[pgmiss]
+Biten %s işleri: %d/%d
+[play]
+OYNA
+[plr_ded]
+ÖLDÜN!
+[plr_qut]
+OYUNCU ÇIKTI!
+[pmiss]
+Biten tüm işler: %d/%d
+[pnts_h]
+PUAN
+[pscore]
+Hedef Puan: %d
+[psec]
+Biten katliamlar: %d/%d
+[psxan0]
+ANALOG MOD
+[psxan1]
+DESTEKLENMİYOR!
+[psxcanc]
+İPTAL
+[psxchng]
+SESİ DEĞİŞTİR
+[psxconf]
+ONAYLA
+[psxdemo]
+DEMO
+[psxeff]
+EFEKT SESİ
+[psxfast]
+HIZLI
+[psxmus]
+MÜZİK SESİ
+[psxnorm]
+NORMAL
+[psxquit]
+OYUNDAN ÇIK
+[psxret]
+OYUNA DÖN
+[psxrmv0]
+KOL 1 NUMARALI
+[psxrmv1]
+PORTTAN ÇIKARILDI!
+[psxrmv2]
+DEVAM ETMEK İÇİN
+[psxrmv3]
+KOLU YENİDEN TAK!
+[psxsel]
+SEÇ
+[psxslow]
+YAVAŞ
+[psxsq0]
+OYUNDAN ÇIKMAK
+[psxsq1]
+İSTEDİĞİNE EMİN MİSİN?
+[psxss0]
+BURASI BİR KAYIT
+[psxss1]
+NOKTASI. OYUNU
+[psxss2]
+KAYDETMEK İSTER MİSİN?
+[psxtext]
+METİN HIZI:
+[pts_gm]
+PUAN MAÇI
+[quit]
+ÇIK
+[quit1]
+Bu kadar mı?
+[quit2]
+Oyundan çıkmak için ENTER tuşuna bas.
+[quit3]
+Oyuna dönmek için ESC tuşuna bas.
+[repbons]
+BONUS BÖLÜMÜ TEKRAR OYNA
+[repdemo]
+TEKRAR
+[replay]
+ÖNCEKİ BÖLGEYİ TEKRAR OYNA
+[right_i]
+SAĞ
+[run_ovr]
+EZİLEN SİVİL
+[s01]
+The Ol' Banjo
+[s02]
+Disgracelands
+[s03]
+RV Opry
+[s04]
+Emniyet Genel Merkezi
+[s05]
+Askeri Üs
+[s06]
+Alma Mater Hapishanesi
+[s07]
+AVM
+[s08]
+Bilim Araştırma Merkezi
+[s09]
+Plaza de Panique
+[sales_1]
+GTA2 - 22 EKİM 1999 CUMA RAFLARDA
+[savepos]
+KAYITLI OYUNA DEVAM ET
+[score]
+PUAN
+[sdone]
+İşte oldu! Güzel renk! Hesap: $%d.
+[shocked]
+ÇARPILDIN!
+[slfkils]
+OYUNCU İNTİHARLARI
+[stl_all]
+Büyük Oto Hırsızlığı!
+[stl_car]
+ÇALINAN BOŞ ARAÇ
+[strtlev]
+BÖLGEDE OYUNA BAŞLA
+[sure]
+EMİN MİSİN?
+[svcanc]
+Kayıt İptal Edildi!
+[svdone]
+#Tamamdır! #Oyunun# #kaydedildi#!#
+[svmiss]
+#Bir #işteyken# oyunu #kaydedemezsin#. İşinin başına dön!#
+[svscore]
+#Defol, serseri! Burada oyunu kaydetmek #$50.000# tutar!#
+[tag_gm]
+EBELEMECE
+[times_h]
+SÜRE
+[timeup]
+Süre doldu!
+[tot_hi]
+GENEL REKOR TABLOSU
+[tport]
+IŞINLANMA!
+[trn_hi]
+KAÇIRILAN TREN
+[unconc]
+BAYILTILAN YAYA
+[up_i]
+YUKARI
+[w01]
+Üniversite
+[w02]
+J-Lab
+[w03]
+Zaibatsu Merkezi
+[wasted]
+GEBERDİN!
+[wrngway]
+TERS YÖN BONUSU!
+[yes]
+TABİİ!
+[yourit]
+EBE SENSİN!

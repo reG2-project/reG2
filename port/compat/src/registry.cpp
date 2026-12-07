@@ -214,9 +214,12 @@ bool ChooseLanguage()
                     order.push_back(std::string(1, pCode[2]));
                 }
             }
-            if (strcmp(pLanguage, "pl") == 0)
+            for (const char* pCode : {"pl", "nl", "ru", "uk", "tr"})
             {
-                order.push_back("pl");
+                if (strcmp(pLanguage, pCode) == 0)
+                {
+                    order.push_back(pCode);
+                }
             }
             if (strcmp(pLanguage, "pt") == 0)
             {

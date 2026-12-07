@@ -85,6 +85,12 @@ if(ANDROID)
     add_compile_options(-U_FORTIFY_SOURCE)
 endif()
 
+# languages.cpp embeds the translations (#embed, __has_embed): rebuilt when one changes or one is added or removed,
+# even with an old date (the list file is rewritten only when the list changes).
+file(GLOB PORT_TRANSLATIONS CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/resources/translations/*.txt)
+file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/translations.list CONTENT "${PORT_TRANSLATIONS}")
+set_source_files_properties(src/languages.cpp PROPERTIES OBJECT_DEPENDS "${PORT_TRANSLATIONS};${CMAKE_BINARY_DIR}/translations.list")
+
 if(WIN32 AND GTA2_PORT_DIRECTX)
     include_directories(${CMAKE_CURRENT_LIST_DIR}/include ${ROOT}/Source ${ROOT})
 

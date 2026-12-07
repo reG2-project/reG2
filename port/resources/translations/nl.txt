@@ -1,0 +1,5190 @@
+[1001]
+ⅹ#Uitstekend! Je hebt #alle# #Yakuza-klussen# voltooid!#
+[1002]
+ⅺ#Gefeliciteerd! Je hebt #alle# #Zaibatsu-klussen# voltooid!#
+[1003]
+Ⅼ#Hoe-hoe! Je hebt #alle# #Loony-klussen# gedaan!#
+[1005]
+ⅹNiemand verraadt de machtige Yakuza. Trouwe huurmoordenaars zijn de toekomst, Kosai. Als beloning krijg je $40.000 van me.
+[1006]
+ⅺJij hebt stijl, Gecko! Zoveel professionaliteit in moeilijke omstandigheden verdient een beloning van $40.000.
+[1007]
+ⅺHet uitroeien van die kinderachtige bedreigingen blijft een probleem, Gecko. Maar jij bent nu wel $40.000 rijker.
+[1008]
+ⅺIndrukwekkend, Gecko! Deze krachtdemonstratie herinnert de politie eraan dat ze niet moeten bijten in de hand van de Zaibatsu die hen voedt. Je fraaie prestatie is $40.000 waard.
+[1009]
+ⅬOoh, Jumbo! Ik ben GEK op deze nieuwe Dementia Limousine! Hier heb je $40.000, omdat je zo attent bent.
+[1010]
+ⅹUitstekend, Kosai! Breng de #auto# nu terug naar de #schuilplaats#.
+[1011]
+ⅹRij naar #Yakuza-gebied#, daar ben je veilig, Kosai!
+[1012]
+ⅬIk zei toch dat je een Z-Type moest nemen.
+[1013]
+ⅬIk zei toch dat je een Miara moest nemen.
+[1014]
+Je bent waardeloos!
+[1015]
+Je bent gearresteerd!
+[1016]
+ALLE YAKUZA-KLUSSEN GEDAAN!
+[1017]
+ALLE LOONY-KLUSSEN GEDAAN!
+[1018]
+ALLE ZAIBATSU-KLUSSEN GEDAAN!
+[1019]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1020]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1021]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1022]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1023]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1024]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1025]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1026]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1027]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1028]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1029]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1030]
+ⅹGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1031]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1032]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1033]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1034]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1035]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1036]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1037]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1038]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1039]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1040]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1041]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1042]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1043]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1044]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1045]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1046]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1047]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1048]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1049]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1050]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1051]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1052]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1053]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1054]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1055]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1056]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1057]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1058]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1059]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1060]
+ⅬGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1061]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1062]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1063]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1064]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1065]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1066]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1067]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1068]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1069]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1070]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1071]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1072]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1073]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1074]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1075]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1076]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1077]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1078]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1079]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1080]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1081]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1082]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1083]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1084]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1085]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1086]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1087]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1088]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1089]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1090]
+ⅺGRAAG DODE BRIEFING MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1091]
+ⅹ#Je hebt meer respect nodig om voor de Yakuza te werken!#
+[1092]
+ⅹ#Dit is Yakuza-gebied. Je doet er goed aan eerst wat #Zaibatsu# te #doden# voor je hier om werk komt vragen.#
+[1093]
+ⅹ#Je hebt al een Yakuza-klus aangenomen. Kom terug als die erop zit!#
+[1094]
+ⅹ#De Yakuza heeft geen enkel respect voor jou! Verdwijn!#
+[1095]
+ⅹGRAAG DODE BRIEFING 1095 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1096]
+ⅹ#De Yakuza doet geen zaken met Loonies. Wegwezen!#
+[1097]
+ⅹ#De Yakuza doet geen zaken met Zaibatsu-hoeren. Scheer je weg!#
+[1098]
+ⅹ#Dwaas! Deze Yakuza-klus heb je al afgerond!#
+[1099]
+ⅹ#Idioot! Deze Yakuza-klus heb je al verprutst!#
+[1100]
+ⅹGRAAG DODE BRIEFING 1100 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1101]
+Ⅼ#Hoe-hoe! Ha-ha! Je hebt meer respect nodig om voor de Loonies te werken!#
+[1102]
+Ⅼ#Welkom in Loony Land! #Maak Yakuza dood# om ons blij te maken!#
+[1103]
+Ⅼ#Hé, sufferd, ben je niet al bezig met een Loe-Loe-Loony-klus? Kom maar terug als je klaar bent, hoe-hoe-hoe!#
+[1104]
+Ⅼ#Wees gewaarschuwd! Respecteer de Loonies of je wordt... gelobotomeerd!#
+[1105]
+Ⅼ#Wij Loonies houden niet van de lucht van de Yakuza, en jij stinkt. Poep-poep! Poep-poep!#
+[1106]
+Ⅼ#Respecteer de Loonies of je wordt gelobotomeerd!#
+[1107]
+Ⅼ#Loonies doen geen zaken met die saaie Zaibatsu-lui! Dus hoepel op!#
+[1108]
+Ⅼ#Deze klus heb je al gedaan, malloot!#
+[1109]
+Ⅼ#Hé, schroefje-los, deze Loony-klus heb je al verknoeid!#
+[1110]
+ⅬGRAAG DODE BRIEFING 1110 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1111]
+ⅺ#Verwacht je echt dat de Zaibatsu JOU respecteert?#
+[1112]
+ⅺ#Dit is Zaibatsu-gebied, alleen bestemd voor wie #Loonies uitschakelt#.#
+[1113]
+ⅺ#Je bent al bezig met een Zaibatsu-klus. Kom pas terug als je werk af is.#
+[1114]
+ⅺ#Respectloos zijn tegenover de Zaibatsu is... niet raadzaam.#
+[1115]
+ⅺ#De Zaibatsu onderhandelt niet met Yakuza-tuig. WEG!#
+[1116]
+ⅺ#De Zaibatsu onderhandelt niet met Loony-gespuis. WEG!#
+[1117]
+ⅺGRAAG DODE BRIEFING 1117 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1118]
+ⅺ#Je vergist je. Deze Zaibatsu-klus is al afgerond.#
+[1119]
+ⅺ#Je hebt een kort geheugen. Je hebt deze Zaibatsu-klus al aangenomen en er een puinhoop van gemaakt.#
+[1120]
+ⅺGRAAG DODE BRIEFING 1120 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1121]
+#Goed gedaan, Gecko! Die #$40.000# heb je echt verdiend.#
+[1124]
+KLUS GEKLAARD!
+[1125]
+KLUS MISLUKT!
+[1131]
+ⅺHé, Gecko, met Trey Welsh. Ik heb schoon geld nodig om de politie om te kopen. Er rijdt een geldwagen van de Third World Bank rondjes door de stad. Steel hem.
+[1132]
+ⅺHaal de Z-Men-eenheid op, dan vertel ik je meer over de klus.
+[1133]
+ⅺDe Z-Men zijn er geweest! Deze klus zit er voor jou op, Gecko.
+[1134]
+ⅺGeen geldwagen, geen geld. Zoek maar een gewone baan, grapjas.
+[1135]
+ⅺHé, Gecko, de Z-Men verwachten je. Toeter even om hun aandacht te trekken.
+[1137]
+ⅺDe bank verwacht deze wagen, dus wees er voorzichtig mee, Gecko!
+[1138]
+ⅺPak het koffertje en maak dat je wegkomt!
+[1139]
+ⅺBreng de geldwagen en het schone geld terug naar de schuilplaats. SNEL!
+[1140]
+ⅺZoek Rollo Tomassi op, een oude vriend van de Zaibatsu. Hij kan schoon geld omwisselen voor het smeergeld dat de politie wil.
+[1141]
+ⅺRollo Tomassi had banden met de Zaibatsu, Gecko. Hem omleggen was een SLECHTE zet.
+[1142]
+ⅺGeef het pakketje aan de agent. Met onze dank!
+[1143]
+ⅺDat was niet zo slim, Gecko.
+[1144]
+ⅮDoe de groeten aan Trey Welsh. En zeg hem dat de prijs omhooggaat.
+[1145]
+ⅺDie prijs is net flink gezakt, Gecko. Regel een voertuig en ga naar de schuilplaats.
+[1146]
+ⅺStap weer in die geldwagen, stomme ezel!
+[1147]
+ⅮTOEGANG CONTROLEREN... THIRD WORLD BANK... 0-01882A... TOEGANG... OK. NOG EEN FIJNE DAG.
+[1148]
+ⅺZuip die vervuilde shit maar alleen op, Gecko. Vaarwel.
+[1149]
+ⅺDat was niet zo slim, Gecko. De klus is AFGEBLAZEN.
+[1150]
+Hé, wacht op ons!
+[1151]
+KLUS MISLUKT!
+[1152]
+KLUS MISLUKT!
+[1153]
+KLUS MISLUKT!
+[1161]
+ⅺHé, Gecko! Met Trey Welsh. De Yakuza overspoelt de straten met goedkope handel. Mijn dealers moeten bevoorraad worden, en SNEL. Haal de nieuwe lading op en schiet op!
+[1162]
+ⅺWees snel, Gecko, en hou de klok in de gaten! Je hebt maar DRIE minuten om die shit op straat te krijgen!
+[1163]
+ⅺTe traag, Gecko. Veel te traag. Heb je soms van de voorraad gesnoept?
+[1164]
+ⅺWat een zooi, Gecko. Pizza's bezorgen is meer iets voor jou.
+[1165]
+ⅺSneller, Gecko! Nog drie in het rijtje, en iedereen wil zijn lijntje.
+[1166]
+ⅺAan dode dealers heeft niemand iets, en ik al helemaal niet, Gecko.
+[1167]
+ⅺTik tak, hoor de klok, nog twee deals in dit blok.
+[1168]
+ⅺAls ik dode dealers wilde, had ik wel huurmoordenaars ingehuurd. Jouw tijd is gekomen, Gecko.
+[1169]
+ⅺDrie gedaan, nog één te gaan. Kom op, Gecko, schiet op!
+[1170]
+ⅺDealers in lijkzakken stoppen was niet jouw klus, Gecko.
+[1171]
+ⅺJe rijdt als de wind, Gecko. We kunnen je diensten vast nog vaker gebruiken. Voorlopig krijg je $20.000 voor de moeite.
+[1172]
+KLUS MISLUKT!
+[1173]
+KLUS MISLUKT!
+[1174]
+KLUS MISLUKT!
+[1175]
+KLUS MISLUKT!
+[1176]
+KLUS MISLUKT!
+[1177]
+KLUS MISLUKT!
+[1191]
+ⅹHallo, Kosai, met Johnny Zoo. Ik denk dat mijn rechterhand informatie verkoopt aan de Zaibatsu. Ik wil dat je hem schaduwt.
+[1192]
+ⅹHij is dood, Kosai, en doden vertellen niets. Deze klus is voorbij.
+[1193]
+ⅹHij heeft je gezien, Kosai, en nu is de klus verleden tijd. Leer eenvoudige instructies op te volgen, dan leef je misschien wat langer.
+[1194]
+ⅹJe bent hem kwijt, Kosai. Concentreer je voortaan op de klus, dan maak je niet zoveel fouten.
+[1195]
+ⅹUitstekend, je hebt het hol van de verrader gevonden. Hij moet lijden op de manier van de Yakuza. Neem contact op met de oude meester-folteraar, Refried Noodle.
+[1196]
+ⅹRefried Noodle was ouder dan deze stad, Kosai. Zijn dood was een zware fout van jouw kant.
+[1197]
+ⅹIk ben Refried Noodle. Hier is een wapen, voor het geval je het nodig hebt.
+[1198]
+ⅹDe verrader en zijn mannen moeten sterven! Dood ze allemaal, Kosai!
+[1199]
+ⅹAls hij je nog een keer ziet, Kosai, kun je deze klus vergeten.
+[1200]
+ⅹGRAAG DODE BRIEFING 1200 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1201]
+ⅹPrijs jezelf deze keer gelukkig, Kosai. Ik ben er niet altijd om de politie om te kopen.
+[1202]
+KLUS MISLUKT!
+[1203]
+KLUS MISLUKT!
+[1204]
+KLUS MISLUKT!
+[1205]
+KLUS MISLUKT!
+[1221]
+ⅺMet Trey Welsh. De Loonies hebben drugs in het drinkwater gestopt en zo mijn drugshandel geraakt. De wraak wordt simpel. Eerst heb je een speciale Loony-Dementia nodig.
+[1222]
+ⅺDe Loony-bewakers lijken wat schichtig. Zorg dat ze je niet zien.
+[1223]
+ⅺIk vroeg niet om een brandende Dementia, Gecko. Zoek maar een nieuwe werkgever.
+[1224]
+ⅺJe hebt $5.000 nodig om een bom in de auto te laten zetten, dus aan het werk!
+[1225]
+ⅺOké, Gecko, dit is het plan... Breng de Dementia naar de bommenwerkplaats en laat er explosieven in zetten. Rij de Dementia met de bom daarna terug naar de Loony-garage en blaas die gekken naar de maan.
+[1226]
+ⅺDeze auto rijdt niet op telepathie, dus zet je kont weer achter het stuur!
+[1227]
+ⅺHet feest in Gekkenstad is voorbij, Gecko. Zet de Dementia met de bom in de Loony-garage en zet de explosieven op scherp.
+[1228]
+ⅺDe bom zit erin! Zet je kont weer in de auto en rij rustig naar de Loony-garage.
+[1229]
+ⅺStel mijn geduld niet op de proef, Gecko. Terug in het busje!
+[1230]
+ⅺGRAAG DODE BRIEFING 1230 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1231]
+ⅺVerdoe je tijd niet, Gecko. Ga de Z-Men halen!
+[1232]
+ⅺGRAAG DODE BRIEFING 1232 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1233]
+ⅺGRAAG DODE BRIEFING 1233 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1235]
+ⅺGRAAG DODE BRIEFING 1235 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1236]
+ⅺShit als jij hoort alleen op de stoep thuis, Gecko.
+[1237]
+KLUS MISLUKT!
+[1238]
+KLUS MISLUKT!
+[1239]
+KLUS MISLUKT!
+[1240]
+Hé, wacht op ons!
+[1241]
+ⅺShit, Gecko, er komt een stel doorgewinterde Loonies aan. Je hebt versterking nodig, en snel. Neem het busje en pik de Z-Men op in Noordwest-Zarelli.
+[1242]
+ⅺHoe vaak denk je het nog te kunnen verknoeien?
+[1243]
+ⅺJe hebt het busje total loss gereden! Terug naar de telefoons, Gecko.
+[1244]
+ⅺJe hebt het busje door de plee gespoeld! Zoek maar iemand anders om je zielige kont af te vegen, Gecko.
+[1245]
+ⅺVanuit een cel haal je niemand op, Gecko. Geniet van de eenzaamheid.
+[1246]
+ⅺGa nu de Z-Men ophalen.
+[1247]
+ⅺDe Z-Men stappen in het busje als je flink toetert.
+[1248]
+ⅺZ-Men! Dood! Gecko, beschouw deze klus als beëindigd.
+[1249]
+ⅺUitstekend, Gecko, je hebt de Z-Men. Ga nu naar de Loony-garage en maak dat stel gekken af!
+[1251]
+ⅺMet Trey Welsh. Dat kleine Yute-bendetje wordt brutaal: ze persen onze nieuwe Zaibatsu-auto's tot schroot. Ik wil antwoorden. Bij het casino hangt een verklikker rond, Lefty. Zoek uit wat hij weet.
+[1253]
+ⅺJe hebt Lefty vermoord! Zoek maar een nieuwe werkgever en een nieuwe baan.
+[1255]
+ⅺDaar is Lefty! Sla die klootzak in elkaar tot hij zegt waar zijn baas zich verstopt. Maar maak hem pas af als hij gepraat heeft, Gecko!
+[1256]
+Hé, ik weet geen moer. En al wist ik iets, dan zou ik het jou of Trey Welsh nog niet vertellen.
+[1257]
+ⅺJe had die Yute-auto nodig, Gecko! Ga naar huis en pak je koffers.
+[1258]
+ⅺSteel een Yute-auto in de South Docks, Gecko, en laat niemand over je heen lopen.
+[1259]
+ⅺJe hebt de Yute-baas gebarbecued! Terug naar de telefoons, Gecko.
+[1260]
+ⅺDe garantie tegen roest is vervallen, Gecko. Beschouw je dienstverband als beëindigd.
+[1261]
+ⅺHet lijkt erop dat iemand groters achter dat autopersen zit, Gecko. Breng de Yute-baas naar het Zaibatsu-hoofdkwartier, dan zoeken we met wat elektrodetherapie uit wat hij weet.
+[1262]
+Rustig aan, stoere bink! De vent die je zoekt, ligt lekker te ontspannen in het Easy Rider-bordeel.
+[1263]
+ⅺHé, jij bent mijn chauffeur niet!
+[1264]
+ⅺToeter even, Gecko. Die domme Yute denkt dan dat zijn chauffeur hem komt ophalen.
+[1266]
+ⅺGoed werk, Gecko, je hebt de Yute-baas! Breng hem en de Yute-auto nu naar het Zaibatsu-hoofdkwartier. En zorg dat ze allebei heel blijven.
+[1267]
+ⅺBlijf in de auto, Gecko, terwijl onze vriend uitstapt om te praten.
+[1268]
+ⅺIk zei nog dat je voorzichtig moest zijn, Gecko. Je bent de auto kwijt EN de klus.
+[1269]
+ⅺEr hoefden geen Zaibatsu te sterven. Neem maar vakantie, Gecko. Je zit diep in de shit!
+[1270]
+ⅺWe weten wat we wilden weten. Breng onze vriend naar de South Docks en laat hem eens van dichtbij zien hoe zijn autopers werkt.
+[1271]
+Hé, wacht op mij!
+[1272]
+ⅺTerug in de auto, Gecko!
+[1273]
+ⅺDe autopers in de South Docks, weet je nog?
+[1274]
+ⅺStap uit en laat de kraan het werk doen, Gecko. Maar ga nergens heen. Kijk en leer hoe de Zaibatsu zijn afval recyclet.
+[1275]
+ⅺGRAAG DODE BRIEFING 1275 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1276]
+ⅺIk zei: kijk en leer, Gecko! Wegwezen. De Zaibatsu heeft geen tijd voor watjes.
+[1277]
+ⅺWas dat leuk? Rij nu door naar het Easy Rider-bordeel!
+[1278]
+KLUS MISLUKT!
+[1279]
+KLUS MISLUKT!
+[1280]
+KLUS MISLUKT!
+[1281]
+ⅹHallo, Kosai, met Johnny Zoo. De Loonies zijn me nog geld schuldig voor handelswaar. Regel een wagen, ga naar de City University en HAAL MIJN DOLLARS!
+[1282]
+ⅹGRAAG DODE BRIEFING 1282 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1283]
+ⅹToeter even, Kosai, de Loonies verwachten je.
+[1284]
+ⅹMet dode Loonies kunnen we geen zaken doen, Kosai. Beschouw deze klus als beëindigd.
+[1285]
+ⅬWe betalen lekker niks! Sterf, Yakuza-bezorgertje!
+[1286]
+ⅹDood die gekken, Kosai!
+[1287]
+ⅹHé, dromer, stap weer in de auto en toeter.
+[1288]
+ⅹToeteren, dwaas!
+[1289]
+ⅹDe Loonies zijn gek op het ijs van Mary Jane. Regel een ijscowagen, dan kom je het gekkenhuis binnen. Daarna leren we die idiote bende een lesje.
+[1290]
+ⅹJe hebt $5.000 nodig om een bom in de ijscowagen te laten zetten.
+[1291]
+ⅹJe hebt meer dollars nodig voor de bom. Mag ik zo vrij zijn een moordpartij voor te stellen?
+[1292]
+ⅹJe hebt de ijscowagen kapotgemaakt en mijn tijd verspild. De klus gaat niet door, Kosai.
+[1293]
+ⅹGoed, je hebt genoeg dollars om de ijscowagen te bewapenen. Aan de slag!
+[1294]
+ⅹGRAAG DODE BRIEFING 1294 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1295]
+ⅹGRAAG DODE BRIEFING 1295 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1296]
+ⅹGRAAG DODE BRIEFING 1296 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1297]
+ⅹGRAAG DODE BRIEFING 1297 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1298]
+ⅹRij met de ijscowagen naar het gekkenhuis van de Loonies. Vernietig daarbinnen hun tanks met lachgas.
+[1299]
+ⅹStap weer in de ijscowagen voor mijn geduld smelt, Kosai.
+[1300]
+ⅹGeen Mary Jane meer voor jou, Kosai. Ik weiger met amateurs te werken.
+[1301]
+ⅹGRAAG DODE BRIEFING 1301 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1302]
+ⅹZet de bom in de ijscowagen op scherp en ontsnap dan uit het gekkenhuis. Snel.
+[1303]
+ⅹSuper-fantastisch, Kosai! De Loonies zijn nergens zonder hun lachgas. Hier is $40.000 voor je harde werk.
+[1304]
+ⅹJe bent duidelijk te zwak voor zelfs de eenvoudigste taak, Kosai. Jammer.
+[1305]
+ⅹJe dwaasheid heeft me duur gekost, Kosai. Ga jij maar lekker met de Loonies spelen.
+[1306]
+ⅹIk duld geen nauw contact met de politie, Kosai. Hou voortaan afstand.
+[1307]
+ⅹDat was dom, Kosai. Ik zal aan wat touwtjes trekken om je vrij te krijgen.
+[1308]
+ⅹDat is niet de beste manier om onder het werk uit te komen, Kosai. Hou je hoofd erbij!
+[1309]
+ⅹNu hij dood is, wordt zakendoen lastig, Kosai.
+[1310]
+KLUS MISLUKT!
+[1311]
+ⅬHé, Jumbo, met Elmo. De politie heeft een nieuwe Dementia Limousine in haar depot staan en die MOET ik hebben. Zoek mijn vriendje Dodo op bij de universiteit, hij helpt je wel.
+[1312]
+ⅬGRAAG DODE BRIEFING 1312 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1313]
+ⅬOei! Dodo is dood! Dat vergeef ik je nooit, Jumbo.
+[1314]
+ⅬHallo, speciaal vriendje van Elmo. Ik heb een pistool en wat bommen achter het Harman Hotel laten neerleggen. Ik zou graag meegaan, maar het is mijn badavond.
+[1315]
+ⅬGRAAG DODE BRIEFING 1315 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1316]
+ⅬDe bewaker bij het politiedepot is te lief om dood te gaan. Regel een wagen en zoek Lance op: hij leidt de bewaker af voor $1.000 per beurt.
+[1317]
+ⅬLance is... dood, Jumbo. Zoek maar een nieuwe klus.
+[1318]
+ⅬMeen je dat nou? Voor minder dan duizend kom ik niet van mijn plek.
+[1319]
+ⅬJe hebt het geld. Ga Lance nu ophalen!
+[1320]
+ⅬDuizend dollar! Ik ben helemaal van jou, grote jongen.
+[1321]
+ⅬLance! Dood! De klus zit er voor jou op, Jumbo.
+[1322]
+ⅬZet Lance af bij het politiedepot en laat het voertuig staan, Lance heeft het nodig.
+[1323]
+ⅬJe kunt Lance niet achterlaten, Jumbo!
+[1324]
+ⅬRij naar het politiedepot, en snel een beetje, Jumbo!
+[1325]
+ⅬStap uit, Jumbo, en wacht af of Lance zijn ding doet.
+[1326]
+ⅬIk zei niet dat je die agent mocht doden, Jumbo. Je bent van de klus gehaald.
+[1327]
+ⅬMijn droomauto! Total loss! Blijf maar even uit mijn buurt, Jumbo.
+[1328]
+ⅬDe smerige charmes van Lance doen hun werk. Ga het politiedepot binnen en dood de andere bewaker, ik mag hem niet.
+[1329]
+ⅬSst! Laat de bewaker je niet zien!
+[1330]
+ⅬHij heeft je gezien, Jumbo. Dat maakt de klus een stuk lastiger.
+[1331]
+ⅬBlaas de deursloten op met je molotovcocktails.
+[1332]
+ⅬPak die Dementia Limousine en geef plankgas!
+[1333]
+ⅬDeze wagen is te mooi om te laten staan, Jumbo, stap weer in!
+[1334]
+ⅬOké, Jumbo, breng de limousine terug naar het gekkenhuis. Doe maar relaxed, yeah!
+[1335]
+ⅬStop met klooien en rij naar het gekkenhuis. Rustig aan, man.
+[1336]
+KLUS MISLUKT!
+[1337]
+KLUS MISLUKT!
+[1338]
+KLUS MISLUKT!
+[1339]
+KLUS MISLUKT!
+[1340]
+KLUS MISLUKT!
+[1341]
+ⅹHallo, Kosai, met Johnny Zoo. De autoriteiten hebben mijn lievelingsauto in beslag genomen. Als compensatie wil ik dat je een SWAT-busje voor me steelt.
+[1342]
+ⅹHeel cool, Kosai. Breng het naar mijn garage.
+[1343]
+ⅹWaarom duurt het zo lang, Kosai? Waar blijft mijn SWAT-busje?
+[1344]
+ⅹGRAAG DODE BRIEFING 1344 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1345]
+ⅹGRAAG DODE BRIEFING 1345 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1346]
+ⅹGRAAG DODE BRIEFING 1346 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1347]
+ⅹGRAAG DODE BRIEFING 1347 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1348]
+ⅹGRAAG DODE BRIEFING 1348 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1349]
+ⅹGRAAG DODE BRIEFING 1349 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1350]
+ⅹJe steelt goed, Kosai. De Yakuza heeft veel werk voor iemand met jouw talenten. Voorlopig kun je wel vooruit met $60.000.
+[1351]
+ⅹJe laten arresteren was incompetent, Kosai. Nu kun je niet werken!
+[1352]
+ⅹJe prestatie is zielig, Kosai. Vaarwel.
+[1353]
+KLUS MISLUKT!
+[1354]
+KLUS MISLUKT!
+[1371]
+ⅹHallo, Kosai, met Johnny Zoo. Gama Rei moet het stadsziekenhuis uit, en snel. Hij heeft net plastische chirurgie gehad, dus je hebt een Medicar nodig.
+[1372]
+ⅹUitstekend, Kosai. Haal Gama Rei nu op bij het stadsziekenhuis.
+[1373]
+ⅹWat doe je met die Medicar, Kosai? Je hebt een klus te doen!
+[1374]
+ⅹGeduld, Kosai. Gama Rei heeft pas net zijn nieuwe gezicht.
+[1375]
+ⅹGama Rei is dood!
+[1376]
+ⅹWie een Medicar vernielt, Kosai, is zelf ziek in zijn hoofd. Zulke mensen krijgen geen werk.
+[1377]
+ⅹGama Rei moet naar de schuilplaats voordat de Loonies huurmoordenaars sturen. Schiet op!
+[1378]
+ⅹGama Rei heeft Loony-geheimen gestolen, dus ze willen hem dolgraag te pakken krijgen. Let goed op hem, Kosai.
+[1379]
+ⅹStap weer in de Medicar, Kosai!
+[1380]
+ⅹBreng Gama Rei NU naar de schuilplaats!
+[1381]
+ⅹGama Rei is belangrijk voor ons, Kosai. We zijn zeer tevreden over je prestatie. Hier, $40.000 voor jou.
+[1382]
+ⅹDe politie afkopen voor jouw fouten is niet mijn stijl, Kosai. Wees gewaarschuwd: ik heb een kort lontje.
+[1383]
+ⅹIk had je gewaarschuwd, Kosai. Jij hebt er een zooi van gemaakt, nu maakt de politie gehakt van jou.
+[1384]
+KLUS MISLUKT!
+[1385]
+KLUS MISLUKT!
+[1386]
+ⅹHé, wacht op mij!
+[1401]
+ⅹKosai! Met Johnny Zoo! De legertop is woest op me en stuurt een tank en grondtroepen om mijn exotische auto's te slopen. Ik heb je hulp nodig.
+[1402]
+ⅹShit, Kosai! Die tank komt niet voor de gezelligheid.
+[1403]
+ⅹFantastisch, Kosai! Als het leger toeslaat, bel ik jou als eerste. Hier is $60.000.
+[1404]
+ⅹJe hebt dat legeroffensief niet tegengehouden, en dat heeft me duur gekost, Kosai. Wees blij dat ik je van hieruit niet te pakken kan krijgen.
+[1405]
+ⅹMijn prachtige auto's zijn vernield! Moet ik nu soms de bus nemen, Kosai?
+[1406]
+ⅹGRAAG DODE BRIEFING 1406 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1407]
+ⅹGRAAG DODE BRIEFING 1407 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1408]
+ⅹGRAAG DODE BRIEFING 1408 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1409]
+ⅹDe tank rolt nog steeds, Kosai. Laat je niet weer oppakken.
+[1410]
+KLUS MISLUKT!
+[1411]
+KLUS MISLUKT!
+[1432]
+ⅬHé, Jumbo! Met Elmo. Ik verveel me, dus ik begin een bendeoorlog. Eerst wil ik dat je een Z-Type van de Zaibatsu steelt en de drie Yakuza-kopstukken van Johnny Zoo overrijdt.
+[1433]
+ⅬMooi, Jumbo! Blijf bij de Loonies, bij ons is het altijd het leukst. Hier is $60.000 om mee te spelen.
+[1434]
+ⅬOoh, die Z-Type is cool, Jumbo. Ga nu op jacht naar die Yakuza!
+[1435]
+ⅬLuister, Jumbo, je MOET een Z-Type van de Zaibatsu gebruiken, anders werkt mijn plan niet.
+[1436]
+ⅬZo beroerd rijden, daar moet je echt voor oefenen. Tot kijk, Jumbo.
+[1437]
+ⅬWelkom in Yakuza-stad, Jumbo! Veel jachtplezier!
+[1438]
+ⅬTerug naar Yakuza-gebied, Jumbo.
+[1439]
+ⅬHoe-hoe! Dat doet vast pijn!
+[1440]
+ⅬZo! Dat is nog eens stijl!
+[1441]
+ⅬHé! Al die botjes, al die botjes, al die gebroken botjes!
+[1442]
+ⅬSteel een Miara van de Yakuza en rij naar de Zaibatsu-wijk. Rij daar de drie Z-luitenants van Trey Welsh omver. Ha ha ha!
+[1443]
+ⅬLuister, Jumbo, je MOET een Miara van de Yakuza gebruiken, anders werkt mijn plan niet.
+[1444]
+ⅬCool, Jumbo! Op naar de Zaibatsu-wijk voor een zakelijke slachtpartij.
+[1445]
+ⅬDe lucht is schoon, dit moet de Zaibatsu-wijk zijn. Heren, laat het moorden beginnen!
+[1446]
+ⅬIk wil rivieren van bloed in de Zaibatsu-straten! Ga erop af!
+[1447]
+ⅬMmm, Zaibatsu als avondeten!
+[1448]
+ⅬZaibatsu als lunch!
+[1449]
+ⅬEn Zaibatsu als tussendoortje!
+[1450]
+ⅬEr is een Yakuza ontsnapt, Jumbo! Dat is niet best! Jij mag weer wc's gaan poetsen.
+[1451]
+ⅬEr is een Yakuza ontsnapt, Jumbo, dus jij bent de lul: geen werk meer.
+[1452]
+ⅬEr is een Yakuza ontsnapt, Jumbo. En ik dacht nog wel dat ik de domme was.
+[1453]
+ⅬEr is een Zaibatsu ontsnapt, Jumbo. Ga maar terug naar je mama.
+[1454]
+ⅬEr is een Zaibatsu ontsnapt! Je hebt het verknoeid, Jumbo. Terug achter de bar met jou.
+[1455]
+ⅬEr is een Zaibatsu ontsnapt, Jumbo. Weet je wat? Ik vind je niet meer leuk.
+[1456]
+KLUS MISLUKT!
+[1457]
+KLUS MISLUKT!
+[1458]
+KLUS MISLUKT!
+[1459]
+KLUS MISLUKT!
+[1460]
+KLUS MISLUKT!
+[1461]
+KLUS MISLUKT!
+[1462]
+KLUS MISLUKT!
+[1463]
+ⅬHé, Jumbo! Je moet Cosmo Trouble eens ontmoeten, in Downtown. Hij heeft een knettergekke klus voor je!
+[1464]
+ⅬJumbo, ik ben het, Elmo. Dat telefoontje was nep. Je bent erin geluisd door mijn knettergekke broer, en die heeft drie keiharde huurmoordenaars op je afgestuurd. Maak ze maar snel af!
+[1465]
+ⅬGRAAG DODE BRIEFING 1465 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1466]
+ⅬMooi werk, Jumbo! Die klootzak heb je mooi GEPAKT.
+[1467]
+ⅬMisschien ben je toch niet zo gek, Jumbo, want die huurmoordenaars zijn allemaal verleden tijd. Hier is $40.000.
+[1468]
+ⅬSufferd, Jumbo! Die huurmoordenaars hebben een kogel in je reet gejaagd!
+[1469]
+ⅬAls de flikken je pakken, Jumbo, zijn alle klussen van de baan!
+[1470]
+KLUS MISLUKT!
+[1471]
+KLUS MISLUKT!
+[1500]
+ⅬYo, Jumbo, met Elmo. Door nieuwe Yakuza-drugs worden gekken weer normaal, en dat is slecht nieuws voor ons Loonies. Haal explosieven op bij de universiteit en richt er een ravage mee aan in het J-Lab.
+[1501]
+ⅬKnal die kleine Yakuza-bewaker neer en leg de explosieven op zijn plek. SNEL!
+[1502]
+ⅬGa weer het J-Lab in.
+[1503]
+ⅹNiemand dringt het J-Lab binnen!
+[1504]
+ⅹJij sterft in het J-Lab, Loony!
+[1505]
+ⅬMooi geschoten, Jumbo! Leg de explosieven op zijn plek.
+[1506]
+ⅬGRAAG DODE BRIEFING 1506 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1507]
+ⅬKlim de trap op en geniet van de show, Jumbo. Het J-Lab gaat zo voorgoed dicht!
+[1508]
+ⅬOh ja, schatje, kijk hem knallen! Brandende drugs zijn mijn favoriete vuurwerk.
+[1509]
+ⅬHet J-Lab is verleden tijd en de Loonies blijven veilig gestoord. Jij bent echt een coole gast, Jumbo. Misschien doen we nog eens zaken. Hier heb je alvast $40.000.
+[1511]
+ⅬGRAAG DODE BRIEFING 1511 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1512]
+ⅬDuh!
+[1513]
+ⅬJe laten oppakken was niet zo slim, Jumbo.
+[1514]
+KLUS MISLUKT!
+[1515]
+KLUS MISLUKT!
+[1531]
+ⅬJumbo! Ik ben het, Elmo. De Pizza Cake-restaurants verpesten steeds mijn lievelingseten. Ga naar de City University, haal explosieven op en leer ze een nieuw recept.
+[1532]
+ⅬGRAAG DODE BRIEFING 1532 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1533]
+ⅬOké, Jumbo, bezorg de explosieven persoonlijk bij Pizza Cake. En vergeet niet weg te rennen...
+[1534]
+ⅬGearresteerd! Erger kan haast niet, Jumbo.
+[1535]
+ⅬJij voert slechte plannen goed uit, Jumbo. Hier, een gefrituurde Pizza Cake en $20.000 om het te vieren.
+[1536]
+ⅬJe hebt VIJF seconden voor het dynamiet ontploft. RENNEN!
+[1537]
+ⅬGRAAG DODE BRIEFING 1537 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1538]
+ⅬDat was het dan met die klote-explosieven. Wacht! Er komt een bezorgwagen van Pizza Cake aan. Blaas die dan maar op.
+[1539]
+KLUS MISLUKT!
+[1540]
+ⅬGRAAG DODE BRIEFING 1540 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1600]
+Ⅾ#Hé daar, vreemdeling! Welkom in het #Downtown District#. Blijf even hangen als je wilt weten hoe het hier zit...#
+[1601]
+Ⅾ#Buiten neutrale gebieden zoals dit is de stad verdeeld onder drie rivaliserende bendes: de #Zaibatsu# in het grijs, de #Loonies# in het groen en de #Yakuza# in het blauw.#
+[1602]
+Ⅾ#Ik doe niet aan ruw werk, vriend. Steek die grote bek maar in je reet.#
+[1603]
+Ⅾ#Probeer het grotestadsleven maar in je eentje, waardeloos stuk stront!#
+[1604]
+Ⅾ#Wil je voor een bende werken, volg dan hun #gekleurde pijlen# naar hun #telefoons# en neem een klus aan. Maar zorg wel dat je genoeg #respect# hebt...#
+[1605]
+ⅮRespect# is #alles#, dus let op wie je doodt. Als je het bloed van de ene bende vergiet, verlies je hun respect, maar stijg je in aanzien bij een rivaliserende bende.#
+[1606]
+Ⅾ#Pas op: als je onschuldige mensen begint af te maken, pakt de #politie# je bij je ballen.#
+[1607]
+Ⅾ#Trouwens, in een #kerk# als deze kun je je voortgang #opslaan#, maar alleen nadat je een klus hebt afgerond, en alleen als je #$50.000# hebt.#
+[1608]
+Ⅾ#Je hebt vervoer en een wapen nodig om in deze stad te beginnen, en ik geef je allebei. Daar staat de auto... en er ligt een #pistool# in.#
+[1609]
+Ⅾ#Dat was niet zo slim, hè?#
+[1610]
+Ⅾ#Pyromaan, hè? Zoek dan maar een ander voertuig, slimmerik.#
+[1611]
+Ⅾ#Ik... ik was een goedkope verklikker die het verdiend had... Maar niet door zo'n snotneus als jij...#
+[1612]
+Ⅾ#Eikel! Er rijdt in deze hele stad geen voertuig onder water!#
+[1613]
+Ⅾ#Wil je zien waar de bendes actief zijn? Volg de #grote roze pijl# naar de #Zaibatsu-zone# en let op de mannen in grijze pakken. Sommigen rijden in opvallende #Z-Type#-auto's.#
+[1614]
+Ⅾ#De volgende halte is #Loony Land#, de thuisbasis van de gasten in felgroene nachtjaponnen. Hun auto's herken je meteen aan de lachende gezichten op het dak.#
+[1615]
+Ⅾ#Nu gaan we naar het #Yakuza-gebied#. Die gasten zijn strak gekleed in de nieuwste blauwe collectie uit Milaan, en ze maken geen grapjes. Dus doe rustig.#
+[1616]
+Ⅾ#Nu je ziet hoe de stad verdeeld is, volg je de #grote roze pijl# terug naar mij. Ik heb een kleinigheidje voor je...#
+[1617]
+Ⅾ#Ik weet niet veel, maar ik heb je alles geleerd wat ik weet. Hier is mijn #S-Uzi-machinepistool#, plus een #speciale munt# voor de moeite.#
+[1618]
+ⅺ#De #grijze pijlen# wijzen altijd naar de dichtstbijzijnde #Zaibatsu-telefoons#, waar klussen te vinden zijn voor wie genoeg #respect# heeft.#
+[1619]
+ⅺ#Zeg het voort! De Zaibatsu Corporation biedt graag contractwerk aan iedereen die bereid is de Loony-bevolking tot een minimum te beperken.#
+[1621]
+Ⅼ#Joehoe-joehoe! De #groene pijlen# wijzen altijd naar de dichtstbijzijnde #Loony-telefoons#, waar klussen te vinden zijn, zolang je maar genoeg #respect# hebt.#
+[1622]
+Ⅼ#Hoe-hoe! Wij Loonies respecteren mensen die graag Yakuza-drollen afmaken.#
+[1623]
+ⅹ#De #blauwe pijlen# wijzen altijd naar de dichtstbijzijnde #Yakuza-telefoon#, waar klussen klaarliggen voor iedereen met genoeg #respect#.#
+[1624]
+ⅹ#Wil je respect van de Yakuza, begin dan maar Zaibatsu te doden. Simpel. Waarom? Dat leer je nog wel!#
+[1625]
+KLUS MISLUKT!
+[1626]
+KLUS MISLUKT!
+[1627]
+KLUS MISLUKT!
+[1628]
+ⅹSpeciale munten# liggen overal in de stad verstopt. Vind ze allemaal en je krijgt toegang tot #exclusieve bendeactiviteiten#.#
+[1631]
+ⅹKosai! Met Johnny Zoo. De Zaibatsu heeft onze experimenten met dokter ZitZaki ontdekt. Hij heeft hulp nodig, en snel. Haal de gemarkeerde auto op bij de City University.
+[1632]
+ⅹJe hebt me op een cruciaal moment in de steek gelaten, Kosai, maar ik ben bereid je onkunde door de vingers te zien.
+[1633]
+ⅹJong en roekeloos, Kosai... Ik had kunnen weten dat je de auto total loss zou rijden.
+[1634]
+ⅹDokter ZitZaki is veilig en de drugsproductie van de Yakuza kan doorgaan. Hier is $20.000 voor goed werk. Misschien kunnen we nog eens samenwerken, Kosai.
+[1635]
+ⅹEven gaan vissen, Kosai? Deze klus kun je vergeten.
+[1636]
+ⅹDokter ZitZaki wacht in het districtsziekenhuis. Laat hem niet wachten.
+[1637]
+ⅹDoor jouw onkunde is ZitZaki dood! Dat zet je band met de Yakuza onder druk, Kosai.
+[1638]
+ⅹDokter ZitZaki vertrouwt geen vreemden, Kosai. Toeter even, dan weet hij dat het veilig is.
+[1639]
+ⅹGoed. Breng dokter ZitZaki rechtstreeks naar het nieuwe J-Lab.
+[1640]
+ⅹZitZaki is belangrijk voor ons! Stap weer in de auto!
+[1641]
+ⅹHou op met die onzin, Kosai. Dokter ZitZaki wacht in het districtsziekenhuis.
+[1642]
+ⅹJe bent onuitstaanbaar, Kosai. Stap weer in de auto en lever ZitZaki af. NU.
+[1643]
+ⅹDe politie is lastig, Kosai, maar deze keer kan ik je helpen.
+[1644]
+KLUS MISLUKT!
+[1645]
+KLUS MISLUKT!
+[1646]
+KLUS MISLUKT!
+[1647]
+Hé, wacht op mij!
+[1648]
+ⅹKosai! Ga terug en toeter!
+[1650]
+ⅹAh, Kosai! Met Johnny Zoo. Er wordt illegaal geld naar mijn bankrekening overgemaakt en ik wil dat je Hiroshi helpt, mijn mannetje in de bank. Neem het voertuig en de vuurkracht die voor je klaarstaan.
+[1651]
+ⅹHiroshi heeft het geld op mijn rekening gezet tegen de tijd dat je bij de City Bank bent om hem op te halen.
+[1652]
+ⅹBedankt voor je inzet, Kosai. Uit dankbaarheid geef ik je $20.000.
+[1653]
+ⅹDe kans dat je het zou redden was altijd al klein, Kosai. Ik weet niet zeker of je het in je hebt.
+[1654]
+ⅹJe genoot ervan om die bewakers te doden, Kosai. Zo doet de Yakuza dat! Kijk, daar is Hiroshi!
+[1655]
+ⅹSHIT! Iemand heeft de politie getipt, Kosai! Je opsporingsniveau is gestegen. Hier is $5.000, dan kun je de auto laten overspuiten om de politie van je spoor te brengen.
+[1656]
+ⅹMijn auto's sloop je niet, Kosai! Je ligt ERUIT!
+[1657]
+ⅹDat was dwaas, Kosai.
+[1658]
+ⅹBlijf in de auto, Kosai! Ik zeg wel wat je moet doen.
+[1659]
+ⅹDit is niet het moment om te spelen, Kosai.
+[1660]
+ⅹErg onhandig, Kosai. Als je de volgende keer de politie op je hielen hebt, raad ik je aan de wagen te laten overspuiten.
+[1661]
+ⅹMooi overgespoten, Kosai. Sleep je kont nu naar de schuilplaats om je beloning op te halen.
+[1662]
+ⅹAgenten omkopen is een slimme manier om je opsporingsniveau te verlagen, Kosai. Ga nu naar de schuilplaats om je beloning op te halen.
+[1663]
+ⅹHiroshi is dood! Shit, Kosai! Blijf niet staan, ga naar de schuilplaats!
+[1664]
+ⅹIk zou maar ophouden met die spelletjes als ik jou was, Kosai.
+[1665]
+ⅹHiroshi komt niet naar buiten zolang de twee bewakers van de City Bank er nog zijn. Waar wacht je op, Kosai?
+[1666]
+ⅹJe moet in de auto blijven om hem te laten overspuiten, Kosai.
+[1667]
+ⅹDwaas, Kosai! Had je geen beter moment kunnen kiezen om een bad te nemen?
+[1668]
+ⅹJe wagen moet supersnel overgespoten worden, Kosai. Stap weer in de auto!
+[1669]
+ⅹJe denkt misschien dat het cool is om opgepakt te worden, Kosai, maar dan vergis je je.
+[1670]
+ⅹJe laten oppakken verlaagt je opsporingsniveau, Kosai, maar nu ben je ongewapend, kwetsbaar... EN ZONDER WERK!
+[1671]
+KLUS MISLUKT!
+[1672]
+KLUS MISLUKT!
+[1673]
+KLUS MISLUKT!
+[1674]
+ⅹIDIOOT! Denk maar niet dat ik dit snel vergeet!
+[1675]
+ⅹKosai! En Hiroshi dan?
+[1681]
+ⅺHé, Gecko, met Trey Welsh. Een informant verkoopt Zaibatsu-geheimen aan de politie. Bij het politiebureau in Zarelli staat een politiewagen. Steel hem.
+[1682]
+ⅺJe maakt alleen klussen af als je uit de problemen blijft, Gecko.
+[1683]
+ⅺJe had die politiewagen nodig, Gecko. Ontslag aanvaard.
+[1684]
+ⅺDit is geen duikboot, Gecko. Je hebt het verknald.
+[1685]
+ⅺGoed werk, Gecko. Sleep je kont naar het station in Avalon en zoek Shady op, de verklikker met een houdbaarheidsdatum.
+[1686]
+ⅺStap weer in de politiewagen en rij naar het station. Shady wacht!
+[1687]
+ⅺShit! Shady is er geweest. En jij bent net je klus kwijt, Gecko.
+[1688]
+ⅺRij nu naar het station!
+[1689]
+ⅺDe Zaibatsu-manier beschermen is een fulltime baan, Gecko. Hier is $20.000 voor goed werk.
+[1690]
+ⅺToeter even, Gecko. Hij weet niet dat jij het bent.
+[1691]
+ⅺJe zult merken dat toeteren makkelijker gaat vanuit de politiewagen, Gecko.
+[1692]
+ⅺShady is eerder dood dan gepland, en daardoor sta ik voor gek, Gecko. Verdwijn!
+[1693]
+ⅺKom op, Gecko, toeteren!
+[1694]
+ⅺBreng Shady naar de Zaibatsu-autopers in Noordoost-Zarelli.
+[1695]
+ⅺHou op met kletsen, Gecko, en stap weer in de politiewagen.
+[1696]
+ⅺDe Zaibatsu-autopers in Noordoost-Zarelli, weet je nog?
+[1697]
+ⅺStap uit de politiewagen, Gecko, en laat de kraan het overnemen.
+[1698]
+ⅺVerdoe mijn tijd niet, Gecko. Stap weer in de politiewagen en toeter!
+[1699]
+Hé, wacht op mij!
+[1700]
+KLUS MISLUKT!
+[1701]
+ⅺHé, Gecko! Onze Latijns-Amerikaanse bioloog, dokter Cubana, wordt in een van twee rondrijdende Yakuza-auto's gemarteld om informatie los te krijgen. Vernietig de auto's voor hij doorslaat.
+[1702]
+ⅺMensen zijn altijd te vervangen, geheimen niet. Uitstekend werk, Gecko, ruim $60.000 waard.
+[1703]
+ⅺDat was vindingrijk, Gecko, maar er rijdt nog één auto rond!
+[1704]
+ⅺIk ben teleurgesteld, Gecko. Ik had niet verwacht dat je zou falen.
+[1705]
+ⅺDokter Cubana heeft gepraat en de Yakuza heeft veel farmaceutische geheimen van de Zaibatsu buitgemaakt. Je was hard, Gecko, maar niet hard genoeg.
+[1706]
+ⅺGRAAG DODE BRIEFING 1706 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1707]
+KLUS MISLUKT!
+[1708]
+KLUS MISLUKT!
+[1715]
+ⅺHé, Gecko! Met Trey Welsh. Ik heb gebruikte bankbiljetten nodig voor mijn drugssmokkel. Steel de geldwagen zodra de bewaker het geld heeft opgehaald, maar laat je niet zien, anders is de klus verknoeid.
+[1716]
+ⅺGoed gedaan, Gecko. Ik heb nu $60.000 voor jou en genoeg voor mezelf om naar de maan te gaan. Ik zie je wel als ik terug ben.
+[1717]
+ⅺVan jouw gefaal word ik ziek, Gecko. Beschouw jezelf als persona non grata.
+[1718]
+ⅺDe geldwagen is aan gort, net als je reputatie bij de Zaibatsu, Gecko.
+[1719]
+ⅺIs dit jouw idee van schoon geld, Gecko? En ik dacht nog wel dat je ervaring had.
+[1720]
+ⅺDe bewaker doden zat niet in het plan, Gecko. Je bent van de klus gehaald.
+[1721]
+ⅺSteel de geldwagen, Gecko, zodra de bewaker ingestapt is.
+[1722]
+ⅺPak de wagen NU!
+[1723]
+ⅺGroot probleem, Gecko: je hebt de Yakuza op je hielen. Schud ze af voor je bij de schuilplaats bent.
+[1724]
+ⅺHet was een simpele ramkraak, Gecko. Hoe heb je dat in godsnaam kunnen verknoeien?
+[1725]
+ⅺDe Yakuza komen dichterbij, Gecko. Vooruit met je reet!
+[1726]
+ⅺJa, Gecko! Weer een stuk Yakuza-stront minder!
+[1727]
+ⅺTerug in de wagen, Gecko, en breng dat geld naar de schuilplaats.
+[1728]
+ⅺIk ben het gedoe van de Yakuza zat. Dood dat getatoeëerde tuig!
+[1729]
+KLUS MISLUKT!
+[1730]
+KLUS MISLUKT!
+[1731]
+KLUS MISLUKT!
+[1732]
+KLUS MISLUKT!
+[1741]
+ⅬHé, Jumbo, met Elmo. De taxi's in deze stad willen me niet meenemen. Ik heb er drie uitgekozen voor een speciale behandeling. Ga de eerste taxi halen.
+[1742]
+ⅬIk bepaal wanneer de taxi's vernield worden, Jumbo. Jij bent duidelijk niet geschikt voor de klus. Opgehoepeld.
+[1743]
+ⅬShit, Jumbo, te laat: die klootzakken hebben ons door! De klus gaat voorlopig niet door.
+[1744]
+ⅬIs dit wat ze een riviertaxi noemen?
+[1745]
+ⅬDat was gewoon dom, Jumbo, niet Loony!
+[1746]
+ⅬDe taxi is total loss, Jumbo, en de radio doet het niet eens!
+[1747]
+ⅬDat is geen watertaxi, Jumbo.
+[1748]
+ⅬGa je gang, Jumbo. Taxichauffeurs moeten STERVEN!
+[1749]
+ⅬBreng de taxi nu naar de autopers in de South Docks en laat hem platpersen.
+[1750]
+ⅬGeen tijd om zwart te rijden, Jumbo. Stap weer in de taxi en ga door met de klus.
+[1751]
+ⅬMaak nu de taxichauffeur af!
+[1752]
+ⅬGoed werk, Jumbo. Nu krijg ik supersnel een taxi! Ik geef je $60.000 omdat ik je zo leuk vind. Hou contact!
+[1753]
+ⅬHou op met klungelen, Jumbo. Tijd voor de pers!
+[1754]
+ⅬStap uit de taxi en geniet van de persmagie, Jumbo.
+[1755]
+ⅬOei, verkeerde autopers, Jumbo. Je hebt me voor gek gezet, en dat is knap lastig!
+[1756]
+ⅬShit, Jumbo, het zijn er twee! Ach ja... Maak ze allebei af!
+[1757]
+ⅬHeb je mieren in je broek? Stap weer in de taxi en maak de klus af.
+[1758]
+ⅬDood de taxichauffeurs, Jumbo!
+[1759]
+ⅬDit is LEUK! Terug naar de autopers in de South Docks, Jumbo.
+[1760]
+ⅬJe weet hoe het zit, Jumbo. Uit die taxi: tijd voor de pers!
+[1761]
+ⅬNu krijg ik gratis ritjes, Jumbo. Heerlijk. Laten we nog één laatste taxi verpesten, gewoon voor de lol.
+[1762]
+ⅬShit, Jumbo, er zit een hele bende in deze taxi. Dood ze allemaal!
+[1763]
+ⅬWelkom terug, Jumbo! Dood nu dat tuig!
+[1764]
+ⅬAls je de klus wilt houden, Jumbo, stap dan weer in de taxi.
+[1765]
+ⅬLaat die taxi platpersen, Jumbo, je weet dat je er zin in hebt.
+[1766]
+ⅬStap uit de taxi, dan kan hij naar de taxihemel.
+[1767]
+ⅬCool, Jumbo, maar ik krijg nog steeds geen ritje. We moeten wat chaos stoken, dus steel nog een taxi.
+[1768]
+KLUS MISLUKT!
+[1769]
+KLUS MISLUKT!
+[1770]
+KLUS MISLUKT!
+[1771]
+KLUS MISLUKT!
+[1772]
+ⅬHé, Jumbo, met Elmo. Een nieuwe Zaibatsu-drug, gemixt met de muziek van Futuro FM, maakt mensen STAPELGEK. Slecht voor onze Loony-reputatie. Regel wat explosieven en maak NU een eind aan die waanzin.
+[1773]
+ⅬGRAAG DODE BRIEFING 1773 MELDEN AAN ALAN JACK EN WILLY MILLS!
+[1774]
+ⅬOch, Jumbo. Wat moeten we nu? Opstaan, het stof afkloppen en helemaal opnieuw beginnen.
+[1775]
+ⅬTof, je hebt de explosieven. Het is een GEKKENHUIS bij Futuro FM. Ga even langs, Jumbo, en rooster die DJ.
+[1776]
+ⅬDat was je laatste kans, Jumbo. Ik kan echt nooit meer met je samenwerken. Snik.
+[1777]
+ⅬMooi schot, Jumbo. Je hebt een Zaibatsu-bewaker te pakken!
+[1778]
+ⅬDe Zaibatsu verwacht je, Jumbo, dus blijf weg van de hoofdpoort. Zoek een achterdeur en dump de explosieven bij de generator.
+[1779]
+ⅬRoer je kont, Jumbo! Over VIJF seconden gaat de boel de lucht in!
+[1780]
+ⅬDie drugswaanzin was gewoon goedkope commerciële geldklopperij, maar jij prikte erdoorheen, Jumbo. Hier is $20.000. Laten we ons lam zuipen!
+[1781]
+KLUS MISLUKT!
+[1800]
+Ⅾ#Goed gedaan, jongen. Je hebt de bazen van de #Yakuza#, de #Zaibatsu# EN de #Loonies# zo kwaad gemaakt dat ze je nu allemaal dood willen.#
+[1801]
+Ⅾ#De #bendebazen# vatten dit persoonlijk op en willen je pakken, tenzij jij ze eerst te grazen neemt!#
+[1802]
+Ⅾ#Shit, jongen, je hebt ze allemaal verslagen! Een goede raad: vertrek naar het #Residential District# voor de boel hier echt ontploft.#
+[1803]
+Ⅾ#Jij ligt eruit, aapje. Het verbaast me dat je het zelfs zo ver geschopt hebt.#
+[1804]
+Ⅾ#Denk maar niet dat je in de bak veilig bent. De bendes zitten OVERAL!#
+[1805]
+Ⅾ#MOOI! Daarmee is de #Zaibatsu#-corporatie van de baan!#
+[1806]
+Ⅾ#OEH! Het licht gaat uit voor die knettergekke #Loonies#!#
+[1807]
+Ⅾ#HA! De #Yakuza#-broeders zijn nu allemaal wees!#
+[1808]
+Ⅾ#Daar is de #Zaibatsu-baas#, Trey Welsh! MAAK HEM AF!#
+[1809]
+Ⅾ#Daar is de #Loony-baas#, Elmo! PAK HEM!#
+[1810]
+Ⅾ#Daar is de #Yakuza-baas#, Johnny Zoo! NEEM HEM TE GRAZEN!#
+[1811]
+Ⅾ#Nee nee nee! Je #kunt niet opslaan# terwijl je #met een klus bezig# bent. Aan het werk!#
+[1812]
+Ⅾ#Je #voortgang# is #opgeslagen#!#
+[1813]
+KLUS MISLUKT!
+[1814]
+KLUS MISLUKT!
+[1900]
+BLOEDBAD!
+[1901]
+Dood #5 mensen# met #molotovcocktails# in #60 seconden#!
+[1902]
+Goed zo! Het is je gelukt, schatje!
+[1903]
+BLOEDBAD GESLAAGD!
+[1904]
+Daar heb je een flinke puinhoop van gemaakt, ezel!
+[1905]
+BLOEDBAD MISLUKT!
+[1950]
+KLUS GEKLAARD!
+[1951]
+KLUS MISLUKT!
+[1952]
+OEFENRONDE!
+[1953]
+DE LAATSTE KLUS!
+[1954]
+RADIO ZA-ZA!
+[1955]
+EEN PIZZA VAN EEN CENT!
+[1956]
+KLUS MISLUKT!
+[1957]
+KLUS MISLUKT!
+[1958]
+KLUS MISLUKT!
+[1959]
+KLUS MISLUKT!
+[1960]
+KLUS MISLUKT!
+[1961]
+KLUS MISLUKT!
+[1962]
+KLUS MISLUKT!
+[1963]
+KLUS MISLUKT!
+[1964]
+KLUS MISLUKT!
+[1965]
+KLUS MISLUKT!
+[1966]
+KLUS MISLUKT!
+[1967]
+KLUS MISLUKT!
+[1968]
+KLUS MISLUKT!
+[1970]
+WIE IS HIER GESTOORD?
+[1971]
+VERNIETIG J-LAB!
+[1972]
+DIMENTIA AFHALEN!
+[1973]
+TAXICHAUFFEURS MOETEN DOOD!
+[1974]
+BENDEOORLOG A GOGO!
+[1975]
+PAK ZITZAKI!
+[1976]
+BANKOVERVAL!
+[1977]
+LACHGASKNALLER!
+[1978]
+HAAL GAMA REI OP!
+[1979]
+VOLG DIE VERRADER!
+[1980]
+SWAT-BUSJE PIKKEN!
+[1981]
+STOP DE TANK!
+[1982]
+POLITIEWAGEN PLAT!
+[1983]
+SJACHEREN OP WIELEN!
+[1984]
+LOONIES AFROSSEN!
+[1985]
+DE YUTES MOETEN DOOD!
+[1986]
+DE GROTE BANKKRAAK!
+[1987]
+KNOKKEN OM DE PANTSERWAGEN!
+[1988]
+ROOF VAN DE GELDWAGEN!
+[1989]
+Het is je gelukt! Volg de #grote roze pijl# om het #Downtown District# te verlaten!
+[1990]
+ⅬDat was dom, Jumbo. Nu word ik nooit een Loony met een limo.
+[1991]
+ⅬVan wie zich laat oppakken, trek ik mijn handen af.
+[1992]
+BLOEDBAD!
+[1993]
+BLOEDBAD GESLAAGD!
+[1994]
+BLOEDBAD MISLUKT!
+[1995]
+Rot op, schooier! Opslaan kost hier #$50.000#!
+[2001]
+ⅲHé, Rooster, met Billy Bob Bean. Montana heeft nieuwe explosieven aan de kont van een pick-up geknutseld en ik wil dat jij 'm ophaalt.
+[2002]
+ⅲIk zei dat je die pick-up moest ophalen, Rooster, niet aan gruzelementen blazen.
+[2003]
+ⅲFat Boy Jim is met z'n vette reet gaan bowlen. Zet de pick-up met de bom bij z'n caravan, dan kunnen we de explosieven testen.
+[2004]
+ⅲTerug naar de caravan van Fat Boy Jim, Rooster.
+[2005]
+ⅲZet de explosieven op scherp met je trekkervinger, Rooster, maar blijf niet rondhangen.
+[2006]
+ⅲDe klok tikt! Haal je reet uit die pick-up, Rooster, die gaat de lucht in!
+[2007]
+ⅲDit is geen plezierritje, Rooster. Terug in die pick-up!
+[2008]
+ⅲDie explosieven moeten op scherp, Rooster. Terug in de pick-up en laat die bom afgaan!
+[2010]
+ⅲIk was nie' van plan om dat hele verdomde caravanpark op te blazen, Rooster!
+[2011]
+ⅲKijk 's aan, Rooster. Fat Boy Jim zat de hele tijd gewoon thuis!
+[2012]
+ⅲDa's vooruitgang, Rooster. Montana heeft nog 'n pick-up klaargemaakt om wat schade aan te richten. Ga 'm halen.
+[2013]
+ⅲJe bent nie' al te snugger, Rooster. Jezelf opblazen is nogal dom.
+[2014]
+ⅲDe Zaibatsu heeft de belangrijkste toegang tot z'n gebied gebarricadeerd. Als we die barricade weg krijgen, kan dat later nog van pas komen.
+[2015]
+ⅲKont terug in die auto met de bom, jongen!
+[2016]
+ⅲZet de explosieven op scherp met je trekkervinger, Rooster!
+[2017]
+ⅲDat was de goeie plek, Rooster. Ga terug en parkeer die verdomde pick-up!
+[2018]
+ⅲUit die pick-up, die gaat de lucht in!
+[2019]
+ⅲZet de explosieven op scherp in de pick-up, Rooster!
+[2020]
+ⅲWaar heb jij in godsnaam geleerd om helemaal niks op te blazen, Rooster? Zoek maar 'n andere baan!
+[2021]
+ⅲJiehaa! Die Zaibatsu weten nie' wat ze overkomt! Hier is $30.000. Ga zo door en je wordt nog een van de Good Ol' Boys. En voor hen is er altijd werk zat, Rooster.
+[2022]
+ⅲHé, Rooster! Met Billy Bob Bean. Ik ben goed pissig dat de Zaibatsu en de SRS ons dwarszitten, dus ik wil dat jij ze tegen mekaar opzet. Ga 'n Zaibatsu Z-Type jatten.
+[2023]
+ⅲZo mag ik het horen! Rij naar het SRS-gebied en begin Scientists af te maken!
+[2024]
+ⅲJe hebt geen Z-Type, Rooster! Ga er een halen!
+[2025]
+ⅲWaar ben jij mee bezig, Rooster? Aan die Z-Type hebben we nu niks meer.
+[2026]
+ⅲTijd om te moorden, Rooster! Rij 50 Scientists omver met de Zaibatsu Z-Type.
+[2027]
+ⅲDoe je het in je broek, Rooster? Terug naar het SRS-terrein!
+[2028]
+ⅲGelukt, Rooster! Jat nu een SRS Meteor en rij Zaibatsu Village in.
+[2029]
+ⅲDODE BRIEFING 2029 MELDEN AAN STEVE BANKS OF STEVE TAYLOR!
+[2030]
+ⅲRij naar Zaibatsu Village en begin Zaibatsu af te maken!
+[2031]
+ⅲIk zei: jat een Meteor, Rooster. Kom op, jongen!
+[2032]
+ⅲJij rijdt als m'n blinde, zatte oma, Rooster. Zonder die Meteor ben je niks. Terug naar de telefoons. }
+[2033]
+ⅲMaak 50 van die Zaibatsu af met je SRS Meteor, Rooster!
+[2034]
+ⅲWaar ga jij heen, Rooster? NU terug naar de Village.
+[2035]
+ⅲJiehaa! Nu maken de Zaibatsu Scientists af en de Scientists Zaibatsu... Jij bent de man, Rooster! Hier, $30.000 voor je mooie werk.
+[2036]
+ⅲDODE BRIEFING 2036 MELDEN AAN STEVE BANKS OF STEVE TAYLOR!
+[2037]
+ⅲEr is geen tijdslimiet, jongen, maar ik word nog nuchter van al dat wachten!
+[2039]
+ⅲJe bent geen knip voor je neus waard, jongen. Je hebt het verknald in SRS-gebied!
+[2041]
+ⅲJe stelt niks voor, jongen. Je hebt het verknald in #The Village#!
+[2042]
+ⅲTijd om te moorden, Rooster! Rij 20 Scientists omver met de Zaibatsu Z-Type.
+[2043]
+ⅲMaak 20 van die Zaibatsu af met je SRS Meteor, Rooster!
+[2051]
+ⅲHé, Rooster, met Billy Bob Bean. Ik heb zin om 'n paar huurmoordenaars van de Zaibatsu om te leggen, maar ze hebben 't door en ik ben nie' zo snel met m'n blaffer. Wil jij ze voor me afmaken?
+[2052]
+ⅲJe hebt er een, Rooster! Verdorie, er komen er nog zeven aan!
+[2053]
+ⅲHé, het is jachtseizoen op huurmoordenaars! Nog zes!
+[2054]
+ⅲWat een LELIJKE klootzak! Nog vijf, Rooster!
+[2055]
+ⅲZit er iets speciaals in je beef jerky, Rooster? Ik tel er nog vier!
+[2056]
+ⅲAllemachtig, wat ben jij SNEL! Nog drie Zaibatsu-moordenaars!
+[2057]
+ⅲDie zijn te hoog gegrepen voor mij, Rooster! Nog twee huurmoordenaars over!
+[2058]
+ⅲKom op, Rooster, nog één moordenaar om koud te maken!
+[2059]
+ⅲGodallemachtig, Rooster! Ik heb in m'n leven al heel wat stomme shit gezien, maar dit slaat alles!
+[2060]
+ⅲIk denk dat dat 'm was, Rooster! Shit, jij bent echt de grootste huurmoordenaarsmoordenaar!
+[2061]
+ⅲHé! Zaibatsu-huurling Flambo Cortez is in de stad! Hij staat op de parkeerplaats van het Grand Central-station en wordt goed bewaakt, maar ik WEET dat jij hem en z'n watjes wel aankunt.
+[2062]
+ⅲJij hebt die gladde Zaibatsu wel laten zien wie de baas is! Hier is $50.000.
+[2063]
+ⅺHa! Ik ben Flambo Cortez en mijn huurlingenbak is een speciale Z-Constructie!
+[2064]
+ⅲGodallemachtig! En ik maar denken dat jij wat voorstelde, Rooster, maar je bent nog geen fluim waard.
+[2065]
+ⅲDie Flambo heeft een of andere chique gepantserde bak, Rooster. Maak 'n autobom en zet 'm naast hem neer, gewoon voor de lol.
+[2070]
+Dood 20 mensen met de raketwerper in 60 seconden!
+[2071]
+BLOEDBAD!
+[2072]
+BLOEDBAD GESLAAGD!
+[2073]
+BLOEDBAD MISLUKT!
+[2101]
+ⅲHé, Rooster! Met Billy Bob Bean. De politiechef wacht op een glimmende nieuwe Benson, maar hij doet al 'n tijdje vervelend tegen me, dus ik wil hem verrassen. Jat 'n Benson voor me!
+[2102]
+ⅲNet als jij is dit ding nergens meer goed voor, Rooster. Ik heb 'n nieuwe Benson nodig!
+[2103]
+ⅲIk geloof dat de politiechef z'n Benson heel wil krijgen, Rooster.
+[2104]
+ⅲPrijs de Heer, Rooster! Breng deze Benson naar de kraan van Buckwheat en wacht op het TEKEN!
+[2105]
+ⅲMontana heeft de explosieven klaarliggen op het caravanpark, maar hij wil $5.000. Moet je ervoor moorden, dan moet dat maar, Rooster!
+[2106]
+ⅲDit is nie' de kraan van Buckwheat, Rooster! Terug in de Benson!
+[2107]
+ⅲDe klok tikt, Rooster. Breng de Benson naar Montana's bommenwerkplaats!
+[2108]
+ⅲKunnen we die Benson nou ALSJEBLIEFT naar de kraan van Buckwheat brengen, Rooster?
+[2109]
+ⅲRegel 'n andere trekker, Rooster, en een beetje SNEL.
+[2110]
+ⅲDat was echt stom om die oplegger te slopen, Rooster. Hoe moeten we die Benson nu vervoeren?
+[2111]
+ⅲRustig, Rooster. Ga nu eerst die oplegger halen.
+[2112]
+ⅲRij de oplegger naar de kraan van Buckwheat, Rooster, en laat die Benson laden!
+[2113]
+ⅮOh, schatje! Mijn nieuwe Benson! Glooiende heuvels, daar komen we! Hier is $50.000.
+[2114]
+ⅲDwight T heeft een oplegger. Zoek 'n trekker, Rooster, dan hebben we vervoer voor de Benson.
+[2115]
+ⅲTerug in de trekker, Rooster!
+[2116]
+ⅲParkeer de oplegger en laat Buckwheat z'n vracht lossen.
+[2117]
+ⅲGodverdomme, klootzak! Sleep je luie reet nou eens naar de kraan van Buckwheat!
+[2118]
+ⅲLever die Benson heel af, Rooster, en misschien mag je dan 'ns een gooi doen naar m'n Mary-Joe Bean.
+[2119]
+ⅲDat noem ik nog eens een trekker, Rooster. Ga nu de oplegger van Dwight T halen.
+[2120]
+ⅲJij hebt zowat alles verknald wat een mens kan verknallen, jongen. Aan jouw soort hulp hebben we niks meer. Opgerot!
+[2121]
+ⅲHé! Als ik me nie' vergis, Rooster, is hier nog 'n verdomde klus te klaren.
+[2122]
+ⅲHij wachtte op een Benson, Rooster, nie' op 'n rol aluminiumfolie!
+[2123]
+ⅲIk ben dat geklooi beu, jongen. Regel jezelf 'n trekker!
+[2124]
+ⅲDie oplegger rijdt nie' vanzelf, Rooster. Terug in die trekker!
+[2125]
+ⅲLaat de oplegger achter bij de politiekraan!
+[2126]
+ⅲBen je doof, jongen? Ik zei: laat de oplegger achter bij de politiekraan!
+[2127]
+ⅲHaak de oplegger aan, Rooster!
+[2128]
+ⅲTerug in die trekker, Rooster.
+[2129]
+ⅲLaten we dat varken roosteren met Montana's vuurwerk! Krijs maar, biggetje!
+[2130]
+ⅲHeb ik je dat gezegd, Rooster?
+[2151]
+ⅲHé, Rooster, met Billy Bob. Ik wil Jungle Montana verrassen met een tank voor z'n verjaardag. Wat dacht je ervan om naar de legerbasis te rijden en er een voor me te jatten?
+[2152]
+ⅲDie legerbasis wordt goed bewaakt, Rooster. Je snapt wat ik bedoel!
+[2153]
+ⅲMaak dat je daar wegkomt, jongen, en rij naar Mobile RV, als de bliksem!
+[2154]
+ⅲIk wil die tank, Rooster, dus stap weer in!
+[2155]
+ⅲIk had zelfs al 'n kaartje gekocht, Rooster, en jij verpest het cadeau. Nu ben ik pissig.
+[2156]
+ⅲMooi werk, Rooster. Pak deze $50.000 aan en bel me gauw weer, hoor je? Bij Mobile RV is er altijd werk zat voor types zoals jij.
+[2160]
+ⅲRooster! Met Billy Bob! Ik en de jongens zoeken wat lol bij de SRS. Jij bent 'n Good Ol' Boy en zo, doe je mee? Wie het eerst vijf Meteors sloopt, is de King!
+[2161]
+ⅲDaar zijn we, Rooster! Sloop die Meteors maar!
+[2162]
+ⅲWaar ga jij heen, jongen? Terug naar SRS-gebied!
+[2163]
+ⅲJij hebt de smaak te pakken, Rooster! Kom op, nu de Zaibatsu. Op naar The Village. Jiehaa!
+[2164]
+ⅲWie met vuur speelt, jongen, brandt z'n vingers!
+[2165]
+ⅲMoet je die mooie Z-Types zien! Wie het eerst VIJF heeft, is de King.
+[2166]
+ⅲGodverdomme, Rooster! Sleep je reet terug naar The Village.
+[2167]
+ⅲWat hebben we 'n LOL gehad, jongen! Hier, 'n bonus van $70.000. Kom op, Rooster, het is King Karaoke bij RV en JIJ mag als eerste!
+[2168]
+ⅲWat is er, jongen? Heb je soms 'n schietschijf op die laffe pens van je laten tatoeëren?
+[2211]
+ⅲHé, Rooster, met Billy Bob. Ik heb 'n paar jaar terug een rottijd gehad met de cipiers van de Alma Mater-gevangenis en nu is het tijd voor wraak. Alleen moeten we jou eerst naar binnen krijgen...
+[2212]
+ⅲAls je Alma Mater in wil, jongen, moet je je laten oppakken. De politie moet denken dat jij Beany Liquor verkoopt.
+[2213]
+ⅲSpreek af met onze drankman buiten de stripclub, dan vindt de politie je vanzelf. In Alma Mater nemen we contact op.
+[2214]
+ⅮIk hoorde dat je wat Beany Liquor voor me hebt?
+[2215]
+DE BAK IN!
+[2216]
+ⅲNiet slecht, jongen, je bent binnen. Zoek nu De Bult op, die heeft je instructies.
+[2217]
+ⅮJe bent er! Verdorie! Pak deze noodsleutelkaart aan en haal 'n uniform en 'n S-Uzi-machinepistool uit de bewakerskamer.
+[2218]
+ⅲAls jij begint te schieten, beginnen de gevangenen te muiten. Zodra de opstand losbarst, maak jij alle cipiers af.
+[2219]
+ⅮSHIT! We hebben 'n OPSTAND!
+[2220]
+ⅲMooi geschoten, Rooster. Hou de noodsleutelkaart tegen de sloten om de poorten van de gevangenis open te blazen.
+[2223]
+ⅲDe noodsleutelkaart laat de sloten oververhitten en dan gaan de poorten open.
+[2224]
+ⅲHé, Rooster, de poorten zijn open! Verdorie, de brug staat nog open! Je zal 'n voertuig moeten gebruiken om over dat gat te komen.
+[2225]
+ⅲDe politie zoekt je, Rooster. Ga naar Disgracelands en trek iets anders aan.
+[2226]
+ⅲDe politie komt eraan! Terug in dat voertuig en RIJDEN!
+[2227]
+ⅲJe hebt iedereen afgemaakt, Rooster, en dat was nie' de afspraak. Nu zijn de Good Ol' Boys uit op bloed!
+[2228]
+ⅲJiehaa! Die kontenkletsende, strontvretende cipiers liggen voorgoed met hun smoel in het stof. Rooster, jij bent echt een herrieschopper van de bovenste plank! Hier, pak deze $70.000 aan.
+[2229]
+ⅲJou in Alma Mater krijgen is geen makkie, Rooster, dus verkloot niet steeds alles!
+[2230]
+ⅲHoe moet ik wraak nemen op die cipiers als jij het steeds laat afweten?
+[2231]
+ⅲAls je je had moeten laten oppakken, Rooster, had ik dat wel gezegd. Ik denk dat je maar beter terug naar de telefoons gaat.
+[2232]
+GEVANGENIS
+[2272]
+ⅳHallo, THC-303, met dr. LaBrat. Agenten van de Zaibatsu hebben geheime SRS-gegevens en die wil ik terug. #Steel# een #taxi# en hou hem heel: bij te veel vernielingen heb je de politie op je dak.
+[2273]
+ⅳDODE BRIEFING 2273 MELDEN AAN DE STEVES BANKS EN TAYLOR!
+[2274]
+ⅳAls je een Z-agent doodt, zet de Zaibatsu jou onder toezicht, THC-303. Aan gebrandmerkte mannen heb ik niets!
+[2275]
+ⅳIk zei het je toch, THC-303: die #taxi# heel houden was belangrijk. Je ligt ERUIT.
+[2276]
+ⅳDe eerste Zaibatsu wacht bij de #klokkentoren#. Hij vermoedt niets.
+[2277]
+ⅳNiet uit de #taxi# stappen, THC-303!
+[2278]
+ⅳDruk op de #claxon#, THC-303.
+[2279]
+ⅺ#Taxi#! Je bent vroeg. Waar zijn de anderen?
+[2280]
+ⅳGoed zo, THC-303. Pik de #tweede# Z-agent op.
+[2281]
+ⅺEindelijk! Taxi!
+[2282]
+ⅳGoed gedaan, THC-303. Zoek nu de #derde# Z-Man.
+[2283]
+ⅳWerd tijd! Hier is mijn Z-ID.
+[2284]
+ⅳNog maar #één# Z-agent op te halen, THC-303.
+[2285]
+ⅺOeh, is hier een feestje aan de gang?
+[2286]
+ⅳRij onze Zaibatsu-vrienden naar de #kraan van het zuidoostdok#, THC-303.
+[2287]
+ⅳStap uit, THC-303, en kijk hoe de Zaibatsu sterven!
+[2288]
+ⅳEfficiënt en effectief werk, THC-303. Hier is #$30.000#. Besteed het productief.
+[2300]
+ⅳAh, THC-303. Met dr. LaBrat. De #Zaibatsu# en de #Rednecks# willen vredesoverleg, dus ik grijp de gelegenheid aan voor een experiment. Haal de oude #fabrieksbus# op, dan zet ik mijn plan uiteen.
+[2301]
+ⅳHaal eerst de delegatie van de #Rednecks# op bij #Cobbs Store# in #Mobile RV#.
+[2302]
+ⅳHelaas, THC-303, die #bus# was cruciaal voor het slagen van mijn plan. Beschouw jezelf als ontslagen.
+[2303]
+ⅳStap alsjeblieft weer in de #bus#, THC-303. Ik heb een plan, weet je nog?
+[2304]
+ⅲOké, jongens, de #bus# in. En nie' spugen!
+[2305]
+ⅳRij nu naar #The Ol' Banjo# en pik nog wat boerenkinkels op.
+[2306]
+ⅲKom op, instappen!
+[2307]
+ⅳRij snel naar de #Village# van de Zaibatsu, THC-303, en haal de #Zaibatsu#-afgevaardigden op.
+[2308]
+ⅺStap in, Z-agenten. Maar praat niet met de Rednecks.
+[2309]
+ⅳGoed, THC-303, nog één groep #Zaibatsu# op te halen.
+[2310]
+ⅺInstappen, Z-Men.
+[2311]
+ⅳVoorzichtig nu, THC-303. Breng ze allemaal naar het #onderzoekscentrum van de Scientists#, en snel.
+[2312]
+ⅳGoed gedaan, THC-303. Stap nu uit de #bus# en laat mijn SRS-klonen het overnemen.
+[2313]
+ⅳJe hebt een afgevaardigde gedood, THC-303. Nu is het bestand van de baan en ligt mijn perfecte plan aan diggelen.
+[2314]
+ⅳTHC-303, stomme idioot. Nu staan we op het randje van een bendeoorlog.
+[2315]
+ⅳGefeliciteerd, THC-303. Onder mijn hoede ontplooien je talenten zich zienderogen. Hier is #$30.000# voor je harde werk.
+[2316]
+ⅳAh, THC-303. Met dr. LaBrat. De #Zaibatsu# en de #Rednecks# willen vredesoverleg, dus ik grijp de gelegenheid aan voor een experiment. Haal de oude #limo# op, dan zet ik mijn plan uiteen.
+[2317]
+ⅳHelaas, THC-303, die #limo# was cruciaal voor het slagen van mijn plan. Beschouw jezelf als ontslagen.
+[2318]
+ⅳStap alsjeblieft weer in de #limo#, THC-303. Ik heb een plan, weet je nog?
+[2319]
+ⅲOké, jongens, de #limo# in. En nie' spugen!
+[2320]
+ⅳGoed gedaan, THC-303. Stap nu uit de #limo# en laat mijn SRS-klonen het overnemen.
+[2351]
+ⅳAh, THC-303! Met dr. LaBrat. Uit SRS-onderzoek blijkt dat de populatie van de #Zaibatsu# toeneemt. Ga alsjeblieft naar #The Village# en breng hun aantal terug tot een aanvaardbare statistische mediaan.
+[2352]
+ⅳDODE BRIEFING #2352# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2353]
+ⅳDaar ben je dan, in #The Village#, THC-303. Het maakt me niet uit welke je doodt, als het er maar #47# zijn.
+[2354]
+ⅳWat doe je, THC-303? Je hebt nog niet genoeg #Zaibatsu# gedood. Terug naar #The Village#.
+[2355]
+ⅳDODE BRIEFING #2355# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2356]
+ⅳKom op, THC-303! Doden! Doden! Doden!
+[2357]
+ⅳGa zo door, THC-303!
+[2358]
+ⅺDODE BRIEFING #2358# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2359]
+ⅳDODE BRIEFING #2359# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2360]
+ⅳDODE BRIEFING #2360# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2361]
+ⅳDODE BRIEFING #2361# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2362]
+ⅳDODE BRIEFING #2362# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2363]
+ⅳDODE BRIEFING #2363# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2364]
+ⅳHm... De #Zaibatsu# waren toch te sterk voor je, THC-303. Ik heb de kansen verkeerd ingeschat.
+[2365]
+ⅳPrachtig werk, THC-303. Dat is #$50.000# waard.
+[2366]
+ⅳDaar ben je dan, in #The Village#, THC-303. Het maakt me niet uit welke je doodt, als het er maar #17# zijn.
+[2391]
+ⅳHallo, THC-303, met dr. LaBrat. De Professor wil een #experiment# doen op een #Redneck# en heeft gekozen voor de man die ze #Opa# noemen. Eerst moet je hun vertrouwen winnen...
+[2392]
+ⅳGa naar de #parkeerplaats van de Opry# en spreek af met Dirk, de kleinzoon van Opa. Je hebt zijn #pick-up# nodig om #Opa# te ontvoeren.
+[2393]
+ⅳVoor jou zit de klus erop, THC-303. Zonder die #pick-up# krijg je #Opa# nooit te pakken.
+[2394]
+ⅲHé daar, Stadsjongen! Kom je racen? Wie m'n record verbetert in het opjagen en afmaken van #DRIE# ontsnapte #Loonies#, wint m'n #pick-up#.
+[2395]
+ⅲKies maar uit deze prachtige wagens, dan gaat de klok lopen!
+[2396]
+ⅲRij snel, Stadsjongen, dan krijg je misschien m'n #pick-up#. En probeer maar nie' uit die auto te stappen, de deuren zitten op slot! Hoehaa!
+[2397]
+ⅲ#Rednecks# afmaken op dit punt van de klus was niet slim, THC-303. Nu heeft doorgaan geen zin meer.
+[2398]
+ⅳMet het slopen van Redneck-wagens maak je geen vrienden, THC-303.
+[2399]
+ⅲOp je plaats? Klaar? Gas erop, jongen! #AF!#
+[2400]
+ⅲGodverdomme, wat ben jij 'n supersnelle klootzak! Ik zeg het nie' graag, maar... m'n #pick-up# is van jou, Stadsjongen!
+[2401]
+ⅳGoed gedaan, THC-303. Ga nu naar #The Ol' Banjo# en haal #Opa# op.
+[2402]
+ⅳIMBECIEL, je kon die #pick-up# niet eens heel houden, THC-303! Deze klus is AFGELOPEN.
+[2403]
+ⅳAan een dode oude man heeft de Professor niets voor wat hij van plan is, THC-303. Je ligt eruit.
+[2404]
+ⅳLaat me niet wachten, THC-303. Terug in de #pick-up# en breng #Opa# naar het #onderzoekscentrum#!
+[2405]
+ⅳDODE BRIEFING #2405# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2406]
+ⅳDaar is #Opa#. Hij is oud en blind, maar het geluid van Dirks #pick-up# zou hij moeten herkennen... Druk op de #claxon# om zijn aandacht te trekken.
+[2407]
+ⅲHé daar, jongeman! Rustig met die claxon! Ik kom eraan.
+[2408]
+ⅳSoepel, THC-303. Jij bent een koele kikker. Aanvaard alsjeblieft #$50.000# als dank voor al je harde werk.
+[2409]
+ⅳFantastisch, THC-303. Breng #Opa# naar het #onderzoekscentrum#, in één stuk. Laat je niet pakken door de #Rednecks#.
+[2410]
+ⅳDat was dom, THC-303. Nu kan deze klus onmogelijk nog lukken!
+[2411]
+ⅳJeetje, Stadsjongen, zit er lood in je kont? Wegwezen!
+[2412]
+ⅳTerug in de #pick-up#, THC-303, en haal #Opa#!
+[2415]
+ⅳTHC-303, met dr. LaBrat. Dronken #Rednecks# gebruiken onze krachtige #generatoren# om te oefenen met schieten. Ga er nu heen en bereid je voor om onze stroombron te beschermen.
+[2416]
+ⅳWe hebben minstens #ÉÉN generator# heel nodig, THC-303, dus verdedig ze goed. De #Rednecks# komen eraan. Over #TWEE minuten# zou de noodstroom moeten werken.
+[2417]
+ⅳTHC-303, we zijn een generator kwijt! Dood de #Rednecks#!
+[2418]
+ⅳEr ligt een generator plat, THC-303! Dood de #Rednecks#!
+[2419]
+ⅳDaar gaat een generator, THC-303! Dood de #Rednecks#!
+[2420]
+ⅳJe slechte prestatie is ons duur komen te staan, THC-303. Dat was het voorlopig. #Ingerukt!#
+[2421]
+ⅳUitstekend, THC-303. We draaien nog op volle kracht. Hier is #$50.000#.
+[2422]
+ⅳJe bent maar één generator kwijtgeraakt, THC-303, dus de noodstroom hebben we niet nodig. Hier is #$30.000#.
+[2423]
+ⅳNou, THC-303, we hebben in elk geval nog één werkende generator die de last kan dragen. Hier is #$10.000#.
+[2424]
+ⅳDODE BRIEFING #2424# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2460]
+OPA, WE HOUDEN VAN JE!
+[2461]
+REDNECKS IN DE AANVAL!
+[2462]
+TAXITEST VOOR VERRADERS!
+[2463]
+WATERPRET!
+[2464]
+WETENSCHAPPELIJKE WRIJVING!
+[2465]
+BRANDWEERPRET!
+[2466]
+OPERATIE Z!
+[2467]
+VALDEZ-ALARM!
+[2468]
+PIKKEN VAN DE POLITIE!
+[2469]
+MOORD IN DE MALL!
+[2470]
+AFLEIDINGSMANOEUVRE!
+[2471]
+ⅳHallo, THC-303, met dr. LaBrat. Ons prototype van een #radiografische taxi# heeft een goede bestuurder nodig, zoals jij. Als je goed presteert, krijg je meer werk.
+[2472]
+ⅳRij #VIJF# rondjes met de #taxi# over de testbaan. Verbeter je het record, dan is de klus van jou.
+[2473]
+AF!
+[2474]
+1
+[2475]
+2
+[2476]
+3
+[2477]
+4
+[2478]
+5
+[2484]
+ⅳUitstekend, THC-303! Je hebt de tijd verbeterd. Maak je geen zorgen over de rommel, we hebben nog geen tijd gehad om het systeem goed te testen.
+[2485]
+ⅳPech, THC-303. Je hebt je best gedaan, maar je best was gewoon niet goed genoeg.
+[2486]
+ⅳDenk je dat je een testrit door de stad aankunt met de #radiografische taxi#? Nou, dat is de klus.
+[2487]
+ⅳJe moet #DRIE# vermoedelijke #SRS-verraders# oppikken, THC-303. Vooruit, haal de eerste.
+[2488]
+ⅳDe #SRS-verrader# zit in de #taxi#, THC-303. VERNIETIG DE TAXI!
+[2489]
+ⅳAh, precies wat ik nodig heb: een taxi.
+[2490]
+ⅳDeze #SRS-verrader# moet ook dood!
+[2491]
+ⅳHet moet er altijd uitzien als een ongeluk, THC-303. Soms slaat je enthousiasme een beetje door.
+[2492]
+ⅳKom op, THC-303!
+[2493]
+ⅳHet is een genot om je aan het werk te zien, THC-303. Deze #$70.000# heb je verdiend.
+[2494]
+ⅳOch, zo traag, THC-303. Ben je de hele nacht doorgezakt? Geen klussen voor slaperige slakken!
+[2495]
+⅓Hier is nog een #taxi#, THC-303.
+[2511]
+ⅳTHC-303! Met dr. LaBrat. We willen dat je het #H2000-waterbedrijf# platlegt, zonder vragen.
+[2512]
+ⅳ#Vernietig# de #VIER turbines# en wacht op verdere instructies. O ja, pas op voor de bewakers.
+[2513]
+ⅳHoe kun je zo'n simpele opdracht verknoeien, THC-303? Zoek een andere baan.
+[2514]
+ⅳUitstekend, THC-303. Nu hoef je alleen nog de #generator# te #vernietigen#, dan moet het H2000-waterbedrijf de loodgieters bellen! Ha ha ha!
+[2515]
+ⅳMaak dat je wegkomt, THC-303! De bewakers zitten je op de hielen!
+[2516]
+ⅳIk heb SRS-klonen die je kunnen helpen, THC-303!
+[2517]
+ⅳGoed gedaan, THC-303. Het H2000-waterbedrijf staat nu droog en wij kunnen verder met ons sluwe plan. Hier is #$70.000# voor je uitmuntende bijdrage.
+[2551]
+ⅺGecko! Met Red Valdez. Je moet een bom leggen bij het #kloontestcentrum# van de SRS, zodat het lijkt op een aanslag van de Rednecks. De #pick-up# van Montana zit vol dodelijke explosieven. Jat hem.
+[2552]
+ⅺMet een rokende #pick-up# blaas je geen gebouw op, Gecko. Voor jou zit de klus erop.
+[2553]
+ⅺHet loopt gesmeerd, Gecko! Parkeer de #pick-up# aan de zuidkant van het kloontestcentrum.
+[2554]
+ⅺMaak je klus af, Gecko. Parkeer de #pick-up# naast het kloontestcentrum.
+[2555]
+ⅺZet de explosieven op scherp met je trekkervinger, Gecko. Maar blijf niet rondhangen!
+[2556]
+ⅺDie gaat zo de lucht in, Gecko! Uit die #pick-up#!
+[2557]
+ⅺTerug in die #pick-up#, Gecko!
+[2558]
+ⅺTerug in de #pick-up# en zet de explosieven op scherp, Gecko!
+[2559]
+ⅺHet geheim van goede humor is timing, Gecko. Nou, ik vind jouw timing niet grappig.
+[2560]
+ⅺGodverdomme, Gecko! Wat een KNAL! Wat een KLAP! Hier is #$30.000# voor goed werk.
+[2561]
+ⅺDaar heeft de SRS voorlopig wel z'n handen aan vol. Jij bent echt gestoord, Gecko, maar ik vind het geweldig! Je krijgt $15.000, plus $15.000 bonus voor de stijl.
+[2591]
+ⅺGecko! Met Red Valdez. Er wordt een nieuwe #SRS-vlammenwerper# dwars door de stad vervoerd in een beveiligingsbusje van de SRS, en die wil ik hebben.
+[2592]
+ⅺHet #beveiligingsbusje# heeft een nieuw slot dat niet op de gewone manier open te krijgen is. Misschien laat de chauffeur zich door de politie overhalen om uit te stappen...
+[2593]
+ⅺOké, Gecko, dit is het plan: #steel# een #politiewagen#.
+[2594]
+ⅺHandig: een reserve-#politie-uniform#. Zit als gegoten!
+[2595]
+ⅺAls je de politiewagen gestolen hebt, Gecko, blijf je erin zitten!
+[2596]
+ⅳKan ik u helpen, agent?
+[2597]
+ⅺDe #prototype-vlammenwerper# was uniek, Gecko, en jij hebt hem zo dom vernield. Ik stel voor dat je even pauze neemt.
+[2598]
+ⅺWas dat leuk, Gecko? Je kunt maar beter een andere #politiewagen# stelen. NU!
+[2599]
+ⅺUitstekend, Gecko. Breng het #beveiligingsbusje# naar #The Village# en parkeer het in mijn #garage#.
+[2600]
+ⅺDit is geen tijd voor spelletjes, Gecko. Terug in het #beveiligingsbusje# en NU naar #The Village#!
+[2601]
+ⅺFantastisch, Gecko. Deze #vlammenwerper# werkt alleen in combinatie met een #brandweerwagen#. Waar wacht je nog op? Haal een brandweerwagen!
+[2602]
+ⅺBreng de #brandweerwagen# naar #The Village#!
+[2603]
+ⅺWe hebben die #brandweerwagen# nodig, Gecko. NU!
+[2604]
+ⅺVerspil geen tijd, Gecko. Haal een #brandweerwagen# voor me!
+[2605]
+ⅺSuper, Gecko! Mijn Z-technici hebben de #vlammenwerper# in een paar seconden gemonteerd.
+[2606]
+ⅺDie #brandweerwagen# was onmisbaar, Gecko. Je dienstverband is beëindigd!
+[2607]
+ⅺDat was onze Z-hoofdtechnicus, Gecko! Alleen een idioot zou hem doden.
+[2608]
+ⅺDe nieuwe brandweerwagen is klaar, tijd voor een test! Rij naar #Mobile RV# en barbecue minstens #30# Rednecks!
+[2609]
+ⅺDe Zaibatsu speelt geen spelletjes, Gecko! Stap in de #brandweerwagen# en rij naar #Mobile RV#.
+[2610]
+ⅺPrima! Laat ze maar sudderen, Gecko!
+[2611]
+ⅺDit is een hete klus, Gecko! Terug in de #brandweerwagen# en kook die Rednecks gaar.
+[2612]
+ⅺTerug naar #Mobile RV# en kook die Rednecks gaar!
+[2613]
+ⅺBlijf die Rednecks verbranden tot ik zeg dat je moet stoppen!
+[2614]
+ⅺDit is een hete klus, Gecko! Terug in de #brandweerwagen# en kook die Rednecks gaar!
+[2615]
+ⅺBloedheet, Gecko! De Rednecks liggen te roosteren en de SRS krijgt de schuld! Voor vindingrijke mensen hebben we werk zat. Aanvaard intussen alsjeblieft #$30.000#.
+[2616]
+ⅺDe nieuwe brandweerwagen is klaar, tijd voor een test! Rij naar #Mobile RV# en barbecue minstens #10# Rednecks!
+[2641]
+ⅺGecko, met Red Valdez. De Rednecks en Scientists verslepen nieuwe smokkelwaar door de stad en ik wil ALLES. Breng me #VIER# volgeladen voertuigen.
+[2642]
+ⅺBij de #bowlingbaan van de Rednecks# staat een #pick-up# vol pillen. Ga hem halen, Gecko.
+[2643]
+ⅺMooi gejat, Gecko! Parkeer de #pick-up# nu in mijn #garage# in #The Village#.
+[2644]
+ⅺGeen tijd om te klooien, Gecko. Breng de #pick-up# naar #The Village#.
+[2645]
+ⅺDe #pick-up# is total loss! Je ligt ERUIT, Gecko!
+[2646]
+ⅺEr rijdt een #Meteor# door de stad met #kloonserum# en twee lekkere #Bio-Wijfjes#. Hou hem tegen en jat hem.
+[2647]
+ⅳWat doe je? Deze auto is van ONS.
+[2648]
+ⅺIncompetentie, Gecko! De #Meteor# is aan gort, het #kloonserum# is weg en mijn ballen voelen aan als waterballonnen. Verdwijn!
+[2649]
+ⅺStrak werk, Gecko! Parkeer de #Meteor# in mijn #garage# in #The Village#.
+[2650]
+ⅺDie #Meteor# is op straat een fortuin waard, Gecko. Stap in en breng hem NU naar #The Village#!
+[2651]
+ⅺNu een lastige, Gecko. Steel de #rode limousine van Bean# uit #Disgracelands#.
+[2652]
+ⅺDe bewakers zijn straalbezopen van de Beany Liquor, Gecko, maar #Disgracelands# blijft moeilijk binnen te dringen.
+[2653]
+ⅺBean had maar één #rode limousine# en die heb jij in de fik gezet. Terug naar de telefoons, Gecko.
+[2654]
+ⅺEen paar dikke lijntjes en ik voel me #de King# in deze schoonheid. Parkeer hem in #The Village#, snel!
+[2655]
+ⅺDe auto is een klassieker, maar jouw stijl is bejaard, Gecko! Stap in de #limousine van Bean# en rij naar #The Village#.
+[2656]
+ⅺNu wil ik een bepaalde #politiewagen#, Gecko. Maar eerst moet je een #trekker# regelen.
+[2657]
+ⅺJe gaat een #oplegger# ophalen, Gecko, dus je hebt een #trekker# nodig.
+[2658]
+ⅺTerug in de #trekker#, Gecko, en naar die #kraan#!
+[2659]
+ⅺDat is de enige #politiewagen# die ik ooit in één stuk nodig had, Gecko, en jij verknalt het. Bel me maar als je de regels kent.
+[2660]
+ⅺJe bent net een clown in een goedkoop circus, Gecko. Koppel de #oplegger# aan de #trekker#.
+[2661]
+ⅺRij naar #The Village#, waar onze #kraan# de #politiewagen# zal lossen.
+[2662]
+ⅺParkeer de #politiewagen#, Gecko. Ik heb zin om agentje en boefje te spelen. Ha ha ha.
+[2663]
+ⅺAls onze beste geheim agent straal jij pure Zaibatsu-stijl uit, Gecko. Je prestatie was zeker #$50.000# waard. Zin om samen een Bio-Wijfje te neuken?
+[2664]
+ⅺDie #oplegger# stelen was zwaar, Gecko, maar ik had meer van je verwacht.
+[2665]
+ⅺJe weet waar je heen moet, Gecko. Parkeer hem nu!
+[2666]
+ⅺParkeer die verdomde #politiewagen#!
+[2667]
+ⅺGoed, Gecko. Haal nu de #oplegger# op achter het #politiebureau#.
+[2671]
+BLAASBEURT!
+[2672]
+VERRAAD IN DE PERS!
+[2673]
+DE GROOTSTE KRAKERS!
+[2674]
+BENSON IN DE BRAND!
+[2791]
+ⅳWaarom zouden we genoeg respect voor je hebben om zaken te doen? Maak indruk op ons!
+[2792]
+ⅳWie ben jij? We raden je aan dit gebied te verlaten en pas terug te komen als je wat Zaibatsu-tuig hebt gedood.
+[2793]
+ⅳJe bent al met een klus bezig! Kom terug als je klaar bent!
+[2794]
+ⅳMet de SRS sollen is niet verstandig, jongeman.
+[2795]
+ⅳWaarom zouden we zaken doen met vrienden van de Zaibatsu?
+[2796]
+ⅳWij weigeren gewoon zaken te doen met vrienden van de Zaibatsu.
+[2797]
+ⅳWij geven geen werk aan vrienden van de Zaibatsu.
+[2798]
+ⅳJe hebt deze klus al aangenomen en afgerond!
+[2799]
+ⅳJe hebt deze klus al aangenomen en er een puinhoop van gemaakt!
+[2801]
+ⅲKom terug als we 'n goeie reden hebben om je meer te respecteren!
+[2802]
+ⅲWie ben jij in godsnaam? Wegwezen uit ons gebied! Ga wat Scientist-tuig afmaken!
+[2803]
+ⅲLuister, sukkel: kom terug als je klaar bent met je huidige klus.
+[2804]
+ⅲWie met ons solt, krijgt ervan langs!
+[2805]
+ⅲWij geven geen klussen aan wie met de Scientists onder één deken ligt!
+[2806]
+ⅲWij doen geen zaken met Scientist-vriendjes!
+[2807]
+ⅲWij hebben niks te maken met dat strontvretende Scientist-volk!
+[2808]
+ⅲStomme lul! Die klus heb je al gedaan!
+[2809]
+ⅲStomme lul! Die klus heb je al verkloot!
+[2811]
+ⅺOp dit moment hebben wij te weinig respect voor jou. Verdwijn!
+[2812]
+ⅺWie denk jij wel dat je bent? Wegwezen uit ons gebied en maak wat Redneck-tuig af!
+[2813]
+ⅺJe bent al met een klus bezig! Kom terug als je klaar bent.
+[2814]
+ⅺWees gewaarschuwd: wie ons in de weg durft te lopen, wordt niet getolereerd.
+[2815]
+ⅺWij weigeren zaken te doen met wie bij de Rednecks in aanzien staat!
+[2816]
+ⅺWij geven NOOIT werk aan IEMAND die door de Rednecks gerespecteerd wordt!
+[2817]
+ⅺWij doen nooit zaken met vrienden van de Rednecks!
+[2818]
+ⅺDODE BRIEFING
+[2819]
+ⅺDODE BRIEFING
+[2850]
+ⅺGecko, met Red Valdez. Ik wil dat je het #onderzoekscentrum van de SRS# binnendringt en hun #koudefusiegeneratoren# vernietigt. Er komen zo meteen wat Z-Men bij je.
+[2851]
+ⅺDODE BRIEFING 2851 MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2852]
+ⅺDODE BRIEFING 2852 MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2853]
+ⅺJe hebt een Z-agent gedood! Heel dom, Gecko!
+[2854]
+ⅺWij pompen al ijzer sinds de wieg! In dit miezerige karretje passen onze spieren niet!
+[2855]
+ⅺDODE BRIEFING 2855 MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2856]
+ⅺHet #onderzoekscentrum# lijkt onbereikbaar, maar we hebben een manier gevonden: over een rij schansen op de daken en dan verder over het oude #spoor#.
+[2867]
+ⅺWe hebben vervoer nodig, agent! Ik raad een snelle auto aan.
+[2868]
+ⅺDODE BRIEFING 2868 MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2869]
+ⅺLaat de Z-Men niet achter, Gecko. Stap weer in!
+[2870]
+ⅺSuper gereden, Gecko! Stap uit en gebruik de #raketwerper# om de #TWEE koudefusiegeneratoren# te vernietigen.
+[2871]
+ⅺOp de loopbruggen naar elke generator staan #automaten met explosiewerende pakken#, Gecko. Je kunt ze niet missen. Maar pas op voor de #SRS-bewakers#: die zijn minder vergevingsgezind.
+[2872]
+ⅺ#Generator één# UITGESCHAKELD!
+[2873]
+ⅺ#Generator twee# VERNIETIGD!
+[2874]
+ⅺIn tegenstelling tot jou, Gecko, werken de #koudefusiegeneratoren# nog.
+[2875]
+ⅺGoed gedaan, Gecko. Koude kernfusie blijft een laboratoriummythe. Hier is #$50.000#. We houden contact!
+[2876]
+ⅺHet #onderzoekscentrum# lijkt onbereikbaar, maar we hebben een manier gevonden!
+[2881]
+ⅺMet Red Valdez! Ik heb een paar heel speciale klussen voor je in petto, Gecko. Maar eerst moet ik weten hoe taai je bent. Kun jij een #SWAT-busje# stelen?
+[2882]
+ⅺMet stijl, Gecko! Breng het #SWAT-busje# naar mijn #garage#.
+[2883]
+ⅺVerspil geen tijd, Gecko. Ik wil een #SWAT-busje#!
+[2884]
+ⅺDus een SWAT-team kun je wel aan. Maar heb je ook wat nodig is om een #wagen van de geheime dienst# te stelen, Gecko? Ga ervoor!
+[2885]
+ⅺCool, Gecko! Parkeer de #wagen van de geheime dienst# bij mijn #garage#.
+[2886]
+ⅺGECKO! Ik wilde een #wagen van de geheime dienst#, weet je nog?
+[2887]
+ⅺDODE BRIEFING 2887 MELDEN AAN DE STEVES BANKS EN TAYLOR!
+[2888]
+ⅺDODE BRIEFING 2888 MELDEN AAN DE STEVES BANKS EN TAYLOR!
+[2889]
+ⅺDODE BRIEFING 2889 MELDEN AAN DE STEVES BANKS EN TAYLOR!
+[2890]
+ⅺIk zie dat je een grote toekomst tegemoet gaat, Gecko. Voor je schitterende prestatie geef ik je... Wat dacht je van #$50.000#?
+[2891]
+ⅺNoem je de Zaibatsu ook maar één keer, Gecko, dan word je tot in de eeuwigheid gemarteld.
+[2892]
+ⅺJe bent duidelijk niet geschikt voor het uitdagender werk dat ik in gedachten heb, Gecko. Ik stel voor dat je de tijd neemt om je zielige vaardigheden bij te schaven.
+[2900]
+ⅺJe spreekt met de Zaibatsu. Waarschijnlijk zie je er nu al een paar van ons: de coole types in het grijs.
+[2901]
+ⅺWil je ons respect? Ruim dan wat smerige Rednecks op!
+[2902]
+ⅲDit hier zijn de Rednecks, jongen! Misschien kijk je nou al naar 'n paar van ons: da's het knappe volk met dat prachtige rooie haar.
+[2903]
+ⅲWil je ons respect? Knal dan 'n paar van die eigenwijze Scientists af!
+[2904]
+ⅳJe spreekt met de Scientists, jongeman. Waarschijnlijk zie je er nu al een paar van ons: de slimme heren in het geel.
+[2905]
+ⅳWil je ons respect verdienen? We zouden zeer onder de indruk zijn als je wat Zaibatsu uit de weg ruimde.
+[2910]
+HÉ! Je hebt nu genoeg geld om dit district te verlaten. Volg de pijl als je wilt vertrekken!
+[2911]
+Je hebt niet genoeg geld om dit district te verlaten. Je hebt $3.000.000 nodig!
+[2940]
+ⅺAh, Gecko! Met Red Valdez. Ik ben benieuwd hoe je je redt in extreme situaties. Er komen zo een paar Z-Men bij je. Je bestemming is The Mall.
+[2941]
+ⅺDacht JIJ nou echt dat WIJ in DAT zielige karretje passen?
+[2942]
+ⅺHet is geen Zaibatsu-beleid om ergens te voet heen te gaan. Regel vervoer voor ons!
+[2943]
+ⅺStap weer in de auto, Gecko. De Z-Men zijn geprogrammeerd om je te volgen.
+[2944]
+ⅺDit is het plan. Dood 100 Scientists in The Mall, maar zonder voertuigen, begrepen? Ik wil zien hoe je met vuurwapens omgaat als je onder druk staat.
+[2945]
+ⅺGa terug naar The Mall, Gecko, en dood die Scientists!
+[2946]
+ⅺDat was een bijzonder teleurstellende vertoning, Gecko.
+[2947]
+ⅺLofwaardige gevechtsvaardigheden, Gecko! Hier is #$70.000# als erkenning voor je meedogenloosheid.
+[2948]
+ⅺDit is het plan. Dood 20 Scientists in The Mall, maar zonder voertuigen, begrepen? Ik wil zien hoe je met vuurwapens omgaat als je onder druk staat.
+[2954]
+TANKBAAR!
+[2955]
+GANGBANG OP WIELEN!
+[2956]
+STRAFSCHOPPEN!
+[2957]
+ZWEMMEN OF VERZUIPEN!
+[2958]
+SCHIJNBESTAND!
+[2959]
+HET PLAN VAN LABRAT!
+[2960]
+ⅺGecko, met Red Valdez. Ik wil dat je voor afleiding zorgt, iets om de politie bezig te houden. Ga naar de #videotheek# voor verdere instructies.
+[2961]
+ⅺDODE BRIEFING #2961# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2962]
+ⅮGa de #trap# op en over de #buizen# om in het #politiebureau# te komen. Vernietig de #generator# op het dak om de uitgang te openen en steel dan de #oplegger# met een #wagen van de geheime dienst# erop.
+[2963]
+ⅺIdioot! Met een vernielde #oplegger# is de klus onmogelijk!
+[2964]
+ⅺDODE BRIEFING #2964# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2965]
+ⅺDODE BRIEFING #2965# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2966]
+ⅺDODE BRIEFING #2966# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2967]
+ⅺDODE BRIEFING #2967# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2968]
+ⅺDODE BRIEFING #2968# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2969]
+ⅺSHIT! Je hebt met die #generator# een #alarm# laten afgaan! Pak de #vrachtwagen#, Gecko, en maak dat je wegkomt!
+[2970]
+ⅺLeid de politie af en zorg dat ze je #ÉÉN minuut# lang #niet# #oppakken#. Dan heb ik net genoeg tijd om mijn klusje te klaren.
+[2971]
+ⅺDe #vrachtwagen# is vernield, dus de operatie is afgeblazen, Gecko.
+[2972]
+ⅺDODE BRIEFING #2972# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2973]
+ⅺHoe durf je de #oplegger# los te koppelen! Vergeet het maar, de klus gaat NIET door!
+[2974]
+ⅺDODE BRIEFING #2974# MELDEN AAN STEVE BANKS EN STEVE TAYLOR!
+[2975]
+ⅺDat was perfect, Gecko. Ha ha! Misschien vertel ik je ooit waarom ik zo moet lachen. Voorlopig krijg je #$70.000#.
+[2996]
+Kom terug als je geen klus meer hebt!
+[2997]
+Je voortgang is opgeslagen!
+[2998]
+Missie mislukt!
+[2999]
+Missie geslaagd!
+[3001]
+ⅫDODE BRIEFING 3001 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3002]
+ⅫDODE BRIEFING 3002 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3003]
+ⅫDODE BRIEFING 3003 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3004]
+ⅫDODE BRIEFING 3004 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3005]
+ⅫDODE BRIEFING 3005 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3006]
+ⅫDODE BRIEFING 3006 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3007]
+ⅫDODE BRIEFING 3007 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3008]
+ⅫDODE BRIEFING 3008 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3009]
+ⅫDODE BRIEFING 3009 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3010]
+ⅮGebruik een #tank# en knal #20 mensen# neer in #60 seconden#!
+[3011]
+ⅮGebruik een #tank# en vernietig #20 voertuigen# in #60 seconden#!
+[3012]
+ⅮGebruik de #boordmachinegeweren# en knal #20 mensen# neer in #60 seconden#!
+[3013]
+ⅮGebruik de #boordmachinegeweren# en vernietig #20 voertuigen# in #60 seconden#!
+[3014]
+ⅮGebruik #mijnen# en vernietig #20 politiewagens# in #60 seconden#!
+[3015]
+ⅮGebruik deze #auto# en dood #20 mensen# in #60 seconden#!
+[3016]
+ⅮGebruik dit #S-Uzi-machinepistool# en dood #20 mensen# in #60 seconden#!
+[3017]
+ⅮGebruik een #S-Uzi-machinepistool# en vernietig #20 voertuigen# in #60 seconden#!
+[3018]
+ⅮGebruik #molotovcocktails# en dood #20 mensen# in #60 seconden#!
+[3019]
+ⅮGebruik #molotovcocktails# en vernietig #20 voertuigen# in #60 seconden#!
+[3020]
+ⅮGebruik een #raketwerper# en dood #20 mensen# in #60 seconden#!
+[3021]
+ⅮGebruik een #raketwerper# en vernietig #20 voertuigen# in #60 seconden#!
+[3022]
+ⅮGebruik een #vlammenwerper# en dood #20 mensen# in #60 seconden#!
+[3023]
+ⅮGebruik een #vlammenwerper# en dood #20 mensen# in #60 seconden#!
+[3024]
+ⅮGebruik een #Elektrogeweer# en dood #20 mensen# in #60 seconden#!
+[3025]
+ⅮGebruik een #Elektrogeweer# en dood #20 mensen# in #60 seconden#!
+[3026]
+ⅮGebruik een #Elektrogeweer# en vernietig #20 voertuigen# in #60 seconden#!
+[3027]
+ⅮGebruik een #Elektrogeweer# en vernietig #20 voertuigen# in #60 seconden#!
+[3028]
+ⅮGebruik een #shotgun# en dood #20 mensen# in #60 seconden#!
+[3029]
+ⅮGebruik een #shotgun# en vernietig #20 voertuigen# in #60 seconden#!
+[3030]
+ⅫDODE BRIEFING 3030 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3031]
+ⅭDODE BRIEFING 3031 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3032]
+ⅭDODE BRIEFING 3032 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3033]
+ⅭDODE BRIEFING 3033 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3034]
+ⅭDODE BRIEFING 3034 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3035]
+ⅭDODE BRIEFING 3035 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3036]
+ⅭDODE BRIEFING 3036 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3037]
+ⅭDODE BRIEFING 3037 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3038]
+ⅭDODE BRIEFING 3038 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3039]
+ⅭDODE BRIEFING 3039 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3040]
+ⅭDODE BRIEFING 3040 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3041]
+ⅭDODE BRIEFING 3041 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3042]
+ⅭDODE BRIEFING 3042 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3043]
+ⅭDODE BRIEFING 3043 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3044]
+ⅭDODE BRIEFING 3044 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3045]
+ⅭDODE BRIEFING 3045 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3046]
+ⅭDODE BRIEFING 3046 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3047]
+ⅭDODE BRIEFING 3047 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3048]
+ⅭDODE BRIEFING 3048 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3049]
+ⅭDODE BRIEFING 3049 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3050]
+ⅭDODE BRIEFING 3050 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3051]
+ⅭDODE BRIEFING 3051 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3052]
+ⅭDODE BRIEFING 3052 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3053]
+ⅭDODE BRIEFING 3053 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3054]
+ⅭDODE BRIEFING 3054 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3055]
+ⅭDODE BRIEFING 3055 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3056]
+ⅭDODE BRIEFING 3056 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3057]
+ⅭDODE BRIEFING 3057 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3058]
+ⅭDODE BRIEFING 3058 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3059]
+ⅭDODE BRIEFING 3059 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3060]
+ⅭDODE BRIEFING 3060 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3061]
+ⅺDODE BRIEFING 3061 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3062]
+ⅺDODE BRIEFING 3062 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3063]
+ⅺDODE BRIEFING 3063 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3064]
+ⅺDODE BRIEFING 3064 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3065]
+ⅺDODE BRIEFING 3065 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3066]
+ⅺDODE BRIEFING 3066 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3067]
+ⅺDODE BRIEFING 3067 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3068]
+ⅺDODE BRIEFING 3068 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3069]
+ⅺDODE BRIEFING 3069 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3070]
+ⅺDODE BRIEFING 3070 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3071]
+ⅺDODE BRIEFING 3071 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3072]
+ⅺDODE BRIEFING 3072 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3073]
+ⅺDODE BRIEFING 3073 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3074]
+ⅺDODE BRIEFING 3074 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3075]
+ⅺDODE BRIEFING 3075 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3076]
+ⅺDODE BRIEFING 3076 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3077]
+ⅺDODE BRIEFING 3077 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3078]
+ⅺDODE BRIEFING 3078 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3079]
+ⅺDODE BRIEFING 3079 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3080]
+ⅺDODE BRIEFING 3080 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3081]
+ⅺDODE BRIEFING 3081 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3082]
+ⅺDODE BRIEFING 3082 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3083]
+ⅺDODE BRIEFING 3083 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3084]
+ⅺDODE BRIEFING 3084 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3085]
+ⅺDODE BRIEFING 3085 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3086]
+ⅺDODE BRIEFING 3086 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3087]
+ⅺDODE BRIEFING 3087 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3088]
+ⅺDODE BRIEFING 3088 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3089]
+ⅺDODE BRIEFING 3089 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3090]
+ⅺDODE BRIEFING 3090 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3091]
+ⅫWe moeten meer respect voor je hebben voordat je met ons mag dansen!
+[3092]
+ⅫDit is de karmische Krishna-wijk. #Dood wat Russen# en we omarmen je met onze liefde!
+[3093]
+ⅫEén Krishna-taak tegelijk, Sprinkhaan! Je bent al met een klus bezig.
+[3094]
+ⅫMishaag de Krishna en je einde is nabij!
+[3095]
+ⅫMet types zoals jij doen wij geen zaken!
+[3096]
+ⅫDe Krishna leven niet in harmonie met vrienden van de Russian Mafia.
+[3097]
+ⅫDe Krishna hebben geen tijd voor vrienden van de Zaibatsu.
+[3098]
+ⅫDeze klus is al in alle vrede volbracht.
+[3099]
+ⅫBlijf kalm: je hebt deze klus al verknoeid.
+[3100]
+KLUS GEKLAARD!
+[3101]
+ⅭHoe kunnen we je werk geven als we niet genoeg respect voor je hebben?
+[3102]
+ⅭDit is het gebied van de Russian Mafia. #Dood wat Zaibatsu# als je werk wilt!
+[3103]
+ⅭJe werkt al aan een Russisch contract, kameraad. Kom terug als het klaar is.
+[3104]
+ⅭRespecteer de Russian Mafia!
+[3105]
+ⅭMet types zoals jij doen wij geen zaken.
+[3106]
+ⅭDe Russian Mafia handelt niet met vrienden van de Krishna!
+[3107]
+ⅭDe Russian Mafia werkt NOOIT samen met vrienden van de Zaibatsu!
+[3108]
+ⅭDit contract is al uitgevoerd!
+[3109]
+ⅭJe hebt dit contract al eens geprobeerd en het verknald!
+[3110]
+STRONTKOEKJES!
+[3111]
+ⅺAls je werk wilt van de Zaibatsu, moet je eerst ons respect verdienen!
+[3112]
+ⅺDit is het gebied van de Zaibatsu. Schakel eerst #wat Krishna uit# als je hier welkom wilt zijn!
+[3113]
+ⅺJe bent al met een Zaibatsu-klus bezig. Kom pas terug als die af is!
+[3114]
+ⅺGebrek aan respect voor de Zaibatsu leidt tot... onaangenaamheden!
+[3115]
+ⅺDe Zaibatsu onderhandelt niet met de Krishna!
+[3116]
+ⅺDe Zaibatsu sluit geen deals met de Russian Mafia!
+[3117]
+ⅺMet types zoals jij doen wij geen zaken.
+[3118]
+ⅺIdioot! Deze Zaibatsu-klus is al afgerond!
+[3119]
+ⅺDeze Zaibatsu-klus heb je al aangenomen en verprutst!
+[3120]
+ⅫDe #Russische Kovski's# hebben een prijs op het hoofd van de #Grootmeester# gezet. Zoek de #Russische huurmoordenaars# op en #vernietig# ze!
+[3121]
+ⅫGRAAG DODE BRIEFING 3121 MELDEN AAN SEAN TAYLOR EN BILLY THOMSON!
+[3122]
+ⅫJe bent in #Russisch gebied#, Sprinkhaan. #Dood wat Russen# om de #huurmoordenaars# te lokken.
+[3123]
+ⅫGa TERUG naar #Russisch gebied#. Ze moeten je juist HATEN, anders lok je de #huurmoordenaars# niet.
+[3124]
+ⅫDODE BRIEFING #3124# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3125]
+ⅫDODE BRIEFING #3125# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3126]
+ⅫGoed werk, Sprinkhaan. Nu zitten de #Russische huurmoordenaars# je op de hielen.
+[3127]
+ⅫJe hebt voor wat onrust gezorgd, Sprinkhaan. Nu komt #een tweede golf Russische moordenaars# op je af.
+[3128]
+ⅫJe hebt een rel veroorzaakt, Sprinkhaan. Nu hebben #de beste Russische huurmoordenaars# jou in het vizier.
+[3129]
+ⅫGezegend ben je, Sprinkhaan! Maar er zitten nog #meer Russische huurmoordenaars# verstopt. #Dood# nog wat #Russen# om ze te lokken!
+[3130]
+ⅫWeer een paar Russische moordenaars dood! Dank je, Sprinkhaan. Maar er lopen er #NOG meer# vrij rond! Je kunt beter #meer Russen doden# om hun aandacht te trekken.
+[3131]
+ⅫGouranga, baby! De #Russische huurmoordenaars# zijn er niet meer!
+[3132]
+ⅫDODE BRIEFING #3132# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3133]
+ⅫDODE BRIEFING #3133# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3134]
+ⅫDODE BRIEFING #3134# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3135]
+ⅫDODE BRIEFING #3135# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3136]
+ⅫDODE BRIEFING #3136# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3137]
+ⅫDODE BRIEFING #3137# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3138]
+ⅫDODE BRIEFING #3138# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3139]
+ⅫDODE BRIEFING #3139# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3140]
+ⅫDODE BRIEFING #3140# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3141]
+ⅫNu de #Grootmeester veilig# is, wachten er veel jonge, frisse bekeerlingen op je aandacht, Sprinkhaan. Hier heb je alvast #$60.000#.
+[3142]
+ⅭDODE BRIEFING #3142# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3143]
+ⅭDODE BRIEFING #3143# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3144]
+ⅭDODE BRIEFING #3144# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3145]
+ⅺDODE BRIEFING #3145# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3146]
+ⅺDODE BRIEFING #3146# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3147]
+ⅺDODE BRIEFING #3147# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3148]
+ⅫAh, Sprinkhaan! Met Sunbeam. Ik heb een heel leuke klus voor je. Ga #langs# bij een paar trouwe #Krishna#-bekeerlingen, dan vertel ik je meer.
+[3149]
+ⅫDe #Krishna# zijn #dood#! Je moet #de klus alleen afmaken#, Sprinkhaan.
+[3150]
+ⅫDe trouwe #Krishna# zijn #dood#, Sprinkhaan! #Dood# de huurmoordenaars dan maar #zelf#.
+[3151]
+ⅫDODE BRIEFING #3151# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3160]
+ⅫSprinkhaan, met Sunbeam. De #Zaibatsu# bouwen winkelcentra op heilige Krishna-grond. Breng een #bezoekje# aan hun #bouwterrein# en maak een eind aan die vernietiging.
+[3161]
+ⅫDODE BRIEFING #3161# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3162]
+ⅫZe hebben de #poort van het bouwterrein# op slot gedaan, Sprinkhaan, en nu kan alleen #Leo de Slotenmaker# hem nog openen. Je vindt hem vast bij de #watertorens#, waar hij aan een klus bezig is.
+[3163]
+ⅫDODE BRIEFING #3163# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3164]
+ⅫNu #Leo# #dood# is, krijg je de #poort van het bouwterrein# nooit meer open, Sprinkhaan!
+[3165]
+ⅫIk help geen vriendjes van Sunbeam. Ik heb het druk!
+[3166]
+ⅫOké, kleine, laat me die #poort# maar zien.
+[3167]
+ⅫDODE BRIEFING #3167# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3168]
+ⅫAchteruit, kleine, dan maak ik deze #poort# open.
+[3169]
+ⅫTot kijk! Pas maar op dat die Krishna je hersens niet tot moes maken.
+[3170]
+ⅫGa het #bouwterrein# op en #dood# de #Zaibatsu-bouwleider#.
+[3171]
+ⅫWe zingen mantra's voor je, Sprinkhaan. #Vernietig# een vervuilende #Zaibatsu-vrachtwagen#.
+[3172]
+ⅫJe helpt de zaak van de Krishna, Sprinkhaan.
+[3173]
+ⅫDODE BRIEFING #3173# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3174]
+ⅺWegwezen, kaalkop!
+[3175]
+ⅺSpiritueel genezen? Genees DIT maar!
+[3176]
+ⅺIk knal Krishna af voor de lol! STERF! STERF! STERF!
+[3177]
+ⅺDans voor me, Krishna!
+[3178]
+ⅺBid dit maar aan, monnikje!
+[3179]
+ⅺHet ziet er niet best uit voor je, Krishna!
+[3180]
+ⅫGoed gedaan, Sprinkhaan, de bouw ligt stil! Je beloning is #$40.000#. Zing met ons mee, we hebben tempels te bouwen!
+[3181]
+ⅫJe hebt de #generator# #vernietigd#, kleine! Oké, laat me die #poort# maar zien.
+[3182]
+ⅫEen Krishna-invasie! BEWAKING! BEWAKING!
+[3183]
+ⅫTreur niet om de onbekeerden, Sprinkhaan. Het #bouwterrein# is #vernietigd# en Krishna is blij.
+[3184]
+ⅫJe bent een dwaas, Sprinkhaan. #Vernietig# de #vrachtwagen# pas als het tijd is!
+[3185]
+ⅫWaar is #Leo de Slotenmaker#? Hij is belangrijk! Zoek hem!
+[3186]
+ⅫIk probeer je te #helpen#. Rij rustig en breng me naar de #poort#.
+[3187]
+ⅫJezus, ik raak die godvergeten #generator# maar niet!
+[3188]
+ⅫJe krijgt een goeie deal als jij die smerige #generator# #vernietigt#.
+[3200]
+BLOEDBAD!
+[3201]
+ⅮGebruik #molotovcocktails# en dood #20 mensen# in #60 seconden#!
+[3202]
+ⅮHoe heb je dat in godsnaam gehaald?
+[3203]
+BLOEDBAD GESLAAGD!
+[3204]
+ⅮHoe heb je dat in godsnaam verknald?
+[3205]
+BLOEDBAD MISLUKT!
+[3210]
+Gebruik een #tank# en knal #20 mensen# neer in #120 seconden#!
+[3211]
+Gebruik een #tank# en schiet #20 voertuigen# kapot in #120 seconden#!
+[3212]
+Gebruik de #boordmachinegeweren# en knal #30 mensen# neer in #120 seconden#!
+[3213]
+Gebruik dit #voertuig# en dood #30 mensen# in #90 seconden#!
+[3214]
+Gebruik #mijnen# en vernietig #15 voertuigen# in #120 seconden#!
+[3215]
+Gebruik een #S-Uzi-machinepistool# en knal #20 mensen# neer in #60 seconden#!
+[3216]
+Gebruik een #S-Uzi-machinepistool# en knal #10 mensen# neer in #90 seconden#!
+[3217]
+Gebruik #molotovcocktails# en dood #10 mensen# in #60 seconden#!
+[3218]
+Gebruik #molotovcocktails# en vernietig #15 voertuigen# in #90 seconden#!
+[3219]
+Gebruik een #raketwerper# en knal #20 mensen# neer in #60 seconden#!
+[3220]
+Gebruik een #raketwerper# en vernietig #10 voertuigen# in #120 seconden#!
+[3221]
+Gebruik een #raketwerper# en vernietig #20 voertuigen# in #60 seconden#!
+[3222]
+Gebruik een #vlammenwerper# en steek binnen #60 seconden# #20 mensen# in brand!
+[3223]
+Gebruik een #vlammenwerper# en steek binnen #90 seconden# #10 mensen# in brand!
+[3224]
+Gebruik een #Elektrogeweer# en rooster #20 mensen# in #60 seconden#!
+[3225]
+Gebruik een #Elektrogeweer# en rooster #20 mensen# in #60 seconden#!
+[3226]
+Gebruik een #Elektrogeweer# en rooster #10 mensen# in #120 seconden#!
+[3227]
+Gebruik een #Elektrogeweer# en vernietig #5 voertuigen# in #90 seconden#!
+[3228]
+Gebruik een #shotgun# en knal #20 mensen# neer in #60 seconden#!
+[3229]
+Gebruik een #shotgun# en knal #10 mensen# neer in #90 seconden#!
+[3230]
+ⅮJe hebt het dus tot het Industrial District geschopt... Zorg dat je de #Russian Mafia# niet tegen je krijgt, dat de #Krishna# je niet bekeren en dat de #Zaibatsu# je niet opslokken. Veel geluk!
+[3240]
+ⅭKOVSKI-ALARM! INDRINGER!
+[3241]
+ⅭINDRINGERS METEEN NEERSCHIETEN!
+[3242]
+ⅫDe #vrachtwagen# is #vernietigd# en je klus is voorbij, Sprinkhaan.
+[3243]
+ⅫRij naar de #Mad Island Docks# en haal #Russische arbeiders# op om te bekeren.
+[3244]
+ⅫStel Krishna niet teleur, Sprinkhaan. Stap weer in de #vrachtwagen#!
+[3245]
+ⅫDruk op je #claxon# om de #arbeiders# naar de #vrachtwagen# te roepen.
+[3246]
+ⅫBlijf kalm, Sprinkhaan: #de onbekeerden komen eraan#!
+[3247]
+ⅫWe verwachten #VIER groepen#, Sprinkhaan. Zorg dat je ze allemaal hebt!
+[3248]
+ⅫKom meteen naar het #Bekeringshuis#, naast #Krishna Krushers#.
+[3249]
+ⅫDe #onbekeerden# doden is roekeloos, maar alleen een dwaas vernietigt de #vrachtwagen#. Laten we bidden voor de dommen.
+[3250]
+ⅫBlijf in de #vrachtwagen# en rij naar het #Bekeringshuis#, Sprinkhaan.
+[3251]
+ⅫDankzij jou zijn de #Russische arbeiders# gered, Sprinkhaan! Hier is #$60.000#, met liefde.
+[3252]
+ⅫSprinkhaan! Met Sunbeam. We moeten sterke #Russische arbeiders# bekeren. #Steel# een #vrachtwagen# bij de #Lubyanka Warehouses# en rij naar de #Mad Island Docks#. Pas op, de bewakers zijn meedogenloos.
+[3253]
+ⅫDODE BRIEFING #3253# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3254]
+ⅫWaar ga je heen? Die #vrachtwagen# moet naar de #Mad Island Docks#!
+[3255]
+ⅫDe #Russische arbeiders# doden is niet hetzelfde als ze bekeren, Sprinkhaan! Kom terug als je de klus snapt.
+[3280]
+ⅫAh, Sprinkhaan, met Sunbeam. Mijn #trouwe Krishna# worden #gevangen# gehouden in de #Zaibatsu-centrale#. Bevrijd ze en Krishna zal je goedgezind zijn.
+[3281]
+ⅺZo bidden wij niet, Krishna!
+[3282]
+ⅺAanbid DIT maar, koorknaap!
+[3283]
+ⅺIk schiet je reet naar Tibet!
+[3284]
+ⅺBuig voor een hogere macht, hippie!
+[3285]
+ⅫMijn #gelovigen# zitten vast in dit #isolatieblok#. #Vernietig# de #DRIE generatoren# erboven om binnen te komen.
+[3286]
+ⅫJe doet het goed, jonge Sprinkhaan. #Volg mijn bevrijde gelovigen# en #bescherm ze# tegen elk gevaar.
+[3287]
+Ⅻ#Volg# ons, Sprinkhaan! We weten waar we #vervoer# kunnen vinden.
+[3288]
+ⅫMijn #trouwe Krishna# zijn #dood#, Sprinkhaan! Ga weg. Ik moet mediteren.
+[3289]
+ⅫNu we vervoer hebben, Sprinkhaan, moet jij #ons voorgaan# naar de #schuilplaats#. Neem de andere #limousine#, dan volgen wij.
+[3290]
+ⅫHet lijkt erop dat #gevaar# ons de weg verspert, Sprinkhaan. Alleen jij kunt de #weg# #vrijmaken#!
+[3291]
+ⅫDe #Z-bewakers# zijn #omgekomen#! Lof zij de Sprinkhaan!
+[3292]
+ⅫAlleen jij kunt alle #Z-bewakers# #uitschakelen#, Sprinkhaan!
+[3293]
+ⅫHet zou dwaas zijn om te vertrekken zolang de #weg# nog #versperd# is, Sprinkhaan.
+[3294]
+ⅫDe weg is vrij, Sprinkhaan! Neem nu de andere #limousine#, dan volgen wij je naar de #schuilplaats#.
+[3295]
+ⅫAls de #Zaibatsu# de #achtervolging# inzetten, moet jij ze tegenhouden, Sprinkhaan!
+[3296]
+ⅫDat was onvoorzichtig, Sprinkhaan: we hadden ALLEBEI de #limousines# nodig!
+[3297]
+ⅫMijn trouwe #Krishna#! Gebakken! In die #limousine#! Mediteer maar eens over je fouten, Sprinkhaan.
+[3298]
+ⅫDODE BRIEFING #3298# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3299]
+ⅫDODE BRIEFING #3299# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3300]
+ⅫSPRINKHAAN! De Zaibatsu zitten je op de hielen!
+[3301]
+Ⅻ#Wacht# op mijn Krishna, Sprinkhaan! Kom niet zonder hen terug!
+[3302]
+ⅫRij naar de #schuilplaats#, Sprinkhaan, en raak mijn #gelovigen# niet kwijt!
+[3303]
+ⅫDe #Vedic Temple# gonst van een lofzang op Sprinkhaan. We werken nog wel eens samen, jonge vriend. Hier is #$80.000#, en moge Krishna je beschermen.
+[3304]
+ⅫAh, wat een opluchting! Mijn #trouwe Krishna# en mijn #limousines# zijn #veilig#! Op dit moment voel ik veel liefde voor je, Sprinkhaan.
+[3305]
+ⅫDit is niet het moment voor spelletjes, Sprinkhaan. #Breng mijn gelovigen naar huis#!
+[3306]
+ⅫStap weer in de #limousine# en breng mijn #Krishna# terug #naar huis#!
+[3307]
+ⅫWe laten geen traan om Zaibatsu-bloed. #Goed werk#, Sprinkhaan.
+[3308]
+ⅫKrishna wil dat dat kapitalistische tuig sterft. #Gezegend ben je#, Sprinkhaan!
+[3309]
+ⅫWat een vreugde, Sprinkhaan: je hebt een #generator# buiten werking gesteld!
+[3310]
+ⅫGezegend ben je, Sprinkhaan: nog #maar één generator# te gaan!
+[3320]
+ⅫDe #Kovski-centrale# draait op oude banden en reactorkernen en vervuilt onze stad. Die moet #vernietigd# worden. Breng ze een bezoekje!
+[3321]
+ⅫMet #VIER bommen# op speciale plekken kunnen we de verstikkende #Kovski-centrale# #vernietigen#...
+[3322]
+ⅫConcentreer je op de klus, Sprinkhaan, en ga terug naar de #centrale#.
+[3323]
+ⅭZeg je gebedjes maar op, bloemenkind!
+[3324]
+ⅭJij bent hondenvoer, Krishna!
+[3325]
+ⅭVreet dit maar, Krishna!
+[3326]
+ⅭBrand, Krishna! BRAND!
+[3327]
+ⅭZe zeggen dat Krishna naar kip smaakt!
+[3328]
+ⅭZing voor me, Krishna!
+[3329]
+ⅭRuik dat maar, Krishna!
+[3330]
+ⅭTijd voor je laatste gebedje, Krishna!
+[3331]
+ⅭPeace, love en DOOD AAN ALLE KRISHNA!
+[3332]
+ⅭIk ga je bekeren, Krishna: van levend naar dood!
+[3333]
+ⅭIk hou van de geur van rubber in de ochtend!
+[3334]
+ⅭDans, gekke Krishna!
+[3335]
+ⅫFantastisch, Sprinkhaan! Plaats nu een #bom# op de #plek# waar de #dode bewaker# stond.
+[3336]
+ⅫDie domme Russische bewakers kunnen niet tegen je op, Sprinkhaan!
+[3337]
+ⅫJe bent te sterk voor die domme Russische bewakers, Sprinkhaan!
+[3338]
+ⅫDie dwaze Russische bewakers zijn niets vergeleken met jou, Sprinkhaan!
+[3339]
+ⅫDoorgaan, Sprinkhaan! Je moet nog #drie bommen# #plaatsen#.
+[3340]
+ⅫNog #twee bommen#, Sprinkhaan!
+[3341]
+Ⅻ#Drie bommen geplaatst#! Bij jou lijkt deze klus kinderspel, Sprinkhaan.
+[3342]
+ⅫDe #bommen# zijn #klaar# om te ontploffen, Sprinkhaan!
+[3343]
+ⅫAlle #bommen# liggen op hun #plek#, Sprinkhaan. Zoek nu een #hoger punt# op en kijk hoe de #Kovski-centrale# haar laatste, stinkende adem uitblaast!
+[3344]
+ⅫIk weet zeker dat je zult genieten van de vruchten van je werk, Sprinkhaan.
+[3345]
+ⅫDat was een voorstelling om nooit te vergeten, Sprinkhaan! Deze #$80.000# heb je dubbel en dwars verdiend.
+[3346]
+ⅫHet is van groot belang dat je de #bom# #plaatst# waar de #bewaker# #stond#.
+[3347]
+ⅫDe #bom# moet #geplaatst# worden waar de #bewaker# #stond#.
+[3348]
+ⅫJe moet de #bom# #achterlaten# waar de #bewaker# #stond#.
+[3349]
+Ⅻ#Leg# de #bom# neer waar de #bewaker# #stond# en maak dan dat je wegkomt!
+[3350]
+ⅫDODE BRIEFING #3350# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3351]
+ⅫSprinkhaan, met Sunbeam. Ik heb een prachtige kans voor je. Ga #langs# bij mijn trouwe #Krishna#-helpers, dan vertel ik je meer.
+[3352]
+ⅫWe kunnen later om de Krishna rouwen. Nu moet je de klus #alleen# #afmaken#.
+[3360]
+ⅫSprinkhaan! Met Sunbeam. Trouwe #Krishna# worden gebruikt als #proefkonijnen van de Zaibatsu#. Je moet #ze redden# voordat de ontbekeringsmiddelen gaan werken!
+[3361]
+ⅫIndrukwekkend, Sprinkhaan! Je hebt een #tank# verwoest!
+[3362]
+ⅫWeer een #tank# uitgeschakeld! Krishna glimlacht, Sprinkhaan.
+[3363]
+ⅫGezegend ben je, Sprinkhaan, de verdediging is vernietigd! Help de #Krishna# nu te #ontsnappen#.
+[3364]
+ⅺJe hebt onze verdediging genaaid, Krishna, maar mij naai je niet!
+[3365]
+ⅺJij bent een taaie rotzak! Nou, ZEGEN DIT maar!
+[3366]
+ⅺStuur nooit een #tank# voor mannenwerk!
+[3367]
+ⅫDat was jammer, Sprinkhaan, maar het #Z-Lab-complex# is zwaar beveiligd. Gebruik mijn #speciale pantservoertuig# om binnen te komen.
+[3368]
+ⅫRij met vertrouwen, Sprinkhaan: het #speciale pantservoertuig# beschermt je.
+[3369]
+ⅫHet #speciale pantservoertuig# is je enige #bescherming#, Sprinkhaan. Stap weer in!
+[3370]
+ⅫEr is speciaal talent voor nodig om een #speciaal pantservoertuig# te vernietigen. Nu moet je de klus #onbeschermd# #afmaken#.
+[3371]
+ⅫKijk of mijn trouwe #Krishna# nog steeds bekeerd zijn.
+[3372]
+ⅫBen jij onze redder? Help ons! #Vernietig# de #tanks# om ons heen en we volgen jou, onze enige ware liefde.
+[3373]
+ⅫHeb geduld, Sprinkhaan, dan stappen mijn trouwe #Krishna# in de #Karma Bus#.
+[3374]
+ⅫOnze redder! We zijn zwak... We hebben de #kracht# van de #Krishna Karma Bus# nodig!
+[3375]
+ⅫZe zijn diep verzwakt, Sprinkhaan! Haal een #Krishna Karma Bus#!
+[3376]
+ⅫBlijf kalm, Sprinkhaan, en laat ze allemaal in de #Karma Bus# stappen!
+[3377]
+ⅫPrachtig, Sprinkhaan! #Breng# mijn #Krishna# nu naar de #Vedic Temple#.
+[3378]
+ⅫOnze redder! #Breng ons# alsjeblieft naar de #Vedic Temple#!
+[3379]
+ⅫOnze redder, #kom terug#! Laat ons hier niet achter, anders worden we... ONBEKEERD!
+[3380]
+ⅫJe hebt #gefaald#, Sprinkhaan! Mijn trouwe #Krishna# zijn #DOOD#!
+[3381]
+ⅫDe Vedic Temple wemelt van de bekeerde broeders en zusters! Voor je harde werk krijg je #$60.000#. Blijf toch even meezingen, Sprinkhaan. Hari Hari Hari Ha...
+[3382]
+ⅫMediteer, Sprinkhaan: het #Z-Lab-complex# wordt zwaar bewaakt!
+[3400]
+ⅭKameraad! Met Jerkov! Een groot vleesverwerkingsbedrijf maakt speciale hotdogs voor mijn troepen als ik het vlees lever. Steel een #bus# en pik mensen op bij #bushaltes#.
+[3401]
+ⅭWaar bleef je nou? Het kan me niet schelen waar het vlees vandaan komt! Zoek een #bushalte# en pik passagiers op. Ik laat je wel weten wanneer je er genoeg hebt.
+[3402]
+ⅭDe chauffeur moet in de #bus# blijven, kameraad!
+[3403]
+ⅭUitstekend, kameraad, een #bus# vol eten! Mijn mannen wachten op je bij het #vleesverwerkingsbedrijf#.
+[3404]
+ⅭGoed werk, kameraad! Kijk vanaf de top van #The Cage# toe hoe ze tot gehakt worden gedraaid.
+[3405]
+ⅭJe kunt niet eens een #bus# stelen, dus je bent zwak, kameraad! De klus gaat NIET door.
+[3406]
+ⅭAlleen een westers stuk stront smeert 'm voor de klus af is, kameraad.
+[3407]
+ⅭBlijf op #The Cage#, kameraad. We moeten zeker weten dat de passagiers verwerkt worden.
+[3408]
+ⅮNeem mij niet, alsjeblieft! Ik ben één brok verzadigd vet!
+[3409]
+ⅮAlsjeblieft! Nee! Ik wil jouw hotdog niet worden!
+[3410]
+ⅭSnel, mannen! Laat ze niet ontsnappen!
+[3411]
+ⅮDit is een schandalige overtreding van de veiligheidsvoorschriften!
+[3412]
+ⅮWat is dat voor geknars? AAARRRGGGHH!
+[3413]
+ⅭDie ellendelingen proberen te ontsnappen! Schiet ze neer, mannen! Kameraad, #blijf waar je bent#!
+[3414]
+ⅭWaarom ging je weg, kameraad? We konden de doorgedraaide passagiers niet tegenhouden en nu kunnen we niet genoeg hotdogs maken voor mijn troepen. Deze klus is van de baan.
+[3415]
+ⅭDe #hotdogwagen# zit vol. Mmm, rij naar de #Kovski Diner#, kameraad.
+[3416]
+ⅭBreng de #hotdogwagen# naar de #Kovski Diner# aan de andere kant van de stad!
+[3417]
+ⅭStap weer in de #hotdogwagen#!
+[3418]
+ⅭDe #hotdogwagen# is weg, kameraad. Nu willen mijn Kovski's bloed zien!
+[3419]
+ⅭHotdogs moet je koken, niet roosteren, kameraad!
+[3420]
+ⅭJe hebt de hongerige Kovski-maag helpen vullen! Hier is #$40.000#. Eet je buik vol, kameraad!
+[3421]
+ⅭRij met de #bus# naar het vleesverwerkingsbedrijf, NU!
+[3422]
+ⅭLaat de #bus# vol eten niet achter! Kruip weer achter het stuur!
+[3423]
+ⅭHeel dom, kameraad. Nu moet je een nieuwe #bus# stelen.
+[3424]
+ⅭVul de #bus#, kameraad! Het eten komt van de #bushaltes#!
+[3425]
+ⅭKameraad! Met Jerkov! Een groot vleesverwerkingsbedrijf maakt speciale hotdogs voor mijn troepen als ik het vlees lever. Haal de #Krishna-bus# op die ik voor je heb klaargezet.
+[3426]
+ⅭJij IDIOOT, kameraad! Je hebt de #Karma Bus# gesloopt! Nu heeft het geen zin meer om met deze klus door te gaan.
+[3427]
+ⅭRij nu met de #bus# naar #Maharishi# en pik wat #Krishna# op.
+[3428]
+Ⅽ#Toeter# om de aandacht van de #Krishna# te trekken, kameraad, en wacht dan hier.
+[3429]
+ⅭIk zei toch dat je moest wachten, kameraad! Rij met de #bus# terug naar de #Krishna# en haal dat verse vlees op!
+[3430]
+ⅭBlijf nu zitten en #wacht# tot die Krishna-dwazen in de bus stappen!
+[3431]
+ⅭZe hier doden heeft geen zin, kameraad! Je moest ze naar het vleesverwerkingsbedrijf brengen!
+[3432]
+ⅭHé, er is nog plek in de #Karma Bus# voor meer kaalkoppen! Geduld, kameraad!
+[3433]
+ⅫNeem mij niet, alsjeblieft! Ik ben één brok verzadigd vet!
+[3434]
+ⅫAlsjeblieft! Nee! Ik wil jouw hotdog niet worden!
+[3435]
+ⅫDit is een schandalige overtreding van de veiligheidsvoorschriften!
+[3436]
+ⅫWat is dat voor geknars? AAARRRGGGHH!
+[3440]
+ⅭOké, kameraad, rij naar de #Holy Vedic Temple#. Jerkov wil dat we veel Krishna-bloed laten vloeien!
+[3441]
+ⅭWat is dit voor kapitalistisch sardineblikje? Steel een #groter# voertuig voor ons!
+[3442]
+ⅭIk heb #DRIE# guerrillastrijders. Je hebt een #voertuig# nodig!
+[3443]
+ⅭBreng de soldaten terug naar het voertuig, NU!
+[3444]
+ⅭOké, kameraad, we zijn bij de #Holy Vedic Temple#. Stap uit en bewijs dat je een trouwe Rus bent!
+[3445]
+ⅭBlijf #te voet# en #dood de Krishna# tot ik zeg dat je moet stoppen!
+[3446]
+ⅭGa terug naar de #tempel#, kameraad, of we maken hotdogs van JOU.
+[3447]
+ⅭJe bent mijn huurlingen kwijtgeraakt, kameraad! Zo doen de Kovski's dat NIET!
+[3448]
+ⅭDe #tempel# verlaten is gênant. Je bent zwak, kameraad. Je bent geen Kovski, en je bent van de klus af.
+[3449]
+ⅭTrots gevochten, kameraad! #Overleef TWEE minuten in de Vedic Temple# en #dood de Krishna#.
+[3450]
+ⅭDe Krishna zijn vegetariërs, kameraad, maar hun honden vreten je ballen op.
+[3451]
+ⅭZe zingen niet meer, kameraad. Ooit moet je eens met mij en mijn vriendinnetjes komen drinken! Voorlopig krijg je mijn dank en #$80.000#.
+[3452]
+ⅭEen voertuig gebruiken is laf, kameraad. Ik denk niet dat je de rest van de klus aankunt.
+[3453]
+ⅭHé, kameraad, met Jerkov. Door die vrije liefde van de Krishna gaat mijn hoerenhandel naar de knoppen. #Zoek Ivan en zijn huurlingenvrienden# en #laat wat gratis bloed vloeien#.
+[3454]
+ⅭZuper, kameraad! #Maai die liefdespopjes neer#!
+[3455]
+ⅭGa zo door, kameraad! Er ligt #munitie op de looppaden#!
+[3456]
+ⅭFantastisch, kameraad! Maak nog meer Krishnastoofpot!
+[3457]
+ⅭDOOD! DOOD! DOOD! Weg met die sekte, kameraad!
+[3460]
+ⅭOnaanvaardbaar! Hoe durf je mijn mannen te doden! Deze klus ligt niet langer in jouw handen.
+[3461]
+ⅭMijn zoon! DOOD! Dit is jouw schuld, kameraad, en daar ZUL je voor boeten!
+[3462]
+ⅭOké, oké, dus je neemt me WEL levend mee... Doe me geen pijn! Ik ben gevoelig!
+[3463]
+ⅭRot op, agent! Denk je dat ik in iets anders stap dan een #politiewagen#? Ik ben weg!
+[3464]
+ⅭMijn zoon wacht met een paar van mijn mannen bij de #Lubyanka Docks#. Breng de informant naar hem toe.
+[3465]
+ⅭWaar ga je heen, kameraad? Stap weer in de #politiewagen# en rij NU naar de #Lubyanka Docks#!
+[3466]
+ⅭDus dit is de informant... Goed gedaan, kameraad. #Ga nu opzij#, we hebben werk te doen. Mannen, maak hem een beetje murw!
+[3467]
+ⅭGoed je te zien, kameraad. Stap nu uit de #politiewagen# en laat me het gezicht van die informant zien!
+[3468]
+ⅭBreng hem terug naar mijn zoon, kameraad, zodat hij die vuile verklikker recht in zijn gezicht kan kijken!
+[3469]
+ⅭGenoeg, mannen! Nu is het mijn beurt... Achteruit!
+[3470]
+ⅭNiemand verspreidt vuile praatjes over mijn moeder en blijft leven... STERF!
+[3471]
+ⅭEen lovenswaardige prestatie, kameraad. Ik ben vandaag zeer tevreden over je werk! Hier is mijn dank: #$80.000#!
+[3472]
+ⅭLaat de informant niet ontsnappen, kameraad! En als je hem te pakken hebt, zorg dan dat hij in een #politiewagen# stapt!
+[3473]
+ⅭWaar ga je heen, kameraad? Ga terug en zoek de informant!
+[3474]
+ⅭLaat de informant niet nog eens achter, kameraad!
+[3480]
+ⅫAh, Sprinkhaan, met Sunbeam. Het Krishna-programma voor verkeersopruiming is stilgelegd door de politie. #Steel# een #politiewagen# voor me, dan kunnen we ons werk hervatten!
+[3481]
+ⅫDODE BRIEFING #3481# MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3482]
+ⅫSchiet op, Sprinkhaan, en #breng# de #politiewagen# naar de #kranen#!
+[3483]
+ⅫJe bent te traag, Sprinkhaan. #Steel# NU een #politiewagen# voor me!
+[3484]
+ⅫDe #kraan# pakt de #politiewagen# op zodra je uitstapt!
+[3485]
+ⅫGoed werk, Sprinkhaan. Laten we nog een paar #politiewagens# #platdrukken# zodat de boodschap goed aankomt.
+[3486]
+ⅫGezegend ben je, Sprinkhaan. #Pers# nog één #politiewagen# en de Krishna overladen je met liefde.
+[3487]
+ⅫAls je geen #politiewagens platdrukt#, Sprinkhaan, heeft de klus geen zin!
+[3488]
+ⅫVreugde voor jou, Sprinkhaan! Hier is #$40.000#. We houden een spiernaakt Krishna-feest te jouwer ere. We houden contact.
+[3489]
+Verspil geen tijd! #Breng# de #politiewagen# naar de #kranen# om hem te laten platdrukken!
+[3520]
+ⅭHé, kameraad, met Jerkov! Dealers van de Zaibatsu pikken een deel van onze drugshandel in. #Haal# de #Z-Type# op die we hebben geparkeerd en help ons het evenwicht te herstellen.
+[3522]
+ⅭJe gaat niet op eigen houtje moorden zonder mijn bevel, kameraad! Deze klus is niet langer de jouwe.
+[3523]
+ⅭJe hebt de #Z-Type# vernietigd! De rest van de klus kun je voorlopig vergeten, kameraad.
+[3524]
+ⅭDe eerste #Z-dealer# wacht bij het #station# in #Bayano#, kameraad.
+[3525]
+ⅭVerspil geen tijd, kameraad! Stap NU weer in de #Z-Type#!
+[3526]
+Ⅽ#Druk# op je #claxon# om de aandacht van de #Z-dealer# te trekken, kameraad.
+[3527]
+ⅺZo, hier is het en hier ben jij, man. Te gek!
+[3528]
+ⅭPerfect, kameraad. Haal de tweede #Z-dealer# op bij het #ziekenhuis# in #Bayano#.
+[3529]
+ⅺIs het al zo laat? Shit, ik ben nog niet eens uitverkocht. Ach ja...
+[3530]
+ⅭNog #twee Z-dealers#, kameraad. Eén vind je bij de #energiekernen in Escobar#.
+[3531]
+ⅺHé, ik stond op m'n wijf te wachten! Nou ja, zaken zijn zaken...
+[3532]
+ⅭHaal de laatste #Z-dealer# op in #Sennora#, dan hebben we in deze buurt weer de overhand!
+[3533]
+ⅺHé! Zo te zien is hier een feestje aan de gang!
+[3534]
+ⅭBenieuwd hoe lang die Z-dealers hun adem kunnen inhouden. Eens kijken... #Breng ze naar de kraan#!
+[3535]
+Ⅽ#Stap uit#, kameraad. Je rol in deze klus zit er bijna op.
+[3536]
+ⅭVolgende keer maken we er gewoon hotdogs van en sparen we de auto.
+[3537]
+ⅭEindelijk draaien we goede zaken op straat, en dat dankzij jou, kameraad. We gaan vast nog eens samenwerken. Voor nu krijg je #$40.000#.
+[3538]
+ⅭRij naar de #kraan#, kameraad. De rivier wacht...
+[3560]
+ⅭJerkov hier, kameraad. Politiebescherming levert grof geld op, en ik wil een stuk van die taart. Je hebt #VIJF minuten# om #TWEE politiewagens te vernietigen# en de markt te verstoren.
+[3561]
+ⅭMooi, kameraad! Lukt er nog #eentje#?
+[3564]
+ⅭPolitiewagens zijn makkelijke doelwitten, kameraad. Dat je er niet eens twee kapot krijgt, is verachtelijk.
+[3565]
+ⅭDankzij jou is de ziektekostenverzekering net duurder geworden, kameraad. Nu wil ik serieus worden... #Vernietig een SWAT-busje#!
+[3566]
+ⅭAgressie is goed, kameraad. Nog maar #één SWAT-busje# te gaan!
+[3567]
+ⅭIk dacht dat politiewagens vernietigen zelfs voor jou simpel genoeg was, kameraad. Wat had ik het mis...
+[3568]
+ⅭHoe je er niet in slaagt een paar wagens van de geheime dienst te vernietigen, snap ik niet... Nutteloos!
+[3569]
+ⅭJij laat het er makkelijk uitzien, kameraad! Tot slot willen we ook de overheid beconcurreren, dus je moet #TWEE wagens van de geheime dienst vernietigen#!
+[3570]
+ⅭHet wordt heet! Nog maar #één wagen van de geheime dienst# te gaan!
+[3573]
+ⅭDe hulpdiensten van de stad hebben het zwaar dankzij jou, kameraad. Neem deze #$60.000# met onze dank en drink op het blijvende succes van de Kovski!
+[3574]
+ⅭJij jaagt op politiewagens als een advocaat met astma. De privésector gaat snel, kameraad. Kom terug als je wat vlotter bent.
+[3575]
+ⅭDe politie gaat niet zitten wachten op een terrorist met een slakkengang, kameraad. Misschien moet je meer sporten.
+[3576]
+ⅭDe geheime agenten waren te veel voor jou, kameraad. Misschien laat ik de klus dan maar opknappen door een ervaren Russische Kovski.
+[3577]
+ⅭJerkov hier, kameraad. Politiebescherming levert grof geld op, en ik wil een stuk van die taart. Je hebt #VIJF minuten# om #een politiewagen te vernietigen# en de markt te verstoren.
+[3578]
+ⅭDankzij jou is de ziektekostenverzekering net duurder geworden, kameraad. Nu wil ik serieus worden... #Vernietig een SWAT-busje#!
+[3579]
+ⅭJij laat het er makkelijk uitzien, kameraad! Tot slot willen we ook de overheid beconcurreren, dus je moet #een wagen van de geheime dienst vernietigen#!
+[3600]
+ⅭHé, kameraad, met Jerkov. De #Karma-huurmoordenaars# komen eraan en al mijn goede Kovski zijn dronken. Je moet #mij beschermen#!
+[3601]
+ⅭJe hebt een Karma-huurmoordenaar uitgeschakeld, kameraad! Nog maar #ZEVEN te gaan#!
+[3602]
+ⅭWeer een Krishna die in het stof bijt, kameraad! Nu zijn er nog #ZES te doden#!
+[3603]
+ⅭDat scheelt weer eentje, kameraad. Maar er zijn er nog #VIJF over#!
+[3604]
+ⅭGoed werk, kameraad. Nu hoeven we nog maar #VIER huurmoordenaars om te leggen#!
+[3605]
+ⅭUitstekend! Nog #DRIE te gaan#, kameraad!
+[3606]
+ⅭHet wordt spannend, kameraad! Nog maar #TWEE huurmoordenaars over#!
+[3607]
+ⅭNog #één# laatste Krishna-moordenaar #af te maken#, kameraad!
+[3608]
+ⅭStomme idioot, kameraad! Nu moet ik andere middelen zoeken om deze klus te klaren.
+[3609]
+ⅭGeweldig, kameraad! Jij hebt de Karma-huurmoordenaars naar hun schepper gestuurd!
+[3610]
+ⅭTopmoordenaar #Nova Bright# van Karma ligt op de loer in een #gepantserde bus#. Ruim hem op, kameraad!
+[3611]
+ⅭDoe Krishna de groeten van mij, meneer Bright. Goed werk, kameraad! Eens kijken... Volgens mij verdien je #$60.000#.
+[3612]
+ⅭGewone wapens doen deze spirituele #Karma Bus# niks, kameraad. Alleen een #voertuig met een bom erin# krijgt de klus geklaard!
+[3613]
+ⅭJe hebt hard gewerkt, kameraad. Maar niet hard genoeg!
+[3640]
+ⅭKameraad! Ik ben het, Jerkov! Gisteravond zijn een paar Zaibatsu-directeuren alles kwijtgeraakt aan mijn pokertafel en nu willen ze wraak. Ze hebben #DRIE tanks# gestuurd om mijn kostbare Kovski-auto's plat te walsen.
+[3641]
+ⅭDie #tanks# zijn goedkope westerse rommel! #Vernietig ze# en bescherm mijn nieuwe Kovski-auto's!
+[3642]
+ⅭUitstekend, kameraad! Je bent taai, je stinkt, maar je werkt hard als een Rus! Hier is #$60.000#. We kunnen weer zaken doen.
+[3643]
+ⅭJij vecht zoals de Zaibatsu kaarten, kameraad: met je ogen dicht.
+[3644]
+ⅭVoor geroosterde Kovski-auto's krijg je geen respect van mij, kameraad. Terug naar de wc-borstel.
+[3645]
+ⅺZeg je gebeden maar op, kleine man!
+[3646]
+ⅺHA! Je nietige vlees en bloed kan niet op tegen ons Zaibatsu-zitanium!
+[3647]
+ⅺJij speelt nu Russische roulette met de grote jongens!
+[3648]
+ⅭIk wist dat je de klus aankon, kameraad!
+[3649]
+ⅭTwee Zaibatsu-tanks op de schroothoop! Blijf vechten, kameraad.
+[3650]
+ⅭEr komt een tank recht op ons af, kameraad!
+[3651]
+ⅭKameraad! Ik ben het, Jerkov! Gisteravond zijn een paar Zaibatsu-directeuren alles kwijtgeraakt aan mijn pokertafel en nu willen ze wraak. Ze hebben #TWEE tanks# gestuurd om mijn kostbare Kovski-auto's plat te walsen.
+[3670]
+ALLE KRISHNA-KLUSSEN GEDAAN!
+[3671]
+ⅫGoed gedaan, Sprinkhaan! Je hebt ALLE Krishna-klussen voltooid!
+[3672]
+ALLE RUSSISCHE KLUSSEN GEDAAN!
+[3673]
+ⅭFantastisch, kameraad! Je hebt ALLE Russische klussen voltooid!
+[3674]
+ALLE ZAIBATSU-KLUSSEN GEDAAN!
+[3675]
+ⅺGefeliciteerd, Gecko! Je bent erin geslaagd ALLE Zaibatsu-klussen te voltooien!
+[3676]
+ⅮKom terug als je niet met een klus bezig bent!
+[3677]
+Je #voortgang# is #opgeslagen#!
+[3680]
+ⅮGefeliciteerd, jongen! Door jouw acties zijn #de bazen van de Russen, de Krishna EN de Zaibatsu echt pissig# en nu willen ze je ALLEMAAL van de kaart vegen!
+[3681]
+ⅮDe drie bazen hebben er een persoonlijke kruistocht van gemaakt om je kont aan de vloer te nagelen. Je hebt geen keus: #maak ze af of word afgemaakt#.
+[3682]
+ⅮGEWELDIG! Je hebt #alle drie de bazen# omgelegd! Shit, dat moet toch een soort record zijn!
+[3683]
+ⅮJe hebt het verknald, schatje! Voor jou zit de klus erop.
+[3684]
+ⅮEn hoe wil je de bazen nu nog uitschakelen?
+[3685]
+ⅮZo, #Uno Carb# is voorgoed volgepompt met lood!
+[3686]
+ⅮHet licht gaat uit voor #Sunbeam#!
+[3687]
+Ⅾ#Jerkov# zal nooit meer iemand een loer draaien!
+[3688]
+ⅮDaar is #Uno Carb#! Maak hem af!
+[3689]
+ⅮDaar is #Sunbeam#! Pak hem!
+[3690]
+ⅮDaar is #Jerkov#! Leg hem om!
+[3724]
+ⅺWelkom bij de Zaibatsu!
+[3725]
+ⅺDe Zaibatsu haat de Krishna. #Dood de Krishna# om ons respect te verdienen!
+[3726]
+ⅭWelkom bij de Russian Mafia, kameraad!
+[3727]
+ⅭDe Russian Mafia haat de kapitalistische Zaibatsu! #Dood de Zaibatsu# en wij zullen je respecteren.
+[3728]
+ⅫWelkom bij de Krishna!
+[3729]
+ⅫDe Krishna voelen zich niet op hun gemak bij de Russian Mafia. Wij respecteren wie #de Russen uit de weg ruimt#.
+[3730]
+KLUS MISLUKT!
+[3731]
+KLUS MISLUKT!
+[3732]
+KLUS MISLUKT!
+[3733]
+KLUS MISLUKT!
+[3734]
+KLUS MISLUKT!
+[3735]
+KLUS MISLUKT!
+[3736]
+KLUS MISLUKT!
+[3737]
+KLUS MISLUKT!
+[3738]
+KLUS MISLUKT!
+[3739]
+KLUS MISLUKT!
+[3740]
+KLUS MISLUKT!
+[3741]
+KLUS MISLUKT!
+[3742]
+KLUS MISLUKT!
+[3743]
+KLUS MISLUKT!
+[3744]
+KLUS MISLUKT!
+[3745]
+KLUS MISLUKT!
+[3746]
+KLUS MISLUKT!
+[3747]
+KLUS MISLUKT!
+[3748]
+KLUS MISLUKT!
+[3749]
+KLUS MISLUKT!
+[3750]
+KLUS MISLUKT!
+[3751]
+KLUS MISLUKT!
+[3752]
+Oké! Je hebt nu genoeg geld om dit district te verlaten. Volg de #markering# als je de stad uit wilt!
+[3753]
+Je hebt niet genoeg geld om dit district te verlaten. Je hebt #$5.000.000# nodig!
+[3760]
+ⅺHé, Gecko, met Uno Carb. Ik verkoop LEGALE drugs op de zwarte markt voor het dubbele van de prijs. Wil je meedoen, ga dan naar #Ziggy Pole#.
+[3761]
+ⅺDode dealers verdienen geen geld, Gecko. Hoe durf je jezelf ooit Zaibatsu te noemen!
+[3762]
+ⅺDe opdracht was simpel, Gecko, en toch maak je er weer een zooitje van!
+[3763]
+ⅺHoi, jij moet Gecko zijn. Zin in een Mitsi? Nee? Dan breng je dit geld maar beter terug naar Uno.
+[3764]
+ⅭAls de Kovski mij zaken zien doen met een Z-Man, ben ik een dode man. Kom terug met een Kovski-auto, dan zien we wel wat we kunnen doen.
+[3765]
+ⅺLuister, man, ik word geschaduwd. Ik kan niet praten. Mijn stomme handlanger geeft je de poen.
+[3766]
+ⅭIk heb geen geld voor Zaibatsu-tuig! Zeg tegen Uno Carb dat hij de pot op kan!
+[3767]
+ⅭDit valt veel te veel op! Regel een #Kovski-auto#, dan kunnen we zaken doen.
+[3768]
+ⅭPff. Zeg tegen Uno dat de Kovski betere feestdrugs willen, zoals de nieuwe Mitsi.
+[3769]
+ⅺDe volgende vent klimt snel op binnen de Zaibatsu. Hij zou geen problemen moeten geven, Gecko!
+[3770]
+ⅺMaak die Kovski-wanbetaler en zijn zielige bendetje af, Gecko.
+[3771]
+ⅺVoor de reputatie van de Zaibatsu doe jij helemaal niks, Gecko. Ik laat de Z-spindoctors de klus afmaken.
+[3772]
+ⅺDoorrijden, Gecko. De volgende dealer is een hooggeplaatste Kovski en die kan weleens lastig worden.
+[3773]
+ⅺDe laatste dealer is een echte losgeslagen gek, dus blijf koel, Gecko.
+[3774]
+ⅺAls ik zeg dat je koel moet blijven, bedoel ik niet dat je iemand koud moet maken, Gecko. Kom terug als je jezelf in de hand hebt.
+[3775]
+ⅺEen geslaagde klus, Gecko. Dat Kovski-tuig ergert me, maar jij hebt ze professioneel aangepakt.
+[3776]
+ⅺUitstekend, Gecko, je hebt het geld. Scheur nu naar rioolwaterzuivering Bruinoog en steel als betaling een Kovski-vrachtwagen.
+[3777]
+ⅺIn de #Kovski-vrachtwagen# zit gesmokkelde #reactorbrandstof# waar wij wat aan hebben. Steel de #vrachtwagen# om de Russen een lesje te leren.
+[3778]
+ⅺDe gesmokkelde Kovski-lading was nogal instabiel, Gecko. Net als jouw prestatie.
+[3779]
+ⅺRij voorzichtig naar de #Zaibatsu-schuilplaats#. Denk eraan: deze oplegger is geladen, Gecko!
+[3780]
+ⅺJe hebt geen tijd te verliezen, Gecko. Stap in de #vrachtwagen#!
+[3783]
+ⅺJij was Super-Zaibatsu bij deze klus, Gecko! Hier is #$20.000# bovenop de #$40.000# die ik je schuldig ben. Neem even pauze, maar hou contact.
+[3784]
+ⅺDe voordeur is beveiligd. Zoek achterom een weg naar binnen en vernietig daar de oude #Sovjetgeneratoren# om de ingang te openen.
+[3785]
+ⅺUitstekend, de ingang is open. Breng die gesmokkelde #vrachtwagen# NU naar mij, Gecko!
+[3786]
+ⅭZin in een beetje anarchie, Z-Man?
+[3787]
+ⅭIk drink alleen molotovcocktail! Ha ha ha!
+[3788]
+ⅭDie Z-Man wordt zo een D-Man... D van Dood! HA HA HA!
+[3789]
+ⅭIk vermoord jou, Zaibatsu!
+[3790]
+ⅺJe moet die #generatoren# uitschakelen om te ontsnappen, Gecko. Stap dus uit de #vrachtwagen#!
+[3800]
+ⅺGecko, met Uno Carb. De bekeringen van de Krishna en de zwarte markt van de Kovski verlammen de zaken van de Zaibatsu. We hebben een bendeoorlog nodig. Jij steelt een #Bulwark# en ik geef je een plan.
+[3801]
+ⅺGoed. Rij nu naar de #Krishna-wijk# en maai wat kleine oranje mensjes omver.
+[3802]
+ⅺStap terug in de #Bulwark# en volg je orders op!
+[3803]
+ⅺPLET DE KRISHNA!
+[3804]
+ⅺBreng de #Bulwark# terug naar de #Krishna-wijk#!
+[3805]
+ⅺUitstekend, Gecko! Minstens #VIJFTIG# Krishna platgereden! Steel nu een #Krishna-bus# en rij naar het #Russische gebied#.
+[3806]
+ⅺOm een oorlog te beginnen MOET je de Krishna uitschakelen met een #Russische Bulwark#, Gecko!
+[3807]
+ⅺJe hebt de #Krishna-bus#, Gecko. Haast je nu naar het #Russische gebied# en executeer #VIJFTIG# Kovski.
+[3808]
+ⅺBlijf in de #Krishna-bus#, Gecko, en volg mijn plan!
+[3809]
+ⅺRIJ DE KOVSKI PLAT!
+[3810]
+ⅺRij de #Krishna-bus# NU naar het #Russische gebied#!
+[3811]
+ⅺGoed werk, Gecko! Minstens #VIJFTIG# Kovski dood en er staat een complete bendeoorlog op uitbreken!
+[3812]
+ⅺIk heb betrouwbare huurmoordenaars nodig voor Zaibatsu-werk, Gecko! Kom terug als je meer ervaring hebt.
+[3813]
+ⅺWe proberen een oorlog te beginnen, Gecko. Dood de #Russen# met een #Krishna-bus#!
+[3814]
+ⅺWaar ga je heen, Gecko? Stap NU in een #Bulwark# en ga terug naar de #Krishna-wijk#!
+[3815]
+ⅺPrachtig! De Krishna en de Kovski vliegen elkaar naar de keel en de verkoop van de Zaibatsu gaat door het dak. Je hebt je #$60.000# dik verdiend. We moeten nog eens samenwerken, Gecko.
+[3816]
+ⅺWaar ga je heen, Gecko? Stap NU in een #Krishna-bus# en ga terug naar het #Russische gebied#!
+[3817]
+ⅺUitstekend, Gecko! Minstens #TWINTIG# Krishna platgereden! Steel nu een #Krishna-bus# en rij naar het #Russische gebied#.
+[3818]
+ⅺJe hebt de #Krishna-bus#, Gecko. Haast je nu naar het #Russische gebied# en executeer #TWINTIG# Kovski.
+[3819]
+ⅺGoed werk, Gecko! Minstens #TWINTIG# Kovski dood en er staat een complete bendeoorlog op uitbreken!
+[3840]
+SLOOPTERREIN!
+[3841]
+POLITIESCHROOT!
+[3842]
+KOZAKKEN BEKEREN!
+[3843]
+CONTRACT OP SUNBEAM!
+[3844]
+BEKEER ME NIET!
+[3845]
+REDDING OP HET DAK!
+[3846]
+ONDER STROOM!
+[3847]
+BENDEOORLOG!
+[3848]
+GRAND THEFT AUTO!
+[3849]
+AFREKENING!
+[3850]
+BUITENGESLOTEN!
+[3851]
+HET WAS EEN ONGELUK!
+[3852]
+EEN TANK GRAAG, BOB!
+[3853]
+ALARM OP DE LEGERBASIS!
+[3854]
+MOORD MET MOSTERD!
+[3855]
+MMM, RUSSISCHE MATROZEN!
+[3856]
+AGENT NEER!
+[3857]
+KARMA-MOORDENAARS!
+[3858]
+TANK JE WEL!
+[3859]
+VEDISCHE SLACHTPARTIJ!
+[3860]
+RED DE SUPERVERKLIKKER!
+[3861]
+LAATSTE KLUS!
+[3880]
+ⅺHé, Gecko, ik ben het, Uno Carb. Als je zin hebt om wat herrie te schoppen, steel dan eens de #Jefferson# bij #Krishna Krushers#.
+[3882]
+ⅺGelukt, Gecko! Parkeer de #Jefferson# nu bij de #Zaibatsu-energiekernen#.
+[3883]
+ⅺDie #Jefferson# is goud waard, Gecko. Stap weer in en lever hem af!
+[3884]
+ⅺIncompetent, Gecko! De #Jefferson# is vernietigd. Blijkbaar heb ik je capaciteiten schromelijk overschat.
+[3885]
+ⅺIn het #Russische gebied# staat een #Kovski-Bulwark# klaar om een lading af te leveren. Ram hem en pik hem in, Gecko.
+[3886]
+ⅭJij hebt mijn #Bulwark# in elkaar gereden! Jij gaat dood, Z-mannetje!
+[3887]
+ⅺDe #Bulwark# is naar de knoppen en de handel is weg, Gecko. Hier kun zelfs jij je niet uit kletsen!
+[3888]
+ⅺIndrukwekkend, Gecko. Lever de #Bulwark# en de lading af bij de #Zaibatsu-energiekernen#.
+[3889]
+ⅺStap weer in de #Bulwark#, Gecko!
+[3890]
+ⅺBij #Mad Island# staat een onopvallende auto met twee lekkere wijven erin. Die staan als volgende op je boodschappenlijstje, Gecko!
+[3891]
+ⅺDe auto staat op het eiland bij de #haven#, Gecko. Je kunt er alleen komen via deze daken.
+[3892]
+ⅺDe auto en de wijven zijn total loss en jij bent echt geen vervanging, Gecko!
+[3893]
+ⅺKom maar bij papa! Breng de #auto# en de #wijven# naar mijn #schuilplaats bij de Zaibatsu-energiekern#.
+[3894]
+ⅺIk zit te gloeien en de wijven worden koud, Gecko. Stap weer in die auto!
+[3895]
+ⅺKoppel de #oplegger met de politiewagen# aan, Gecko.
+[3896]
+ⅺJe hebt die #trekker# nodig, Gecko. Stap weer in!
+[3897]
+ⅺStap weer in de #trekker# en rij naar de #kraan#, Gecko!
+[3898]
+ⅺVerdomme, Gecko. In die auto ben ik voor het eerst gearresteerd. Hij had emotionele waarde.
+[3899]
+ⅺDit is niet de stijl van de Zaibatsu, Gecko! Koppel die #oplegger# NU weer aan!
+[3900]
+ⅺCool, Gecko! Ga naar de #kraan bij de Zaibatsu-energiekern# en zet je lading af.
+[3901]
+ⅺParkeer de #politiewagen#, Gecko, dan combineren we vanavond het nuttige met het aangename!
+[3902]
+ⅺJij hebt wel een avondje uit op mijn Credex Gold Card verdiend, Gecko. Voor nu krijg je #$40.000#. Hou contact: goede vakmensen zijn dun gezaaid.
+[3903]
+ⅺDit is waanzin, Gecko! Hoe krijg je het voor elkaar om de klus te verknallen terwijl hij bijna af is?
+[3904]
+ⅺParkeer de #politiewagen# op de vaste plek, Gecko.
+[3905]
+ⅺStap weer in de #politiewagen# en parkeer hem, Gecko!
+[3906]
+ⅺDODE BRIEFING 3906 MELDEN AAN BILLY THOMSON EN SEAN TAYLOR!
+[3907]
+ⅺJe bent vindingrijk, Gecko, maar het laatste voertuig stelt je vernuft op de proef. De #politiewagen# die ik wil, staat op een #oplegger# in #Azeri Heights#... Steel dus een #trekker#!
+[3908]
+ⅺIk bid dat je niet probeert mijn #Jefferson# te stelen!
+[3909]
+ⅺDeze #Jefferson# is speciaal, Z-Man. Jij moet sterven!
+[3910]
+ⅺZet dit maar op je creditcard, goddeloze!
+[3911]
+ⅺGeen god, geen verlossing: zo zijn de regels!
+[3912]
+ⅺHou op met klooien en breng de #oplegger# naar de #kranen#, Gecko!
+[3913]
+ⅺBij de #Tedium Docks# staat een onopvallende auto met twee lekkere wijven erin. Die staan als volgende op je boodschappenlijstje, Gecko!
+[3914]
+ⅺDe auto staat op het eiland bij de #haven#, Gecko. Je kunt er alleen komen via deze loopbrug.
+[3920]
+ⅺGecko, met Uno Carb. De Russen hebben een #vrachtwagen# vol AI-breinmodules van de Zaibatsu ingepikt. Steel de hele zooi terug bij de #Tedium Docks#.
+[3921]
+ⅺZwaar incompetent, Gecko. Een kleuter zou het nog beter doen dan jij!
+[3922]
+ⅺZoals verwacht zit de ingang op slot, Gecko. Probeer de achterdeur!
+[3923]
+ⅺMijn informatie klopte niet: de achterdeur zit ook op slot. Ik programmeer #Satchmo de Kluizenkraker# om naar je toe te komen. Schiet op!
+[3924]
+ⅺ#Satchmo de Kluizenkraker# is dood, dus de ingang blijft dicht. En jij ligt eruit.
+[3925]
+ⅮLaat me dat slot zien, Z-Man, dan laat ik mijn vingers hun werk doen.
+[3926]
+ⅺIk hoor getik! Ga achteruit, voor het geval er een boobytrap aan de deur zit.
+[3927]
+ⅺDeze vingers kunnen alles, jongen. Niemand zet een boobytrap voor Satchmo!
+[3928]
+ⅺShit. Het tikken is gest...
+[3929]
+ⅺSatchmo werd toch al oud. Steel nu een #Kovski-Bulwark# en probeer binnen te komen met Zaibatsu-sluwheid!
+[3930]
+ⅺSst! Ik hoor getik, en het wordt echt harder!
+[3931]
+ⅺGoed initiatief, Gecko. Rij naar de deur en misleid die domme Kovski.
+[3932]
+ⅺGebruik de #Kovski-Bulwark#, Gecko. Het is je enige kans om binnen te komen!
+[3933]
+ⅺJe hebt een #Kovski-Bulwark# nodig, Gecko. Voor iemand anders doen de Kovski niet open.
+[3934]
+ⅺUitstekend, je bent binnen, Gecko. Steel nu mijn #vrachtwagen# met AI-breinmodules terug.
+[3935]
+ⅭHoe kom jij hier binnen? STERF!
+[3936]
+ⅭRook mijn pijp, Z-Man!
+[3937]
+ⅭSTERF, TUIG! STERF!
+[3938]
+ⅭBijt in het stof, Zaibatsu!
+[3939]
+ⅭJij hebt mijn kameraden gedood! Jij gaat sterven!
+[3940]
+ⅺEindelijk in de #vrachtwagen#, Gecko! Ga nu terug naar de #schuilplaats#.
+[3941]
+ⅺDie paranoïde Kovski doen alles op slot, Gecko! Schakel de #generatoren# boven de deur uit om hem open te krijgen.
+[3942]
+ⅺPrima werk, Gecko. De deur zou nu open moeten zijn, dus stap in de #vrachtwagen# en RIJ. Kijk uit je doppen!
+[3943]
+ⅺDe deur is OPEN! Breng mijn AI-breinmodules naar de #schuilplaats#, en SNEL!
+[3944]
+ⅺEén #generator# kapot, Gecko. Blaas nu de tweede op!
+[3945]
+ⅭIK MAAK JOU KAPOT, ZAIBATSU!
+[3946]
+ⅭDE KOVSKI ZULLEN WRAAK NEMEN!
+[3947]
+ⅺWat is er met mijn #vrachtwagen# gebeurd, Gecko? Zonder die AI-breinmodules worden mijn Zaibatsu-agenten dom. Net als jij. VERDWIJN!
+[3948]
+ⅺIk draai me even om en jij gaat onderuit, Gecko. Ik heb Zaibatsu-agenten nodig die het tempo bij kunnen houden!
+[3949]
+ⅺDeze #vrachtwagen# moet terug, Gecko. Stap weer in!
+[3950]
+ⅺVoorbeeldig, Gecko. Al mijn Z-agenten pronken met glimmende nieuwe AI-breinmodules en de Zaibatsu staat weer bovenaan. Hier is #$60.000#. Hou contact.
+[3952]
+ⅺSatchmo weegt 150 kilo en doet alles op zijn gemakje. Ga hem nu zoeken!
+[3953]
+ⅺLaat me niet achter, jongen. Ik moet jou toch helpen!
+[3960]
+ⅭKameraad! Met Jerkov! Een paar van mijn speciale gangsters hebben informatie over een informant, maar ze zitten opgesloten in de #Zaibatsu-energiekern#. #Bevrijd ze#, en hun kennis ook!
+[3961]
+ⅭDe ontvoerde Kovski hebben #cruciale informatie# over een vuile informant. Haal ze eruit, kameraad!
+[3962]
+ⅭDe #doorgang zit op slot#, kameraad. Probeer de #generatoren op te blazen# om die vastzittende sloten los te krijgen.
+[3963]
+ⅭUitstekend! Eén generator vernietigd!
+[3964]
+ⅭTweede generator kapot!
+[3965]
+ⅭZeer professioneel, kameraad. Er werkt nog maar één generator.
+[3966]
+ⅺHé! Jij hoort hier niet!
+[3967]
+ⅺHé! Heb jij wel toegangsrechten?
+[3968]
+ⅺAlarm! We hebben een saboteur!
+[3969]
+ⅺWe verliezen stroom! STERF!
+[3970]
+ⅺHier, een stroomstoot, Kovski!
+[3971]
+ⅺDag dag, gestoorde Russische mafkees!
+[3972]
+ⅺJij hebt het recht om voorgoed te zwijgen!
+[3973]
+ⅺVreet dit, Kovski!
+[3974]
+ⅭTe traag, kameraad. De Zaibatsu hebben mijn gangsters aan de wetenschap geschonken!
+[3975]
+ⅭFantastisch, de doorgang is open! Zoek mijn Kovski!
+[3976]
+ⅭJe verspilt tijd! De doorgang is open en mijn mannen wachten.
+[3977]
+ⅭBescherm mijn trouwe Kovski: een van hen heeft cruciale informatie! SCHIET OP!
+[3978]
+ⅭDat was waardeloos, kameraad. De informant loopt nog vrij rond en door jouw onkunde liggen mijn Kovski te rotten op straat.
+[3979]
+ⅭDe Zaibatsu hebben je door! #Bescherm mijn mannen# en ik zorg dat de doorgang van buitenaf wordt geopend.
+[3980]
+ⅭHet nieuws is uitgelekt, kameraad, en er komen #DRIE huurmoordenaars op je af#. Ik zorg dat de doorgang wordt geopend. Kijk jij maar uit je doppen.
+[3981]
+ⅭGoed! Je hebt die bedrijfsmoordenaar te pakken!
+[3982]
+ⅭHa! Zaibatsu-huurmoordenaars zijn een lachertje!
+[3983]
+ⅺZaibatsu-agent Alpha heeft doelwit in zicht!
+[3984]
+ⅺZaibatsu-agent Epsilon heeft doelwit in zicht!
+[3985]
+ⅺZaibatsu-agent Kappa heeft doelwit in zicht!
+[3986]
+ⅭZeer professioneel, kameraad. Breng mijn mannen naar #oom Vanka# in de #Russische zone#. Hij is de enige die ik ken die de informatie van mijn gangsters kan vertalen.
+[3987]
+ⅭJe bent mijn Kovski kwijt! Zoek ze, kameraad!
+[3988]
+ⅭDe tijd dringt, kameraad. Laat ze niet nog eens achter.
+[3989]
+ⅭZeg op, wie is de informant?
+[3990]
+ⅭStap uit het voertuig, dan vertaalt oom Vanka het.
+[3991]
+ⅭWAT! Doe niet zo dom, kameraad. Kom terug en stap uit het voertuig.
+[3992]
+ⅭDe instructies waren duidelijk, kameraad. Hoe kun je zelfs het vervoer van mijn mannen verknallen?
+[3993]
+Ⅽ#Je hebt oom Vanka gedood#, kameraad! Hoe krijg ik nu informatie uit mijn dove Kovski?
+[3994]
+ⅭHij zegt... "Een of andere vent heeft #vuile#... informatie over de #vrouw# van Jerkov, en hij gaat #alles onthullen#... aan de #politie#".
+[3995]
+ⅭMijn zoon wil deze informant zelf afhandelen. #Steel een politiewagen#, dan geef ik je verdere instructies door.
+[3996]
+ⅭKijk eens aan, dat politie-uniform zit als gegoten, kameraad! Zoek de informant en stop vlak voor zijn auto. Vergeet niet #de sirene aan te zetten#: zonder sirene stapt hij niet uit!
+[3997]
+ⅭWaar ga je heen, kameraad? Stap nu in de #politiewagen#!
+[3998]
+ⅭHoe durf je mijn zoon het voorrecht en het plezier te ontnemen om de informant te doden! Jij ligt eruit!
+[3999]
+ⅭVal dood, flik! Levend krijg je me nooit!
+[4000]
+ⅺGecko, met Uno Carb. De beveiligingsdiensten van de stad lopen naast hun schoenen, dus we moeten ze laten zien dat de Zaibatsu nog steeds niet met zich laat spotten. Breng me een #SWAT-busje#.
+[4001]
+ⅺSuper, Gecko! Lever het #SWAT-busje# af bij mijn #garage#!
+[4002]
+ⅺHou op met tijd verspillen, Gecko. We hebben een #SWAT-busje# nodig.
+[4003]
+ⅺNu hebben we een #wagen van de geheime dienst# nodig. Gaan, Gecko, GAAN!
+[4004]
+ⅺJij hebt Zaibatsu-stijl, Gecko. Lever dit #voertuig# af bij mijn #garage#.
+[4005]
+ⅺVoor je eigen gezondheid, Gecko: haal NU een #wagen van de geheime dienst# voor me!
+[4006]
+ⅺUitstekend. Gecko, jij bent de enige agent die ik ken met de ballen om #een tank te stelen#. Waar wacht je nog op?
+[4007]
+ⅺJe hebt jezelf overtroffen, Gecko. Parkeer dat beest in mijn #garage#!
+[4008]
+ⅺIk dacht dat je #een tank voor me zou stelen#, Gecko? Ik zit te wachten!
+[4009]
+ⅺMet dat kleine machtsvertoon is die zelfvoldane grijns van de gezichten van de veiligheidstroepen geveegd. Hier is #$80.000# voor goed geleverd werk.
+[4040]
+ⅺGecko, met Uno Carb. In de laatste tank die je stal, zat een boobytrap en mijn garage is verwoest. #Steel nog een tank voor me#, rechtstreeks van de #legerbasis#, dan staan ze compleet voor schut.
+[4041]
+ⅺDe #legerbasis# wordt zwaar bewaakt. Wees een beetje creatief om binnen te komen!
+[4042]
+ⅺSnel, Gecko! Breng de #tank# terug naar mijn #garage#!
+[4043]
+ⅺMijn goede naam bij de Zaibatsu hangt af van deze #tank#, Gecko. Stap weer in!
+[4044]
+ⅺHoe kon je mijn #tank# vernietigen, Gecko? Ik sta voor schut en jij bent werkloos.
+[4045]
+ⅺHet leger weet niet wat hen overkomen is, Gecko. Je bent een topper! Hier is #$80.000#. Jij zou mét mij moeten werken, niet vóór mij!
+[4046]
+ⅮDeze #legerbasis# is alleen voor door de staat geprogrammeerde moordenaars!
+[4047]
+ⅮVerboden gebied! Geen vragen!
+[4048]
+ⅮOver jou hebben ze me op de academie niks verteld!
+[4049]
+ⅮIk bescherm de legerbasis met mijn leven, Z-bandiet.
+[4050]
+ⅮNoodgeval! Er is iemand langs de bewakers gekomen!
+[4051]
+ⅺDie huurmoordenaar ziet er goed uit!
+[4052]
+ⅺJe laten pakken door domme militaire spierballen is niet de stijl van de Zaibatsu. Deze klus was te hoog gegrepen voor je, Gecko!
+[4060]
+ⅺHé, Gecko, met Uno Carb. Ik wil dat je #DRIE# sleutelfiguren van rivaliserende bendes uitschakelt. Eerst moet je een speciaal pakket ophalen...
+[4061]
+ⅫWij zijn Krishna! Hier mag je niet naar binnen!
+[4062]
+ⅫDat apparaat is ONVEILIG!
+[4063]
+ⅺWat is er met het #speciale pakket# gebeurd, Gecko? Moet ik soms een professional inhuren om de klus af te maken?
+[4064]
+ⅺUitstekend, Gecko, je hebt het #speciale pakket#. Wees HEEL voorzichtig: het is uiterst #instabiel#.
+[4065]
+ⅺLever het #speciale pakket# af bij #Bilovski#, die gestoorde Russische wapengek.
+[4066]
+ⅭAllemachtig! Geef mij #het wapen#, dan geef ik jou over een paar dagen de #toegangscodes van de Zaibatsu#!
+[4067]
+ⅺMen doodt alleen volgens plan, Gecko. Dat is de methode van de Zaibatsu: uitschakelen met stijl.
+[4068]
+ⅭHA HA! Nu vermoord ik Uno Carb en al zijn dwaze jongetjes!
+[4069]
+ⅭHij doet het niet! Wat is dit voor SHIT?
+[4070]
+ⅭExcuses, de trekker zat vast. Achteruit!
+[4071]
+ⅺGelukt, Gecko! Voor het tweede deel van deze klus heb je een #hotdogwagen# nodig.
+[4072]
+ⅺHoi, ik moest je hier ontmoeten. Blijf daar staan, dan laad ik de hotdogs in!
+[4073]
+ⅺAan dit voertuig heb je niks! Je hebt een #hotdogwagen# nodig!
+[4074]
+ⅺTe voet kun je geen hotdogs verkopen! Regel een #hotdogwagen#!
+[4075]
+ⅺGoed, Gecko. Ga nu naar een andere #Z-agent#: hij heeft dodelijke koopwaar voor je.
+[4076]
+ⅺStap niet uit de #hotdogwagen#: die is onmisbaar voor deze klus.
+[4077]
+ⅺHij was een topagent van de Zaibatsu, Gecko. Zonder hem kun je deze klus niet klaren.
+[4078]
+ⅺDit is inefficiënt, Gecko. Ik huur alleen mensen in die afmaken waar ze aan beginnen.
+[4079]
+ⅺHet doelwit wacht op je #hotdogwagen#, Gecko. Let op: deze hotdogs zijn #vergiftigd#...
+[4080]
+ⅺOngeduldige idioot! Het gif werkte langzaam! Hem doden was overhaast, Gecko. Niet de stijl van de Zaibatsu.
+[4081]
+ⅺJe hebt de vergiftigde hotdogs niet afgeleverd, Gecko. Ons doelwit is verdwenen en de klus is mislukt.
+[4082]
+ⅺJe bent slordig omgegaan met deze dodelijke lading, Gecko. Nu laat ik getrainde Zaibatsu-mensen de klus afmaken.
+[4083]
+ⅺZorg dat doelwit twee sterft, Gecko!
+[4084]
+ⅺDeze hotdogs smaken... anders. AARRGGHH! GIF!
+[4085]
+ⅺLever nu deze hotdogs af, Gecko! Doelwit twee MOET STERVEN!
+[4086]
+ⅺJe hebt de vergiftigde hotdogs nodig, Gecko. Stap weer in de #hotdogwagen#!
+[4087]
+ⅺAh, ik verwachtte je al! Eén hotdog, graag. Zo... Heb je informatie voor me?
+[4088]
+ⅺMooi schoon werk, Gecko. Nu moeten we nog een Rus opruimen... Je Z-contactpersoon wacht op het dak.
+[4089]
+ⅺDom van me. Ik begon net te geloven dat je deze klus aankon, Gecko. Nu maakt een Z-team de opdracht af.
+[4090]
+ⅺJe hebt de Z-contactpersoon gedood! Voor jou zit de klus erop, Gecko.
+[4091]
+ⅺJe had die limousine nodig om de Russen uit te schakelen, op zijn Zaibatsu's! Nu moet de klus worden afgeblazen.
+[4092]
+ⅺIk heb een Kovski-limousine op afstand bestuurbaar gemaakt. Rij hem het Russische gebied in.
+[4093]
+ⅺDe Kovski zoeken deze limousine: hij is pas een paar uur geleden gestolen!
+[4094]
+ⅺDe val stond klaar en jij hebt alles verpest, Gecko. Zo gedraagt een Zaibatsu zich niet!
+[4095]
+ⅺHoe kun je nou falen vanaf een veilig dak, Gecko? Jij hebt hulp nodig...
+[4096]
+ⅺDie limousine was cruciaal voor het plan, Gecko! Jij hebt geen greintje Zaibatsu-discipline.
+[4097]
+ⅺDe val staat klaar, Gecko. Leid de Russische limousine naar de Krishna-wijk.
+[4098]
+ⅺDit had ik niet ingecalculeerd, Gecko. Dit kan naar de Zaibatsu herleid worden!
+[4099]
+ⅺBlijf van de limousine af, Gecko. Kijk liever naar een perfect uitgevoerde Zaibatsu-val...
+[4100]
+ⅺSuper, Gecko! De Krishna krijgen de schuld van de dode Russen en alle sleutelfiguren zijn uitgeschakeld. Hier is #$40.000#. Blaas de limousine op, we hebben hem niet meer nodig.
+[4101]
+ⅺJe bent de Russen kwijt! Ga terug en zoek ze!
+[4102]
+ⅺLaat ze niet achter, Gecko. Je hebt ze nodig voor de Krishna!
+[4200]
+ⅫDoor je onhandigheid is de klus voortijdig geëindigd, en dat komt de Krishna duur te staan, Sprinkhaan.
+[4201]
+ⅫAh, Sprinkhaan! Wat jammer om je zo te zien falen.
+[4202]
+ⅫDat was een... interessante manier om de klus op te geven, Sprinkhaan.
+[4203]
+ⅫJammer dat je de kracht niet in jezelf vond om de klus af te maken, Sprinkhaan.
+[4204]
+ⅫEen goede poging, Sprinkhaan, maar een ongelukkige afloop.
+[4205]
+ⅫDe politie geeft je genoeg om over te mediteren, Sprinkhaan. Tot we elkaar weer ontmoeten...
+[4206]
+ⅫAh, Sprinkhaan, dit is niet het moment om contact te zoeken met je rechtschapen kant.
+[4207]
+ⅫWanhoop niet, Sprinkhaan! In ons hart is er altijd weer plaats voor jou!
+[4208]
+ⅫJammer dat de politie je manier van werken niet waardeert, Sprinkhaan!
+[4209]
+ⅫWees sterk, Sprinkhaan! Bedenk dat ijzeren tralies nog geen gevangenis maken... Maar ze doen wel flink pijn als boze agenten ermee zwaaien.
+[4210]
+ⅺWat is er gebeurd, Gecko? Moet een echte professional de klus soms afmaken?
+[4211]
+ⅺDit is inefficiënt, Gecko. Ik huur alleen mensen in die kunnen afmaken waar ze aan beginnen.
+[4212]
+ⅺDom van me. Ik begon net te geloven dat je deze klus aankon, Gecko. Moet ik een Z-team inzetten om de opdracht af te maken?
+[4213]
+ⅺJe hebt het plan verpest, Gecko! Zo gedraagt een Zaibatsu zich niet!
+[4214]
+ⅺIk reken op je en jij gaat onderuit, Gecko. Ik heb Zaibatsu-agenten nodig die het tempo bij kunnen houden!
+[4215]
+ⅺHou je mond, Gecko, dan ben ik misschien bereid je weer in dienst te nemen.
+[4216]
+ⅺOnze steun aan de politie reikt niet altijd zo ver dat we jou eruit kunnen halen, Gecko!
+[4217]
+ⅺVoor jou zit de klus erop, Gecko. Misschien moet je aan je techniek werken voordat je nieuwe klussen aanneemt.
+[4218]
+ⅺGa zo door en je krijgt misschien wel een vaste verblijfplaats in de Alma Mater-gevangenis.
+[4219]
+ⅺDe Zaibatsu heeft zojuist alle banden met je verbroken, Gecko!
+[4220]
+ⅭWat een laffe manier om onder een klus uit te komen, kameraad!
+[4221]
+ⅭNa zo'n slappe poging mag je wat ons betreft wegrotten op straat, kameraad.
+[4222]
+ⅭNoem jij dit een arbeidsmoraal, kameraad?
+[4223]
+ⅭWat een ramp! Jij hebt duidelijk geen uithoudingsvermogen, kameraad!
+[4224]
+ⅭHoe kun je er zo'n puinhoop van maken terwijl we hier niet eens op hadden gerekend, kameraad?
+[4225]
+ⅭOngelooflijk incompetent, kameraad! Maar wat verwacht ik ook van westerse shit.
+[4226]
+ⅭEen sterke Kovski gunt zichzelf nooit de luxe van een arrestatie.
+[4227]
+ⅭDe politie haat alle Kovski, kameraad. Jouw arrestatie wordt waarschijnlijk erg pijnlijk.
+[4228]
+ⅭWat een schandelijke manier om onder het werk uit te komen, kameraad!
+[4229]
+ⅭJij lijkt het wel heel gezellig te hebben met de politie, kameraad. Je stelt me teleur!
+[4310]
+Gebruik een #tank# en knal #30 mensen# neer in #120 seconden#!
+[4311]
+Gebruik een #tank# en schiet #30 voertuigen# kapot in #120 seconden#!
+[4312]
+Gebruik je #boordmachinegeweren# en knal #60 mensen# neer in #120 seconden#!
+[4313]
+Gebruik dit #voertuig# en dood #60 mensen# in #90 seconden#!
+[4314]
+Gebruik #mijnen# en vernietig #20 politiewagens# in #120 seconden#!
+[4315]
+Gebruik een #S-Uzi-machinepistool# en knal #40 mensen# neer in #60 seconden#!
+[4316]
+Gebruik een #S-Uzi-machinepistool# en knal #20 agenten# neer in #90 seconden#!
+[4317]
+Gebruik #molotovcocktails# en dood #20 mensen# in #60 seconden#!
+[4318]
+Gebruik #molotovcocktails# en vernietig #30 voertuigen# in #90 seconden#!
+[4319]
+Gebruik een #raketwerper# en knal #40 mensen# neer in #60 seconden#!
+[4320]
+Gebruik een #raketwerper# en vernietig #20 politiewagens# in #120 seconden#!
+[4321]
+Gebruik een #raketwerper# en vernietig #15 voertuigen# in #60 seconden#!
+[4322]
+Gebruik een #vlammenwerper# en steek binnen #60 seconden# #40 mensen# in brand!
+[4323]
+Gebruik een #vlammenwerper# en steek binnen #90 seconden# #20 agenten# in brand!
+[4324]
+Gebruik een #Elektrogeweer# en rooster #40 mensen# in #60 seconden#!
+[4325]
+Gebruik een #Elektrogeweer# en rooster #40 mensen# in #60 seconden#!
+[4326]
+Gebruik een #Elektrogeweer# en rooster #20 agenten# in #90 seconden#!
+[4327]
+Gebruik een #Elektrogeweer# en vernietig #10 politiewagens# in #90 seconden#!
+[4328]
+Gebruik een #shotgun# en knal #40 mensen# neer in #60 seconden#!
+[4329]
+Gebruik een #shotgun# en knal #20 agenten# neer in #90 seconden#!
+[5000]
+JE KRIJGT EXTRA TIJD!
+[5001]
+1E PLAATS! JIJ BENT DE BAAS, SCHATJE! 12 WAGENS!
+[5002]
+2E PLAATS! WAT EEN GLADJAKKER! 11 WAGENS!
+[5003]
+3E PLAATS! GROTE OPSCHEPPER! 10 WAGENS!
+[5004]
+4E PLAATS! LEKKER KROKANT! 9 WAGENS!
+[5005]
+5E PLAATS! PATSER! 8 WAGENS!
+[5006]
+6E PLAATS! MIJN HELD! 7 WAGENS!
+[5007]
+7E PLAATS! SPAMTASTISCH! 6 WAGENS!
+[5008]
+8E PLAATS! BRAND IN DE HEL, SCHATJE! 5 WAGENS!
+[5009]
+9E PLAATS! WATJE! MAAR 4 WAGENS!
+[5010]
+10E PLAATS! UITSCHOT! MAAR 3 WAGENS!
+[5011]
+11E PLAATS! WAAROM NOG MOEITE DOEN, MAAT? 2 ARMZALIGE WAGENS!
+[5012]
+12E PLAATS! AMOEBE, VRIEND! 1 POVERE WAGEN!
+[5013]
+Vernietig alle ijscowagens binnen de tijdslimiet. Volg de markeringen om ze te vinden. Lukt het niet, dan word je zelf KOUDGEMAAKT! HA! HA! HA!
+[5014]
+JIJ BENT DE BAAS!
+[5015]
+TIJD IS OM, MAAT!
+[5016]
+1E PLAATS! WERELDKAMPIOEN! 12 WAGENS!
+[5017]
+2E PLAATS! WAT EEN BEEST! 11 WAGENS!
+[5018]
+3E PLAATS! WEDUWENMAKER! 10 WAGENS!
+[5019]
+4E PLAATS! GEEF ME MEER, SCHATJE! 9 WAGENS!
+[5020]
+5E PLAATS! BRAND, SCHATJE, BRAND! 8 WAGENS!
+[5021]
+6E PLAATS! BRANDSTICHTASTISCH! JE ROOSTERDE 7 WAGENS!
+[5022]
+7E PLAATS! DE FRITUUR IS OPEN! 6 WAGENS!
+[5023]
+8E PLAATS! SNELLER, POESJE! DOOD! DOOD! 5 WAGENS!
+[5024]
+9E PLAATS! JE DOET NIET EENS JE BEST, SUKKEL! 4 WAGENS!
+[5025]
+10E PLAATS! DODE HONDEN RIJDEN HARDER DAN JIJ! 3 WAGENS!
+[5026]
+11E PLAATS! BEN JIJ EEN ZONDAGSRIJDER? NOG EEN KEER! 2 WAGENS!
+[5027]
+12E PLAATS! BANG VOOR SNELHEID, JONGEN? DOE BETER JE BEST! 1 WAGEN!
+[5028]
+Wat een LOOOOSER! Afgetroefd door een paar kinderachtige ijscowagens en een stel donutvreters! Jij bent zonde van de zuurstof! Wegwezen!
+[5029]
+Goed werk, sukkel! Nu die ijscowagens uit beeld zijn, kunnen we de stad kennis laten maken met ons eigen merk chaos met frambozensaus en ze ALLEMAAL laten zien wat 'IJSKOUD' echt betekent!
+[5030]
+Verzamel zoveel mogelijk power-ups voordat de politie je inhaalt en kattenvoer van je maakt.
+[5031]
+O, sorry... Deed dat pijn?
+[5032]
+Goed werk!
+[5033]
+1E PLAATS! WERELDKAMPIOEN! 12 WAGENS!
+[5034]
+2E PLAATS! SUPERSNEL! 11 WAGENS!
+[5035]
+3E PLAATS! OEH! MENEER REMSPOOR! 10 WAGENS!
+[5036]
+4E PLAATS! MISTER SJIEK! 9 WAGENS!
+[5037]
+5E PLAATS! EL PUMPO GRANDE! 8 WAGENS!
+[5038]
+6E PLAATS! STINKERD! 7 WAGENS!
+[5039]
+7E PLAATS! WIL JE BENZINE BESPAREN? GEEF DE VOLGENDE KEER GAS! 6 WAGENS!
+[5040]
+8E PLAATS! JIJ BENT NOG GEEN KOGEL WAARD! 5 WAGENS!
+[5041]
+9E PLAATS! VERLOS JE AUTO MAAR UIT ZIJN LIJDEN! 4 WAGENS!
+[5042]
+10E PLAATS! GA BIJ DE SCOUTS, LOSER! 3 ARMZALIGE WAGENS!
+[5043]
+11E PLAATS! SLAPPE ZAK! 2 POVERE WAGENS!
+[5044]
+12E PLAATS! WAAROM NOG MOEITE DOEN? 1 POVERE WAGEN!
+[5045]
+LOOOOSER! ZIT JE AAN DE SOFTDRUGS? NEEM IETS HARDERS!
+[5050]
+CHOCOTASTISCH!
+[5051]
+FRAMBOZENSAUS!
+[5052]
+JE HEBT ALLES LEEGGESPOTEN!
+[5053]
+OEH... DEED DAT PIJN?
+[5054]
+DOOD AAN DE IJSCOWAGENS!
+[5055]
+KROKANT BEESTJE!
+[5056]
+JIJ BENT GEROOSTERD, VRIEND!
+[5057]
+PROEF HET LOOD, ETTER!
+[5058]
+DAT MOET PIJN DOEN!
+[5059]
+SORRY HOOR!
+[5060]
+XIN LOI, MAAT!
+[5061]
+VERDOMDE ZONDAGSRIJDERS!
+[5062]
+LIKKEN EN PROEVEN!
+[5063]
+PROEF MIJN WOEDE, IJSCOJONGEN!
+[5500]
+#Rij #DRIE# rondes! Maai mensen neer voor #bonuspunten#!#
+[5501]
+RACE AFGELOPEN!
+[5502]
+TWEEDE RONDE!
+[5503]
+LAATSTE RONDE!
+[5504]
+RACEN!
+[5505]
+HÉ! 30 MENSEN NEER! PUNTEN X2
+[5506]
+OEH! 60 MENSEN NEER! PUNTEN X3
+[5507]
+MOOI! 90 MENSEN NEER! PUNTEN X4
+[5508]
+TOP! 120 MENSEN NEER! PUNTEN X5
+[5509]
+FANTASTISCH! 150 MENSEN NEER! PUNTEN X6
+[5510]
+TIJD IS OM!
+[5511]
+Dood mensen voor punten voordat de tijd om is!
+[5512]
+ONGEVAARLIJK!
+[5513]
+GROTENDEELS ONGEVAARLIJK!
+[5514]
+ZWAK!
+[5515]
+GEMIDDELD!
+[5516]
+BOVENGEMIDDELD!
+[5517]
+BEKWAAM!
+[5518]
+GEVAARLIJK!
+[5519]
+DODELIJK!
+[5520]
+ZEER DODELIJK!
+[5521]
+ELITE!
+[5522]
+VOLKSVIJAND NUMMER ÉÉN!
+[5523]
+JE HAALT DE VOORPAGINA!
+[5524]
+HÉ DAAR, UZI-LIEFHEBBER!
+[5525]
+SCHIETGRAAG!
+[5526]
+JE MIKT AL BETER!
+[5527]
+SCHIET JE MET LOSSE FLODDERS, MAN?
+[5528]
+PROBEER GEEN ZELFMOORD, MAN!
+[5529]
+KRUIP TERUG IN DE BAARMOEDER, SCHATJE!
+[5530]
+JIJ SCHIET ECHT KUT!
+[5531]
+HOU JE VAN DE SMAAK VAN LOOD?
+[5532]
+HÉ! 15 MENSEN NEER! PUNTEN X2
+[5533]
+OEH! 30 MENSEN NEER! PUNTEN X3
+[5534]
+MOOI! 45 MENSEN NEER! PUNTEN X4
+[5535]
+TOP! 60 MENSEN NEER! PUNTEN X5
+[5536]
+FANTASTISCH! 75 MENSEN NEER! PUNTEN X6
+[6000]
+ⅮGoed werk, jongen! Nu zitten de bazen van de Rednecks, de SRS EN de Zaibatsu ALLEMAAL achter je kont aan!
+[6003]
+ⅮDat was het dan voor de Zaibatsu Corporation!
+[6004]
+ⅮDat is een klap in het gezicht van die Redneck-freaks!
+[6005]
+ⅮHa! Daarmee zit er mooi een kink in de kabel van de Scientists!
+[6006]
+ⅮDaar is de nieuwe baas van de Zaibatsu, Red Valdex! Maak hem af!
+[6007]
+ⅮDaar is de baas van de Rednecks, Billy Bob Bean. Snel! Pak hem!
+[6008]
+ⅮHé! Dat is de baas van de SRS, dr. LaBrat! Leg hem om!
+[6009]
+ⅮOngelooflijk! Je hebt ze alle drie verslagen! Breng je zielige kont maar snel naar het Industrial District, voordat het nog erger wordt.
+[6100]
+BLOEDBAD!
+[6101]
+Gebruik een S-Uzi-machinepistool en dood 20 mensen in 60 seconden!
+[6102]
+Wauw, makker! Gelukt!
+[6103]
+BLOEDBAD GESLAAGD!
+[6104]
+Pech, makker! Verknald!
+[6105]
+BLOEDBAD MISLUKT!
+[6106]
+Gebruik een #tank# en knal #20 mensen# neer in #120 seconden#!
+[6107]
+Gebruik een #tank# en schiet #20 voertuigen# kapot in #120 seconden#!
+[6108]
+Gebruik je #boordmachinegeweren# en knal #100 mensen# neer in #120 seconden#!
+[6109]
+Gebruik dit #voertuig# en knal #75 mensen# neer in #90 seconden#!
+[6110]
+Gebruik #mijnen# en vernietig #20 politiewagens# in #120 seconden#!
+[6111]
+Gebruik een #S-Uzi-machinepistool# en knal #20 mensen# neer in #60 seconden#!
+[6112]
+Gebruik een #S-Uzi-machinepistool# en knal #20 agenten# neer in #60 seconden#!
+[6113]
+Gebruik #molotovcocktails# en dood #20 mensen# in #60 seconden#!
+[6114]
+Gebruik #molotovcocktails# en vernietig #20 voertuigen# in #60 seconden#!
+[6115]
+Gebruik een #raketwerper# en knal #20 mensen# neer in #60 seconden#!
+[6116]
+Gebruik een #raketwerper# en vernietig #20 politiewagens# in #60 seconden#!
+[6117]
+Gebruik een #raketwerper# en vernietig #20 voertuigen# in #60 seconden#!
+[6118]
+Gebruik een #vlammenwerper# en steek binnen #60 seconden# #20 mensen# in brand!
+[6119]
+Gebruik een #vlammenwerper# en steek binnen #60 seconden# #20 agenten# in brand!
+[6120]
+Gebruik een #Elektrogeweer# en rooster #20 mensen# in #60 seconden#!
+[6121]
+Gebruik een #Elektrogeweer# en schakel #20 mensen# uit in #60 seconden#!
+[6122]
+Gebruik een #Elektrogeweer# en rooster #20 agenten# in #60 seconden#!
+[6123]
+Gebruik een #Elektrogeweer# en vernietig #20 politiewagens# in #60 seconden#!
+[6124]
+Gebruik een #shotgun# en knal #20 mensen# neer in #60 seconden#!
+[6125]
+Gebruik een #shotgun# en knal #20 agenten# neer in #60 seconden#!
+[6126]
+Gebruik een #tank# en knal #20 mensen# neer in #120 seconden#!
+[6127]
+Gebruik een #tank# en schiet #20 voertuigen# kapot in #120 seconden#!
+[6128]
+Gebruik de #boordmachinegeweren# en knal #30 mensen# neer in #120 seconden#!
+[6129]
+Gebruik dit #voertuig# en dood #30 mensen# in #90 seconden#!
+[6130]
+Gebruik #mijnen# en vernietig #15 politiewagens# in #120 seconden#!
+[6131]
+Gebruik een #S-Uzi-machinepistool# en knal #20 mensen# neer in #90 seconden#!
+[6132]
+Gebruik een #S-Uzi-machinepistool# en knal #10 agenten# neer in #60 seconden#!
+[6133]
+Gebruik #molotovcocktails# en dood #10 mensen# in #60 seconden#!
+[6134]
+Gebruik #molotovcocktails# en vernietig #20 voertuigen# in #60 seconden#!
+[6135]
+Gebruik een #raketwerper# en knal #10 mensen# neer in #60 seconden#!
+[6136]
+Gebruik een #raketwerper# en vernietig #10 politiewagens# in #120 seconden#!
+[6137]
+Gebruik een #raketwerper# en vernietig #15 voertuigen# in #60 seconden#!
+[6138]
+Gebruik een #vlammenwerper# en steek binnen #60 seconden# #20 mensen# in brand!
+[6139]
+Gebruik een #vlammenwerper# en steek binnen #90 seconden# #10 agenten# in brand!
+[6140]
+Gebruik een #Elektrogeweer# en rooster #20 mensen# in #120 seconden#!
+[6141]
+Gebruik een #Elektrogeweer# en schakel #20 mensen# uit in #60 seconden#!
+[6142]
+Gebruik een #Elektrogeweer# en rooster #10 agenten# in #120 seconden#!
+[6143]
+Gebruik een #Elektrogeweer# en vernietig #5 politiewagens# in #120 seconden#!
+[6144]
+Gebruik een #shotgun# en knal #15 mensen# neer in #60 seconden#!
+[6145]
+Gebruik een #shotgun# en knal #10 agenten# neer in #90 seconden#!
+[6146]
+Welkom in het Residential District, thuisbasis van de ruige #Redneck#-bende, de betweterige #SRS Scientists# en natuurlijk de sluwe #Zaibatsu# Corporation. Veel succes!
+[6147]
+WANG CAR-BONUS!
+[6150]
+ⅲNou heb je jezelf mooi de laan uit gewerkt, Rooster.
+[6151]
+ⅲEn dan noem jij jezelf een stoere vent, Rooster?
+[6152]
+ⅲDa's pure stommiteit, Rooster. Ik ben bijna onder de indruk.
+[6153]
+ⅲShit, Rooster. Waarom hebben we jou in godsnaam ooit aangenomen?
+[6154]
+ⅲHoe krijg je 't voor mekaar om dat te verkloten, Rooster? Echt dom, man.
+[6155]
+ⅲIk hoop voor jou dat de flikken in een goeie bui zijn, Rooster.
+[6156]
+ⅲWaar jij heen gaat, zitten ze dichter op mekaar dan kippen in een legbatterij, Rooster.
+[6157]
+ⅲMet de flikken aanpappen levert je in Mobile RV weinig vrienden op, Rooster!
+[6158]
+ⅲTja, Rooster, voorlopig ben je van de klus af.
+[6159]
+ⅲIk hoop dat de flikken je slappe reet tot moes slaan. Dan leer je wel om een Redneck-klus niet te verkloten.
+[6160]
+ⅳEen ontoereikende prestatie, THC-303. Een Redneck op zijn achterlijkst waardig, dunkt me.
+[6161]
+ⅳZwakke vertoning, THC-303! Ik had zo gehoopt dat ik geen inferieure SRS-kloondrones aan het werk hoefde te zetten.
+[6162]
+ⅳZo doe je dat niet, THC-303. Het lijkt me glashelder dat je van deze klus af bent.
+[6163]
+ⅳHoe zielig, THC-303. Wie moet de klus nu voor ons afmaken?
+[6164]
+ⅳJammer, THC-303. We hadden zoveel meer verwacht van een gezond jong exemplaar als jij.
+[6165]
+ⅳMisschien moet je je carrièrekeuze eens heroverwegen, THC-303.
+[6166]
+ⅳEen boeiende vertoning, THC-303, maar verre van productief.
+[6167]
+ⅳIn Alma Mater vind je geen Scientists, THC-303. Tot we elkaar weerzien dan... Je staat er alleen voor.
+[6168]
+ⅳWees gewaarschuwd, THC-303. Verklap je ook maar iets over je banden met de SRS, dan schakelen kloondrones je uit in je cel.
+[6169]
+ⅳWat een inefficiënt gebruik van onze tijd, THC-303. Zorg dat je voortaan beter geschikt bent voor dit vak.
+[6170]
+ⅺHoe durf je onze tijd te verspillen en de klus onafgemaakt te laten, Gecko!
+[6171]
+ⅺSommigen zouden zeggen dat dit een passend einde is voor je onaanvaardbare gedrag, Gecko.
+[6172]
+ⅺWat een bittere teleurstelling, Gecko. Ik zal elders naar geschikte agenten moeten zoeken.
+[6173]
+ⅺHoe denk je hogerop te komen bij de Zaibatsu met zulke armzalige vertoningen, Gecko?
+[6174]
+ⅺDit werkt niet, Gecko. Je bent van deze klus AF.
+[6175]
+ⅺZulk ongepast gedrag verdient straf, Gecko.
+[6176]
+ⅺJezelf aan de politie overleveren, Gecko, is NIET de stijl van de Zaibatsu.
+[6177]
+ⅺJe laten oppakken is niet de stijl van de Zaibatsu, Gecko!
+[6178]
+ⅺDat was slap, Gecko. Moet ik nu naar andere agenten omkijken?
+[6179]
+ⅺWat ben jij een ellendige verspilling van tijd en geld, Gecko!
+[6180]
+Shit, jongen, dat was op het nippertje. Ik ben Buster, tot je dienst. Hier is de $5.000, zoals afgesproken.
+[6181]
+Goed gedaan, Gecko! Je hebt alle #Zaibatsu#-klussen gehaald.
+[6182]
+Godallemachtig, Rooster! Je hebt alle #Redneck#-klussen gehaald.
+[6183]
+Uitstekend werk, THC-303! Je hebt alle #Scientist#-klussen gehaald.
+[6184]
+SCIENTIST-BENDE AFGEROND!
+[6185]
+REDNECK-BENDE AFGEROND!
+[6186]
+ZAIBATSU-BENDE AFGEROND!
+[7000]
+ⅹGa terug en sluit die deal!
+[7001]
+ⅹHou op met dat geklooi en ga naar die Loonies!
+[7002]
+ⅹIdioot! De ijscowagen met de bom moet bij de lachgastanks staan!
+[7003]
+ⅹWaar ga je heen? Haal Gama Rei op!
+[7004]
+ⅬTerug, en die taxi de pers in!
+[7005]
+Hé! Wacht op me, schatje!
+[7006]
+Waar ga je heen? Kijk hoe Lance zijn ding doet!
+[7007]
+ⅺWaar ga je heen? Terug naar het Centraal Station!
+[7008]
+ⅺHé! Terug naar de autopers!
+[7009]
+ⅺHé, Gecko, hoe wil je van daaruit die geldwagen stelen?
+[7010]
+Hé, waar ga je heen? Kom terug en pik ons op!
+[7011]
+ⅺHoe wil je van daaruit toeteren?
+[7012]
+Hé! Wacht op me!
+[7013]
+ⅺGa terug en kijk wat er gebeurt!
+[7014]
+ⅺHé, terug naar de pers!
+[7015]
+ⅺHoe wil je ze van daaruit oppikken?
+[7020]
+BLOEDBAD!
+[7021]
+Gebruik de #vlammenwerper# en dood #60 mensen# in #120 seconden#!
+[7022]
+Goed gedaan! Gehaald!
+[7023]
+BLOEDBAD GESLAAGD!
+[7024]
+Je hebt het verkloot, eikel!
+[7025]
+BLOEDBAD MISLUKT!
+[7030]
+BLOEDBAD!
+[7031]
+Gebruik de #raketwerper# en vernietig #10 voertuigen# in #60 seconden#!
+[7032]
+Mooi werk! Klus geklaard!
+[7033]
+BLOEDBAD GESLAAGD!
+[7034]
+Nou, daar heb je een mooie puinhoop van gemaakt!
+[7035]
+BLOEDBAD MISLUKT!
+[7040]
+BLOEDBAD!
+[7041]
+Gebruik het #S-Uzi-machinepistool# en dood #70 mensen# in #120 seconden#!
+[7042]
+Oh là là! Je bent geslaagd!
+[7043]
+BLOEDBAD GESLAAGD!
+[7044]
+Je hebt het verknald, strontkop!
+[7045]
+BLOEDBAD MISLUKT!
+[7050]
+BLOEDBAD!
+[7051]
+Gebruik de #S-Uzi met geluiddemper# en dood #80 mensen# in #120 seconden#!
+[7052]
+Mmm, lekker!
+[7053]
+BLOEDBAD GESLAAGD!
+[7054]
+Verloren, prutser!
+[7055]
+BLOEDBAD MISLUKT!
+[7060]
+BLOEDBAD!
+[7061]
+Gebruik de #S-Uzi met geluiddemper# en dood #25 mensen# in #60 seconden#!
+[7062]
+Fantastisch! Gelukt!
+[7063]
+BLOEDBAD GESLAAGD!
+[7064]
+Ah, nutteloos stuk stront!
+[7065]
+BLOEDBAD MISLUKT!
+[7070]
+ⅬJij ligt eruit, Jumbo!
+[7071]
+ⅬOei, Jumbo, dat moet pijn gedaan hebben.
+[7072]
+ⅬOch, Jumbo. Wat moeten we nu? Opstaan, het stof afkloppen en helemaal opnieuw beginnen.
+[7073]
+ⅬDat was gewoon dom, Jumbo, niet Loony!
+[7074]
+ⅬO... Jumbo Jumbo Jumbo! Wat zonde!
+[7075]
+ⅬHie-hoe! Door je dolle streken zit je nu in de bak, Jumbo!
+[7076]
+ⅬJij bent GESTOORD, Jumbo! Veel plezier achter de tralies... En vergeet niet te schrijven!
+[7077]
+ⅬWie de misdaad verknoeit, wordt in de bak geboeid, Jumbo!
+[7078]
+ⅬHoe wil je de klus afmaken vanuit de bak, Dombo Jumbo?
+[7079]
+ⅬDomme Jumbo! Je weet toch dat alle klussen vervallen als de politie je te pakken krijgt!
+[7080]
+ⅺWat een zielige mislukking, Gecko!
+[7081]
+ⅺZulke onkunde past niet bij de Zaibatsu, Gecko!
+[7082]
+ⅺShit als jij hoort alleen op de stoep thuis, Gecko.
+[7083]
+ⅺJe prestatie is onaanvaardbaar, Gecko!
+[7084]
+ⅺJe beschikt duidelijk over weinig intelligentie, Gecko, kunstmatig of niet.
+[7085]
+ⅺOnthoud, Gecko: een Zaibatsu in hechtenis praat nooit.
+[7086]
+ⅺDe gevangenis is van ons, Gecko, maar verwacht geen voorrechten.
+[7087]
+ⅺProfessionals laten zich niet oppakken, Gecko!
+[7088]
+ⅺDat was niet zo slim, Gecko. De klus gaat NIET door.
+[7089]
+ⅺJammer dat je vastzit, Gecko. De Zaibatsu is VRIJ!
+[7090]
+ⅹJe prestatie is zielig, Kosai. Vaarwel.
+[7091]
+ⅹJe hebt me op een cruciaal moment in de steek gelaten, Kosai! Je bent van de klus AF.
+[7092]
+ⅹJe gedrag verdient de eer van een geit, Kosai!
+[7093]
+ⅹJe hebt een domme fout gemaakt, Kosai!
+[7094]
+ⅹVoor jou zit deze klus erop, Kosai!
+[7095]
+ⅹHet ontbreekt je aan discipline, Kosai. Een Yakuza laat zich niet pakken!
+[7096]
+ⅹJe zwakte is verachtelijk, Kosai!
+[7097]
+ⅹZulke onkunde is onduldbaar, Kosai.
+[7098]
+ⅹIdioot, Kosai! Wie moet de klus nu afmaken?
+[7099]
+ⅹMet een arrestatie maak je geen indruk op de Yakuza, Kosai!
+[7100]
+BLOEDBAD!
+[7101]
+Gebruik de #tank# en dood #35 mensen# in #60 seconden#!
+[7102]
+Joepie! Gehaald!
+[7103]
+BLOEDBAD GESLAAGD!
+[7104]
+Aah, mislukt. SUKKEL!
+[7105]
+BLOEDBAD MISLUKT!
+[7110]
+BLOEDBAD!
+[7111]
+Gebruik de #tank# en vernietig #20 voertuigen# in #60 seconden#!
+[7112]
+JA! Gelukt!
+[7113]
+BLOEDBAD GESLAAGD!
+[7114]
+NEE! Verknald!
+[7115]
+BLOEDBAD MISLUKT!
+[7120]
+BLOEDBAD!
+[7121]
+Hihi! Gebruik de #brandweerwagen# en maai #20 mensen# omver in #60 seconden#!
+[7122]
+WAUW! Je was GEWELDIG!
+[7123]
+BLOEDBAD GESLAAGD!
+[7124]
+O NEE! Je was WAARDELOOS!
+[7125]
+BLOEDBAD MISLUKT!
+[7130]
+BLOEDBAD!
+[7131]
+Gebruik #molotovcocktails# en dood #10 mensen# in #60 seconden#!
+[7132]
+JAAA! Jij bent echt iets speciaals!
+[7133]
+BLOEDBAD GESLAAGD!
+[7134]
+OEPS! Jij bent echt shit!
+[7135]
+BLOEDBAD MISLUKT!
+[7140]
+BLOEDBAD!
+[7141]
+Gebruik #molotovcocktails# en dood #30 mensen# in #120 seconden#!
+[7142]
+Goed zo! Gelukt!
+[7143]
+BLOEDBAD GESLAAGD!
+[7144]
+Duh! Verknald!
+[7145]
+BLOEDBAD MISLUKT!
+[7150]
+BLOEDBAD!
+[7151]
+Gebruik de #raketwerper# en vernietig #15 voertuigen# in #60 seconden#!
+[7152]
+Netjes!
+[7153]
+BLOEDBAD GESLAAGD!
+[7154]
+Zwak, hoor!
+[7155]
+BLOEDBAD MISLUKT!
+[7160]
+BLOEDBAD!
+[7161]
+Gebruik de #taxi# en rij #50 mensen# omver in #180 seconden#!
+[7162]
+Super-de-luxe! Gehaald!
+[7163]
+BLOEDBAD GESLAAGD!
+[7164]
+Super-de-poep! Verloren!
+[7165]
+BLOEDBAD MISLUKT!
+[7170]
+BLOEDBAD!
+[7171]
+Gebruik de #vlammenwerper# en dood #10 mensen# in #60 seconden#!
+[7172]
+WAUW! Wat een prestatie!
+[7173]
+BLOEDBAD GESLAAGD!
+[7174]
+PFFF! Wat een vertoning!
+[7175]
+BLOEDBAD MISLUKT!
+[7180]
+BLOEDBAD!
+[7181]
+Gebruik de #vlammenwerper# en vernietig #10 voertuigen# in #60 seconden#!
+[7182]
+ON-GE-LOOF-LIJK! Gelukt!
+[7183]
+BLOEDBAD GESLAAGD!
+[7184]
+Ojee. Verknald!
+[7185]
+BLOEDBAD MISLUKT!
+[7190]
+BLOEDBAD!
+[7191]
+Gebruik de #raketwerper# en dood #30 mensen# in #180 seconden#!
+[7192]
+Goed gedaan! Gelukt!
+[7193]
+BLOEDBAD GESLAAGD!
+[7194]
+Pech! Verknald!
+[7195]
+BLOEDBAD MISLUKT!
+[7200]
+BLOEDBAD!
+[7201]
+Gebruik het #machinegeweer# en dood #40 mensen# in #120 seconden#!
+[7202]
+O ja! Dat was fantastisch!
+[7203]
+BLOEDBAD GESLAAGD!
+[7204]
+Ojee! Dat was verschrikkelijk!
+[7205]
+BLOEDBAD MISLUKT!
+[7210]
+BLOEDBAD!
+[7211]
+Gebruik het #machinegeweer# en vernietig #8 voertuigen# in #120 seconden#!
+[7212]
+Opmerkelijk! Gelukt!
+[7213]
+BLOEDBAD GESLAAGD!
+[7214]
+Prutswerk! Verknald!
+[7215]
+BLOEDBAD MISLUKT!
+[7220]
+BLOEDBAD!
+[7221]
+Gebruik het #machinegeweer met geluiddemper# en dood #5 agenten# in #60 seconden#!
+[7222]
+ONGELOOFLIJK! Gelukt!
+[7223]
+BLOEDBAD GESLAAGD!
+[7224]
+ONGELOOFLIJK! Niet gelukt!
+[7225]
+BLOEDBAD MISLUKT!
+[7230]
+BLOEDBAD!
+[7231]
+Gebruik het #machinegeweer met geluiddemper# en vernietig #4 voertuigen# in #60 seconden#!
+[7232]
+Mooi! Klusje geklaard!
+[7233]
+BLOEDBAD GESLAAGD!
+[7234]
+Shit! Wat een tijdverspilling was dat!
+[7235]
+BLOEDBAD MISLUKT!
+[8001]
+Regel geslaagd!
+[8002]
+Regel mislukt!
+[801]
+GTA2-VOORPROEFJE
+[802]
+Hé, jongen. Sorry dat ik het je zo moet vertellen, maar... Je hebt een buik vol explosieven en nog maar 6 minuten om volop van het leven te genieten. Veel plezier!
+[B01]
+Hut op de Heuvel
+[B02]
+Krishna Krushers
+[B03]
+The Cross
+[B04]
+Rioolwaterzuivering Bruinoog
+[B05]
+Russisch hoofdkwartier
+[B06]
+Apotheek
+[B07]
+House Of Guns
+[B08]
+Energiekern
+[B09]
+Hoofdbureau van politie
+[B10]
+Politiebureau
+[B11]
+Lubyanka Warehouses
+[B12]
+Russische kranen
+[B13]
+Zaibatsu-kranen
+[B14]
+Krishna-kranen
+[B15]
+Torenplein
+[B16]
+Elektriciteitscentrale
+[B17]
+Mad Island
+[B18]
+Bouwterrein
+[B19]
+DeCon Labs
+[B20]
+Legerbasis
+[B21]
+Tedium Docks
+[B22]
+Azeri Heights Docks
+[B23]
+Lubyanka Docks
+[B24]
+Ziekenhuis
+[B25]
+Jezus Redt
+[accurcy]
+Precisiebonus!
+[arig]
+Er zit al een bom in deze wagen!
+[b_fail]
+BONUSLEVEL MISLUKT!
+[b_pass]
+BONUSLEVEL GEHAALD!
+[back]
+TERUG
+[bdone]
+De bom zit erin! Dat is dan $%d.
+[best]
+BESTE
+[bnk_job]
+BANKOVERVALLEN
+[bnslevs]
+SPEEL BONUSLEVELS
+[bomb_on]
+BOM OP SCHERP!
+[bonslev]
+BONUSLEVEL
+[bonus_l]
+TIJD OM!
+[bonus_w]
+BONUS GEHAALD!
+[bspc_i]
+BACKSPACE
+[bus_hi]
+BUSSEN GEKAAPT
+[c00]
+Pistool
+[c01]
+S-Uzi-machinepistool
+[c02]
+Raketwerper
+[c03]
+Elektrogeweer
+[c04]
+Molotovcocktails
+[c05]
+Granaten
+[c06]
+Shotgun
+[c07]
+Elektroknuppel
+[c08]
+Vlammenwerper
+[c09]
+S-Uzi met geluiddemper
+[c10]
+Dubbel pistool
+[c11]
+n.v.t.
+[c12]
+n.v.t.
+[c13]
+n.v.t.
+[c14]
+n.v.t.
+[c15]
+Autobom
+[c16]
+Olievlek
+[c17]
+Mijnen
+[c18]
+Boordmachinegeweren
+[c19]
+Tankkanon
+[c20]
+Waterkanon
+[c21]
+Boordvlammenwerper
+[c22]
+Jeepgeschut
+[c23]
+Directe autobom
+[c24]
+n.v.t.
+[c25]
+n.v.t.
+[c26]
+n.v.t.
+[c27]
+n.v.t.
+[c28]
+Vermenigvuldiger +1
+[c29]
+Leven +1
+[c30]
+Gezondheid
+[c31]
+Pantser
+[c32]
+Gratis-uit-de-bak-kaart
+[c33]
+Smeergeld
+[c34]
+Onkwetsbaarheid*
+[c35]
+Dubbele schade
+[c36]
+Snel herladen
+[c37]
+Elektrovingers
+[c38]
+Respect!
+[c39]
+Onzichtbaarheid
+[c40]
+Bende op afroep
+[c41]
+n.v.t.
+[c42]
+n.v.t.
+[c43]
+n.v.t.
+[c44]
+n.v.t.
+[car0]
+Romero
+[car1]
+Wellard
+[car10]
+Bulwark
+[car11]
+Bus
+[car12]
+Politiewagen
+[car13]
+Minx
+[car14]
+Eddy
+[car16]
+Panto
+[car17]
+Brandweerwagen
+[car18]
+Shark
+[car19]
+GT-A1
+[car2]
+Aniston BD4
+[car21]
+Vuilniswagen
+[car22]
+Gewapende Land Roamer
+[car23]
+Hotdogwagen
+[car24]
+Hotdog-dummy 1
+[car25]
+Hotdog-dummy 2
+[car26]
+Hotdog-dummy 3
+[car27]
+IJscowagen
+[car28]
+Dementia Limousine
+[car29]
+Dementia
+[car3]
+Pacifier
+[car30]
+Land Roamer
+[car31]
+Jefferson
+[car32]
+Stretchlimousine
+[car33]
+Sportlimousine
+[car34]
+Medicar
+[car35]
+Benson
+[car36]
+Schmidt
+[car37]
+Miara
+[car38]
+Big Bug
+[car39]
+Morton
+[car4]
+G4-geldwagen
+[car40]
+Maurice
+[car41]
+Pick-up
+[car42]
+A-Type
+[car44]
+Arachnid
+[car45]
+Spritzer
+[car46]
+Stinger
+[car47]
+Meteor
+[car48]
+Meteor
+[car49]
+Hachura
+[car5]
+Beamer
+[car50]
+B-Type
+[car51]
+Taxi Xpress
+[car52]
+SWAT-busje
+[car53]
+Michelli Roadster
+[car54]
+Tank
+[car55]
+Tankwagen
+[car56]
+Taxi
+[car57]
+T-Rex
+[car58]
+Takelwagen
+[car59]
+Trein
+[car6]
+Goederenwagon
+[car60]
+Locomotief
+[car61]
+Trein FB
+[car62]
+Trance-Am
+[car63]
+Trekker
+[car64]
+Trekker SX
+[car65]
+Container
+[car66]
+Autotransporter
+[car67]
+Reportagewagen
+[car68]
+Busje
+[car69]
+U-Jerk-verhuiswagen
+[car7]
+Bakwagen
+[car70]
+Z-Type
+[car71]
+Rumbler
+[car72]
+Wrak 0
+[car73]
+Wrak 1
+[car74]
+Wrak 2
+[car75]
+Wrak 3
+[car76]
+Wrak 4
+[car77]
+Wrak 5
+[car78]
+Wrak 6
+[car79]
+Wrak 7
+[car8]
+Bug
+[car80]
+Wrak 8
+[car81]
+Wrak 9
+[car82]
+Jagular XK
+[car83]
+Furore GT
+[car84]
+Wagen van de geheime dienst
+[car85]
+Hotdog-dummy 4
+[car86]
+Karma Bus
+[car_cst]
+SCHADE AAN AUTO'S
+[car_dam]
+VOERTUIGEN BESCHADIGD
+[car_des]
+VOERTUIGEN VERWOEST
+[carjack]
+VOERTUIGEN GEKAAPT
+[carjaka]
+Autokaper!
+[cdone]
+Hij is weer schoon, met andere platen. Dat is dan $%d.
+[charctr]
+SPELER
+[clrchar]
+SPELER WISSEN
+[clrsl_i]
+SPELER WISSEN
+[cmpltd]
+GEBIED VOLTOOID!
+[comms1]
+%s heeft het spel verlaten!
+[connect]
+Verbinden...
+[contnue]
+DOORGAAN
+[cop_kl]
+AGENTEN GEDOOD
+[copkill]
+Agentendoder!
+[credits]
+******************** #WEEN* #WROCKSTAR* #WPRODUCTIE* #WVAN EEN* #WDMA DESIGN* #WSPEL***** #CGTA2**** #WHOOFDPROGRAMMEUR* #BKEITH HAMILTON** #WHOOFD GRAFISCH ONTWERP* #BIAN MCQUE** #WPROGRAMMEURS* #BBRIAN BAIRD* #BIAIN ROSS* #BGRAEME WILLIAMSON* #BDAN LEYDEN** #WKAARTEDITOR* #BSHAUN MCKILLOP** #WGRAFISCH ONTWERP* #BMARTIN GOOD* #BALISDAIR WOOD* #BANDREW STRACHAN** #WONTWERPERS* #BSTEPHEN BANKS* #BWILLIAM MILLS* #BBILLY THOMSON** #WHOOFD AUDIO* #BCOLIN ANDERSON** #WAUDIOPROGRAMMERING* #BRAYMOND USHER* #BADRIAN HIRST* #BPAUL SCARGILL** #WGELUIDSEFFECTEN* #BALLAN WALKER* #BCOLIN ANDERSON** #WEXTRA GELUIDSEFFECTEN* #BFIONA ROBERTSON** #WMUZIEK* #BCRAIG CONNER* #BSTUART ROSS* #BPAUL SCARGILL* #BCOLIN ANDERSON* #BBERT REID** #WEXTRA MUZIEK* #BMOVING SHADOW** #WONTWERP BONUSLEVELS* #BLORNE CAMPBELL* #BMIKE STIRLING** #WONTWERP MULTIPLAYERLEVELS* #BALAN DOBSON* #BCRAIG FILSHIE** #WONTWERP MENU'S* #BJEREMY BLAKE** #WEXTRA ONDERSTEUNING* #BANDY SCOTT* #BMIKE DAILLY* #BAARON PUZEY* #BDAVID PATERSON* #BDAVE LEES* #BANDREW PATTERSON* #BCRAIG STEWART* #BBRIAN LAWSON* #BNIGEL CONROY* #BADRIAN HIRST* #BWAYNE SMITHSON*** #GQA-TEAM DMA** #WQA-SUPERVISOR* #BCRAIG ARBUTHNOTT** #WHOOFDTESTERS* #BALAN JACK* #BSTEVE TAYLOR* #BSEAN TAYLOR** #WTECHNISCHE ONDERSTEUNING* #BJULIAN GLENDINNING* #BKENNETH GIBLIN* #BNEIL MORTON** #WVERTALING* #BSARAH BENNETT* #BPAOLA CONSOLARO* #BMATTHIAS WEHNER* #BMATTHIEU CATTILON* #BCHRYSTELLE SIGNOR* #BANTONELLA ESPOSITO* #BSYLVIE FLAMANC* #BCARLES FERRER* #BJ. CHIROL* #BSTEPHANIE THOMPSON* #BCARMEN CALVO-RODRIGUEZ* #BCORINNE FRYDMAN* #BTHIERRY GENRE** #WDOCUMENTATIE* #BMICHAEL KEILLOR** #WMET DANK AAN* #BSTEVE HODGSON* #BAARON GARBUT* #BDONALD ROBERTSON* #BPAUL KUROWSKI* #BALAN CAMPBELL* #BPATRICK KERR* #BIAN THOMSON* #BCHRIS STAMP* #BADAM FOWLER* #BKEN FEE* #BPENNY MALCOLM* #BSARAH DAVIDSON* #BCATHERINE PHILLIP* #BKATHY HILL* #BERIC SCHUMACHER*** #WONDERSTEUNING PROGRAMMERING* #BKEVIN HOARE* #BGREG BICK* #BANDY BROWNBILL* #BRAY LARABIE*** #GQA-TEAM TAKE2** #WHOOFDTESTER* #BADAM RABIN** #WTESTERS* #BEDDIE HAYDEN* #BGARY SIMS* #BPHIL RODKOFF* #BNICK HUGGINS* #BNICK SNEDDON* #BCHRIS LACEY* #BLEE BROWN* #BGREG MATHEWS* #BSTEPHEN ORR* #BED ZOLNIERYK* #BADAM HOLBROUGH* #BBRIAN SHELTON* #BBLAIR RENAUD* #BPETE ARMSTRONG* #BSERGEI KUPREJANOV* #BJAY PENNEY* #BFILIP GRACZ* #BJIM THOMPSON* #BMARK LLOYD* #BTIM BATES* #BCHARLIE KINLOCH* #BJIM COLLINS* #BDENBY GRACE* #BLEE JOHNSON* #BKIT BROWN* #BJAMES CREE* #BPAUL BYERS* #BKEVIN HOBSON* #BANDY MASON* #BJULIAN TURNER* #BMATT HEWITT* #BGREG DIMECH* #BRICH HUIE* #BNEIL MCCAFFREY*** #GEXTRA QA-TEAM** #WQA-MANAGER* #BSTEVE LYCETT** #WTESTSUPERVISORS* #BLEE CAMPBELL* #BPHIL ECKFORD** #WHOOFDTESTERS* #BSTEVE WOODWARD* #BERIC NEILSON** #WTESTERS* #BMARTIN BERRIDGE* #BDANIEL WEBSTER* #BERIC BOOKER* #BSTEPHANO RIALLO* #BSAM ATTENBOROUGH* #BCHRIS PRITCHARD* #BCHRIS GREATBACH* #BRICHARD ARROWSMITH* #BJONATHAN WILSON* #BSIMON GILMAN* #BWAYNE MELLORS* #BLUKE WARHURST** #WCD-TECHNICUS* #BJAMES MCCARTHY*** #CROCKSTAR* #CPRODUCTIETEAM** #BJERONIMO BARRERA* #BTERRY DONOVAN* #BDAN HOUSER* #BJAMIE KING** #WVERPAKKING* #BKAREN MUI* #BJUNG KWAK** #WARTDIRECTOR* #BJEREMY BLAKE** #WPRODUCTMANAGER* #BMATT GORMAN** #WSPECIALE DANK AAN* #BOYSTER PARTNERS***** #WGEBRUIKT MILES SOUND SYSTEM.* #BCOPYRIGHT (C) 1991-1998* #BDOOR RAD GAME TOOLS, INC.*** MILESLOGO***** #WGEBRUIKT BINK VIDEO.* #BCOPYRIGHT (C) 1997-1999* #BDOOR RAD GAME TOOLS, INC.*** BINKLOGO***** #GMUZIEK** #WBULAMATARI* #WTAXI DRIVERS* #B(MR. CLARKE & KEY WILDE)* #BUITGEVOERD DOOR BULAMATARI* #BGEPRODUCEERD DOOR* #BTHE REV. PETE FUHRY* #B(P)&(C) 1996 CLARKE/WILDE* #BUITGEGEVEN DOOR* #BWORM-HOLE PRODUCTIONS**** #WFLYTRONIX - PENDULUM* #B(D. DEMIERRE)* #BALLE INSTRUMENTEN* #BDOOR D. DEMIERRE* #BGEPRODUCEERD DOOR D. DEMIERRE**** #WFLYTRONIX - PAST ARCHIVES* #B(D. DEMIERRE)* #BALLE INSTRUMENTEN* #BDOOR D. DEMIERRE* #BGEPRODUCEERD DOOR D. DEMIERRE**** #WANNA - DO IT ON YOUR OWN* #B(C. CONNER)* #BZANG - ANNA STEWART* #BGITAREN & LAP STEEL* #BDOOR STUART ROSS* #BALLE ANDERE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WTESTING - MY TINY WORLD* #B(C. CONNER)* #BZANG - DEE FAULDS* #BGITAREN - ALLAN WALKER* #BALLE ANDERE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR* #BCRAIG CONNER* #BALLAN WALKER** #WPUSSYWILLOWS - REAL LOVE* #B(C. CONNER)* #BZANG* #BDONNA DOUGLAS &* #BCRAIG CONNER* #BGITAREN - STUART ROSS* #BALLE ANDERE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WTHE ONE - SOUTHPARK* #B(C. CONNER)* #BZANG - IVAN THOMPSON* #BALLE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WCONOR & JAY - VEGAS ROAD* #B(J. WEMYSS/C. CONNER)* #BZANG - JULIE WEMYSS* #BGITAREN - STUART ROSS* #BALLE ANDERE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WAPOSTLES OF FUNK* #WYELLOW BUTTER* #B(S. ROSS)* #BALLE INSTRUMENTEN* #BDOOR STUART ROSS* #BGEPRODUCEERD DOOR STUART ROSS**** #WDAVIDSON - ALL I WANNA DO* #B(DAVIDSON)* #BUITGEVOERD & GEPRODUCEERD* #BDOOR DAVIDSON* #B(P)&(C)1999 APRICOT RECORDS* #BUITGEGEVEN DOOR INCA MUSIC**** #WSTIKKI FINGERZ* #WHOLDIN' IT OUT FOR YOU* #B(MUZIEK C. ANDERSON,* #BTEKST P. MACKIE)* #BZANG - PAUL MACKIE* #BACHTERGRONDZANG* #BPAUL MACKIE* #BCOLIN ANDERSON* #BNEIL HORSBURGH* #BDRUMS - ANDY WHYTE* #BGITAREN & BAS* #BDOOR COLIN ANDERSON* #BGEPRODUCEERD DOOR* #BCOLIN ANDERSON**** #WTRACK 7 - I WANNA PHUNK* #B(TRACK 7)* #BUITGEVOERD & GEPRODUCEERD* #BDOOR TRACK 7* #B(P)&(C) 1999 APRICOT RECORDS* #BUITGEGEVEN DOOR INCA MUSIC**** #WNEGRO VS. CONNER -* #WSHOWIN' ME LOVE* #B(C. CONNER,* #BRAP R. DE NEGRO)* #BZANG* #BROBBOTT DE NEGRO* #BALLE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WE=MC GOOD TIMES -* #WJACKING IN HILLTOWN* #B(P. SCARGILL/ R. DE NEGRO)* #BZANG* #BROBBOTT DE NEGRO* #BBAS - STUART ROSS* #BALLE ANDERE INSTRUMENTEN* #BDOOR PAUL SCARGILL* #BGEPRODUCEERD DOOR PAUL SCARGILL**** #WREED - L.E.D.* #B(S. ROSS)* #BALLE INSTRUMENTEN* #BDOOR STUART ROSS* #BGEPRODUCEERD DOOR STUART ROSS**** #WNUMB - HOW'S IT DONE* #B(S. ROSS)* #BALLE INSTRUMENTEN* #BDOOR STUART ROSS* #BGEPRODUCEERD DOOR STUART ROSS**** #WBERT REID'S GUITAR TRIO* #WA COOL DAY IN DOWNTOWN* #BOPGENOMEN IN* #BESCOBAR JAZZ CAFE* #BTECHNICUS - ONBEKEND**** #WSTYLUS EXODUS -* #WTOUCAN PIE* #B(C. ANDERSON)* #BBAS - BRIAN SOCHA* #BDRUMS - JOHN GURNEY* #BPIANO, ELEKTRISCHE PIANO* #B& ORGEL - STUART ROSS* #BGITAREN & SYNTHS* #BDOOR COLIN ANDERSON* #BGEPRODUCEERD DOOR* #BCOLIN ANDERSON**** #WTAMMY BONESS & THE* #WSWINGIN MAMMARIES -* #WTHE DINER* #B(J. WEYMSS/ C. CONNER)* #BZANG - JULIE WEYMSS* #BGITAREN - STUART ROSS* #BALLE ANDERE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WCOW TASTES GOOD -* #WSURF CITY* #B(C. ANDERSON)* #BDRUMS* #BJOHN (ONE TAKE) GURNEY* #BHAMMONDSOLO -* #BSTUART ROSS* #BGITAREN, BAS & TOETSEN* #BDOOR COLIN ANDERSON* #BGEPRODUCEERD DOOR* #BCOLIN ANDERSON**** #WSPANGLY FEET* #WDAZED & CONFUZED* #B(S. ROSS)* #BZANG - INNES RICARD* #BALLE ANDERE INSTRUMENTEN* #BDOOR STUART ROSS* #BGEPRODUCEERD DOOR STUART ROSS**** #WREV. ROONEY &* #WTHE ROCKSTA CHOIR* #WGOD BLESS* #WALL THE UNIVERSE* #B(C. CONNER)* #BZANG - GERARD ROONEY* #BACHTERGRONDZANG* #BCRAIG CONNER & GARY PENN* #BGITAAR - STUART ROSS* #BALLE ANDERE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WVOICE BOX - COMPUTER LUST* #B(S. ROSS)* #BALLE INSTRUMENTEN* #BDOOR STUART ROSS* #BGEPRODUCEERD DOOR STUART ROSS**** #WFUTURE LOOP - GARAGE ACID* #B(P. SCARGILL)* #BALLE INSTRUMENTEN* #BDOOR PAUL SCARGILL* #BGEPRODUCEERD DOOR PAUL SCARGILL**** #WSTERLIN -* #WSTANDING ON MY OWN* #B(C. CONNER)* #BZANG - CRAIG CONNER* #BGITAREN - STUART ROSS* #BALLE ANDERE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WZONEBOYS - AMAZING GRACE* #B(TRADITIONEEL)* #BZANG - THE BOYS* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WTOYS ARE REAL - FLYMUTHA* #B(P. SCARGILL)* #BZANG - A. STEENKAMP* #BALLE INSTRUMENTEN* #BDOOR PAUL SCARGILL* #BGEPRODUCEERD DOOR PAUL SCARGILL**** #W4 HOW MUCH 4 - O2N* #B(C. CONNER)* #BALLE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #WIDO - BALL BLASTER* #B(S. ROSS)* #BALLE INSTRUMENTEN* #BDOOR STUART ROSS* #BGEPRODUCEERD DOOR STUART ROSS**** #WTSUNAMI - F.A.G. FILTER* #B(S. ROSS)* #BALLE INSTRUMENTEN* #BDOOR STUART ROSS* #BGEPRODUCEERD DOOR STUART ROSS**** #WEZ ROLLERS - SHORT CHANGE* #B(A. BANKS & J. HURREN)* #BALLE INSTRUMENTEN* #BDOOR A. BANKS & J. HURREN* #BGEPRODUCEERD DOOR* #BA. BANKS & J HURREN**** #WSCRAPYARD MONGRELS* #WI LOVE THIS FEELING* #W(STONED AGAIN)* #B(P. SCARGILL/A. STEENKAMP)* #BZANG* #BA. STEENKAMP* #BI. THOMPSON* #BC. CONNER* #BGITAAR - C. ANDERSON* #BGEPRODUCEERD DOOR PAUL SCARGILL**** #WMUZIEK VOOR DE GTA2-INTROFILM* #B(C. CONNER)* #BZANG - ANNA STEWART* #B& ROBBOTT DE NEGRO* #BALLE INSTRUMENTEN* #BDOOR CRAIG CONNER* #BGEPRODUCEERD DOOR CRAIG CONNER**** #CMET DANK AAN* #WERIC, ANDY & PAMELA* #BBIJ MEDIASPEC UK* #WPAUL VAN* #BPAW PAW PRODUCTIONS**** #CNYC-DJ- &* #CRECLAMEOPNAMES** #WSCENARIO & REGIE* #BMICHAEL KEILLOR** #WGELUIDSPRODUCER* #BCRAIG CONNER*** #WSTEMACTEURS* #BGARY PENN* #BIAN FULTON* #BINNES RICARD* #BBRUCE KRONENBURG* #BDANIEL MCDONALD* #BDAVID DEBLINGER* #BFRED NEWMAN* #BJILL TASKER* #BKIM BROCKINGTON* #BMELINA BRUIN* #BNEAL FEINBERG* #BSAIKO YOSHIDA* #BSTEVE MILLER* #BLYNN LAMBERT** #WMET DANK AAN* #BSHELDON STEIGER* #BKEVIN & NEIL* #BBIJ ORGANIC STUDIOS NYC******* #GGTA2-FILM*** #WSCENARIO* #BDAN HOUSER** #WMET* #BSCOTT MASLEN* #WALS* #BCLAUDE SPEED** #WCAMERA* #BROB BENEVIDES** #WMONTAGE* #BJOSH SCHWARZ** #WGELUID & MIX* #BALLAN WALKER** #WTELECINE* #BCOMPANY 3** #WMUZIEK* #BCRAIG CONNER** #WREGIE* #BALEX DE RAKOFF** #WGEPRODUCEERD DOOR* #BJAMIE KING************ #WHOOFD ONTWIKKELING* #BJIM WOODS** #WCREATIEF MANAGER* #BGARY PENN************ #WTECHNISCHE PRODUCERS* #BWAYNE SMITHSON* #BGARY J. FOREMAN******** #WPRODUCER* #BCOLIN MACDONALD******** #WUITVOEREND PRODUCERS* #BSAM HOUSER* #BDAVID JONES******** #WEEN* #WROCKSTAR* #WPRODUCTIE* #WVAN EEN* #WDMA DESIGN* #WSPEL****** #CGTA2*****************
+[del_i]
+WISSEN
+[delch_i]
+LETTER WISSEN
+[demded]
+SPELER DOOD!
+[demquit]
+SPELER GESTOPT!
+[demtime]
+TIJD OM!
+[down_i]
+OMLAAG
+[dst_all]
+Alles aan gort!
+[ed_det]
+NAAM WIJZIGEN
+[edtname]
+NAAM WIJZIGEN
+[edtnm_i]
+NAAM WIJZIGEN
+[elvis_d]
+Elvis heeft het gebouw verlaten!
+[em_dest]
+Medisch noodgeval!
+[ent_i]
+ENTER
+[entrnam]
+VOER NAAM IN
+[esc_i]
+ESC
+[evsnrtg]
+VLUCHTFACTOR
+[excutin]
+Vliegensvlugge executie!
+[fined]
+BOETE TER PLAATSE!
+[fined1]
+BEBOET!
+[firearm]
+WAPENDELICTEN
+[fly_car]
+KRANKZINNIGE STUNTBONUS!
+[fr_ent1]
+VOER DE CODE VOOR OUDERLIJK TOEZICHT IN
+[fr_ent2]
+OM GTA2 TE SPELEN
+[fr_pmpt]
+CODE OUDERLIJK TOEZICHT:
+[fr_rnt1]
+CODE OUDERLIJK TOEZICHT
+[fr_rnt2]
+ONJUIST, ZOEK DE CODE OP IN DE
+[fr_rnt3]
+BIJGELEVERDE HANDLEIDING EN PROBEER OPNIEUW
+[frag_gm]
+FRAGSPEL
+[frags_h]
+FRAGS
+[fried]
+GEROOSTERD!
+[g_over]
+GAME OVER!
+[gam_cmp]
+SPEL UITGESPEELD!
+[ganga1]
+Loony
+[ganga2]
+Yakuza
+[ganga3]
+Zaibatsu
+[ganga4]
+Redneck
+[ganga5]
+Scientist
+[ganga6]
+Krishna
+[ganga7]
+Russen
+[gencide]
+Genocide!
+[gng_kl]
+BENDELEDEN GEDOOD
+[hi_empt]
+LEEG
+[hi_for]
+HIGHSCORES VOOR GEBIED
+[hi_scre]
+HIGHSCORES BEKIJKEN
+[hijack]
+KAPINGEN
+[kffail]
+BLOEDBAD MISLUKT!
+[kfpass]
+BLOEDBAD GESLAAGD!
+[kfstart]
+BLOEDBAD!
+[kills_h]
+DODEN
+[last]
+LAATSTE
+[leagtab]
+RANGLIJST BEKIJKEN
+[league]
+RANGLIJST
+[left_i]
+LINKS
+[loading]
+MAAK JE KLAAR...
+[m01]
+Azeri Heights
+[m02]
+Krimea
+[m03]
+Lubyanka
+[m04]
+Pravda
+[m05]
+Vedic Temple
+[m06]
+Tabernacle
+[m07]
+Narayana
+[m08]
+Maharishi
+[m09]
+Sennora
+[m10]
+Escobar
+[m11]
+Bayano
+[m12]
+Lattero
+[m13]
+Petula
+[m14]
+Tedium
+[m15]
+Gonad
+[m16]
+Cayman
+[m17]
+Xenoton
+[m18]
+The Village
+[m19]
+Mobile RV Park
+[m20]
+Tabasco
+[m21]
+Guntersville
+[m22]
+Redemption
+[m23]
+Xanadu
+[m24]
+Dominatrix
+[m25]
+Largo
+[m26]
+Stromberg
+[m27]
+Belmont
+[m28]
+Morton
+[m29]
+Wormley
+[m30]
+Arbo
+[m31]
+Zarelli
+[m32]
+Omnitron
+[m33]
+Romanova
+[m34]
+Sunnyside
+[m35]
+Azimuth
+[m36]
+Barking
+[m37]
+Fruitbat
+[m38]
+Funabashi
+[m39]
+Ukita
+[m40]
+Shiroto
+[m41]
+Kyabetsu
+[m42]
+Avalon
+[m43]
+Altamount
+[m44]
+Flotsam
+[mainmen]
+TERUG NAAR HOOFDMENU
+[mfail]
+KLUS MISLUKT!
+[mpkill1]
+Je hebt zelfmoord gepleegd
+[mpkill2]
+Jij sloopte
+[mpkill3]
+heeft je gedood
+[mpkill4]
+sloopte
+[mpkill5]
+pleegde zelfmoord
+[mult_d]
+GELIJKSPEL!
+[mult_l]
+VERLOREN!
+[mult_q]
+OPGEVER!
+[mult_w]
+GEWONNEN!
+[murder]
+BURGERS VERMOORD
+[name_i]
+VOER NAAM IN
+[nespray]
+Daar kom ik niet aan! Wegwezen!
+[netui01]
+&Deelnemen
+[netui02]
+&Aanmaken
+[netui03]
+Annuleren
+[netui04]
+Naam
+[netui05]
+Weigeren
+[netui06]
+&Starten
+[netui07]
+Versturen
+[netui08]
+GTA2 via netwerk
+[netui09]
+Spelsnelheid
+[netui10]
+Spelsnelheid: traag
+[netui11]
+Spelsnelheid: normaal
+[netui12]
+Spelsnelheid: snel
+[netui13]
+Benodigde spelers:
+[netui14]
+Politie
+[netui15]
+Politie AAN
+[netui16]
+Politie UIT
+[netui17]
+Frags om te winnen
+[netui18]
+Punten om te winnen
+[netui19]
+Fragspel
+[netui20]
+Puntenspel
+[netui21]
+Tijdslimiet (minuten)
+[netui22]
+Tikkertje
+[nexbons]
+VOLGEND BONUSLEVEL SPELEN
+[nicetry]
+GOED GEPROBEERD!
+[nicked]
+BUSTED!
+[no]
+ECHT NIET!
+[no_cd1]
+SLUIT HET SPEL AF
+[no_cd2]
+EN
+[no_cd3]
+PLAATS DE GTA2-CD
+[nspray]
+Kom maar terug als je de poen hebt!
+[nspraya]
+Je hebt niet genoeg poen! Je hebt $%d nodig.
+[nxt_lvl]
+VOLGEND GEBIED SPELEN
+[options]
+OPTIES
+[pause]
+GEPAUZEERD
+[pbon]
+Verzameld: %d/%d
+[pgmiss]
+%s-klussen gehaald: %d/%d
+[play]
+SPELEN
+[plr_ded]
+JE BENT DOOD!
+[plr_qut]
+SPELER GESTOPT!
+[pmiss]
+Klussen gehaald in totaal: %d/%d
+[pnts_h]
+PUNTEN
+[pscore]
+Doelscore: %d
+[psec]
+Bloedbaden geslaagd: %d/%d
+[psxan0]
+ANALOGE MODUS WORDT
+[psxan1]
+NIET ONDERSTEUND!
+[psxcanc]
+ANNULEREN
+[psxchng]
+VOLUME WIJZIGEN
+[psxconf]
+BEVESTIGEN
+[psxdemo]
+DEMO
+[psxeff]
+EFFECTVOLUME
+[psxfast]
+SNEL
+[psxmus]
+MUZIEKVOLUME
+[psxnorm]
+NORMAAL
+[psxquit]
+STOPPEN
+[psxret]
+VERDER SPELEN
+[psxrmv0]
+DE CONTROLLER IS
+[psxrmv1]
+LOSGEKOPPELD VAN
+[psxrmv2]
+POORT 1! SLUIT DE CONTROLLER
+[psxrmv3]
+AAN OM VERDER TE GAAN!
+[psxsel]
+SELECTEREN
+[psxslow]
+TRAAG
+[psxsq0]
+WIL JE ECHT
+[psxsq1]
+STOPPEN?
+[psxss0]
+DIT IS EEN OPSLAGPUNT.
+[psxss1]
+WIL JE JE
+[psxss2]
+VOORTGANG OPSLAAN?
+[psxtext]
+TEKSTSNELHEID:
+[pts_gm]
+PUNTENSPEL
+[quit]
+STOPPEN
+[quit1]
+Was dat het?
+[quit2]
+Druk op ENTER om te stoppen.
+[quit3]
+Druk op ESC om verder te spelen.
+[repbons]
+BONUSLEVEL OPNIEUW SPELEN
+[repdemo]
+HERHALING
+[replay]
+VORIG GEBIED OPNIEUW SPELEN
+[right_i]
+RECHTS
+[run_ovr]
+BURGERS OVERREDEN
+[s01]
+The Ol' Banjo
+[s02]
+Disgracelands
+[s03]
+RV Opry
+[s04]
+Centraal politiebureau
+[s05]
+Legerbasis
+[s06]
+Alma Mater-gevangenis
+[s07]
+The Mall
+[s08]
+SRS-onderzoekscentrum
+[s09]
+Plaza de Panique
+[sales_1]
+GTA2 - VANAF VRIJDAG 22 OKTOBER 1999 IN DE WINKEL
+[savepos]
+OPGESLAGEN SPEL HERVATTEN
+[score]
+SCORE
+[sdone]
+Alsjeblieft! Mooi kleurtje! Dat is dan $%d.
+[shocked]
+SCHOKKEND!
+[slfkils]
+ZELFMOORDEN
+[stl_all]
+Grand Theft Auto!
+[stl_car]
+LEGE VOERTUIGEN GESTOLEN
+[strtlev]
+BEGIN IN GEBIED
+[sure]
+WEET JE HET ZEKER?
+[svcanc]
+Opslaan geannuleerd!
+[svdone]
+#Je #voortgang# is #opgeslagen#!#
+[svmiss]
+#Je #kunt niet opslaan# zolang je #met een klus bezig# bent. Aan het werk!#
+[svscore]
+#Wegwezen, schooier! Opslaan kost hier #$50.000#!#
+[tag_gm]
+TIKKERTJE
+[times_h]
+TIJDEN
+[timeup]
+Tijd om!
+[tot_hi]
+TOTALE HIGHSCORELIJST
+[tport]
+TELEPORTATIE!
+[trn_hi]
+TREINEN GEKAAPT
+[unconc]
+VOETGANGERS KO
+[up_i]
+OMHOOG
+[w01]
+Universiteit
+[w02]
+J-Lab
+[w03]
+Zaibatsu-hoofdkwartier
+[wasted]
+WASTED!
+[wrngway]
+ACHTERSTEVOREN-BONUS!
+[yes]
+JA!
+[yourit]
+JIJ BENT HEM!

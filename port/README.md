@@ -59,7 +59,7 @@ GTA2_DIR=~/games/gta2 ./build_linux/reg2
 
 Settings live in `gta2_registry.ini` (the registry keys of the Windows game). When its `language` is unset or
 has no `data/<code>.gxt`, the start picks the first of the system's preferred languages that the game has, else
-English, else any language there. Its value may also be `pl`, `pt_BR` or `pt_PT`: the
+English, else any language there. Its value may also be `pl`, `pt_BR`, `pt_PT`, `nl`, `ru`, `uk` or `tr`: the
 port's translations (`resources/translations/<code>.txt`, or `translations/<code>.txt` in the game folder, read first)
 over the English text, with the letters the fonts lack built from their own glyphs (`src/glyph_compose.cpp`). Alt+Enter switches
 between window and full screen, and is no Enter for the game or the menus. Other keys pressed with Left Alt

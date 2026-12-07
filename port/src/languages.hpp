@@ -36,4 +36,6 @@ void Apply(TextTable* pTable);
 void Free(const TextTable* pTable);
 // The table has a translation over it.
 bool Translated(const TextTable* pTable);
+// And it is Turkish: i's capital is İ.
+bool Turkish(const TextTable* pTable);
 } // namespace PortLanguages

@@ -40,14 +40,48 @@ const unsigned char kPortuguese[] = {
 #define PORT_PORTUGUESE NULL, 0
 #endif
 
+#if __has_embed("../resources/translations/nl.txt")
+const unsigned char kDutch[] = {
+#embed "../resources/translations/nl.txt"
+};
+#define PORT_DUTCH kDutch, sizeof(kDutch)
+#else
+#define PORT_DUTCH NULL, 0
+#endif
+#if __has_embed("../resources/translations/ru.txt")
+const unsigned char kRussian[] = {
+#embed "../resources/translations/ru.txt"
+};
+#define PORT_RUSSIAN kRussian, sizeof(kRussian)
+#else
+#define PORT_RUSSIAN NULL, 0
+#endif
+#if __has_embed("../resources/translations/uk.txt")
+const unsigned char kUkrainian[] = {
+#embed "../resources/translations/uk.txt"
+};
+#define PORT_UKRAINIAN kUkrainian, sizeof(kUkrainian)
+#else
+#define PORT_UKRAINIAN NULL, 0
+#endif
+#if __has_embed("../resources/translations/tr.txt")
+const unsigned char kTurkish[] = {
+#embed "../resources/translations/tr.txt"
+};
+#define PORT_TURKISH kTurkish, sizeof(kTurkish)
+#else
+#define PORT_TURKISH NULL, 0
+#endif
+
 struct BuiltIn
 {
     const unsigned char* mpData;
     size_t mSize;
 };
-const BuiltIn kBuiltIn[] = {{PORT_POLISH}, {PORT_BRAZILIAN}, {PORT_PORTUGUESE}};
+const BuiltIn kBuiltIn[] = {{PORT_POLISH}, {PORT_BRAZILIAN}, {PORT_PORTUGUESE}, {PORT_DUTCH}, {PORT_RUSSIAN}, {PORT_UKRAINIAN}, {PORT_TURKISH}};
 
 std::map<const TextTable*, std::vector<wchar_t>> sTexts;
+std::map<const TextTable*, bool> sTurkish;
 
 s32 IndexOf(const char* pCode)
 {
@@ -138,7 +172,13 @@ bool IsKeyLine(const std::string& line, std::string* pKey)
 }
 } // namespace
 
-const Language kLanguages[] = {{"pl", "POLSKI"}, {"pt_BR", "PORTUGU\xC3\x8A" "S (BR)"}, {"pt_PT", "PORTUGU\xC3\x8A" "S (PT)"}};
+const Language kLanguages[] = {{"pl", "POLSKI"},
+                               {"pt_BR", "PORTUGU\xC3\x8A" "S (BR)"},
+                               {"pt_PT", "PORTUGU\xC3\x8A" "S (PT)"},
+                               {"nl", "NEDERLANDS"},
+                               {"ru", "\xD0\xA0\xD0\xA3\xD0\xA1\xD0\xA1\xD0\x9A\xD0\x98\xD0\x99"},
+                               {"uk", "\xD0\xA3\xD0\x9A\xD0\xA0\xD0\x90\xD0\x87\xD0\x9D\xD0\xA1\xD0\xAC\xD0\x9A\xD0\x90"},
+                               {"tr", "T\xC3\x9CRK\xC3\x87" "E"}};
 const s32 kLanguageCount = sizeof(kLanguages) / sizeof(kLanguages[0]);
 
 bool Available(const char* pCode)
@@ -205,6 +245,7 @@ void Apply(TextTable* pTable)
     // Each entry's key and its text's start in the buffer, the buffer filled first: it does not move after.
     std::vector<std::pair<std::string, size_t>> entries;
     std::vector<wchar_t>& buffer = sTexts[pTable];
+    sTurkish[pTable] = strcmp(pLanguage->mCode, "tr") == 0;
     std::string key, body;
     bool inEntry = false;
     const auto finish = [&]()
@@ -267,6 +308,13 @@ void Apply(TextTable* pTable)
 void Free(const TextTable* pTable)
 {
     sTexts.erase(pTable);
+    sTurkish.erase(pTable);
+}
+
+bool Turkish(const TextTable* pTable)
+{
+    const auto it = sTurkish.find(pTable);
+    return it != sTurkish.end() && it->second;
 }
 
 bool Translated(const TextTable* pTable)

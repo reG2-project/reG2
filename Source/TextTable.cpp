@@ -197,7 +197,12 @@ MATCH_FUNC(0x5B5AD0)
 u16 TextTable::ToUpper(wchar_t ch) const
 {
 #if defined(GTA2_PORT)
-    // Port: the letters built at run time; in the port's languages accented capitals keep their accents, as in Spanish.
+    // Port: the letters built at run time; in the port's languages accented capitals keep their accents, as in Spanish;
+    // Turkish i to İ.
+    if (ch == 'i' && PortLanguages::Turkish(this))
+    {
+        return PortGlyphs::FromUnicode(0x0130);
+    }
     if (PortGlyphs::IsGlyph(ch))
     {
         return PortGlyphs::ToUpper(ch);
