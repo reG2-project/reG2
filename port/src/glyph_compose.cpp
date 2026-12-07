@@ -1646,17 +1646,22 @@ Img FlipRows(const Style& st, const Img& g)
     return Dress(st, fill);
 }
 
-// A letter with a diagonal: some row of its middle has three fill runs.
+// A letter with a diagonal: down its middle half, its fill runs move from row to row on a third of the rows at least.
 bool HasDiagonal(const Style& st, const Img& g)
 {
-    for (s32 y = st.mCapTop + (st.mBase - st.mCapTop) / 4; y <= st.mBase - (st.mBase - st.mCapTop) / 4; y++)
+    const s32 from = st.mCapTop + (st.mBase - st.mCapTop) / 4, to = st.mBase - (st.mBase - st.mCapTop) / 4;
+    s32 moves = 0;
+    for (s32 y = from; y < to; y++)
     {
-        if (Cores(st, g, y).size() >= 3)
+        const std::vector<Run> a = Cores(st, g, y), b = Cores(st, g, y + 1);
+        bool same = a.size() == b.size();
+        for (size_t i = 0; same && i < a.size(); i++)
         {
-            return true;
+            same = a[i].l == b[i].l && a[i].r == b[i].r;
         }
+        moves += !same;
     }
-    return false;
+    return moves * 3 >= to - from;
 }
 
 bool Upper(const Style& st, u16 letter, Img* pOut);
@@ -1806,7 +1811,46 @@ bool Upper(const Style& st, u16 letter, Img* pOut)
         case 0x0412: return Native(st, 'B', pOut);
         case 0x0415: return Native(st, 'E', pOut);
         case 0x041A: return Native(st, 'K', pOut);
-        case 0x041C: return Native(st, 'M', pOut);
+        case 0x041C: // М: M; where M is drawn as m (read as a handwritten т), H's stems with a V between them
+        {
+            if (!Native(st, 'M', pOut))
+            {
+                return false;
+            }
+            if (HasDiagonal(st, *pOut))
+            {
+                return true;
+            }
+            const s32 coreW = hs.mLeft.r - hs.mLeft.l + 1;
+            const Img wide = Widen(hc, (hs.mLeft.r + hs.mRight.l) / 2, 2 * coreW);
+            Img fill = NewImg(wide.w + 8, H);
+            for (s32 y = 0; y < H; y++)
+            {
+                for (const Run& c : Cores(st, wide, y))
+                {
+                    for (s32 x = c.l; x <= c.r; x++)
+                    {
+                        fill.Set(x, y, wide.At(x, y));
+                    }
+                }
+            }
+            s32 top = st.mCapTop;
+            while (top < st.mBase && Cores(st, wide, top).size() < 2)
+            {
+                top++;
+            }
+            const s32 q1 = hs.mLeft.r, p2 = hs.mRight.l + 2 * coreW;
+            for (s32 i = 0; q1 + 1 + i <= p2 - 1 - i + 1 && top + i <= st.mBase; i++)
+            {
+                for (s32 k = 0; k < coreW; k++)
+                {
+                    fill.Set(q1 + 1 + i - k, top + i, Fill(st, top + i));
+                    fill.Set(p2 - 1 - i + k, top + i, Fill(st, top + i));
+                }
+            }
+            *pOut = Normalise(st, Dress(st, fill));
+            return true;
+        }
         case 0x041D: return Native(st, 'H', pOut);
         case 0x041E: return Native(st, 'O', pOut);
         case 0x0420: return Native(st, 'P', pOut);

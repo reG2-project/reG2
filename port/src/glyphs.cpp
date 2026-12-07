@@ -59,14 +59,18 @@ bool GetGlyph(void* pContext, u16 code, PortGlyphCompose::View* pOut)
 
 s32 LetterIndex(u16 glyph_code)
 {
-    for (s32 i = 0; glyph_code >= kFirst && i < PortGlyphCompose::kLetterCount; i++)
+    // By code point: the built letters are all below U+0500.
+    static const std::vector<s16> sIndex = []()
     {
-        if (PortGlyphCompose::kLetters[i] == glyph_code - kFirst)
+        std::vector<s16> index(0x500, -1);
+        for (s32 i = 0; i < PortGlyphCompose::kLetterCount; i++)
         {
-            return i;
+            index[PortGlyphCompose::kLetters[i]] = static_cast<s16>(i);
         }
-    }
-    return -1;
+        return index;
+    }();
+    const u32 c = static_cast<u32>(glyph_code) - kFirst;
+    return glyph_code >= kFirst && c < sIndex.size() ? sIndex[c] : -1;
 }
 
 Style* Build(const gtx_0x106C* pStyle)
@@ -151,14 +155,7 @@ const Built* FindBuilt(const gtx_0x106C* pStyle, u16 font_type, u16 glyph_code, 
 
 u16 FromUnicode(u32 code_point)
 {
-    for (s32 i = 0; i < PortGlyphCompose::kLetterCount; i++)
-    {
-        if (PortGlyphCompose::kLetters[i] == code_point)
-        {
-            return static_cast<u16>(kFirst + code_point);
-        }
-    }
-    return 0;
+    return code_point < 0x500 && LetterIndex(static_cast<u16>(kFirst + code_point)) >= 0 ? static_cast<u16>(kFirst + code_point) : 0;
 }
 
 bool IsGlyph(u16 glyph_code)
@@ -173,9 +170,30 @@ u16 ToUpper(u16 glyph_code)
         return glyph_code;
     }
     const u16 c = glyph_code - kFirst;
+    if (c == 0x0131)
+    {
+        // Turkish dotless ı: I.
+        return 'I';
+    }
     // Latin-1's lower case letters are 0x20 above their capitals; Latin Extended-A's pairs are capital then lower case
-    // (Ł/ł and Ź/ź to Ž/ž at an odd code point).
-    const u16 upper = c < 0x100 ? (c >= 0xE0 ? c - 0x20 : c) : ((c >= 0x139 && c <= 0x148) || c >= 0x179 ? (c & 1 ? c : c - 1) : (c & 1 ? c - 1 : c));
+    // (Ł/ł and Ź/ź to Ž/ž at an odd code point); Cyrillic а to я 0x20 above, ё to џ 0x50, ґ after Ґ.
+    u16 upper;
+    if (c >= 0x0430 && c <= 0x044F)
+    {
+        upper = c - 0x20;
+    }
+    else if (c >= 0x0450 && c <= 0x045F)
+    {
+        upper = c - 0x50;
+    }
+    else if (c >= 0x0400)
+    {
+        upper = c >= 0x0490 && (c & 1) ? c - 1 : c;
+    }
+    else
+    {
+        upper = c < 0x100 ? (c >= 0xE0 ? c - 0x20 : c) : ((c >= 0x139 && c <= 0x148) || c >= 0x179 ? (c & 1 ? c : c - 1) : (c & 1 ? c - 1 : c));
+    }
     return IsGlyph(kFirst + upper) ? kFirst + upper : glyph_code;
 }
 
