@@ -604,6 +604,8 @@ bool Compose(GetGlyphFn getGlyph, void* pContext, u16 letter, Canvas* pOut)
     {
         left = p.mX < left ? p.mX : left;
     }
+    // A mark past the left side keeps a column clear before it, as the letters keep after them.
+    left = left < 0 ? left - 1 : left;
     const s32 gap = ink.mAny ? base.mWidth - 1 - ink.mRight : 0;
     for (const Pixel& p : mark)
     {
