@@ -11,7 +11,7 @@
 [1007]
 ⅺWytępianie tych dziecinnych zagrożeń to nieustanny problem, Gecko. Ale teraz jesteś bogatszy o $40,000.
 [1008]
-ⅺImponujące, Gecko! Ten pokaz siły przypomni glinom, żeby nie gryzły ręki Zaibatsu, która je karmi. Twój świetny występ jest wart $40,000.
+ⅺImponujące, Gecko! Ten pokaz siły przypomni glinom, żeby nie gryzły ręki Zaibatsu, która je karmi. Twoja świetna robota jest warta $40,000.
 [1009]
 ⅬOoo, Jumbo! Po prostu KOCHAM tę nową Dementia Limousine! Masz $40,000 za taką troskliwość.
 [1010]
@@ -241,7 +241,7 @@ ZAIBATSU: KOMPLET ZLECEŃ!
 [1124]
 ZLECENIE WYKONANE!
 [1125]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1131]
 ⅺHej, Gecko, tu Trey Welsh. Potrzebuję trochę czystej gotówki na łapówkę dla glin. Po mieście krąży furgon bankowy Third World Bank. Ukradnij go.
 [1132]
@@ -261,7 +261,7 @@ ZLECENIE SPALONE!
 [1140]
 ⅺZnajdź Rollo Tomassiego, wieloletniego przyjaciela Zaibatsu. Wymieni czystą gotówkę na potrzebną łapówkę dla glin.
 [1141]
-ⅺRollo Tomassi miał powiązania z Zaibatsu, Gecko. Rozwalenie mu tyłka to był ZŁY ruch.
+ⅺRollo Tomassi miał powiązania z Zaibatsu, Gecko. Sprzątnięcie go to był ZŁY ruch.
 [1142]
 ⅺDaj paczkę glinie - z wyrazami wdzięczności!
 [1143]
@@ -281,11 +281,11 @@ ZLECENIE SPALONE!
 [1150]
 Hej, zaczekaj na nas!
 [1151]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1152]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1153]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1161]
 ⅺHej, Gecko! Tu Trey Welsh. Yakuza zalewa ulice tanim towarem. Musisz zaopatrzyć moich dilerów - SZYBKO. Odbierz nową dostawę i ruszaj!
 [1162]
@@ -309,17 +309,17 @@ ZLECENIE SPALONE!
 [1171]
 ⅺJeździsz jak wiatr, Gecko. Chyba jeszcze skorzystamy z twoich usług. Tymczasem weź $20,000 za fatygę.
 [1172]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1173]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1174]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1175]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1176]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1177]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1191]
 ⅹCześć, Kosai, tu Johnny Zoo. Chyba mój najlepszy człowiek sprzedaje informacje Zaibatsu. Chcę, żebyś go śledził.
 [1192]
@@ -343,13 +343,13 @@ ZLECENIE SPALONE!
 [1201]
 ⅹTym razem miałeś szczęście, Kosai. Nie zawsze będę pod ręką, żeby przekupić gliny.
 [1202]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1203]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1204]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1205]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1221]
 ⅺTu Trey Welsh. Loonies wrzucili narkotyki do wodociągów i uderzyli w mój biznes narkotykowy. Zemsta będzie prosta. Najpierw potrzebujesz specjalnej Dementii Loonies.
 [1222]
@@ -381,17 +381,17 @@ ZLECENIE SPALONE!
 [1236]
 ⅺTakie gówno jak ty nadaje się tylko na chodnik, Gecko.
 [1237]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1238]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1239]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1240]
 Hej, zaczekaj na nas!
 [1241]
 ⅺCholera, Gecko, banda doborowych świrów z Loonies jest w drodze. Potrzebujesz posiłków - i to szybko. Weź furgonetkę i spotkaj się z Z-Men w północno-zachodnim Zarelli.
 [1242]
-ⅺIle razy, myślisz, możesz to spieprzyć?
+ⅺIle razy jeszcze zamierzasz to spieprzyć?
 [1243]
 ⅺRozwaliłeś furgonetkę! Wracaj do telefonów, Gecko.
 [1244]
@@ -437,7 +437,7 @@ Spokojnie, twardzielu! Gość, którego szukasz, relaksuje się w burdelu Easy R
 [1268]
 ⅺMówiłem ci, żebyś uważał, Gecko. Straciłeś auto I robotę.
 [1269]
-ⅺŻaden Zaibatsu miał nie zginąć. Weź urlop, Gecko. Jesteś w głębokim gównie!
+ⅺNikt z Zaibatsu nie miał zginąć. Weź urlop, Gecko. Masz przesrane!
 [1270]
 ⅺMamy, czego chcieliśmy. Zabierz naszego przyjaciela do South Docks i pokaż mu z bliska, jak działa jego zgniatarka.
 [1271]
@@ -455,13 +455,13 @@ Hej, zaczekaj na mnie!
 [1277]
 ⅺFajnie było? A teraz ruszaj do burdelu Easy Rider!
 [1278]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1279]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1280]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1281]
-ⅹCześć, Kosai, tu Johnny Zoo. Loonies wciąż wiszą mi kasę za towar. Załatw sobie kółka, jedź na Uniwersytet Miejski i ODBIERZ MOJE DOLARY!
+ⅹCześć, Kosai, tu Johnny Zoo. Loonies wciąż wiszą mi kasę za towar. Załatw sobie furę, jedź na Uniwersytet Miejski i ODBIERZ MOJE DOLARY!
 [1282]
 ⅹZGŁOŚ MARTWĄ ODPRAWĘ 1282 ALANOWI JACKOWI I WILLY'EMU MILLSOWI!
 [1283]
@@ -519,7 +519,7 @@ ZLECENIE SPALONE!
 [1309]
 ⅹTrudno ci będzie robić interesy teraz, kiedy on nie żyje, Kosai.
 [1310]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1311]
 ⅬHej, Jumbo, tu Elmo. Gliny mają na policyjnym parkingu nową Dementia Limousine i STRASZNIE jej chcę. Spotkaj się z moim przyjacielem Dodo na Uniwersytecie - pomoże ci.
 [1312]
@@ -531,7 +531,7 @@ ZLECENIE SPALONE!
 [1315]
 ⅬZGŁOŚ MARTWĄ ODPRAWĘ 1315 ALANOWI JACKOWI I WILLY'EMU MILLSOWI!
 [1316]
-ⅬStrażnik przed policyjnym parkingiem jest zbyt miły, żeby umierać. Załatw sobie kółka i spotkaj się z Lance'em - odciągnie uwagę strażnika za $1,000 od numerka.
+ⅬStrażnik przed policyjnym parkingiem jest zbyt miły, żeby umierać. Załatw sobie furę i spotkaj się z Lance'em - odciągnie uwagę strażnika za $1,000 od numerka.
 [1317]
 ⅬLance... nie żyje, Jumbo. Poszukaj sobie nowej roboty.
 [1318]
@@ -565,21 +565,21 @@ ZLECENIE SPALONE!
 [1332]
 ⅬBierz tę Dementia Limousine i gaz do dechy!
 [1333]
-ⅬTo auto jest gorące, Jumbo, więc wsiadaj z powrotem!
+ⅬTo gorący towar, Jumbo, więc wsiadaj z powrotem!
 [1334]
 ⅬDobra, Jumbo, odstaw limuzynę do Wariatkowa - na luzie, jasne!
 [1335]
-ⅬPrzestań się wygłupiać i jedź do Wariatkowa - gładko, bracie.
+ⅬPrzestań się wygłupiać i jedź do Wariatkowa - na spokojnie, bracie.
 [1336]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1337]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1338]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1339]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1340]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1341]
 ⅹCześć, Kosai, tu Johnny Zoo. Władze skonfiskowały moje ulubione auto i chcę, żebyś w ramach rekompensaty ukradł mi furgon SWAT.
 [1342]
@@ -603,11 +603,11 @@ ZLECENIE SPALONE!
 [1351]
 ⅹDać się aresztować to niekompetencja, Kosai. Teraz nie możesz pracować!
 [1352]
-ⅹTwój występ jest żałosny, Kosai. Żegnaj.
+ⅹŻałosna robota, Kosai. Żegnaj.
 [1353]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1354]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1371]
 ⅹCześć, Kosai, tu Johnny Zoo. Gama Rei musi opuścić Szpital Miejski - szybko. Jest po operacji plastycznej, więc potrzebujesz Medicara.
 [1372]
@@ -631,13 +631,13 @@ ZLECENIE SPALONE!
 [1381]
 ⅹGama Rei jest dla nas ważny, Kosai. Jesteśmy bardzo zadowoleni z twojej pracy. Proszę - weź $40,000.
 [1382]
-ⅹPokrywanie glinom twoich błędów to nie mój styl, Kosai. Uważaj - jestem w gorącej wodzie kąpany.
+ⅹOpłacanie glin za twoje błędy to nie mój styl, Kosai. Uważaj - jestem w gorącej wodzie kąpany.
 [1383]
 ⅹOstrzegałem cię, Kosai. Ty nawaliłeś, a teraz gliny cię urządzą.
 [1384]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1385]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1386]
 ⅹHej, zaczekaj na mnie!
 [1401]
@@ -647,7 +647,7 @@ ZLECENIE SPALONE!
 [1403]
 ⅹFantastycznie, Kosai! Jak wojsko uderzy, dzwonię najpierw do ciebie. Masz $60,000.
 [1404]
-ⅹTwoja porażka w powstrzymaniu tej wojskowej ofensywy drogo mnie kosztowała, Kosai. Ciesz się, że nie mogę cię stąd dosięgnąć.
+ⅹTo, że nie powstrzymałeś ofensywy wojska, drogo mnie kosztowało, Kosai. Ciesz się, że nie mogę cię stąd dosięgnąć.
 [1405]
 ⅹMoje piękne auta zniszczone! I co, mam teraz jeździć autobusem, Kosai?
 [1406]
@@ -659,9 +659,9 @@ ZLECENIE SPALONE!
 [1409]
 ⅹCzołg wciąż jedzie, Kosai. Nie daj się znowu aresztować.
 [1410]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1411]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1432]
 ⅬHej, Jumbo! Tu Elmo. Nudzę się, więc zaczynam wojnę gangów. Najpierw ukradnij Z-Type'a od Zaibatsu i rozjedź trzech najlepszych ludzi Johnny'ego Zoo z Yakuzy.
 [1433]
@@ -711,27 +711,27 @@ ZLECENIE SPALONE!
 [1455]
 ⅬKtoś z Zaibatsu uciekł, Jumbo. Wiesz co - już cię nie lubię.
 [1456]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1457]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1458]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1459]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1460]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1461]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1462]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1463]
 ⅬHej, Jumbo! Musisz poznać Cosmo Trouble'a w Downtown. Ma dla ciebie kompletnie odjechaną robotę!
 [1464]
-ⅬJumbo, to ja, Elmo. Ten telefon to była ściema. Wrobił cię mój kompletnie odjechany brat, który nasłał na ciebie trzech poważnych zabójców. Lepiej ich zabij - szybko!
+ⅬJumbo, to ja, Elmo. Ten telefon to była ściema. Wrobił cię mój kompletnie odjechany brat, który nasłał na ciebie trzech zawodowych zabójców. Lepiej ich zabij - szybko!
 [1465]
 ⅬZGŁOŚ MARTWĄ ODPRAWĘ 1465 ALANOWI JACKOWI I WILLY'EMU MILLSOWI!
 [1466]
-ⅬŁadnie, Jumbo! DORWAŁEŚ jego frajerski tyłek.
+ⅬŁadnie, Jumbo! ZAŁATWIŁEŚ frajera na cacy.
 [1467]
 ⅬMoże nie jesteś aż taki szalony, Jumbo, bo ci zabójcy to już historia. Masz $40,000.
 [1468]
@@ -739,17 +739,17 @@ ZLECENIE SPALONE!
 [1469]
 ⅬJak gliny cię złapią, Jumbo, wszystkie roboty odwołane!
 [1470]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1471]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1500]
-ⅬSiema, Jumbo, tu Elmo. Nowe prochy Yakuzy przywracają wariatom rozum - a to zła wiadomość dla nas, Loonies. Odbierz materiały wybuchowe z Uniwersytetu i zrób nimi rozpierduchę w J-Lab.
+ⅬSiema, Jumbo, tu Elmo. Nowe prochy Yakuzy przywracają wariatom rozum - a to zła wiadomość dla nas, Loonies. Odbierz materiały wybuchowe z Uniwersytetu i zrób nimi demolkę w J-Lab.
 [1501]
 ⅬZałatw tego kurduplowatego strażnika Yakuzy i podłóż ładunki na jego miejscu. SZYBKO!
 [1502]
 ⅬWracaj do J-Lab.
 [1503]
-ⅹNikt nie wchodzi bez pozwolenia do J-Lab!
+ⅹNikt obcy nie wejdzie do J-Lab!
 [1504]
 ⅹZginiesz w J-Lab, Loony!
 [1505]
@@ -769,9 +769,9 @@ ZLECENIE SPALONE!
 [1513]
 ⅬDać się aresztować to nie było zbyt mądre, Jumbo.
 [1514]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1515]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1531]
 ⅬJumbo! To ja, Elmo. Restauracje Pizza Cake ciągle psują moje ulubione żarcie. Jedź na Uniwersytet Miejski, weź trochę materiałów wybuchowych i naucz ich nowego przepisu.
 [1532]
@@ -781,15 +781,15 @@ ZLECENIE SPALONE!
 [1534]
 ⅬAresztowany! Gorzej już być nie może, Jumbo.
 [1535]
-ⅬDobrze wykonujesz złe plany, Jumbo. Masz smażoną w głębokim tłuszczu Pizza Cake i $20,000 na uczczenie.
+ⅬDobrze wykonujesz złe plany, Jumbo. Masz smażoną w głębokim tłuszczu Pizza Cake i $20,000, żeby to oblać.
 [1536]
 ⅬMasz PIĘĆ sekund, zanim dynamit wybuchnie. UCIEKAJ!
 [1537]
 ⅬZGŁOŚ MARTWĄ ODPRAWĘ 1537 ALANOWI JACKOWI I WILLY'EMU MILLSOWI!
 [1538]
-ⅬTyle z tych gównianych ładunków. Czekaj! Jedzie furgonetka dostawcza Pizza Cake. Zniszcz ją zamiast tego.
+ⅬTyle z tych gównianych ładunków. Czekaj! Jedzie furgonetka dostawcza Pizza Cake. To ją rozwal.
 [1539]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1540]
 ⅬZGŁOŚ MARTWĄ ODPRAWĘ 1540 ALANOWI JACKOWI I WILLY'EMU MILLSOWI!
 [1600]
@@ -827,7 +827,7 @@ ZLECENIE SPALONE!
 [1616]
 Ⅾ#Teraz już wiesz, jak podzielone jest miasto, więc jedź za #dużym różowym znacznikiem# z powrotem do mnie. Mam coś dla ciebie...#
 [1617]
-Ⅾ#Wiem niewiele, ale nauczyłem cię wszystkiego, co wiem. Masz mój #pistolet maszynowy S-Uzi# - plus #Specjalny Żeton# za fatygę.#
+Ⅾ#Wiem niewiele, ale nauczyłem cię wszystkiego, co wiem. Masz mój #pistolet maszynowy S-Uzi# - a do tego #Specjalny Żeton# za fatygę.#
 [1618]
 ⅺ#Zawsze idź za #szarymi znacznikami# - wskazują najbliższe #telefony Zaibatsu#, gdzie zlecenia czekają na tych, którzy mają dość #szacunku#.#
 [1619]
@@ -841,11 +841,11 @@ ZLECENIE SPALONE!
 [1624]
 ⅹ#Chcesz szacunku Yakuzy, to lepiej zacznij zabijać Zaibatsu. Proste. Powody - poznasz!#
 [1625]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1626]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1627]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1628]
 ⅹSpecjalne Żetony# są ukryte po całym mieście. Znajdź je wszystkie, a zyskasz dostęp do #ekskluzywnych akcji gangów#.#
 [1631]
@@ -875,11 +875,11 @@ ZLECENIE SPALONE!
 [1643]
 ⅹGliny to utrapienie, Kosai, ale tym razem mogę ci pomóc.
 [1644]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1645]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1646]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1647]
 Hej, zaczekaj na mnie!
 [1648]
@@ -889,7 +889,7 @@ Hej, zaczekaj na mnie!
 [1651]
 ⅹZanim dojedziesz do Banku Miejskiego, żeby go odebrać, Hiroshi przeleje już pieniądze na moje konto.
 [1652]
-ⅹDziękuję za twój wysiłek, Kosai. Z wdzięcznością daję ci $20,000.
+ⅹDziękuję za starania, Kosai. Z wdzięcznością daję ci $20,000.
 [1653]
 ⅹSzanse, że ci się uda, zawsze były marne, Kosai. Nie jestem pewien, czy masz to, czego trzeba.
 [1654]
@@ -901,7 +901,7 @@ Hej, zaczekaj na mnie!
 [1657]
 ⅹTo było głupie, Kosai.
 [1658]
-ⅹZostań w aucie, Kosai! Będę ci doradzał.
+ⅹZostań w aucie, Kosai! Powiem ci, co robić.
 [1659]
 ⅹTo nie czas na zabawę, Kosai.
 [1660]
@@ -921,17 +921,17 @@ Hej, zaczekaj na mnie!
 [1667]
 ⅹGłupcze, Kosai! Nie mogłeś wybrać lepszej pory na kąpiel?
 [1668]
-ⅹPotrzebujesz przemalowania ekspresowo, Kosai. Wracaj do auta!
+ⅹMusisz ekspresowo przemalować wóz, Kosai. Wracaj do auta!
 [1669]
 ⅹMoże myślisz, że aresztowanie to coś fajnego, Kosai, ale się mylisz.
 [1670]
 ⅹAresztowanie obniża twój poziom poszukiwań, Kosai, ale teraz jesteś nieuzbrojony, bezbronny... I BEZ ROBOTY!
 [1671]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1672]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1673]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1674]
 ⅹIDIOTO! Nie myśl, że szybko o tym zapomnę!
 [1675]
@@ -965,7 +965,7 @@ ZLECENIE SPALONE!
 [1694]
 ⅺZawieź Shady'ego do zgniatarki Zaibatsu w północno-wschodnim Zarelli.
 [1695]
-ⅺPrzestań gadać po próżnicy, Gecko, i wracaj do radiowozu.
+ⅺDość pogaduszek, Gecko, wracaj do radiowozu.
 [1696]
 ⅺZgniatarka Zaibatsu w północno-wschodnim Zarelli, pamiętasz?
 [1697]
@@ -975,9 +975,9 @@ ZLECENIE SPALONE!
 [1699]
 Hej, zaczekaj na mnie!
 [1700]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1701]
-ⅺHej, Gecko! Nasz latynoski biolog, Doktor Cubana, jest torturowany dla informacji w jednym z dwóch aut Yakuzy krążących po mieście. Zniszcz te auta, zanim zacznie śpiewać.
+ⅺHej, Gecko! Yakuza torturuje naszego latynoskiego biologa, doktora Cubanę, w jednym z dwóch aut krążących po mieście, żeby wyciągnąć z niego informacje. Zniszcz te auta, zanim zacznie śpiewać.
 [1702]
 ⅺLudzi zawsze można wymienić, sekretów nie. Świetna robota, Gecko, warta każdego z tych $60,000.
 [1703]
@@ -989,9 +989,9 @@ ZLECENIE SPALONE!
 [1706]
 ⅺZGŁOŚ MARTWĄ ODPRAWĘ 1706 ALANOWI JACKOWI I WILLY'EMU MILLSOWI!
 [1707]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1708]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1715]
 ⅺHej, Gecko! Tu Trey Welsh. Potrzebuję używanych banknotów do mojego przemytu prochów. Kiedy strażnik odbierze forsę, ukradnij furgon bankowy, ale nie daj się zauważyć, bo zlecenie szlag trafi.
 [1716]
@@ -1021,13 +1021,13 @@ ZLECENIE SPALONE!
 [1728]
 ⅺMam dość wtrącania się Yakuzy. Zabij tych wytatuowanych gnojów!
 [1729]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1730]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1731]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1732]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1741]
 ⅬHej, Jumbo, tu Elmo. Taksówki w tym mieście nie chcą mnie wozić. Wybrałem trzy z nich do specjalnego traktowania. Załatw pierwszą taksówkę.
 [1742]
@@ -1035,7 +1035,7 @@ ZLECENIE SPALONE!
 [1743]
 ⅬCholera, Jumbo, za późno, dranie nas przejrzeli! Na razie zlecenie odwołane.
 [1744]
-ⅬTo się nazywa taksówka wodna?
+ⅬTo ma być taksówka wodna?
 [1745]
 ⅬTo było zwyczajnie głupie, Jumbo, a nie Loony!
 [1746]
@@ -1083,13 +1083,13 @@ ZLECENIE SPALONE!
 [1767]
 ⅬFajnie, Jumbo, ale dalej nie mogę złapać kursu. Trzeba narobić chaosu, więc ukradnij kolejną taksówkę.
 [1768]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1769]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1770]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1771]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1772]
 ⅬHej, Jumbo, tu Elmo. Nowy narkotyk Zaibatsu zmieszany z muzyką z Futuro FM doprowadza ludzi do SZAŁU. To źle wpływa na naszą reputację Loony. Zdobądź materiały wybuchowe i zatrzymaj to szaleństwo, NATYCHMIAST.
 [1773]
@@ -1109,13 +1109,13 @@ ZLECENIE SPALONE!
 [1780]
 ⅬObłęd na prochach to był tani korporacyjny skok na kasę, ale ty to przejrzałeś, Jumbo. Masz $20,000. Chodź się nawalić!
 [1781]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1800]
 Ⅾ#Brawo, młody, wkurzyłeś bossów #Yakuzy#, #Zaibatsu# I #Loonies# i teraz wszyscy chcą twojej śmierci.#
 [1801]
-Ⅾ#Te #bossy gangów# wzięły to do siebie i chcą cię wyruchać, chyba że ty wyruchasz ich pierwszy!#
+Ⅾ#Wszyscy #bossowie gangów# wzięli to do siebie i chcą cię wydymać, chyba że ty pierwszy wydymasz ich!#
 [1802]
-Ⅾ#Kurde, młody, pokonałeś ich wszystkich! Mała rada: zmykaj do #Residential District#, zanim gówno naprawdę trafi w wiatrak.#
+Ⅾ#Kurde, młody, pokonałeś ich wszystkich! Mała rada: zmykaj do #Residential District#, zanim zrobi się tu naprawdę gorąco.#
 [1803]
 Ⅾ#Odpadasz z gry, małpiszonie. Dziwię się, że w ogóle zaszedłeś tak daleko.#
 [1804]
@@ -1125,7 +1125,7 @@ ZLECENIE SPALONE!
 [1806]
 Ⅾ#OOO! Gaśnie światło dla kompletnie stukniętych #Loonies#!#
 [1807]
-Ⅾ#HA! Bractwo #Yakuza# zostało sierotami!#
+Ⅾ#HA! Bractwo #Yakuza# osierocone!#
 [1808]
 Ⅾ#To #boss Zaibatsu#, Trey Welsh! ZAŁATW GO!#
 [1809]
@@ -1135,17 +1135,17 @@ ZLECENIE SPALONE!
 [1811]
 Ⅾ#Nie, nie, nie! #Nie możesz zapisać# gry, kiedy #robisz zlecenie#. Wracaj do roboty!#
 [1812]
-Ⅾ#Twój #stan# został #zapisany#!#
+Ⅾ#Twoja #gra# została #zapisana#!#
 [1813]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1814]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1900]
 SZAŁ ZABIJANIA!
 [1901]
 Zabij #5 osób# #koktajlami Mołotowa# w #60 sekund#!
 [1902]
-Brawo! Udało ci się, mała!
+Brawo! Udało ci się, skarbie!
 [1903]
 SZAŁ ZALICZONY!
 [1904]
@@ -1155,7 +1155,7 @@ SZAŁ OBLANY!
 [1950]
 ZLECENIE WYKONANE!
 [1951]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1952]
 SAMOUCZEK!
 [1953]
@@ -1165,31 +1165,31 @@ RADIO ZA-ZA!
 [1955]
 BUŁKA Z PIZZĄ!
 [1956]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1957]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1958]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1959]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1960]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1961]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1962]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1963]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1964]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1965]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1966]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1967]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1968]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [1970]
 KTO TU ŚWIRUJE?
 [1971]
@@ -1205,7 +1205,7 @@ DORWAĆ ZITZAKIEGO!
 [1976]
 NAPAD NA BANK!
 [1977]
-GAZ ROZWESELAJĄCY!
+GAZOWA ROZWAŁKA!
 [1978]
 DORWAĆ GAMA REIA!
 [1979]
@@ -1219,7 +1219,7 @@ ZGNIEĆ RADIOWÓZ!
 [1983]
 HANDEL NA KÓŁKACH!
 [1984]
-POGOŃ LOONIES!
+DOKOPAĆ LOONIES!
 [1985]
 ŚMIERĆ GÓWNIARZOM!
 [1986]
@@ -1283,7 +1283,7 @@ Spadaj, menelu! Zapis gry kosztuje tutaj #$50,000#!
 [2021]
 ⅲJiihaa! Zaibatsu nie wiedzą, co ich trafiło! Masz $30,000. Tak dalej, a może zostaniesz jednym z Good Ol' Boys. A dla nich zawsze jest pełno roboty, Rooster.
 [2022]
-ⅲHej, Rooster! Tu Billy Bob Bean. Wkurza mnie, że Zaibatsu i SRS nam bruździ, więc chcę, żebyś napuścił ich na siebie. Idź ukraść Z-Type od Zaibatsu.
+ⅲHej, Rooster! Tu Billy Bob Bean. Wkurza mnie, że Zaibatsu i SRS nam bruździą, więc chcę, żebyś napuścił ich na siebie. Idź ukraść Z-Type'a od Zaibatsu.
 [2023]
 ⅲNo i git! Jedź na teren SRS i zacznij zabijać Scientists!
 [2024]
@@ -1323,7 +1323,7 @@ Spadaj, menelu! Zapis gry kosztuje tutaj #$50,000#!
 [2043]
 ⅲZabij 20 tych Zaibatsu swoim Meteorem od SRS, Rooster!
 [2051]
-ⅲHej, Rooster, tu Billy Bob Bean. Naszła mnie ochota na płatnych zabójców Zaibatsu, ale się zwiedzieli, a ja wolno wyciągam spluwę. Możesz zacząć ich dla mnie sprzątać?
+ⅲHej, Rooster, tu Billy Bob Bean. Naszła mnie ochota, żeby ubić paru płatnych zabójców Zaibatsu, ale się zwiedzieli, a ja wolno wyciągam spluwę. Możesz zacząć ich dla mnie sprzątać?
 [2052]
 ⅲJeden z głowy, Rooster! Kurde, idzie jeszcze siedmiu!
 [2053]
@@ -1337,19 +1337,19 @@ Spadaj, menelu! Zapis gry kosztuje tutaj #$50,000#!
 [2057]
 ⅲTo nie moja liga, Rooster! Zostało dwóch zabójców!
 [2058]
-ⅲDawaj, Rooster, jeszcze jeden zabójca do zabicia!
+ⅲDawaj, Rooster, jeszcze jeden zabójca do ubicia!
 [2059]
 ⅲJezu Chryste, Rooster! Widziałem w życiu sporo durnego gówna, ale to bije wszystko!
 [2060]
 ⅲChyba to już wszyscy, Rooster! Kurde, jesteś zabójcą zabójców numer jeden!
 [2061]
-ⅲHej! Najemnik Zaibatsu, Flambo Cortez, jest w mieście! Siedzi na parkingu dworca Grand Central, dobrze pilnowany, ale WIEM, że dasz radę jemu i jego cipom.
+ⅲHej! Najemnik Zaibatsu, Flambo Cortez, jest w mieście! Siedzi na parkingu dworca Grand Central, dobrze pilnowany, ale WIEM, że dasz radę jemu i tym jego cieniasom.
 [2062]
 ⅲAle pokazałeś tym wymuskanym Zaibatsu, kto tu rządzi! Masz $50,000.
 [2063]
 ⅺHa! Jestem Flambo Cortez, a moja maszyna najemnika to specjalna konstrukcja Z!
 [2064]
-ⅲJezu Chryste! A ja myślałem, że jesteś gorący, Rooster, a ty nie jesteś wart splunięcia.
+ⅲJezu Chryste! A ja myślałem, że z ciebie kozak, Rooster, a ty nie jesteś wart splunięcia.
 [2065]
 ⅲTen Flambo ma jakiś wypasiony opancerzony wóz, Rooster. Zmontuj bombę w aucie i zaparkuj obok niego, tak dla jaj.
 [2070]
@@ -1385,7 +1385,7 @@ SZAŁ OBLANY!
 [2112]
 ⅲZawieź naczepę pod dźwig Buckwheata, Rooster, i załaduj tego Bensona!
 [2113]
-ⅮO mała! Mój nowy Benson! Pagórki, nadjeżdżamy! Masz $50,000.
+ⅮO raju! Mój nowy Benson! Pagórki, nadjeżdżamy! Masz $50,000.
 [2114]
 ⅲDwight T ma naczepę. Znajdź ciągnik, Rooster, i będziemy mieli czym przewieźć Bensona.
 [2115]
@@ -1399,7 +1399,7 @@ SZAŁ OBLANY!
 [2119]
 ⅲTo się nazywa ciągnik, Rooster. A teraz leć po naczepę Dwighta T.
 [2120]
-ⅲSpieprzyłeś wszystko, co tylko ludzko możliwe, chłopcze. Nie potrzebujemy już takiej pomocy. Wynocha!
+ⅲSpieprzyłeś wszystko, co się dało, chłopcze. Nie potrzebujemy już takiej pomocy. Wynocha!
 [2121]
 ⅲHej! O ile się nie mylę, Rooster, jest tu do zrobienia cholerna robota.
 [2122]
@@ -1465,7 +1465,7 @@ IDZIESZ SIEDZIEĆ!
 [2217]
 ⅮUdało ci się! A niech MNIE! Weź tę awaryjną kartę-klucz i zabierz mundur i pistolet maszynowy S-Uzi z wartowni.
 [2218]
-ⅲWięźniowie zaczną bunt, jak zaczniesz strzelać. Kiedy zacznie się bunt, zabij wszystkich strażników.
+ⅲJak zaczniesz strzelać, więźniowie się zbuntują. Kiedy wybuchnie bunt, zabij wszystkich strażników.
 [2219]
 ⅮKURWA! Mamy tu BUNT!
 [2220]
@@ -1495,7 +1495,7 @@ WIĘZIENIE
 [2273]
 ⅳZGŁOŚ MARTWĄ ODPRAWĘ 2273 STEVE'OM BANKSOWI I TAYLOROWI!
 [2274]
-ⅳZabicie agenta Zaibatsu stawia cię pod obserwacją Zaibatsu, THC-303. Naznaczeni ludzie są mi do niczego!
+ⅳZabicie agenta Zaibatsu stawia cię pod obserwacją Zaibatsu, THC-303. Spaleni ludzie są mi do niczego!
 [2275]
 ⅳMówiłem ci, THC-303, że #taksówka# ma zostać w jednym kawałku. Jesteś ODSUNIĘTY od zlecenia.
 [2276]
@@ -1503,7 +1503,7 @@ WIĘZIENIE
 [2277]
 ⅳNie wysiadaj z #taksówki#, THC-303!
 [2278]
-ⅳUżyj #klaksonu#, THC-303.
+ⅳ#Zatrąb#, THC-303.
 [2279]
 ⅺ#Taxi#! Jesteś za wcześnie. Gdzie reszta?
 [2280]
@@ -1629,7 +1629,7 @@ WIĘZIENIE
 [2405]
 ⅳZGŁOŚ MARTWĄ ODPRAWĘ #2405# STEVE'OWI BANKSOWI I STEVE'OWI TAYLOROWI!
 [2406]
-ⅳTam jest #Dziadziuś#. Jest stary i ślepy, ale powinien rozpoznać dźwięk #pikapa# Dirka... Użyj #klaksonu#, żeby zwrócić jego uwagę.
+ⅳTam jest #Dziadziuś#. Jest stary i ślepy, ale powinien rozpoznać dźwięk #pikapa# Dirka... #Zatrąb#, żeby zwrócił na ciebie uwagę.
 [2407]
 ⅲSiemasz, młody! Nie szalej tak z tym klaksonem! Już idę.
 [2408]
@@ -1639,7 +1639,7 @@ WIĘZIENIE
 [2410]
 ⅳNo, to było głupie, THC-303. Teraz nie da się już ukończyć tego zlecenia!
 [2411]
-ⅳJejku, Mieszczuchu, masz ołów w dupie? Wynocha stąd!
+ⅳRany, Mieszczuchu, masz ołów w dupie? Wynocha stąd!
 [2412]
 ⅳWracaj do #pikapa#, THC-303, i zabierz #Dziadziusia#!
 [2415]
@@ -1653,7 +1653,7 @@ WIĘZIENIE
 [2419]
 ⅳPoszedł generator, THC-303! Zabij #Rednecks#!
 [2420]
-ⅳTwój marny występ drogo nas kosztował, THC-303. Na razie to wszystko. #Odmaszerować!#
+ⅳTwoja marna robota drogo nas kosztowała, THC-303. Na razie to wszystko. #Odmaszerować!#
 [2421]
 ⅳWybornie, THC-303. Wciąż mamy pełną moc. Oto #$50,000#.
 [2422]
@@ -1667,7 +1667,7 @@ DZIADZIUSIU, KOCHAMY CIĘ!
 [2461]
 ATAK REDNECKÓW!
 [2462]
-TEST ZDRAJCY W TAXI!
+TAKSÓWKA DLA ZDRAJCÓW!
 [2463]
 WODNE PIEKŁO!
 [2464]
@@ -1749,7 +1749,7 @@ START!
 [2555]
 ⅺUzbrój ładunki palcem od spustu, Gecko. I nie czekaj tam na oklaski!
 [2556]
-ⅺZaraz pierdolnie, Gecko! Wyskakuj z #pikapa#!
+ⅺZaraz pierdyknie, Gecko! Wyskakuj z #pikapa#!
 [2557]
 ⅺWracaj do tego #pikapa#, Gecko!
 [2558]
@@ -1757,9 +1757,9 @@ START!
 [2559]
 ⅺSekretem dobrej komedii jest wyczucie czasu, Gecko. Twoje wyczucie jakoś mnie nie śmieszy.
 [2560]
-ⅺJa pierdolę, Gecko! Ale HUKNĘŁO! Ale WYBUCH! Masz #$30,000# za dobrze odwaloną robotę.
+ⅺO w mordę, Gecko! Ale HUKNĘŁO! Ale WYBUCH! Masz #$30,000# za dobrze odwaloną robotę.
 [2561]
-ⅺTo zajmie SRS na jakiś czas. Jesteś chorym agentem, Gecko, ale to mi się podoba! Daję ci $15,000 plus $15,000 premii za styl.
+ⅺTo zajmie SRS na jakiś czas. Jesteś nieźle pokręcony, Gecko, ale to mi się podoba! Daję ci $15,000 plus $15,000 premii za styl.
 [2591]
 ⅺGecko! Tu Red Valdez. Nowy #miotacz ognia SRS# jedzie przez miasto w furgonie ochrony SRS. I ja go chcę.
 [2592]
@@ -1809,7 +1809,7 @@ START!
 [2614]
 ⅺGorąca robota, Gecko! Wsiadaj z powrotem do #wozu strażackiego# i upiecz tych Rednecks!
 [2615]
-ⅺAle żar, Gecko! Rednecks się pieką, a winę biorą SRS! Mamy dużo zleceń dla zaradnych. Tymczasem przyjmij #$30,000#.
+ⅺAle żar, Gecko! Rednecks się pieką, a obrywa za to SRS! Mamy dużo zleceń dla zaradnych. Tymczasem przyjmij #$30,000#.
 [2616]
 ⅺNowy wóz strażacki gotowy, czas go przetestować! Jedź do #Mobile RV# i zrób grilla z co najmniej #10# Rednecks!
 [2641]
@@ -1827,7 +1827,7 @@ START!
 [2647]
 ⅳCo ty wyprawiasz? To auto jest NASZE.
 [2648]
-ⅺNiekompetencja, Gecko! #Meteor# rozbity, #serum klonujące# stracone, a moje jaja są jak balony z wodą. Znikaj!
+ⅺCo za nieudolność, Gecko! #Meteor# rozbity, #serum klonujące# stracone, a moje jaja są jak balony z wodą. Znikaj!
 [2649]
 ⅺBombowo, Gecko! Zaparkuj #Meteora# w moim #garażu# w #The Village#.
 [2650]
@@ -1857,7 +1857,7 @@ START!
 [2662]
 ⅺZaparkuj #radiowóz#, Gecko. Już się nie mogę doczekać zabawy w policjantów i złodziei. Ha ha ha.
 [2663]
-ⅺJako nasz Tajny Agent Numer Jeden ociekasz stylem Zaibatsu, Gecko. Twój występ był wart #$50,000#. Masz ochotę przelecieć ze mną jakąś Bio-Laskę?
+ⅺJako nasz Tajny Agent Numer Jeden ociekasz stylem Zaibatsu, Gecko. Twoja robota była warta #$50,000#. Masz ochotę przelecieć ze mną jakąś Bio-Laskę?
 [2664]
 ⅺKradzież #naczepy# była trudna, Gecko, ale spodziewałem się po tobie więcej.
 [2665]
@@ -1901,7 +1901,7 @@ BENSON W OGNIU!
 [2804]
 ⅲZadrzyj z nami, a cię załatwimy!
 [2805]
-ⅲNie dajemy roboty nikomu, kto wskakuje do łóżka Scientists!
+ⅲNie dajemy roboty nikomu, kto trzyma sztamę ze Scientists!
 [2806]
 ⅲNie robimy interesów z miłośnikami Scientists!
 [2807]
@@ -1969,7 +1969,7 @@ BENSON W OGNIU!
 [2883]
 ⅺPrzestań tracić czas, Gecko. Chcę #furgon SWAT#!
 [2884]
-ⅺCzyli z oddziałem SWAT sobie radzisz. Ale czy masz jaja, żeby ukraść #wóz agenta#, Gecko? Do dzieła!
+ⅺCzyli z oddziałem SWAT sobie radzisz. Ale czy dasz radę ukraść #wóz agenta#, Gecko? Do dzieła!
 [2885]
 ⅺCzadowo, Gecko! Zaparkuj #wóz agenta# w moim #garażu#.
 [2886]
@@ -1981,7 +1981,7 @@ BENSON W OGNIU!
 [2889]
 ⅺZGŁOŚ MARTWĄ ODPRAWĘ 2889 STEVE'OM BANKSOWI I TAYLOROWI!
 [2890]
-ⅺWidzę, że czeka cię świetlana przyszłość, Gecko. Za wspaniały występ daję ci... Jak brzmi #$50,000#?
+ⅺWidzę, że czeka cię świetlana przyszłość, Gecko. Za wspaniałą robotę daję ci... Co powiesz na #$50,000#?
 [2891]
 ⅺWspomnij o Zaibatsu, Gecko, a tortury będą wieczne.
 [2892]
@@ -2015,7 +2015,7 @@ Masz za mało kasy, żeby opuścić tę dzielnicę. Potrzebujesz $3,000,000!
 [2945]
 ⅺWracaj do The Mall, Gecko, i zabijaj Scientists!
 [2946]
-ⅺTo był gorzko rozczarowujący pokaz, Gecko.
+ⅺGorzko się na tobie zawiodłem, Gecko.
 [2947]
 ⅺGodne pochwały umiejętności bojowe, Gecko! Masz #$70,000# w uznaniu twojej bezwzględności.
 [2948]
@@ -2023,7 +2023,7 @@ Masz za mało kasy, żeby opuścić tę dzielnicę. Potrzebujesz $3,000,000!
 [2954]
 CZOŁGOWE ŚWIĘTO!
 [2955]
-GANGI W HUK!
+BUM NA GANGI!
 [2956]
 KARNE KRATKI!
 [2957]
@@ -2067,7 +2067,7 @@ PLAN LABRATA!
 [2996]
 Wróć, jak nie będziesz miał zlecenia!
 [2997]
-Stan został zapisany!
+Gra została zapisana!
 [2998]
 Misja nieudana!
 [2999]
@@ -2257,7 +2257,7 @@ Misja wykonana!
 [3092]
 ⅫTo karmiczna dzielnica Krishna. #Zabij paru Rosjan#, a otoczymy cię naszą miłością!
 [3093]
-ⅫTylko jedno zadanie Krishna naraz, Grasshopper! Masz już zlecenie.
+ⅫTylko jedno zadanie Krishna naraz, Grasshopperze! Masz już zlecenie.
 [3094]
 ⅫRozgniewaj Krishna, a twój koniec będzie bliski!
 [3095]
@@ -2289,7 +2289,7 @@ ZLECENIE WYKONANE!
 [3108]
 ⅭTen kontrakt został już wykonany!
 [3109]
-ⅭJuż próbowałeś tego kontraktu i go spartoliłeś!
+ⅭJuż podjąłeś się tego kontraktu i go spartoliłeś!
 [3110]
 W DUPĘ KOPANE!
 [3111]
@@ -2315,7 +2315,7 @@ W DUPĘ KOPANE!
 [3121]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ 3121 SEANOWI TAYLOROWI I BILLY'EMU THOMSONOWI!
 [3122]
-ⅫJesteś na #terenie Rosjan#, Grasshopper. #Zabij paru Rosjan#, żeby wywabić #zabójców#.
+ⅫJesteś na #terenie Rosjan#, Grasshopperze. #Zabij paru Rosjan#, żeby wywabić #zabójców#.
 [3123]
 ⅫWRACAJ na #teren Rosjan#. Potrzebujesz BRAKU szacunku, żeby przyciągnąć #zabójców#.
 [3124]
@@ -2323,15 +2323,15 @@ W DUPĘ KOPANE!
 [3125]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ #3125# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3126]
-ⅫDobra robota, Grasshopper. Masz teraz #rosyjskich zabójców# na ogonie.
+ⅫDobra robota, Grasshopperze. Masz teraz #rosyjskich zabójców# na ogonie.
 [3127]
-ⅫNarobiłeś trochę zamieszania, Grasshopper. Teraz poluje na ciebie #druga fala rosyjskich zabójców#.
+ⅫNarobiłeś trochę zamieszania, Grasshopperze. Teraz poluje na ciebie #druga fala rosyjskich zabójców#.
 [3128]
-ⅫWywołałeś zamieszki, Grasshopper. Teraz masz na plecach tarczę dla #najlepszych rosyjskich płatnych morderców#.
+ⅫWywołałeś zamieszki, Grasshopperze. Teraz polują na ciebie #najlepsi rosyjscy płatni mordercy#.
 [3129]
-ⅫChwała ci, Grasshopper! Ale w ukryciu czai się jeszcze #więcej rosyjskich zabójców#. #Zabij# jeszcze paru #Rosjan#, żeby ich wywabić!
+ⅫChwała ci, Grasshopperze! Ale w ukryciu czai się jeszcze #więcej rosyjskich zabójców#. #Zabij# jeszcze paru #Rosjan#, żeby ich wywabić!
 [3130]
-ⅫKolejni rosyjscy zabójcy martwi! Dziękujemy, Grasshopper. Ale na wolności jest WCIĄŻ #więcej rosyjskich zabójców#! Lepiej #zabij więcej Rosjan#, żeby zwrócić ich uwagę.
+ⅫKolejni rosyjscy zabójcy martwi! Dziękujemy, Grasshopperze. Ale na wolności jest WCIĄŻ #więcej rosyjskich zabójców#! Lepiej #zabij więcej Rosjan#, żeby zwrócić ich uwagę.
 [3131]
 ⅫGouranga, kotku! #Rosyjskich zabójców# już nie ma!
 [3132]
@@ -2353,7 +2353,7 @@ W DUPĘ KOPANE!
 [3140]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ #3140# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3141]
-Ⅻ#Wielki Mistrz jest bezpieczny#, a na ciebie czeka wiele młodych, ponętnych nawróconych, Grasshopper. Tymczasem weź #$60,000#.
+Ⅻ#Wielki Mistrz jest bezpieczny#, a na ciebie czeka wiele młodych, ponętnych nawróconych, Grasshopperze. Tymczasem weź #$60,000#.
 [3142]
 ⅭZGŁOŚ MARTWĄ ODPRAWĘ #3142# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3143]
@@ -2367,23 +2367,23 @@ W DUPĘ KOPANE!
 [3147]
 ⅺZGŁOŚ MARTWĄ ODPRAWĘ #3147# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3148]
-ⅫAch, Grasshopper! Tu Sunbeam. Mam dla ciebie bardzo zabawne zlecenie. Idź się #spotkać# z paroma wiernymi nawróconymi #Krishna#, a powiem ci więcej.
+ⅫAch, Grasshopperze! Tu Sunbeam. Mam dla ciebie bardzo zabawne zlecenie. Idź się #spotkać# z paroma wiernymi nawróconymi #Krishna#, a powiem ci więcej.
 [3149]
-Ⅻ#Krishna# są #martwi#! Będziesz musiał #dokończyć robotę sam#, Grasshopper.
+Ⅻ#Krishna# są #martwi#! Będziesz musiał #dokończyć robotę sam#, Grasshopperze.
 [3150]
-ⅫWierni #Krishna# są #martwi#, Grasshopper! #Zabij# zabójców #sam#.
+ⅫWierni #Krishna# są #martwi#, Grasshopperze! #Zabij# zabójców #sam#.
 [3151]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ #3151# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3160]
-ⅫGrasshopper, tu Sunbeam. #Zaibatsu# budują galerie handlowe na świętej ziemi Krishna. Złóż #wizytę# na ich #placu budowy# i powstrzymaj to niszczenie.
+ⅫGrasshopperze, tu Sunbeam. #Zaibatsu# budują galerie handlowe na świętej ziemi Krishna. Złóż #wizytę# na ich #placu budowy# i powstrzymaj to niszczenie.
 [3161]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ #3161# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3162]
-ⅫZamknęli #bramę placu budowy#, Grasshopper, i teraz tylko #Leo Ślusarz# może ją otworzyć. Znajdziesz go przy robocie na #wieżach ciśnień#.
+ⅫZamknęli #bramę placu budowy#, Grasshopperze, i teraz tylko #Leo Ślusarz# może ją otworzyć. Znajdziesz go przy robocie na #wieżach ciśnień#.
 [3163]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ #3163# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3164]
-ⅫTeraz, gdy #Leo# jest #martwy#, nie otworzysz #bramy placu budowy#, Grasshopper!
+ⅫTeraz, gdy #Leo# jest #martwy#, nie otworzysz #bramy placu budowy#, Grasshopperze!
 [3165]
 ⅫNie pomagam kumplom Sunbeama. Jestem zajęty!
 [3166]
@@ -2397,9 +2397,9 @@ W DUPĘ KOPANE!
 [3170]
 ⅫWejdź na #plac budowy# i #zabij# #kierownika budowy Zaibatsu#.
 [3171]
-ⅫBędziemy za ciebie śpiewać mantry, Grasshopper. #Zniszcz# kopcącą #ciężarówkę Zaibatsu#.
+ⅫBędziemy za ciebie śpiewać mantry, Grasshopperze. #Zniszcz# kopcącą #ciężarówkę Zaibatsu#.
 [3172]
-ⅫWspierasz sprawę Krishna, Grasshopper.
+ⅫWspierasz sprawę Krishna, Grasshopperze.
 [3173]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ #3173# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3174]
@@ -2415,15 +2415,15 @@ W DUPĘ KOPANE!
 [3179]
 ⅺKiepsko to dla ciebie wygląda, Krishna!
 [3180]
-ⅫBrawo, Grasshopper, wstrzymałeś budowę! Twoja nagroda to #$40,000#. Zaśpiewaj z nami, mamy świątynie do zbudowania!
+ⅫBrawo, Grasshopperze, wstrzymałeś budowę! Twoja nagroda to #$40,000#. Zaśpiewaj z nami, mamy świątynie do zbudowania!
 [3181]
 Ⅻ#Zniszczyłeś# #generator#, mały! Dobra, pokaż mi tę #bramę#.
 [3182]
 ⅫInwazja Krishna! STRAŻ! STRAŻ!
 [3183]
-ⅫNie czuj bólu po nienawróconych, Grasshopper. #Plac budowy# jest #zniszczony#, a Krishna jest szczęśliwy.
+ⅫNie płacz po nienawróconych, Grasshopperze. #Plac budowy# jest #zniszczony#, a Krishna jest szczęśliwy.
 [3184]
-ⅫJesteś głupcem, Grasshopper. #Zniszcz# #ciężarówkę# dopiero, gdy przyjdzie czas!
+ⅫJesteś głupcem, Grasshopperze. #Zniszcz# #ciężarówkę# dopiero, gdy przyjdzie czas!
 [3185]
 ⅫGdzie jest #Leo Ślusarz#? On jest ważny! Znajdź go!
 [3186]
@@ -2431,7 +2431,7 @@ W DUPĘ KOPANE!
 [3187]
 ⅫJezu, nie mogę trafić w ten cholerny #generator#!
 [3188]
-ⅫMogę ci coś załatwić, jeśli #zniszczysz# ten paskudny #generator#.
+ⅫMożemy się dogadać, jeśli #zniszczysz# ten paskudny #generator#.
 [3200]
 SZAŁ ZABIJANIA!
 [3201]
@@ -2491,35 +2491,35 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3241]
 ⅭZABIJAĆ INTRUZÓW NA MIEJSCU!
 [3242]
-Ⅻ#Ciężarówka# jest #zniszczona#, a twoje zlecenie zakończone, Grasshopper.
+Ⅻ#Ciężarówka# jest #zniszczona#, a twoje zlecenie zakończone, Grasshopperze.
 [3243]
 ⅫJedź do #doków Mad Island# i zabierz #rosyjskich robotników# do nawrócenia.
 [3244]
-ⅫNie gniewaj Krishna, Grasshopper. Wracaj do #ciężarówki#!
+ⅫNie gniewaj Krishna, Grasshopperze. Wracaj do #ciężarówki#!
 [3245]
-ⅫUżyj #klaksonu#, żeby przywołać #robotników# do #ciężarówki#.
+Ⅻ#Zatrąb#, żeby przywołać #robotników# do #ciężarówki#.
 [3246]
-ⅫZachowaj spokój, Grasshopper. #Nienawróceni nadchodzą#!
+ⅫZachowaj spokój, Grasshopperze. #Nienawróceni nadchodzą#!
 [3247]
-ⅫCzekamy na #CZTERY grupy#, Grasshopper. Upewnij się, że masz wszystkich!
+ⅫCzekamy na #CZTERY grupy#, Grasshopperze. Upewnij się, że masz wszystkich!
 [3248]
 ⅫPrzybądź natychmiast do #Domu Nawróceń# obok #Krishna Krushers#.
 [3249]
 ⅫZabijanie #nienawróconych# to lekkomyślność, ale tylko głupiec zniszczyłby #ciężarówkę#. Zmów modlitwę za głupców.
 [3250]
-ⅫZostań w #ciężarówce# i jedź do #Domu Nawróceń#, Grasshopper.
+ⅫZostań w #ciężarówce# i jedź do #Domu Nawróceń#, Grasshopperze.
 [3251]
-ⅫDzięki tobie, Grasshopper, #rosyjscy robotnicy# są ocaleni! Przyjmij #$60,000# z naszą miłością.
+ⅫDzięki tobie, Grasshopperze, #rosyjscy robotnicy# są ocaleni! Przyjmij #$60,000# z naszą miłością.
 [3252]
-ⅫGrasshopper! Tu Sunbeam. Musimy nawrócić silnych #rosyjskich robotników#. #Ukradnij# #ciężarówkę# z #Lubyanka Warehouses# i jedź do #doków Mad Island#. Uważaj, strażnicy są brutalni.
+ⅫGrasshopperze! Tu Sunbeam. Musimy nawrócić silnych #rosyjskich robotników#. #Ukradnij# #ciężarówkę# z #Lubyanka Warehouses# i jedź do #doków Mad Island#. Uważaj, strażnicy są brutalni.
 [3253]
 ⅫZGŁOŚ MARTWĄ ODPRAWĘ #3253# BILLY'EMU THOMSONOWI I SEANOWI TAYLOROWI!
 [3254]
 ⅫDokąd jedziesz? Ta #ciężarówka# ma być w #dokach Mad Island#!
 [3255]
-ⅫZabijanie #rosyjskich robotników# to nie nawracanie, Grasshopper! Wróć, jak zrozumiesz, na czym polega robota.
+ⅫZabijanie #rosyjskich robotników# to nie nawracanie, Grasshopperze! Wróć, jak zrozumiesz, na czym polega robota.
 [3280]
-ⅫAch, Grasshopper, tu Sunbeam. Moi #wierni Krishna# są #więzieni# w #elektrowni Zaibatsu#. Uwolnij ich, a Krishna się do ciebie uśmiechnie.
+ⅫAch, Grasshopperze, tu Sunbeam. Moi #wierni Krishna# są #więzieni# w #elektrowni Zaibatsu#. Uwolnij ich, a Krishna się do ciebie uśmiechnie.
 [3281]
 ⅺNie tak się modlimy, Krishna!
 [3282]
@@ -2531,7 +2531,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3285]
 ⅫMoi #wierni# są przetrzymywani w tym #bloku izolacyjnym#. #Zniszcz# #TRZY generatory# powyżej, żeby dostać się do środka.
 [3286]
-ⅫDobrze ci idzie, młody Grasshopperze. #Prowadź moich Wiernych# na wolność i #chroń ich# przed złem.
+ⅫDobrze ci idzie, młody Grasshopperze. #Idź za moimi Wiernymi# na wolność i #chroń ich# przed złem.
 [3287]
 Ⅻ#Chodź# za nami, Grasshopperze! Wiemy, gdzie znaleźć #transport#.
 [3288]
@@ -2577,7 +2577,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3308]
 ⅫZabijanie korporacyjnych szumowin to wola Krishny. #Chwała ci#, Grasshopperze!
 [3309]
-ⅫRadości, Grasshopperze, wyłączyłeś z użytku #generator#!
+ⅫCudownie, Grasshopperze, wyłączyłeś #generator#!
 [3310]
 ⅫChwała ci, Grasshopperze! Został #tylko jeden generator# do zniszczenia!
 [3320]
@@ -2607,7 +2607,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3332]
 ⅭNawrócę cię, Krishna, z żywego na martwego!
 [3333]
-ⅭKocham zapach gumy o poranku!
+ⅭUwielbiam zapach palonej gumy o poranku!
 [3334]
 ⅭTańcz, szalony Krishna!
 [3335]
@@ -2627,7 +2627,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3342]
 Ⅻ#Bomby# są #gotowe# do detonacji, Grasshopperze!
 [3343]
-ⅫWszystkie #bomby# są na #miejscu#, Grasshopperze. Teraz wejdź na #wyższy teren# i patrz, jak #Elektrownia Kovskich# wydaje ostatnie, cuchnące tchnienie!
+ⅫWszystkie #bomby# są na #miejscu#, Grasshopperze. Teraz wejdź gdzieś #wyżej# i patrz, jak #Elektrownia Kovskich# wydaje ostatnie, cuchnące tchnienie!
 [3344]
 ⅫUfam, że z przyjemnością obejrzysz owoce swej pracy, Grasshopperze.
 [3345]
@@ -2657,7 +2657,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3364]
 ⅺRozwaliłeś nam obronę, Krishna, ale mnie nie rozwalisz!
 [3365]
-ⅺTwarda z ciebie suka! No to POBŁOGOSŁAW TO!
+ⅺTwardziel z ciebie, sukinsynu! No to POBŁOGOSŁAW TO!
 [3366]
 ⅺNigdy nie wysyłaj #czołgu# do męskiej roboty!
 [3367]
@@ -2681,7 +2681,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3376]
 ⅫSpokojnie, Grasshopperze, niech wszyscy wsiądą do #Karma Bus#!
 [3377]
-ⅫMistrzu, Grasshopperze! Teraz #zawieź# moich #Krishna# do #Vedic Temple#.
+ⅫMistrzostwo, Grasshopperze! Teraz #zawieź# moich #Krishna# do #Vedic Temple#.
 [3378]
 ⅫNasz zbawco! #Zawieź nas#, prosimy, do #Vedic Temple#!
 [3379]
@@ -2777,7 +2777,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3444]
 ⅭDobra, Towarzyszu, jesteśmy pod #Świętą Vedic Temple#. Wysiadaj i udowodnij, że jesteś wiernym Rosjaninem!
 [3445]
-ⅭZostań #pieszo# i #zabijaj Krishna#, dopóki nie dam ci sygnału!
+ⅭDziałaj #pieszo# i #zabijaj Krishna#, dopóki nie dam ci znaku!
 [3446]
 ⅭWracaj do #świątyni#, Towarzyszu, albo z CIEBIE zrobimy hot dogi.
 [3447]
@@ -2791,7 +2791,7 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3451]
 ⅭJuż nie śpiewają, Towarzyszu. Kiedyś musisz się napić ze mną i moimi przyjaciółkami! Na razie przyjmij moją wdzięczność i #$80,000#.
 [3452]
-ⅭJazda pojazdem to tchórzostwo, Towarzyszu. Chyba nie dasz rady z resztą roboty.
+ⅭWsiadanie do wozu to tchórzostwo, Towarzyszu. Chyba nie dasz rady z resztą roboty.
 [3453]
 ⅭHej, Towarzyszu, tu Jerkov. Darmowa miłość od Krishna rujnuje mój interes z dziwkami. #Znajdź Ivana i jego kumpli najemników#, żeby #przelać trochę darmowej krwi#.
 [3454]
@@ -2823,9 +2823,9 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3469]
 ⅭDość, chłopaki! Teraz moja kolej... Odsunąć się!
 [3470]
-ⅭNikt nie obsmarowuje mojej matki i nie żyje dalej... GIŃ!
+ⅭNikt nie obraża mojej matki bezkarnie... GIŃ!
 [3471]
-ⅭGodny pochwały występ, Towarzyszu. Jestem dziś bardzo zadowolony z twojej pracy! Oto wyraz mojego uznania: #$80,000#!
+ⅭGodna pochwały robota, Towarzyszu. Jestem dziś bardzo zadowolony z twojej pracy! Oto wyraz mojego uznania: #$80,000#!
 [3472]
 ⅭNie daj uciec informatorowi, Towarzyszu! A jak go złapiesz, wsadź go do #radiowozu#!
 [3473]
@@ -2843,13 +2843,13 @@ Użyj #strzelby#, żeby zastrzelić #10 osób# w #90 sekund#!
 [3484]
 Ⅻ#Dźwig# podniesie #radiowóz#, jak tylko wysiądziesz!
 [3485]
-ⅫDobra robota, Grasshopperze. #Zgnieć#my jeszcze kilka #radiowozów#, żeby przekaz dotarł.
+ⅫDobra robota, Grasshopperze. #Zgniećmy# jeszcze kilka #radiowozów#, żeby przekaz dotarł.
 [3486]
 ⅫChwała ci, Grasshopperze. #Zgnieć# jeszcze jeden #radiowóz#, a Krishna obsypią cię miłością.
 [3487]
 ⅫJeśli nie będziesz #zgniatać radiowozów#, Grasshopperze, ta robota nie ma sensu!
 [3488]
-ⅫRadość ci, Grasshopperze! Masz #$40,000#. Na twoją cześć urządzimy pełen nagi festiwal Krishna. Bądźmy w kontakcie.
+ⅫBłogosławię cię, Grasshopperze! Masz #$40,000#. Na twoją cześć urządzimy nagi festiwal Krishna na całego. Bądźmy w kontakcie.
 [3489]
 Przestań marnować czas! #Zawieź# #radiowóz# pod #dźwigi# do zgniecenia!
 [3520]
@@ -2947,7 +2947,7 @@ Przestań marnować czas! #Zawieź# #radiowóz# pod #dźwigi# do zgniecenia!
 [3612]
 ⅭZwykła broń nie zaszkodzi temu uduchowionemu #Karma Bus#, Towarzyszu. Załatwi go tylko #pojazd z bombą#!
 [3613]
-ⅭCiężko pracowałeś, Towarzyszu, ale za mało ciężko!
+ⅭStarałeś się, Towarzyszu, ale za słabo!
 [3640]
 ⅭTowarzyszu! To ja, Jerkov! Wczoraj dyrektorzy Zaibatsu przegrali wszystko przy moim stole do pokera i teraz chcą zemsty. Wysłali #TRZY czołgi#, żeby zmiażdżyć moje cenne Kovski Cars.
 [3641]
@@ -3021,51 +3021,51 @@ Twój #stan# został #zapisany#!
 [3728]
 ⅫWitaj u Krishna!
 [3729]
-ⅫKrishna nie czują się dobrze z Russian Mafia. Szanujemy tych, którzy #pozbywają się Ruskich#.
+ⅫKrishna nie dogadują się z Russian Mafia. Szanujemy tych, którzy #pozbywają się Ruskich#.
 [3730]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3731]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3732]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3733]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3734]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3735]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3736]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3737]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3738]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3739]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3740]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3741]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3742]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3743]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3744]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3745]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3746]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3747]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3748]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3749]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3750]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3751]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [3752]
 OK! Masz już dość kasy, żeby opuścić tę dzielnicę. Jedź za #znacznikiem#, jeśli chcesz się wynieść z miasta!
 [3753]
@@ -3107,7 +3107,7 @@ Nie masz dość kasy, żeby opuścić tę dzielnicę. Potrzebujesz #$5,000,000#!
 [3777]
 ⅺW #ciężarówce Kovskich# jest przemycane #paliwo reaktorowe#, które nam się przyda. Ukradnij #ciężarówkę#, żeby dać Ruskim nauczkę.
 [3778]
-ⅺPrzemyt Kovskich był z pewnością niestabilny, Gecko. Zupełnie jak twój występ.
+ⅺPrzemyt Kovskich był z pewnością niestabilny, Gecko. Zupełnie jak twoja robota.
 [3779]
 ⅺJedź ostrożnie do #kryjówki Zaibatsu#. Pamiętaj, ta naczepa jest załadowana, Gecko!
 [3780]
@@ -3159,7 +3159,7 @@ Nie masz dość kasy, żeby opuścić tę dzielnicę. Potrzebujesz #$5,000,000#!
 [3814]
 ⅺDokąd jedziesz, Gecko? Wsiadaj do #Bulwarka# i wracaj do #dzielnicy Krishna#, NATYCHMIAST!
 [3815]
-ⅺCudownie! Krishna i Kovski skaczą sobie do gardeł, a sprzedaż Zaibatsu bije rekordy. Twoje #$60,000# jest w pełni zasłużone. Musimy jeszcze razem popracować, Gecko.
+ⅺCudownie! Krishna i Kovski skaczą sobie do gardeł, a sprzedaż Zaibatsu bije rekordy. W pełni zasłużyłeś na te #$60,000#. Musimy jeszcze razem popracować, Gecko.
 [3816]
 ⅺDokąd jedziesz, Gecko? Wsiadaj do #Krishna Bus# i wracaj do #ruskiej dzielnicy#, NATYCHMIAST!
 [3817]
@@ -3217,9 +3217,9 @@ OSTATNIE ZLECENIE!
 [3882]
 ⅺUdało się, Gecko! Teraz zaparkuj #Jeffersona# przy #Zaibatsu Power Cores#.
 [3883]
-ⅺTen #Jefferson# jest gorący, Gecko. Wsiadaj z powrotem i dostarcz go!
+ⅺTen #Jefferson# to gorący towar, Gecko. Wsiadaj z powrotem i dostarcz go!
 [3884]
-ⅺNieudacznik, Gecko! #Jefferson# zniszczony. Wygląda na to, że rażąco przeceniłem twoje możliwości.
+ⅺCo za nieudolność, Gecko! #Jefferson# zniszczony. Wygląda na to, że rażąco przeceniłem twoje możliwości.
 [3885]
 ⅺ#Bulwark Kovskich# w #ruskiej dzielnicy# czeka na dostawę. Rozwal i zgarnij, Gecko.
 [3886]
@@ -3291,13 +3291,13 @@ OSTATNIE ZLECENIE!
 [3924]
 ⅺŚmierć #Satchmo Kasiarza# oznacza, że wejście zostaje zamknięte. A ty wylatujesz ze zlecenia.
 [3925]
-ⅮPokaż mi zamek, Z-Man, i niech moje paluszki zrobią swoje czary.
+ⅮPokaż mi zamek, Z-Manie, i niech moje paluszki czynią cuda.
 [3926]
 ⅺSłyszę tykanie! Odsuń się, drzwi mogą być zaminowane.
 [3927]
 ⅺTe palce potrafią wszystko, synku. Nikt nie zaminuje drzwi przed Satchmo!
 [3928]
-ⅺCholera. Zegar staa...
+ⅺCholera. Zegar przes...
 [3929]
 ⅺSatchmo i tak był już stary. Teraz ukradnij #Kovski Bulwark# i spróbuj wejść po cichu, w stylu Zaibatsu!
 [3930]
@@ -3313,7 +3313,7 @@ OSTATNIE ZLECENIE!
 [3935]
 ⅭJak tu wlazłeś? GIŃ!
 [3936]
-ⅭZapal se mojej fajki, Z-Man!
+ⅭZapal se mojej fajki, Z-Manie!
 [3937]
 ⅭGIŃ, ŚCIERWO! GIŃ!
 [3938]
@@ -3441,7 +3441,7 @@ OSTATNIE ZLECENIE!
 [4006]
 ⅺŚwietnie. Gecko, jesteś jedynym znanym mi agentem, który ma jaja, żeby #ukraść czołg#. Na co czekasz?
 [4007]
-ⅺPrzeszedłeś samego siebie, Gecko. Zaparkuj tego twardziela w moim #garażu#!
+ⅺPrzeszedłeś samego siebie, Gecko. Zaparkuj tę bestię w moim #garażu#!
 [4008]
 ⅺMyślałem, że #ukradniesz mi czołg#, Gecko? Czekam!
 [4009]
@@ -3513,7 +3513,7 @@ OSTATNIE ZLECENIE!
 [4079]
 ⅺCel będzie czekał na twój #wóz z hot dogami#, Gecko. Zwróć uwagę, że te hot dogi są #zatrute#...
 [4080]
-ⅺNiecierpliwy idiota! Trucizna działała powoli! Zabicie go było pochopne, Gecko. To nie jest styl Zaibatsu.
+ⅺNiecierpliwy idioto! Trucizna działała powoli! Zabicie go było pochopne, Gecko. To nie jest styl Zaibatsu.
 [4081]
 ⅺNie dostarczyłeś zatrutych hot dogów, Gecko. Nasz cel zniknął, a zlecenie poszło w diabły.
 [4082]
@@ -3531,7 +3531,7 @@ OSTATNIE ZLECENIE!
 [4088]
 ⅺBardzo czysto, Gecko. Teraz trzeba się pozbyć pewnego Rosjanina... Spotkaj się ze swoim Z-łącznikiem na dachu.
 [4089]
-ⅺGłupi ja. Zaczynałem wierzyć, że dorosłeś do tego zlecenia, Gecko. Teraz dokończy je Z-drużyna.
+ⅺAle ze mnie głupiec. Zaczynałem wierzyć, że dorosłeś do tego zlecenia, Gecko. Teraz dokończy je Z-drużyna.
 [4090]
 ⅺZabiłeś Z-łącznika! Koniec zlecenia dla ciebie, Gecko.
 [4091]
@@ -3547,7 +3547,7 @@ OSTATNIE ZLECENIE!
 [4096]
 ⅺTa limuzyna była kluczowa dla planu, Gecko! Brak ci zaibatsowskiej dyscypliny.
 [4097]
-ⅺPułapka zastawiona, Gecko. Zaprowadź rosyjską limuzynę do dzielnicy Krishny.
+ⅺPułapka zastawiona, Gecko. Zaprowadź rosyjską limuzynę do dzielnicy Krishna.
 [4098]
 ⅺTego nie przewidziałem, Gecko. Ślady mogą prowadzić do Zaibatsu!
 [4099]
@@ -3557,33 +3557,33 @@ OSTATNIE ZLECENIE!
 [4101]
 ⅺZgubiłeś Rosjan! Wracaj i ich znajdź!
 [4102]
-ⅺNie zostawiaj ich, Gecko. Są ci potrzebni na Krishnę!
+ⅺNie zostawiaj ich, Gecko. Potrzebujesz ich do akcji na Krishna!
 [4200]
-ⅫTwoja niezdarność skróciła zlecenie i drogo kosztowała Krishnę, Grasshopper.
+ⅫTwoja niezdarność skróciła zlecenie i drogo kosztowała Krishna, Grasshopperze.
 [4201]
-ⅫAch, Grasshopper! Jaka szkoda patrzeć, jak tak zawodzisz.
+ⅫAch, Grasshopperze! Jaka szkoda patrzeć, jak tak zawodzisz.
 [4202]
-ⅫTo był... ciekawy sposób na porzucenie zlecenia, Grasshopper.
+ⅫTo był... ciekawy sposób na porzucenie zlecenia, Grasshopperze.
 [4203]
-ⅫJaka szkoda, że nie znalazłeś w sobie siły, by doprowadzić zlecenie do końca, Grasshopper.
+ⅫJaka szkoda, że nie znalazłeś w sobie siły, by doprowadzić zlecenie do końca, Grasshopperze.
 [4204]
-ⅫDobra próba, Grasshopper, ale nieszczęsny wynik.
+ⅫDobra próba, Grasshopperze, ale wynik marny.
 [4205]
-ⅫGliny dadzą ci wiele do medytowania, Grasshopper. Do następnego spotkania...
+ⅫGliny dadzą ci wiele do medytowania, Grasshopperze. Do następnego spotkania...
 [4206]
-ⅫAch, Grasshopper, to nie jest dobry moment na szukanie kontaktu ze swoją prawą stroną.
+ⅫAch, Grasshopperze, to nie jest dobry moment na szukanie kontaktu ze swoją praworządną stroną.
 [4207]
-ⅫNie rozpaczaj, Grasshopper! Znajdziemy w sercach miejsce, by znów cię przyjąć!
+ⅫNie rozpaczaj, Grasshopperze! Znajdziemy w sercach miejsce, by znów cię przyjąć!
 [4208]
-ⅫSzkoda, że gliny nie doceniają twoich metod, Grasshopper!
+ⅫSzkoda, że gliny nie doceniają twoich metod, Grasshopperze!
 [4209]
-ⅫBądź silny, Grasshopper! Pamiętaj, że to nie kraty czynią więzienie... Ale bolą jak cholera, kiedy wymachują nimi wkurzone gliny.
+ⅫBądź silny, Grasshopperze! Pamiętaj, że to nie kraty czynią więzienie... Ale bolą jak cholera, kiedy wymachują nimi wkurzone gliny.
 [4210]
-ⅺCo się stało, Gecko? Prawdziwy zawodowiec musi dokończyć robotę?
+ⅺCo się stało, Gecko? Mam wezwać prawdziwego zawodowca, żeby dokończył robotę?
 [4211]
 ⅺTo nieefektywne, Gecko. Zatrudniam tylko tych, którzy potrafią skończyć to, co zaczęli.
 [4212]
-ⅺGłupi ja. Zaczynałem wierzyć, że dorosłeś do tego zlecenia, Gecko. Mam wysłać Z-drużynę, żeby to dokończyła?
+ⅺAle ze mnie głupiec. Zaczynałem wierzyć, że dorosłeś do tego zlecenia, Gecko. Mam wysłać Z-drużynę, żeby to dokończyła?
 [4213]
 ⅺZepsułeś plan, Gecko! Tak się nie zachowuje człowiek Zaibatsu!
 [4214]
@@ -3613,7 +3613,7 @@ OSTATNIE ZLECENIE!
 [4226]
 ⅭTwardy Kovski nigdy nie pozwala sobie na luksus aresztowania.
 [4227]
-ⅭGliny nienawidzą wszystkich Kovski, Towarzyszu. Twój areszt będzie pewnie bardzo bolesny.
+ⅭGliny nienawidzą wszystkich Kovski, Towarzyszu. Twoje aresztowanie będzie pewnie bardzo bolesne.
 [4228]
 ⅭTo haniebny sposób, by migać się od roboty, Towarzyszu!
 [4229]
@@ -3663,7 +3663,7 @@ MASZ WIĘCEJ CZASU!
 [5001]
 1. MIEJSCE! JESTEŚ KOZAK! 12 WOZÓW!
 [5002]
-2. MIEJSCE! GŁADKI ZAWODNIK! 11 WOZÓW!
+2. MIEJSCE! CWANIAK! 11 WOZÓW!
 [5003]
 3. MIEJSCE! ALE Z CIEBIE SZPANER! 10 WOZÓW!
 [5004]
@@ -3685,7 +3685,7 @@ MASZ WIĘCEJ CZASU!
 [5012]
 12. MIEJSCE! PLANKTON, KOLEGO! 1 NĘDZNY WÓZ!
 [5013]
-Rozwal wszystkie wozy z lodami w limicie czasu. Szukaj ich po znacznikach. Jak zawalisz, to sam skończysz na zimno! HA! HA! HA!
+Rozwal wszystkie wozy z lodami w limicie czasu. Szukaj ich po znacznikach. Jak zawalisz, to sam trafisz do zamrażarki! HA! HA! HA!
 [5014]
 JESTEŚ KOZAK!
 [5015]
@@ -3695,7 +3695,7 @@ KONIEC CZASU, KOLEGO!
 [5017]
 2. MIEJSCE! ALE Z CIEBIE ZAKAPIOR! 11 WOZÓW!
 [5018]
-3. MIEJSCE! WDOWIARZ! 10 WOZÓW!
+3. MIEJSCE! FABRYKA WDÓW! 10 WOZÓW!
 [5019]
 4. MIEJSCE! DAWAJ, MAŁY! 9 WOZÓW!
 [5020]
@@ -3729,7 +3729,7 @@ Dobra robota!
 [5034]
 2. MIEJSCE! SUPERSZYBKI! 11 WOZÓW!
 [5035]
-3. MIEJSCE! OOO! PAN HAMULEC! 10 WOZÓW!
+3. MIEJSCE! OOO! PAN POŚLIZG! 10 WOZÓW!
 [5036]
 4. MIEJSCE! PAN ELEGANCIK! 9 WOZÓW!
 [5037]
@@ -3745,7 +3745,7 @@ Dobra robota!
 [5042]
 10. MIEJSCE! ZAPISZ SIĘ DO HARCEREK, FRAJERZE! 3 MARNE WOZY!
 [5043]
-11. MIEJSCE! ALE Z CIEBIE MOKRA SZMATA! 2 NĘDZNE WOZY!
+11. MIEJSCE! ALE Z CIEBIE CIEPŁE KLUSKI! 2 NĘDZNE WOZY!
 [5044]
 12. MIEJSCE! PO CO W OGÓLE PRÓBUJESZ? 1 NĘDZNY WÓZ!
 [5045]
@@ -3761,7 +3761,7 @@ OJ... BOLAŁO?
 [5054]
 ŚMIERĆ WOZOM Z LODAMI!
 [5055]
-CHRUPIĄCY ŚWIRUS!
+SKWARKA!
 [5056]
 JUŻ PO TOBIE, KOLEGO!
 [5057]
@@ -3829,7 +3829,7 @@ TRAFIŁEŚ NA PIERWSZE STRONY!
 [5524]
 SIEMA, MIŁOŚNIKU UZI!
 [5525]
-SPUST CI SIĘ WYRYWA!
+LUBISZ POSTRZELAĆ!
 [5526]
 CELUJESZ CORAZ LEPIEJ!
 [5527]
@@ -3857,7 +3857,7 @@ REWELACJA! 75 LUDZI LEŻY! MNOŻNIK X6
 [6003]
 ⅮZ korporacją Zaibatsu załatwione!
 [6004]
-ⅮTo jest kopniak dla tych dziwolągów z Rednecks!
+ⅮAle dostały w kość te dziwolągi z Rednecks!
 [6005]
 ⅮHa! To była łyżka dziegciu w beczce miodu Scientists!
 [6006]
@@ -3985,7 +3985,7 @@ PREMIA ZA WANG CARA!
 [6159]
 ⅲMam nadzieję, że gliny stłuką ten twój żałosny tyłek na kwaśne jabłko. To cię nauczy psuć robotę Rednecks.
 [6160]
-ⅳTo był marny występ, THC-303. Godny Rednecka w szczytowej formie zacofania, jak sądzę.
+ⅳMarna robota, THC-303. Godny Rednecka w szczytowej formie zacofania, jak sądzę.
 [6161]
 ⅳSłabo, THC-303! Miałem nadzieję, że nie będę musiał zaprzęgać do roboty tanich dronów-klonów SRS.
 [6162]
@@ -4003,17 +4003,17 @@ PREMIA ZA WANG CARA!
 [6168]
 ⅳOstrzegam, THC-303. Zdradź cokolwiek o swoich powiązaniach z SRS, a drony-klony zlikwidują cię w areszcie.
 [6169]
-ⅳCóż za nieefektywne wykorzystanie naszego czasu, THC-303. Postaraj się na przyszłość lepiej nadawać do tej pracy.
+ⅳCóż za nieefektywne wykorzystanie naszego czasu, THC-303. Na przyszłość postaraj się lepiej przygotować do tej pracy.
 [6170]
 ⅺJak śmiesz marnować nasz czas i zostawiać zlecenie niedokończone, Gecko!
 [6171]
 ⅺNiektórzy powiedzieliby, że to stosowne zakończenie twojego niedopuszczalnego zachowania, Gecko.
 [6172]
-ⅺCo za gorzko rozczarowujący wynik, Gecko. Chyba muszę poszukać odpowiednich agentów gdzie indziej.
+ⅺCo za gorzkie rozczarowanie, Gecko. Chyba muszę poszukać odpowiednich agentów gdzie indziej.
 [6173]
 ⅺJak chcesz awansować w szeregach Zaibatsu z takimi żałosnymi popisami, Gecko?
 [6174]
-ⅺTo nie działa, Gecko. Uznaj, że WYLATUJESZ ze zlecenia.
+ⅺTak dalej nie będzie, Gecko. WYLATUJESZ ze zlecenia.
 [6175]
 ⅺTak niewłaściwe postępowanie zasługuje na karę, Gecko.
 [6176]
@@ -4021,7 +4021,7 @@ PREMIA ZA WANG CARA!
 [6177]
 ⅺDać się aresztować to nie jest styl Zaibatsu, Gecko!
 [6178]
-ⅺTo było niedbałe, Gecko. Czy mam teraz rozważyć innych agentów?
+ⅺNiedbała robota, Gecko. Mam teraz szukać innych agentów?
 [6179]
 ⅺCo z ciebie za żałosna strata czasu i pieniędzy, Gecko!
 [6180]
@@ -4043,9 +4043,9 @@ GANG ZAIBATSU ZALICZONY!
 [7001]
 ⅹPrzestań się wygłupiać i spotkaj się z tymi Loonies!
 [7002]
-ⅹIdioto! Zaminowany wóz z lodami ma stać przy zbiornikach z gazem rozweselającym!
+ⅹIdioto! Zaminowany wóz z lodami ma stać przy zbiornikach z Gazem Rozweselającym!
 [7003]
-ⅹGdzie się wybierasz? Odbierz Gamę Rei!
+ⅹGdzie się wybierasz? Odbierz Gama Rei!
 [7004]
 ⅬWracaj i zgnieć tę taksówkę!
 [7005]
@@ -4143,7 +4143,7 @@ SZAŁ OBLANY!
 [7075]
 ⅬHi-hu! Przez twoją szaloną rozróbę wylądowałeś w pace, Jumbo!
 [7076]
-ⅬJesteś ŚWIR, Jumbo! Baw się dobrze za kratkami... I nie zapomnij pisać!
+ⅬAle z ciebie ŚWIR, Jumbo! Baw się dobrze za kratkami... I nie zapomnij pisać!
 [7077]
 ⅬKto spartoli skok, ten siedzi rok, Jumbo.
 [7078]
@@ -4157,7 +4157,7 @@ SZAŁ OBLANY!
 [7082]
 ⅺTakie gówno jak ty nadaje się tylko na chodnik, Gecko.
 [7083]
-ⅺTwój występ jest nie do przyjęcia, Gecko!
+ⅺTwoja robota jest nie do przyjęcia, Gecko!
 [7084]
 ⅺNajwyraźniej masz niewiele inteligencji, Gecko. Sztucznej czy jakiejkolwiek innej.
 [7085]
@@ -4169,9 +4169,9 @@ SZAŁ OBLANY!
 [7088]
 ⅺTo nie było zbyt mądre, Gecko. Zlecenie ODWOŁANE.
 [7089]
-ⅺTwoje uwięzienie jest smutne, Gecko. Zaibatsu są WOLNI!
+ⅺSmutne, że siedzisz, Gecko. Zaibatsu pozostają WOLNI!
 [7090]
-ⅹTwój występ jest żałosny, Kosai. Żegnaj.
+ⅹŻałosna robota, Kosai. Żegnaj.
 [7091]
 ⅹZawiodłeś mnie w krytycznym momencie, Kosai! WYLATUJESZ ze zlecenia.
 [7092]
@@ -4449,7 +4449,7 @@ PORWANE AUTOBUSY
 [c00]
 Pistolet
 [c01]
-Karabinek S-Uzi
+S-Uzi
 [c02]
 Wyrzutnia rakiet
 [c03]
@@ -4933,7 +4933,7 @@ Flotsam
 [mainmen]
 MENU GŁÓWNE
 [mfail]
-ZLECENIE SPALONE!
+ZLECENIE ZAWALONE!
 [mpkill1]
 Zabiłeś się
 [mpkill2]
@@ -5063,7 +5063,7 @@ SZYBKO
 [psxmus]
 GŁOŚNOŚĆ MUZYKI
 [psxnorm]
-ŚREDNIO
+NORMALNIE
 [psxquit]
 ZAKOŃCZ GRĘ
 [psxret]
@@ -5087,9 +5087,9 @@ CHCESZ WYJŚĆ?
 [psxss0]
 TO JEST PUNKT ZAPISU
 [psxss1]
-STANU. CHCESZ
+GRY. CHCESZ
 [psxss2]
-ZAPISAĆ SWÓJ STAN?
+ZAPISAĆ GRĘ?
 [psxtext]
 TEMPO TEKSTU:
 [pts_gm]
@@ -5133,7 +5133,7 @@ Plaza de Panique
 [sales_1]
 GTA2 - W SKLEPACH OD PIĄTKU 22 PAŹDZIERNIKA 1999
 [savepos]
-WCZYTAJ ZAPISANY STAN
+WCZYTAJ ZAPISANĄ GRĘ
 [score]
 WYNIK
 [sdone]
@@ -5153,9 +5153,9 @@ NA PEWNO?
 [svcanc]
 Zapis anulowany!
 [svdone]
-#Twój #stan# został #zapisany#!#
+#Twoja #gra# została #zapisana#!#
 [svmiss]
-#Nie #możesz zapisać# stanu gry, gdy jesteś #na zleceniu#. Wracaj do roboty!#
+#Nie #możesz zapisać# gry, gdy jesteś #na zleceniu#. Wracaj do roboty!#
 [svscore]
 #Spadaj, łachmyto! Zapis gry kosztuje tu #$50,000#!#
 [tag_gm]
