@@ -199,6 +199,11 @@ bool Active()
     return sSelected != NULL;
 }
 
+bool Ours()
+{
+    return sOurs;
+}
+
 u16 TextCode(u32 code_point)
 {
     if (code_point < 0x100)

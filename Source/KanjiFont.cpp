@@ -373,6 +373,15 @@ STexture* KanjiFont::GetLargeGlyphTexture(wchar_t text_char)
 MATCH_FUNC(0x4D28A0)
 void KanjiFont::SetGlyphParamsFromFont(u16 font_type)
 {
+#if defined(GTA2_PORT)
+    // Port: the car name on its yellow plate in the English plate's navy, where grey hardly reads (port's CJK font).
+    if (font_type == 0x68u && PortKanji::Ours())
+    {
+        mColour = 0x99;
+        mOutlineColour = 0x9D;
+        return;
+    }
+#endif
     switch (font_type)
     {
         case 0x65u:

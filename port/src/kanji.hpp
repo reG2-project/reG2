@@ -15,6 +15,8 @@ namespace PortKanji
 void Select(const char* pLanguage);
 // The selected language draws its text through the Japanese path.
 bool Active();
+// The font loaded is the port's own, not the game's data\kanji.dat.
+bool Ours();
 
 // The text code of a code point: below 0x100 as it is, else never ending in 0x00, which KIDX keeps for codes below
 // 0x100 (code << 8). 0 outside the BMP.
