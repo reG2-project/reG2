@@ -34,6 +34,11 @@ string(REGEX MATCH "set\\(gta2_lib_src\n([^)]*)\\)" _ "${top}")
 string(REGEX MATCHALL "Source/[^\n ]+\\.cpp" lib_src "${CMAKE_MATCH_1}")
 list(REMOVE_ITEM lib_src Source/ImGuiDebug.cpp)
 list(TRANSFORM lib_src PREPEND ${ROOT}/)
+# Files the sources #embed: a new or changed one rebuilds them (__has_embed is not in the depfiles).
+file(GLOB port_translations CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/resources/translations/*.txt)
+file(GLOB port_fonts CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/resources/fonts/*.kanji)
+set_source_files_properties(src/languages.cpp PROPERTIES OBJECT_DEPENDS "${port_translations}")
+set_source_files_properties(src/kanji.cpp PROPERTIES OBJECT_DEPENDS "${port_fonts}")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
