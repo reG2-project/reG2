@@ -1066,6 +1066,11 @@ enum TopMark
 
 bool AddTopMark(const Style& st, Img* pLetter, TopMark kind, bool lower)
 {
+    if (!InkOfImg(*pLetter).mAny)
+    {
+        // A blank letter (lower case in a font of capitals) stays blank.
+        return true;
+    }
     std::vector<Pixel> mark;
     Ink donorInk;
     if (!ExtractFrom(st.mGet, st.mpContext, kDotDonors[lower], st.mShift, false, &mark, &donorInk))
@@ -1669,6 +1674,10 @@ bool Upper(const Style& st, u16 letter, Img* pOut);
 // Ç's cedilla under the letter, as far from its middle as under C.
 bool AddCedilla(const Style& st, Img* pLetter, bool lower)
 {
+    if (!InkOfImg(*pLetter).mAny)
+    {
+        return true;
+    }
     std::vector<Pixel> mark;
     Ink donorInk;
     if (!ExtractFrom(st.mGet, st.mpContext, kCedillaDonors[lower], st.mShift, true, &mark, &donorInk))
