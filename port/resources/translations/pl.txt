@@ -1867,7 +1867,7 @@ START!
 [2667]
 ⅺDobrze, Gecko. Teraz odbierz #naczepę# zza #komisariatu#.
 [2671]
-BOMBOWA ROBOTA!
+WYBUCHOWY NUMEREK!
 [2672]
 ZDRADA I ZGNIOT!
 [2673]
