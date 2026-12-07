@@ -138,7 +138,7 @@ bool IsKeyLine(const std::string& line, std::string* pKey)
 }
 } // namespace
 
-const Language kLanguages[] = {{"pl", "POLSKI"}, {"pt_BR", "PORTUGU\xC3\x8A" "S (BRASIL)"}, {"pt_PT", "PORTUGU\xC3\x8A" "S (PORTUGAL)"}};
+const Language kLanguages[] = {{"pl", "POLSKI"}, {"pt_BR", "PORTUGU\xC3\x8A" "S (BR)"}, {"pt_PT", "PORTUGU\xC3\x8A" "S (PT)"}};
 const s32 kLanguageCount = sizeof(kLanguages) / sizeof(kLanguages[0]);
 
 bool Available(const char* pCode)
