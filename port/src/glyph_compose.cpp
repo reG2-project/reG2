@@ -291,9 +291,15 @@ bool EdgesOf(const View& ref, Edges* pOut)
         count[At(ref, x, ym)]++;
     }
     s32 fill = 1;
+    // A two pixel stem's tie goes to the colour the letter uses most.
+    s32 total[256] = {};
+    for (s32 i = 0; i < ref.mWidth * ref.mHeight; i++)
+    {
+        total[At(ref, i % ref.mWidth, i / ref.mWidth)]++;
+    }
     for (s32 i = 1; i < 256; i++)
     {
-        fill = count[i] > count[fill] ? i : fill;
+        fill = count[i] > count[fill] || (count[i] == count[fill] && total[i] > total[fill]) ? i : fill;
     }
     Edges& e = *pOut;
     for (std::vector<u8>& side : e.mSide)
@@ -492,6 +498,82 @@ std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& edg
     return PaintBand(stemL - reachLeft, tops, bottoms, base.mHeight, base, edges);
 }
 
+// Ł's stroke where the stem is at most two pixels inside its edges: a one pixel diagonal as a pixel artist draws it,
+// left of the stem a row lower, right of it a row and two rows higher, over the stem's edges but never its fill. An
+// outlined font rings it with its outline and drop shadow; others end it with the stem's right edge.
+std::vector<Pixel> DrawPixelStroke(const View& base, const Ink& ink, const Edges& edges)
+{
+    const s32 midY = (ink.mTop + ink.mBottom) / 2;
+    s32 stemL = ink.mLeft;
+    while (stemL <= ink.mRight && !At(base, stemL, midY))
+    {
+        stemL++;
+    }
+    s32 stemR = stemL;
+    while (At(base, stemR + 1, midY))
+    {
+        stemR++;
+    }
+    const std::vector<u8>* side = edges.mSide;
+    const s32 edgeLeft = static_cast<s32>(side[kLeft].size()), edgeRight = static_cast<s32>(side[kRight].size());
+    // Outlined: the left edge's colour all round, under a drop shadow on the right and bottom if any.
+    const u8 outline = edgeLeft ? side[kLeft][0] : 0;
+    const auto has = [&](s32 k) { return (!side[k].empty() && side[k][0] == outline) || (side[k].size() > 1 && side[k][1] == outline); };
+    const bool outlined = edgeLeft && !side[kTop].empty() && side[kTop][0] == outline && has(kRight) && has(kBottom);
+    const u8 shadow = outlined && side[kRight][0] != outline && side[kRight][0] == side[kBottom][0] ? side[kRight][0] : 0;
+    const s32 y = ink.mTop + (ink.mBottom - ink.mTop + 1) / 2 - 1;
+    const auto fill = [&](s32 row) { return edges.mFill[row < static_cast<s32>(edges.mFill.size()) ? row : edges.mFill.size() - 1]; };
+    std::vector<Pixel> out;
+    for (s32 x = stemL - 1; x < stemL + edgeLeft; x++)
+    {
+        out.push_back({x, y + 1, fill(y + 1)});
+    }
+    for (s32 x = stemR - edgeRight + 1; x <= stemR; x++)
+    {
+        out.push_back({x, y, fill(y)});
+    }
+    out.push_back({stemR + 1, y - 1, fill(y - 1)});
+    const size_t core = out.size();
+    const auto free = [&](s32 x, s32 row, u8 under)
+    {
+        for (size_t i = 0; i < out.size(); i++)
+        {
+            if (out[i].mX == x && out[i].mY == row)
+            {
+                return false;
+            }
+        }
+        const u8 c = At(base, x, row);
+        return (!c || (under && c == under)) && row >= 0 && row < base.mHeight;
+    };
+    if (outlined)
+    {
+        for (size_t i = 0; i < core; i++)
+        {
+            for (s32 a = 0; a < 9; a++)
+            {
+                const s32 x = out[i].mX + a % 3 - 1, row = out[i].mY + a / 3 - 1;
+                if (free(x, row, shadow))
+                {
+                    out.push_back({x, row, outline});
+                }
+            }
+        }
+        for (size_t i = 0, n = shadow ? out.size() : 0; i < n; i++)
+        {
+            if (free(out[i].mX + 1, out[i].mY + 1, 0))
+            {
+                out.push_back({out[i].mX + 1, out[i].mY + 1, shadow});
+            }
+        }
+    }
+    else if (edgeRight && free(stemR + 2, y - 1, 0))
+    {
+        out.push_back({stemR + 2, y - 1, side[kRight][0]});
+    }
+    return out;
+}
+
 bool FontEdges(GetGlyphFn getGlyph, void* pContext, Edges* pOut)
 {
     View ref;
@@ -591,7 +673,7 @@ bool Compose(GetGlyphFn getGlyph, void* pContext, u16 letter, Canvas* pOut)
                 Edges edges;
                 if (FontEdges(getGlyph, pContext, &edges))
                 {
-                    mark = DrawStroke(base, ink, edges);
+                    mark = edges.mInner <= 2 ? DrawPixelStroke(base, ink, edges) : DrawStroke(base, ink, edges);
                 }
                 break;
             }
