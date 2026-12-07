@@ -12,6 +12,7 @@
 #include "debug.hpp"
 #include "map_0x370.hpp"
 #include "languages.hpp"
+#include "kanji.hpp"
 #include "registry.hpp"
 #include "root_sound.hpp"
 #include "saves.hpp"
@@ -1718,6 +1719,7 @@ void Change(Id id, s32 delta)
             delete gText_0x14;
             gText_0x14 = new TextTable();
             gText_0x14->Load();
+            PortKanji::LanguageChanged();
             if (inGame)
             {
                 RefreshZoneName();

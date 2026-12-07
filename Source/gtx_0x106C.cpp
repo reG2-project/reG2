@@ -13,6 +13,7 @@
 #include "enums.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/glyphs.hpp"
+#include "../port/src/kanji.hpp"
 #endif
 
 // Forward declarations: the functions below are in address order
@@ -233,6 +234,13 @@ u16 gtx_0x106C::GetFontWidth(const u16* font_type, const wchar_t* pStr) const
 {
     if (*font_type >= 101)
     {
+#if defined(GTA2_PORT)
+        // Port: Latin in the port's CJK font has its own width (port/src/kanji.hpp).
+        if (const u16 width = PortKanji::Width(*font_type, *pStr))
+        {
+            return width;
+        }
+#endif
         // Standardized width for all letters
         return (*font_type < 201) ? 16 : 32;
     }
@@ -256,6 +264,13 @@ u16 gtx_0x106C::GetSpaceCharWidth(const u16* font_type) const
 {
     if (*font_type >= 101)
     {
+#if defined(GTA2_PORT)
+        // Port: the port's CJK font has a narrow space, for its narrow Latin.
+        if (const u16 width = PortKanji::SpaceWidth(*font_type))
+        {
+            return width;
+        }
+#endif
         // Standardized width for all space characters
         return (*font_type < 201) ? 16 : 32;
     }

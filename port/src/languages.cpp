@@ -1,6 +1,7 @@
 #include "languages.hpp"
 #include "TextTable.hpp"
 #include "glyphs.hpp"
+#include "kanji.hpp"
 #include "registry.hpp"
 #include "settings.hpp"
 #include <map>
@@ -39,13 +40,21 @@ const unsigned char kPortuguese[] = {
 #else
 #define PORT_PORTUGUESE NULL, 0
 #endif
+#if __has_embed("../resources/translations/zh_CN.txt")
+const unsigned char kChinese[] = {
+#embed "../resources/translations/zh_CN.txt"
+};
+#define PORT_CHINESE kChinese, sizeof(kChinese)
+#else
+#define PORT_CHINESE NULL, 0
+#endif
 
 struct BuiltIn
 {
     const unsigned char* mpData;
     size_t mSize;
 };
-const BuiltIn kBuiltIn[] = {{PORT_POLISH}, {PORT_BRAZILIAN}, {PORT_PORTUGUESE}};
+const BuiltIn kBuiltIn[] = {{PORT_POLISH}, {PORT_BRAZILIAN}, {PORT_PORTUGUESE}, {PORT_CHINESE}};
 
 std::map<const TextTable*, std::vector<wchar_t>> sTexts;
 
@@ -138,7 +147,8 @@ bool IsKeyLine(const std::string& line, std::string* pKey)
 }
 } // namespace
 
-const Language kLanguages[] = {{"pl", "POLSKI"}, {"pt_BR", "PORTUGU\xC3\x8A" "S (BR)"}, {"pt_PT", "PORTUGU\xC3\x8A" "S (PT)"}};
+const Language kLanguages[] = {{"pl", "POLSKI"}, {"pt_BR", "PORTUGU\xC3\x8A" "S (BR)"}, {"pt_PT", "PORTUGU\xC3\x8A" "S (PT)"},
+                               {"zh_CN", "CHINESE"}};
 const s32 kLanguageCount = sizeof(kLanguages) / sizeof(kLanguages[0]);
 
 bool Available(const char* pCode)
@@ -182,6 +192,13 @@ size_t ToGlyphs(const TextTable* pTable, const char* pUtf8, size_t len, wchar_t*
     while (p < pEnd && n < outSize)
     {
         const u32 cp = Decode(p, pEnd);
+        if (PortKanji::Active())
+        {
+            // The port's CJK font: every character as its own code (kanji.hpp).
+            const u16 code = PortKanji::TextCode(cp);
+            pOut[n++] = code ? code : '?';
+            continue;
+        }
         u16 glyph = PortGlyphs::FromUnicode(cp);
         if (!glyph)
         {
