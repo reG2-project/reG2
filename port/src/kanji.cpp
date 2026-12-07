@@ -463,6 +463,22 @@ s32 InsertLineBreaks(wchar_t* pDest, const wchar_t* pSrc, s32 max_width, u16 fon
     return lines;
 }
 
+s32 ReadingLength(const wchar_t* pText, s32 num_chars)
+{
+    if (!Active())
+    {
+        return num_chars;
+    }
+    // The zh_CN briefs have a median of 3.08 English characters per CJK character (1691 briefs, en.txt).
+    const s32 kCjkReading = 3;
+    s32 length = 0;
+    for (s32 i = 0; i < num_chars && pText[i]; i++)
+    {
+        length += pText[i] >= 0x100 ? kCjkReading : 1;
+    }
+    return length;
+}
+
 void LanguageChanged()
 {
     const bool kanji = gText_0x14 && gText_0x14->LangIsJapanese();

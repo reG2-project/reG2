@@ -42,6 +42,10 @@ s16 LineSpacing(u16 font_type);
 // punctuation nor after opening punctuation, and not inside runs of Latin letters and digits. Returns the line count.
 s32 InsertLineBreaks(wchar_t* pDest, const wchar_t* pSrc, s32 max_width, u16 font_type);
 
+// A brief's length in reading time, as Latin characters: CJK ones count 3 each, the original's count
+// (num_chars) otherwise.
+s32 ReadingLength(const wchar_t* pText, s32 num_chars);
+
 // After the LANGUAGE option made a new gText_0x14: the kanji font made or freed to match, the fonts set again.
 void LanguageChanged();
 } // namespace PortKanji
