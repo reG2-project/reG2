@@ -465,7 +465,7 @@ std::vector<Pixel> DrawTilde(const std::vector<Pixel>& acute, s32 letterTop, s32
     return out;
 }
 
-// Ł's stroke: a short slanted bar behind the stem, as thick as the letter's foot, in the font's edges and fill; a
+// Ł's stroke: a short slanted bar across the stem, as thick as the letter's foot, in the font's edges and fill; a
 // foot and a half past the stem on the left, a stem and a half on the right, clear of the foot.
 std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& fontEdges)
 {
@@ -498,7 +498,9 @@ std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& fon
     core = core < 2 ? 2 : (core > edges.mInner ? edges.mInner : core);
     const s32 thick = edgeTop + core + edgeBottom;
     const s32 x0 = stemL - edgeLeft - core * 3 / 2, x1 = stemR + edges.mInner * 3 / 2 + sideRight;
-    const f32 slope = 0.6f;
+    // Gentle enough over a wide stem that the two sides still overlap and read as one bar.
+    const f32 flat = 0.5f * static_cast<f32>(thick) / static_cast<f32>(stemR - stemL + 1);
+    const f32 slope = flat < 0.6f ? (flat > 0.3f ? flat : 0.3f) : 0.6f;
     const f32 cx = (stemL + stemR) * 0.5f;
     f32 cy = ink.mTop + (ink.mBottom - ink.mTop + 1) * 0.55f;
     // The bar's right end ends a row over the foot.
@@ -512,15 +514,7 @@ std::vector<Pixel> DrawStroke(const View& base, const Ink& ink, const Edges& fon
         bottoms.push_back(y0 + thick - 1);
     }
     const View none = {0, 0, 0, NULL};
-    std::vector<Pixel> bar = PaintBand(x0, tops, bottoms, base.mHeight, none, edges), out;
-    for (const Pixel& p : bar)
-    {
-        if (!At(base, p.mX, p.mY))
-        {
-            out.push_back(p);
-        }
-    }
-    return out;
+    return PaintBand(x0, tops, bottoms, base.mHeight, none, edges);
 }
 
 // Ł's stroke where the stem is at most two pixels inside its edges: a one pixel diagonal as a pixel artist draws it,
@@ -1620,37 +1614,6 @@ Img Dress(const Style& st, const Img& fill)
     return out;
 }
 
-// Upside down: the fill flipped over its own rows and dressed again.
-Img FlipRows(const Style& st, const Img& g)
-{
-    Img fill = NewImg(g.w + 8, g.h);
-    s32 top = g.h, bottom = -1;
-    for (s32 y = 0; y < g.h; y++)
-    {
-        for (s32 x = 0; x < g.w; x++)
-        {
-            if (IsFill(st, g.At(x, y), y))
-            {
-                top = y < top ? y : top;
-                bottom = y > bottom ? y : bottom;
-            }
-        }
-    }
-    for (s32 y = top; y <= bottom; y++)
-    {
-        const s32 sy = top + bottom - y;
-        for (s32 x = 0; x < g.w; x++)
-        {
-            const u8 c = g.At(x, sy);
-            if (IsFill(st, c, sy))
-            {
-                fill.Set(x + 4, y, Recolour(st, c, sy, y) && IsFill(st, Recolour(st, c, sy, y), y) ? Recolour(st, c, sy, y) : Fill(st, y));
-            }
-        }
-    }
-    return Dress(st, fill);
-}
-
 // A letter with a diagonal: down its middle half, its fill runs move from row to row on a third of the rows at least.
 bool HasDiagonal(const Style& st, const Img& g)
 {
@@ -1720,6 +1683,99 @@ Img SmallCap(const Style& st, const Img& g)
     return out;
 }
 
+// И where N is drawn as an arch (n): H's stems spread apart and a diagonal from the right stem's top to the left
+// stem's foot, at the capitals' height or (small) at the x height.
+bool ArchI(const Style& st, bool small, Img* pOut)
+{
+    Img h;
+    Stems hs;
+    if (!Native(st, 'H', &h) || !StemsOf(st, h, st.mCapTop + static_cast<s32>(st.mSide[kTop].size()) + 1, &hs))
+    {
+        return false;
+    }
+    const Img stems = small ? SmallCap(st, NoCrossbar(st, h, hs)) : NoCrossbar(st, h, hs);
+    const s32 coreW = hs.mLeft.r - hs.mLeft.l + 1;
+    const Img wide = Widen(stems, (hs.mLeft.r + hs.mRight.l) / 2, 2 * coreW);
+    Img fill = NewImg(wide.w + 8, wide.h);
+    s32 top = -1, bottom = -1;
+    for (s32 y = 0; y < wide.h; y++)
+    {
+        const std::vector<Run> cores = Cores(st, wide, y);
+        for (const Run& c : cores)
+        {
+            for (s32 x = c.l; x <= c.r; x++)
+            {
+                fill.Set(x, y, wide.At(x, y));
+            }
+        }
+        if (cores.size() >= 2)
+        {
+            top = top < 0 ? y : top;
+            bottom = y;
+        }
+    }
+    if (top < 0)
+    {
+        return false;
+    }
+    const s32 xTop = hs.mRight.l + coreW, xBottom = hs.mLeft.r + 1;
+    for (s32 y = top; y <= bottom; y++)
+    {
+        const f32 t = bottom > top ? static_cast<f32>(y - top) / static_cast<f32>(bottom - top) : 0.0f;
+        const s32 x0 = static_cast<s32>(floorf(xTop + (xBottom - xTop) * t + 0.5f));
+        for (s32 k = 0; k < coreW; k++)
+        {
+            fill.Set(x0 + k, y, Fill(st, y));
+        }
+    }
+    *pOut = Normalise(st, Dress(st, fill));
+    return true;
+}
+
+// У from the font's Y: its arms down to where they join, then the stem's rows moved over to the left by the base,
+// one stroke on from the right arm.
+bool YShapedU(const Style& st, Img* pOut)
+{
+    Img y;
+    if (!Native(st, 'Y', &y))
+    {
+        return false;
+    }
+    s32 arms = -1, joint = -1, from = 0;
+    for (s32 r = 0; r < y.h && joint < 0; r++)
+    {
+        const std::vector<Run> c = Cores(st, y, r);
+        arms = arms < 0 && c.size() >= 2 ? r : arms;
+        joint = arms >= 0 && c.size() == 1 ? r : joint;
+    }
+    const Ink ink = InkOfImg(y);
+    const s32 bottom = ink.mBottom;
+    if (joint < 0 || joint >= bottom)
+    {
+        return false;
+    }
+    const s32 stemRow = (joint + bottom) / 2;
+    for (from = 0; from < y.w && !y.At(from, stemRow); from++)
+    {
+    }
+    s32 stemW = 0;
+    while (from + stemW < y.w && y.At(from + stemW, stemRow))
+    {
+        stemW++;
+    }
+    // In a narrow Y the foot goes at least a stem's width over, or it still reads as Y.
+    const s32 shift = ink.mLeft - from < -stemW ? ink.mLeft - from : -stemW;
+    const s32 pad = y.w;
+    Build b(y.w + 2 * pad, y.h);
+    for (s32 r = 0; r < y.h; r++)
+    {
+        const f32 t = r <= joint ? 0.0f : static_cast<f32>(r - joint) / static_cast<f32>(bottom - joint);
+        b.Row(st, y, r, 0, y.w - 1, pad + static_cast<s32>(floorf(shift * t + 0.5f)), r);
+    }
+    *pOut = Normalise(st, b.Finish(st));
+    return true;
+}
+
 bool Make(const Style& st, u16 letter, Img* pOut)
 {
     const bool lowerCyrillic = (letter >= 0x0430 && letter <= 0x045F) || letter == 0x0491;
@@ -1743,15 +1799,27 @@ bool Make(const Style& st, u16 letter, Img* pOut)
         case 0x0451: return Native(st, 160, pOut) || (Native(st, 'e', pOut) && AddTopMark(st, pOut, kMarkDieresis, true));
         case 0x0457: return Native(st, 164, pOut) || (Native(st, 'i', pOut) && AddTopMark(st, pOut, kMarkDieresis, true));
         case 0x0431: return Native(st, '6', pOut); // б
+        case 0x0438: // и
         case 0x0439: // й
         {
-            Img g;
-            if (!Upper(st, 0x0418, &g))
+            Img n, g;
+            if (!Native(st, 'N', &n))
             {
                 return false;
             }
-            *pOut = SmallCap(st, g);
-            return AddTopMark(st, pOut, kMarkBreve, true);
+            if (HasDiagonal(st, n))
+            {
+                if (!Upper(st, 0x0418, &g))
+                {
+                    return false;
+                }
+                *pOut = SmallCap(st, g);
+            }
+            else if (!ArchI(st, true, pOut))
+            {
+                return false;
+            }
+            return letter == 0x0438 || AddTopMark(st, pOut, kMarkBreve, true);
         }
         // Turkish.
         case 0x0130: return Native(st, 'I', pOut) && AddTopMark(st, pOut, kMarkDot, false);
@@ -1890,8 +1958,8 @@ bool Upper(const Style& st, u16 letter, Img* pOut)
             return Native(st, 137, pOut) || (Native(st, 'E', pOut) && AddTopMark(st, pOut, kMarkDieresis, false));
         case 0x0407:
             return Native(st, 141, pOut) || (Native(st, 'I', pOut) && AddTopMark(st, pOut, kMarkDieresis, false));
-        case 0x0418: // И: N mirrored; where N is drawn as an arch (n), upside down (u, as a handwritten и)
-            return Native(st, 'N', &a) && (*pOut = Normalise(st, HasDiagonal(st, a) ? Mirror(st, a) : FlipRows(st, a)), true);
+        case 0x0418: // И: N mirrored
+            return Native(st, 'N', &a) && (HasDiagonal(st, a) ? (*pOut = Normalise(st, Mirror(st, a)), true) : ArchI(st, false, pOut));
         case 0x042F: // Я: R mirrored
             return Native(st, 'R', &a) && (*pOut = Normalise(st, Mirror(st, a)), true);
         case 0x0419: // Й
@@ -2053,8 +2121,12 @@ bool Upper(const Style& st, u16 letter, Img* pOut)
             return done(b);
         }
         case 0x0427: // Ч: U's stems and bottom raised, H's right stem under it
-        case 0x0423: // У: J under it
+        case 0x0423: // У: Y with one arm on to the base, or J under U
         {
+            if (letter == 0x0423 && YShapedU(st, pOut))
+            {
+                return true;
+            }
             const s32 jb = st.mCapTop + (st.mBase - st.mCapTop) * 3 / 5;
             const Img uf = FitRows(st, u, st.mCapTop, st.mBase, st.mCapTop, jb);
             Build b(w, H);
@@ -2070,7 +2142,7 @@ bool Upper(const Style& st, u16 letter, Img* pOut)
                 for (s32 y = jcore + 1; y < H; y++)
                 {
                     const s32 o = Slant(st, y, hs.mRow);
-                    b.Row(st, hc, y, hs.mLeft.r + 1 + o, h.w - 1, pad + us.mRight.l - hs.mRight.l, y);
+                    b.Row(st, hc, y, (hs.mLeft.r + hs.mRight.l) / 2 + 1 + o, h.w - 1, pad + us.mRight.l - hs.mRight.l, y);
                 }
                 return done(b);
             }
