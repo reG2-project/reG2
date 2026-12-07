@@ -456,7 +456,7 @@ std::vector<Pixel> DrawStroke(const View& base, const Ink& ink)
     const s32 stemW = stemR - stemL + 1;
     const s32 height = ink.mBottom - ink.mTop + 1;
     const s32 reach = height / 5 > 2 ? height / 5 : 2;
-    s32 thick = colours.mOutlined ? (stemW - 2) / 2 : (stemW * 2 + 2) / 5;
+    s32 thick = colours.mOutlined ? (stemW - 2) * 3 / 5 : (stemW * 2 + 2) / 5;
     thick = thick < 1 ? 1 : thick;
     const s32 margin = reach + 4;
     const s32 w = base.mWidth + 2 * margin;
@@ -464,7 +464,9 @@ std::vector<Pixel> DrawStroke(const View& base, const Ink& ink)
     const f32 cx = (stemL + stemR) * 0.5f;
     const f32 cy = ink.mTop + height * 0.55f;
     const f32 slope = 0.6f;
-    for (s32 x = static_cast<s32>(cx - stemW * 0.5f - reach + 0.5f); x <= static_cast<s32>(cx + stemW * 0.5f + reach); x++)
+    // Little past the stem on the left, where it would widen the letter's box.
+    const s32 reachLeft = reach / 3 > 1 ? reach / 3 : 1;
+    for (s32 x = static_cast<s32>(cx - stemW * 0.5f - reachLeft + 0.5f); x <= static_cast<s32>(cx + stemW * 0.5f + reach); x++)
     {
         const s32 y0 = static_cast<s32>(floorf(cy - (x - cx) * slope - (thick - 1) * 0.5f + 0.5f));
         for (s32 y = y0; y < y0 + thick; y++)

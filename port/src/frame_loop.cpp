@@ -8,6 +8,8 @@
 #include "Hud.hpp"
 #include "Player.hpp"
 #include "Ped.hpp"
+#include "TextTable.hpp"
+#include "hud_message_priority.hpp"
 #include "interpolation.hpp"
 #include "net_hooks.hpp"
 #include "rng.hpp"
@@ -421,6 +423,24 @@ void AfterStep()
         if (pPed && gExplodingScorePool && static_cast<u32>(atoi(p)) == sStepCount)
         {
             gExplodingScorePool->PushScore(pPed->mCam.x, pPed->mCam.y, pPed->mCam.z, 1000);
+        }
+    }
+    // GTA2_TEST_TEXT=<step>:<b|m>:<key>,...: the text table's key as a brief (b) or the big centred message (m) at those
+    // steps (the languages' test)
+    static const char* sTestText = getenv("GTA2_TEST_TEXT");
+    for (const char* p = sTestText; p && *p; p = strchr(p, ',') ? strchr(p, ',') + 1 : "")
+    {
+        char kind = 0, key[16] = "";
+        if (gHud_2B00 && gText_0x14 && sscanf(p, "%*u:%c:%15[^,]", &kind, key) == 2 && static_cast<u32>(atoi(p)) == sStepCount)
+        {
+            if (kind == 'b')
+            {
+                gHud_2B00->mBrief.SetHudBrief(1, key);
+            }
+            else
+            {
+                gHud_2B00->mMessage.ShowMessage(gText_0x14->Find(key), hud_message_priority::important_3);
+            }
         }
     }
     sStepsSinceDraw++;
