@@ -5147,7 +5147,7 @@ Grand Theft Auto!
 [stl_car]
 SKRADZIONE PUSTE AUTA
 [strtlev]
-ZACZNIJ GRĘ W OBSZARZE
+GRAJ W OBSZARZE
 [sure]
 NA PEWNO?
 [svcanc]
