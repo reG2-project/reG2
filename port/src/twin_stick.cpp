@@ -157,6 +157,14 @@ Ped* OnFootPed()
     return pPed && pPed->mGameObject && !pPed->get_car() ? pPed : NULL;
 }
 
+// Walking to a car to get in. The objective's status must be checked too: a script that moves the player out of a
+// car (WARP_CHAR) leaves him the finished "enter car" objective, for the rest of the job (PENAL TIES!).
+bool GoingToEnterCar(const Ped* pPed)
+{
+    return !pPed->get_car() && pPed->IsPedGoingToEnterCar() &&
+        pPed->GetObjectiveStatus() == objective_status::not_finished_0;
+}
+
 void SetAim(const Sprite* pSprite, f32 x, f32 y)
 {
     const f32 dx = x - ToF(pSprite->mXy.x);
@@ -651,7 +659,7 @@ void PedControls(Player* pPlayer, Ped* pPed)
     }
     sJumpTurn = jumpTurn;
     // Standing, no turn that calls off getting in a car.
-    pPlayer->mTurnSpeed = Ang16(jumping ? jumpTurn : (!moving && pPed->IsPedGoingToEnterCar() ? 0 : turn));
+    pPlayer->mTurnSpeed = Ang16(jumping ? jumpTurn : (!moving && GoingToEnterCar(pPed) ? 0 : turn));
     pPlayer->mMoveDirection = Fix16(moving ? 1 : 0);
     if (moving)
     {
@@ -972,7 +980,7 @@ bool port_Driving()
 bool port_EnteringCar()
 {
     Ped* pPed = PortTwinStick::ControlledPed();
-    return pPed && !pPed->get_car() && pPed->IsPedGoingToEnterCar();
+    return pPed && PortTwinStick::GoingToEnterCar(pPed);
 }
 
 bool port_TwinStickAims()
