@@ -11,6 +11,9 @@
 #include <string.h>
 #include <windows.h>
 #include "enums.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/glyphs.hpp"
+#endif
 
 // Forward declarations: the functions below are in address order
 void __stdcall ClearPixelsOfColourInRow(u8* pData, s32 width, u8 clear_target);
@@ -235,6 +238,13 @@ u16 gtx_0x106C::GetFontWidth(const u16* font_type, const wchar_t* pStr) const
     }
     else
     {
+#if defined(GTA2_PORT)
+        // Port: letters the fonts lack, built at run time for the port's languages (port/src/glyphs.hpp).
+        if (const sprite_index* pBuilt = PortGlyphs::Find(this, *font_type, *pStr))
+        {
+            return pBuilt->mWidth;
+        }
+#endif
         // In this case letters have different widths
         return this->mSpriteIndex[this->mSpriteBase2->mFont + gtx_0x106C::GetSpriteIdxFromFont(*font_type, *pStr - 33)]
             .mWidth;
@@ -1069,6 +1079,10 @@ gtx_0x106C::~gtx_0x106C()
     void* pDeltaContainer;
     tile_array* pTileArray;
 
+#if defined(GTA2_PORT)
+    // Port: the letters built from this style's fonts (port/src/glyphs.hpp).
+    PortGlyphs::Forget(this);
+#endif
     if (mCarRecyclingInfo)
     {
         crt::free(mCarRecyclingInfo);

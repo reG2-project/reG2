@@ -7,6 +7,9 @@
 #include "gtx_0x106C.hpp"
 #include "KanjiFont.hpp"
 #include "TextureCache.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/glyphs.hpp"
+#endif
 
 // gbh_DrawQuad flags, named as in GTA2Hax's d3ddll
 namespace quad_flag
@@ -443,6 +446,14 @@ void __stdcall DrawString(const wchar_t* pText,
         {
             sprite_index* pSprIdx;
             STexture* pTexture;
+#if defined(GTA2_PORT)
+            // Port: letters the fonts lack, built at run time for the port's languages (port/src/glyphs.hpp).
+            if ((pSprIdx = PortGlyphs::Find(gGtx_0x106C, font_type, text_char)) != NULL)
+            {
+                pTexture = PortGlyphs::GetTexture(gTextureCache_15D8, font_type, text_char, curr_palette_type, curr_palette);
+            }
+            else
+#endif
             if (font_type < 0x65 || font_type > 107)
             {
                 if (font_type < 0xC9 || font_type > 203)

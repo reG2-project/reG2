@@ -91,6 +91,7 @@ struct TextureCache
     u16 mPalCount; // 0x15D6
 #if defined(GTA2_PORT)
     RemapTextureSet mPortArrows; // Port: user sprites 0 and 1 at hues of their own (kPortArrowPalette)
+    RemapTextureSet mPortGlyphs; // Port: letters built at run time (port/src/glyphs.hpp)
 #endif
 
     // 9.6f 0x46BB50
