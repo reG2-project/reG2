@@ -295,7 +295,7 @@ SERVIÇO FALHOU!
 [1164]
 ⅺQue lambança, Gecko. Acho que entregar pizza é mais a sua praia.
 [1165]
-ⅺMais rápido, Gecko! Faltam três, e o povo quer pó de uma vez.
+ⅺMais rápido, Gecko! Faltam três, e o povo quer pó outra vez.
 [1166]
 ⅺTraficante morto não serve pra ninguém, muito menos pra mim, Gecko.
 [1167]
@@ -389,7 +389,7 @@ SERVIÇO FALHOU!
 [1240]
 Ei, espera a gente!
 [1241]
-ⅺMerda, Gecko, um bando de Loonies cracudos de elite está a caminho. Você precisa de reforços, e rápido. Pegue a van e encontre os Z-Men em North-West Zarelli.
+ⅺMerda, Gecko, um bando de Loonies da pesada está a caminho. Você precisa de reforços, e rápido. Pegue a van e encontre os Z-Men em North-West Zarelli.
 [1242]
 ⅺQuantas vezes você acha que pode fazer merda?
 [1243]
@@ -407,7 +407,7 @@ Ei, espera a gente!
 [1249]
 ⅺExcelente, Gecko, você pegou os Z-Men. Agora siga para a garagem dos Loonies e acabe com aquele bando de malucos!
 [1251]
-ⅺTrey Welsh falando. A gangue pé-rapado dos Yute está ficando metida, prensando nossos carros novos da Zaibatsu pra virar sucata. Quero respostas. Tem um dedo-duro chamado Lefty perto do cassino. Descubra o que ele sabe.
+ⅺTrey Welsh falando. A gangue de quinta dos Yute está ficando metida, prensando nossos carros novos da Zaibatsu pra virar sucata. Quero respostas. Tem um dedo-duro chamado Lefty perto do cassino. Descubra o que ele sabe.
 [1253]
 ⅺVocê matou o Lefty! Arranje outro patrão e outro emprego.
 [1255]
@@ -555,7 +555,7 @@ SERVIÇO FALHOU!
 [1327]
 ⅬO carro dos meus sonhos! Destruído! Fique longe de mim por um tempo, Jumbo.
 [1328]
-ⅬO charme imundo do Lance está funcionando. Entre no pátio dos tiras e mate o outro guarda, não vou com a cara dele.
+ⅬO charme safado do Lance está funcionando. Entre no pátio dos tiras e mate o outro guarda, não vou com a cara dele.
 [1329]
 ⅬPsiu! Não deixe o guarda ver você!
 [1330]
@@ -567,7 +567,7 @@ SERVIÇO FALHOU!
 [1333]
 ⅬEste carro está quente, Jumbo, então volte pra dentro!
 [1334]
-ⅬBeleza, Jumbo, leve o Limousine de volta pro hospício, bem de boa, falou!
+ⅬBeleza, Jumbo, leve o Limousine de volta pro hospício, bem de boa, tá ligado?
 [1335]
 ⅬChega de palhaçada e dirija até o hospício, na manha, irmão.
 [1336]
@@ -609,7 +609,7 @@ SERVIÇO FALHOU!
 [1354]
 SERVIÇO FALHOU!
 [1371]
-ⅹOlá, Kosai, é o Johnny Zoo. Gama Rei precisa sair do City Hospital, rápido. Ele está com plástica no rosto, então você vai precisar de um Medicar.
+ⅹOlá, Kosai, é o Johnny Zoo. Gama Rei precisa sair do City Hospital, rápido. Ele acabou de fazer uma plástica, então você vai precisar de um Medicar.
 [1372]
 ⅹExcelente, Kosai. Agora vá buscar Gama Rei no City Hospital.
 [1373]
@@ -623,7 +623,7 @@ SERVIÇO FALHOU!
 [1377]
 ⅹGama Rei tem que ser levado ao esconderijo antes que os Loonies mandem assassinos. Rápido!
 [1378]
-ⅹGama Rei roubou segredos dos Loonies, então eles querem muito pegá-lo. Proteja a bunda dele, Kosai.
+ⅹGama Rei roubou segredos dos Loonies, então eles querem muito pegá-lo. Proteja a pele dele, Kosai.
 [1379]
 ⅹVolte pro Medicar, Kosai!
 [1380]
@@ -631,7 +631,7 @@ SERVIÇO FALHOU!
 [1381]
 ⅹGama Rei é importante pra nós, Kosai. Estamos muito satisfeitos com seu desempenho. Tome, $40.000 pra você.
 [1382]
-ⅹPagar os tiras pelos seus erros não é o meu estilo, Kosai. Esteja avisado: minha paciência é curta.
+ⅹPagar os tiras pelos seus erros não é o meu estilo, Kosai. Fique avisado: minha paciência é curta.
 [1383]
 ⅹEu avisei, Kosai. Você fez besteira e agora os tiras vão acabar com você.
 [1384]
@@ -647,7 +647,7 @@ SERVIÇO FALHOU!
 [1403]
 ⅹFantástico, Kosai! Você é o primeiro que eu chamo se o exército atacar. Tome $60.000.
 [1404]
-ⅹSua falha em deter essa ofensiva militar me custou caro, Kosai. Agradeça por eu não poder alcançar você daqui.
+ⅹVocê não deteve essa ofensiva militar, e isso me custou caro, Kosai. Dê graças por eu não conseguir pôr as mãos em você daqui.
 [1405]
 ⅹMeus lindos carros foram destruídos! E agora vou ter que pegar ônibus, Kosai?
 [1406]
@@ -689,7 +689,7 @@ SERVIÇO FALHOU!
 [1444]
 ⅬManeiro, Jumbo! Agora, rumo ao bairro da Zaibatsu pra uma matança corporativa.
 [1445]
-ⅬO ar está limpo, só pode ser o bairro da Zaibatsu. Senhores, liguem suas matanças!
+ⅬO ar está limpo, só pode ser o bairro da Zaibatsu. Senhores, que comece a matança!
 [1446]
 ⅬQuero rios de sangue nas ruas da Zaibatsu! Pra dentro!
 [1447]
@@ -759,7 +759,7 @@ SERVIÇO FALHOU!
 [1507]
 ⅬSuba as escadas e curta o show, Jumbo. O J-Lab vai fechar as portas pra sempre!
 [1508]
-ⅬAh, sim, baby, olha só explodir! Narcóticos em chamas são meus fogos de artifício favoritos.
+ⅬAh, sim, baby, olha só isso explodindo! Narcóticos em chamas são meus fogos de artifício favoritos.
 [1509]
 ⅬO J-Lab já era e os Loonies estão salvos na sua insanidade. Você é um cara muito maneiro, Jumbo. Quem sabe a gente faz negócio outro dia. Por enquanto, tome $40.000.
 [1511]
@@ -779,7 +779,7 @@ SERVIÇO FALHOU!
 [1533]
 ⅬBeleza, Jumbo, entregue os explosivos em mãos na Pizza Cake. E não esqueça de sair correndo...
 [1534]
-ⅬPreso! Não tem como piorar muito, Jumbo.
+ⅬPreso! Pior que isso, impossível, Jumbo.
 [1535]
 ⅬVocê segue planos ruins muito bem, Jumbo. Tome uma Pizza Cake frita e $20.000 pra comemorar.
 [1536]
@@ -787,7 +787,7 @@ SERVIÇO FALHOU!
 [1537]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1537 A ALAN JACK E WILLY MILLS!
 [1538]
-ⅬLá se foram aqueles explosivos de merda. Espere! Um caminhão de entregas da Pizza Cake está a caminho. Destrua ele no lugar.
+ⅬLá se foram aqueles explosivos de merda. Espere! Um caminhão de entregas da Pizza Cake está a caminho. Destrua ele em vez disso.
 [1539]
 SERVIÇO FALHOU!
 [1540]
@@ -797,7 +797,7 @@ SERVIÇO FALHOU!
 [1601]
 Ⅾ#Fora as áreas neutras como esta, a cidade está dividida entre três gangues rivais: a #Zaibatsu# em cinza, os #Loonies# em verde e a #Yakuza# em azul.#
 [1602]
-Ⅾ#Não faço serviço pesado, camarada. Enfie essa sua atitude no rabo.#
+Ⅾ#Não faço serviço pesado, parceiro. Enfie essa sua atitude no rabo.#
 [1603]
 Ⅾ#Tente a vida na cidade grande sozinho, seu merda imprestável!#
 [1604]
@@ -805,7 +805,7 @@ SERVIÇO FALHOU!
 [1605]
 ⅮRespeito# é #tudo#, então cuidado com quem você mata. Derramar o sangue de uma gangue diminui o respeito dela por você, mas aumenta sua moral com uma gangue rival.#
 [1606]
-Ⅾ#Fique esperto: se começar a matar inocentes, os #tiras# vão encher o seu saco.#
+Ⅾ#Fique esperto: se começar a matar inocentes, os #tiras# vão cair em cima de você.#
 [1607]
 Ⅾ#Aliás, uma #igreja# como esta é o lugar pra #salvar# seu progresso, mas só depois de terminar um serviço, e só se tiver #$50.000#.#
 [1608]
@@ -815,7 +815,7 @@ SERVIÇO FALHOU!
 [1610]
 Ⅾ#Piromaníaco, é? Então arranje outro veículo, espertalhão.#
 [1611]
-Ⅾ#Eu... eu era um dedo-duro barato que merecia... Mas não de um moleque como você...#
+Ⅾ#Eu... eu era um dedo-duro barato que estava pedindo... Mas não pelas mãos de um moleque como você...#
 [1612]
 Ⅾ#Seu imbecil! Não existe um veículo nesta cidade que funcione debaixo d'água!#
 [1613]
@@ -907,7 +907,7 @@ Ei, espera por mim!
 [1660]
 ⅹMuito desajeitado, Kosai. Da próxima vez que tiver a polícia no seu rastro, sugiro repintar o veículo.
 [1661]
-ⅹBela pintura, Kosai. Agora leve essa bunda até o esconderijo pra pegar sua recompensa.
+ⅹBela pintura, Kosai. Agora mexa essa bunda e vá pro esconderijo pegar sua recompensa.
 [1662]
 ⅹSubornar os tiras é um jeito esperto de baixar seu nível de procurado, Kosai. Agora vá ao esconderijo pegar sua recompensa.
 [1663]
@@ -945,11 +945,11 @@ SERVIÇO FALHOU!
 [1684]
 ⅺIsto não é um submarino, Gecko. Você estragou tudo.
 [1685]
-ⅺBom trabalho, Gecko. Leve essa bunda até a estação de trem em Avalon e encontre o Shady, o dedo-duro que em breve vai estar morto.
+ⅺBom trabalho, Gecko. Mexa essa bunda e vá até a estação de trem em Avalon e encontre o Shady, o dedo-duro que em breve vai estar morto.
 [1686]
 ⅺVolte pra viatura e dirija até a estação de trem. O Shady está esperando!
 [1687]
-ⅺMerda! O Shady foi pro saco de vez. E você acabou de perder o serviço, Gecko.
+ⅺMerda! O Shady bateu as botas. E você acabou de perder o serviço, Gecko.
 [1688]
 ⅺAgora dirija até a estação de trem!
 [1689]
@@ -977,7 +977,7 @@ Ei, espera por mim!
 [1700]
 SERVIÇO FALHOU!
 [1701]
-ⅺÔ, Gecko! Nosso biólogo latino, o Doutor Cubana, está sendo torturado em busca de informações num de dois carros da Yakuza que rodam pela cidade. Destrua os carros antes que ele dê com a língua nos dentes.
+ⅺÔ, Gecko! Nosso biólogo latino, o Doutor Cubana, está sendo torturado pra entregar informações num de dois carros da Yakuza que rodam pela cidade. Destrua os carros antes que ele dê com a língua nos dentes.
 [1702]
 ⅺPessoas sempre podem ser substituídas, segredos não. Excelente trabalho, Gecko, vale bem $60.000.
 [1703]
@@ -1011,7 +1011,7 @@ SERVIÇO FALHOU!
 [1723]
 ⅺProblemão, Gecko: tem gente da Yakuza no seu rastro. Despiste eles antes de chegar ao esconderijo.
 [1724]
-ⅺEra só quebrar e pegar, Gecko. Como diabos você conseguiu ferrar isso?
+ⅺEra só quebrar e pegar, Gecko. Como diabos você conseguiu estragar isso?
 [1725]
 ⅺA Yakuza está chegando perto, Gecko. Mexa essa bunda!
 [1726]
@@ -1061,7 +1061,7 @@ SERVIÇO FALHOU!
 [1756]
 ⅬMerda, Jumbo, são dois! Bom... Apague os dois!
 [1757]
-ⅬQue formigamento é esse no pé? Volte pro táxi e termine o serviço.
+ⅬTá com bicho-carpinteiro? Volte pro táxi e termine o serviço.
 [1758]
 ⅬMate os taxistas, Jumbo!
 [1759]
@@ -1121,7 +1121,7 @@ SERVIÇO FALHOU!
 [1804]
 Ⅾ#Não pense que vai estar seguro na cadeia. As gangues estão em TODA PARTE!#
 [1805]
-Ⅾ#BOA! Isso resolve a Corporação #Zaibatsu#!#
+Ⅾ#BOA! Já era a Corporação #Zaibatsu#!#
 [1806]
 Ⅾ#UUH! Apagaram-se as luzes pros doidos varridos dos #Loonies#!#
 [1807]
@@ -1217,9 +1217,9 @@ PAREM O TANQUE!
 [1982]
 VIATURA ESMAGADA!
 [1983]
-TRÁFICO NA PISTA!
+TRAMBIQUE SOBRE RODAS!
 [1984]
-LAMBA OS LOONIES!
+SURRA NOS LOONIES!
 [1985]
 YUTES TÊM QUE MORRER!
 [1986]
@@ -1233,7 +1233,7 @@ Você conseguiu! Siga o #grande marcador rosa# pra sair do #Downtown District#!
 [1990]
 ⅬIsso foi bobagem, Jumbo. Agora eu nunca vou ser um Loony de limusine.
 [1991]
-ⅬLavo minhas mãos pra qualquer um que é preso.
+ⅬQuem se deixa prender, eu largo de mão.
 [1992]
 FÚRIA ASSASSINA!
 [1993]
@@ -1243,9 +1243,9 @@ FÚRIA FRACASSADA!
 [1995]
 Cai fora, vagabundo! Custa #$50.000# pra salvar o jogo aqui!
 [2001]
-ⅲÔ, Rooster, é o Billy Bob Bean. O Montana amarrou uns explosivos novos no traseiro de uma picape e quero que ocê vá buscar ela.
+ⅲÔ, Rooster, é o Billy Bob Bean. O Montana amarrou uns explosivos novos no traseiro de uma picape e quero que cê vá buscar ela.
 [2002]
-ⅲEu mandei ocê buscar a picape, Rooster, não explodir ela em pedacinho.
+ⅲEu mandei você buscar a picape, Rooster, não explodir ela em pedacinhos.
 [2003]
 ⅲO Fat Boy Jim arrastou o traseiro sebento dele pro boliche. Estaciona a picape armada do lado do trailer dele e a gente testa os explosivo.
 [2004]
@@ -1259,15 +1259,15 @@ Cai fora, vagabundo! Custa #$50.000# pra salvar o jogo aqui!
 [2008]
 ⅲOs explosivo têm que sê armado, Rooster. Volta pra picape e aciona a bomba!
 [2010]
-ⅲEu num tava querendo destruir o maldito parque de trailer inteiro, Rooster!
+ⅲEu num queria destruir o maldito parque de trailers inteiro, Rooster!
 [2011]
-ⅲÓia só, Rooster. O Fat Boy Jim tava em casa o tempo todo!
+ⅲOlha só, Rooster. O Fat Boy Jim tava em casa o tempo todo!
 [2012]
 ⅲIsso tá progredindo, Rooster. O Montana armou outra picape pra fazer estrago. Vai lá buscar.
 [2013]
-ⅲOcê num é muito esperto, Rooster. Se explodir é meio burro.
+ⅲOcê num é muito esperto, Rooster. Explodir a si mesmo é meio burro, né?
 [2014]
-ⅲA Zaibatsu fechou com barricada o principal acesso pro território deles. Se livrar da barricada pode ajudar mais pra frente.
+ⅲA Zaibatsu botou uma barricada no principal acesso pro território deles. Se livrar dessa barricada pode ajudar mais pra frente.
 [2015]
 ⅲVolta já pra esse veículo armado, rapaz!
 [2016]
@@ -1279,17 +1279,17 @@ Cai fora, vagabundo! Custa #$50.000# pra salvar o jogo aqui!
 [2019]
 ⅲArma os explosivo dentro da picape, Rooster!
 [2020]
-ⅲOnde é que ocê aprendeu a explodir absolutamente nada, Rooster? Vai arranjar outro serviço!
+ⅲOnde é que cê aprendeu a explodir absolutamente nada, Rooster? Vai arranjar outro serviço!
 [2021]
-ⅲIirrá! Esses Zaibatsu nem sabem o que acertou eles! Toma $30.000. Continua assim e ocê pode virar um dos Good Ol' Boys. E sempre tem serviço de monte pra eles, Rooster.
+ⅲIirrá! Esses Zaibatsu nem sabem o que acertou eles! Toma $30.000. Continua assim e cê pode virar um dos Good Ol' Boys. E sempre tem serviço de monte pra eles, Rooster.
 [2022]
-ⅲÔ, Rooster! Billy Bob Bean falando. Tô muito puto com a Zaibatsu e a SRS infernizando a gente, então quero que ocê faça um infernizar o outro. Vai roubar um Z-Type da Zaibatsu.
+ⅲÔ, Rooster! Billy Bob Bean falando. Tô muito puto com a Zaibatsu e a SRS infernizando a gente, então quero que cê bote um pra infernizar o outro. Vai roubar um Z-Type da Zaibatsu.
 [2023]
 ⅲÉ isso aí! Vai até a área da SRS e começa a matar cientista!
 [2024]
 ⅲOcê num tem um Z-Type, Rooster! Vai pegar um!
 [2025]
-ⅲQue que ocê tá aprontando, Rooster? Esse Z-Type num serve pra nada agora.
+ⅲQue que cê tá aprontando, Rooster? Esse Z-Type num serve pra nada agora.
 [2026]
 ⅲHora da matança, Rooster! Atropela 50 cientistas com o Z-Type da Zaibatsu.
 [2027]
@@ -1303,13 +1303,13 @@ Cai fora, vagabundo! Custa #$50.000# pra salvar o jogo aqui!
 [2031]
 ⅲEu falei pra roubar um Meteor, Rooster. Anda, rapaz!
 [2032]
-ⅲOcê dirige que nem minha vó cega e cachaceira, Rooster. Sem o Meteor ocê num é nada. Volta pros telefone. }
+ⅲOcê dirige que nem minha vó cega e cachaceira, Rooster. Sem o Meteor cê num é nada. Volta pros telefones. }
 [2033]
 ⅲMata 50 desses Zaibatsu com seu Meteor da SRS, Rooster!
 [2034]
-ⅲAonde ocê vai, Rooster? Volta pra Vila AGORA.
+ⅲAonde cê vai, Rooster? Volta pra Vila AGORA.
 [2035]
-ⅲIirrá! Agora tem Zaibatsu matando cientista e cientista matando Zaibatsu... Ocê é O Cara, Rooster! Toma $30.000 pelo seu belo trabalho.
+ⅲIirrá! Agora tem Zaibatsu matando cientista e cientista matando Zaibatsu... Cê é O Cara, Rooster! Toma $30.000 pelo seu belo trabalho.
 [2036]
 ⅲINFORME BRIEFING MORTO 2036 A STEVE BANKS OU STEVE TAYLOR!
 [2037]
@@ -1317,23 +1317,23 @@ Cai fora, vagabundo! Custa #$50.000# pra salvar o jogo aqui!
 [2039]
 ⅲOcê num vale merda nenhuma, rapaz. Estragou tudo no território da SRS!
 [2041]
-ⅲOcê num é de nada, rapaz. Estragou tudo na #The Village#!
+ⅲOcê num vale nada, rapaz. Estragou tudo na #The Village#!
 [2042]
 ⅲHora da matança, Rooster! Atropela 20 cientistas com o Z-Type da Zaibatsu.
 [2043]
 ⅲMata 20 desses Zaibatsu com seu Meteor da SRS, Rooster!
 [2051]
-ⅲÔ, Rooster, é o Billy Bob Bean. Tô com vontade de matar uns matadores da Zaibatsu, mas eles descobriram e eu sou meio lerdo no gatilho. Ocê pode começar a assassinar eles pra mim?
+ⅲÔ, Rooster, é o Billy Bob Bean. Tô com vontade de matar uns matadores da Zaibatsu, mas eles descobriram e eu sou meio lerdo no gatilho. Cê pode começar a assassinar eles pra mim?
 [2052]
 ⅲOcê pegou um, Rooster! Vixe, tem mais sete vindo!
 [2053]
-ⅲDiacho, é temporada de matador! Faltam seis!
+ⅲDiacho, é temporada de caça a matador! Faltam seis!
 [2054]
 ⅲMas que filho da mãe FEIO! Faltam cinco pra matar, Rooster!
 [2055]
 ⅲOcê tá mascando carne-seca especial, Rooster? Pelas minhas conta faltam quatro!
 [2056]
-ⅲMinha nossa, ocê é RÁPIDO! Faltam três matadores da Zaibatsu!
+ⅲMinha nossa, cê é RÁPIDO! Faltam três matadores da Zaibatsu!
 [2057]
 ⅲEles tão fora do meu alcance, Rooster! Faltam dois assassinos!
 [2058]
@@ -1341,15 +1341,15 @@ Cai fora, vagabundo! Custa #$50.000# pra salvar o jogo aqui!
 [2059]
 ⅲJesus Cristinho, Rooster! Já vi muita burrice nessa vida, mas essa ganha de todas!
 [2060]
-ⅲAcho que é isso, Rooster! Caramba, ocê é o Assassino de Assassinos Número Um!
+ⅲAcho que acabou, Rooster! Caramba, cê é o Assassino de Assassinos Número Um!
 [2061]
-ⅲÔ! O mercenário da Zaibatsu Flambo Cortez tá na cidade! Ele tá no estacionamento da Grand Central Train Station e bem guardado, mas eu SEI que ocê dá conta dele e dos frouxo dele.
+ⅲÔ! O mercenário da Zaibatsu Flambo Cortez tá na cidade! Ele tá no estacionamento da Grand Central Train Station e bem guardado, mas eu SEI que cê dá conta dele e dos frouxos dele.
 [2062]
-ⅲOcê mostrou pra esses Zaibatsu cheiroso quem manda! Toma $50.000.
+ⅲOcê mostrou pra esses Zaibatsu cheirosos quem manda! Toma $50.000.
 [2063]
 ⅺHa! Eu sou Flambo Cortez e minha máquina mercenária é uma Construção-Z especial!
 [2064]
-ⅲJesus Cristinho! E eu achando que ocê era o bom, Rooster, mas agora sei que ocê num vale um cuspe.
+ⅲJesus Cristinho! E eu achando que cê era o tal, Rooster, mas agora sei que cê num vale um cuspe.
 [2065]
 ⅲEsse Flambo tem um veículo blindado chique, Rooster. Arma um carro-bomba e estaciona do lado dele, só pra se divertir.
 [2070]
@@ -1363,13 +1363,13 @@ FÚRIA FRACASSADA!
 [2101]
 ⅲÔ, Rooster! Billy Bob Bean falando. O chefe de polícia tá esperando um Benson novinho em folha, mas ele vem me enchendo o saco, então quero fazer uma surpresa pra ele. Rouba um Benson pra mim!
 [2102]
-ⅲIgualzinho a ocê, esse veículo num presta pra nada, Rooster. Preciso de um Benson novo!
+ⅲIgualzinho a você, esse veículo num presta pra nada, Rooster. Preciso de um Benson novo!
 [2103]
 ⅲAcredito que o chefe de polícia tá esperando o Benson dele inteiro, Rooster.
 [2104]
 ⅲLouvado seja o Senhor, Rooster! Leva esse Benson até o guindaste do Buckwheat e espera o SINAL!
 [2105]
-ⅲO Montana tá com os explosivo pronto no parque de trailer, mas ele precisa de $5.000. Mata por dinheiro se precisar, Rooster!
+ⅲO Montana tá com os explosivos prontos no parque de trailers, mas ele precisa de $5.000. Mata por dinheiro se precisar, Rooster!
 [2106]
 ⅲIsso num é o guindaste do Buckwheat, Rooster! Volta pro Benson!
 [2107]
@@ -1393,9 +1393,9 @@ FÚRIA FRACASSADA!
 [2116]
 ⅲEstaciona o reboque e deixa o Buckwheat descarregar.
 [2117]
-ⅲFILHO DA MÃE dos infernos! Quer levar esse traseiro mole pro guindaste do Buckwheat!
+ⅲPUTA QUE PARIU! Dá pra levar essa bunda mole até o guindaste do Buckwheat?
 [2118]
-ⅲEntrega esse Benson inteiro, Rooster, e quem sabe eu deixo ocê arriscar com a minha Mary-Joe Bean.
+ⅲEntrega esse Benson inteiro, Rooster, e quem sabe eu deixo você tentar a sorte com a minha Mary-Joe Bean.
 [2119]
 ⅲIsso é que é cavalo mecânico, Rooster. Agora vai pegar o reboque do Dwight T.
 [2120]
@@ -1405,13 +1405,13 @@ FÚRIA FRACASSADA!
 [2122]
 ⅲEle tava esperando um Benson, Rooster, não papel-alumínio!
 [2123]
-ⅲTô cansando de ser feito de bobo, rapaz. Arranja um cavalo mecânico!
+ⅲTô cansado de ser feito de bobo, rapaz. Arranja um cavalo mecânico!
 [2124]
-ⅲO reboque num vai se dirigir sozinho, Rooster. Volta pro cavalo mecânico!
+ⅲO reboque num anda sozinho, Rooster. Volta pro cavalo mecânico!
 [2125]
-ⅲDeixa o reboque perto do guindaste dos tira!
+ⅲDeixa o reboque perto do guindaste dos tiras!
 [2126]
-ⅲTá surdo, rapaz? Eu falei pra deixar o reboque perto do guindaste dos tira!
+ⅲTá surdo, rapaz? Eu falei pra deixar o reboque perto do guindaste dos tiras!
 [2127]
 ⅲEngata o reboque, Rooster!
 [2128]
@@ -1419,75 +1419,75 @@ FÚRIA FRACASSADA!
 [2129]
 ⅲVamo ver os fogos do Montana assar esse porco! Grita, porquinho!
 [2130]
-ⅲFoi isso que eu mandei ocê fazer, Rooster?
+ⅲFoi isso que eu mandei você fazer, Rooster?
 [2151]
-ⅲÔ, Rooster, é o Billy Bob. Quero fazer uma surpresa pro Jungle Montana com um tanque de aniversário. Que tal ocê ir até a base do exército e roubar um pra mim?
+ⅲÔ, Rooster, é o Billy Bob. Quero fazer uma surpresa pro Jungle Montana com um tanque de aniversário. Que tal cê ir até a base do exército e roubar um pra mim?
 [2152]
-ⅲEles vigia muito bem aquela base do exército, Rooster. Ocê me entendeu!
+ⅲEles vigiam muito bem aquela base do exército, Rooster. Cê me entendeu, né?
 [2153]
 ⅲTira esse traseiro daí rapidinho, rapaz, e vai pro Mobile RV, já!
 [2154]
 ⅲEu quero esse tanque, Rooster, então volta pra dentro!
 [2155]
-ⅲEu até comprei o cartão, Rooster, e ocê vai e estraga o presente. Agora tô puto.
+ⅲEu até comprei o cartão, Rooster, e cê vai e estraga o presente. Agora tô puto.
 [2156]
 ⅲBelo trabalho, Rooster. Pega esses $50.000 e me liga logo, ouviu? Sempre tem serviço de monte pra gente do seu tipo no Mobile RV.
 [2160]
-ⅲRooster! Billy Bob aqui! Eu e a rapaziada tamo atrás de diversão lá pros lado da SRS. Ocê, sendo um Good Ol' Boy e tal, quer entrar na farra? Quem destruir cinco Meteor primeiro é O Rei!
+ⅲRooster! Billy Bob aqui! Eu e a rapaziada tamos atrás de diversão lá pros lados da SRS. Cê, sendo um Good Ol' Boy e tal, quer entrar na farra? Quem destruir cinco Meteors primeiro é O Rei!
 [2161]
-ⅲChegamo, Rooster! Começa a arrebentar esses Meteor!
+ⅲChegamos, Rooster! Começa a arrebentar esses Meteors!
 [2162]
-ⅲAonde ocê vai, filho? Volta pro território da SRS!
+ⅲAonde cê vai, filho? Volta pro território da SRS!
 [2163]
-ⅲOcê pegou gosto pela coisa, Rooster! Bora, vamo pegar os Zaibatsu. Vai pra The Village. Iirrá!
+ⅲOcê pegou gosto pela coisa, Rooster! Bora pegar os Zaibatsu. Vai pra The Village. Iirrá!
 [2164]
 ⅲQuem brinca com fogo, filho, acaba se queimando!
 [2165]
-ⅲOlha só esses Z-Type bonitinho! Quem chegar a CINCO primeiro é O Rei.
+ⅲOlha só esses Z-Types bonitinhos! Quem chegar a CINCO primeiro é O Rei.
 [2166]
-ⅲPUTA MERDA, Rooster! Volta esse traseiro pra The Village.
+ⅲPUTA MERDA, Rooster! Leva essa bunda de volta pra The Village.
 [2167]
-ⅲA gente tá ZONZO de tanta farra, filho! Toma, um bônus de $70.000. Bora, Rooster, é o Karaokê Rei no RV e OCÊ é o primeiro a cantar!
+ⅲA gente tá ELÉTRICO de tanta farra, filho! Toma, um bônus de $70.000. Bora, Rooster, é noite do Rei do Karaokê no RV e OCÊ é o primeiro a cantar!
 [2168]
-ⅲQue foi, rapaz? Tem um alvo tatuado nessa barriga amarela?
+ⅲQue foi, rapaz? Tem um alvo tatuado nessa barriga de covarde?
 [2211]
-ⅲÔ, Rooster, é o Billy Bob. Passei uns maus bocado com os guarda da prisão Alma Mater uns anos atrás e agora é hora do troco. Só que primeiro a gente tem que botar ocê lá dentro...
+ⅲÔ, Rooster, é o Billy Bob. Passei uns maus bocados com os guardas da prisão Alma Mater uns anos atrás e agora é hora do troco. Só que primeiro a gente tem que te botar lá dentro...
 [2212]
-ⅲSe ocê quer entrar na Alma Mater, rapaz, tem que ser preso. Os tira têm que achar que ocê tá vendendo Pinga Beany.
+ⅲSe cê quer entrar na Alma Mater, rapaz, tem que ser preso. Os tiras têm que achar que cê tá vendendo Pinga Beany.
 [2213]
-ⅲEncontra nosso homem da pinga na frente da boate de strip e logo os tira acham ocê. A gente faz contato lá dentro da Alma Mater.
+ⅲEncontra nosso homem da pinga na frente da boate de strip e logo os tiras te acham. A gente faz contato lá dentro da Alma Mater.
 [2214]
-ⅮOuvi dizer que ocê tem Pinga Beany pra mim?
+ⅮOuvi dizer que você tem Pinga Beany pra mim?
 [2215]
 EM CANA!
 [2216]
-ⅲNada mal, filho, ocê entrou. Agora acha o Hump, ele tem suas instrução.
+ⅲNada mal, filho, cê entrou. Agora acha o Hump, ele tem suas instruções.
 [2217]
-ⅮOcê conseguiu! PUTA MERDA! Pega esse cartão de emergência e busca um uniforme e uma metralhadora S-Uzi na sala dos guarda.
+ⅮOcê conseguiu! PUTA MERDA! Pega esse cartão de emergência e busca um uniforme e uma metralhadora S-Uzi na sala dos guardas.
 [2218]
-ⅲOs preso vão começar uma rebelião quando ocê começar a atirar. Quando a rebelião começar, ocê mata todos os guarda.
+ⅲOs presos vão começar uma rebelião quando cê começar a atirar. Aí cê mata todos os guardas.
 [2219]
 ⅮMERDA! Tem uma REBELIÃO rolando!
 [2220]
-ⅲTiro de primeira, Rooster. Ocê tem que usar o cartão de emergência nas trava pra explodir os portão da prisão.
+ⅲTiro de primeira, Rooster. Cê tem que usar o cartão de emergência nas travas pra explodir os portões da prisão.
 [2223]
-ⅲO cartão de emergência vai superaquecer as trava e os portão da prisão vão abrir.
+ⅲO cartão de emergência vai superaquecer as travas e os portões da prisão vão abrir.
 [2224]
-ⅲÔ, Rooster, os portão abriram! PUTA MERDA, a ponte ainda tá levantada! Ocê vai ter que usar um veículo pra pular esse buraco aí.
+ⅲÔ, Rooster, os portões abriram! PUTA MERDA, a ponte ainda tá levantada! Cê vai ter que usar um veículo pra pular esse buraco aí.
 [2225]
-ⅲOs tira tão atrás de ocê, Rooster. Vai pra Disgracelands e troca de roupa.
+ⅲOs tiras tão atrás de você, Rooster. Vai pra Disgracelands e troca de roupa.
 [2226]
-ⅲOs tira tão vindo! Volta pro veículo e PISA!
+ⅲOs tiras tão vindo! Volta pro veículo e PISA!
 [2227]
 ⅲOcê matou todo mundo, Rooster, e esse num era o combinado. Agora os Good Ol' Boys tão querendo sangue!
 [2228]
-ⅲIirrá! Aqueles guarda safado e chupa-merda tão de cara no chão pela última vez. Rooster, ocê é mesmo um baderneiro de primeira! Toma, pega esses $70.000.
+ⅲIirrá! Aqueles guardas safados e chupa-merda tão de cara no chão pela última vez. Rooster, cê é mesmo um baderneiro de primeira! Toma, pega esses $70.000.
 [2229]
-ⅲBotar ocê na Alma Mater num é fácil, Rooster, então para de estragar as coisa!
+ⅲTe botar na Alma Mater num é fácil, Rooster, então para de estragar tudo!
 [2230]
-ⅲComo é que eu vou me vingar desses guarda se ocê num se segura?
+ⅲComo é que eu vou me vingar desses guardas se cê num se segura?
 [2231]
-ⅲSe ser preso fizesse parte do plano, Rooster, eu tinha te contado. Acho bom ocê voltar pros telefone.
+ⅲSe ser preso fizesse parte do plano, Rooster, eu tinha te contado. Acho bom cê voltar pros telefones.
 [2232]
 PRISÃO
 [2272]
@@ -1607,17 +1607,17 @@ PRISÃO
 [2394]
 ⅲÔ, rapaz da cidade! Veio correr? Quem bater meu recorde de caçar e matar #TRÊS# #Loonies# fugidos ganha minha #picape#.
 [2395]
-ⅲEscolhe um desses belos automóvel e o relógio começa a correr!
+ⅲEscolhe um desses belos automóveis e o relógio começa a correr!
 [2396]
-ⅲDirige rápido, rapaz da cidade, e quem sabe ocê ganha minha #picape#. Nem tenta sair do carro: as porta tão trancada! Iuhú!
+ⅲDirige rápido, rapaz da cidade, e quem sabe cê ganha minha #picape#. Nem tenta sair do carro: as portas tão trancadas! Iuhú!
 [2397]
 ⅲMatar #Rednecks# nesta fase do serviço não foi esperto, THC-303. Agora não adianta continuar.
 [2398]
-ⅳDestruir os veículos dos Rednecks não faz amigos, THC-303.
+ⅳDestruir os veículos dos Rednecks não ajuda a fazer amigos, THC-303.
 [2399]
 ⅲPreparado? Atenção! Vai, rapaz! #VAI!#
 [2400]
-ⅲPUTA MERDA, ocê é um filho da mãe superrápido! Odeio dizer isso, mas... minha #picape# é sua, rapaz da cidade!
+ⅲPUTA MERDA, cê é um filho da mãe superrápido! Odeio dizer isso, mas... minha #picape# é sua, rapaz da cidade!
 [2401]
 ⅳMuito bem, THC-303. Agora vá até o #Ol' Banjo# e pegue o #Vovô#.
 [2402]
@@ -1633,7 +1633,7 @@ PRISÃO
 [2407]
 ⅲÔ, mocinho! Vai com calma nessa buzina! Tô indo.
 [2408]
-ⅳTranquilo, THC-303. Você é um operador frio. Por favor, aceite #$50.000# com nossos agradecimentos por todo o seu trabalho.
+ⅳImpecável, THC-303. Você é um agente de sangue-frio. Por favor, aceite #$50.000# com nossos agradecimentos por todo o seu trabalho.
 [2409]
 ⅳFantástico, THC-303. Traga o #Vovô# ao #Centro de Pesquisa#, inteiro. Não deixe os #Rednecks# pegarem você.
 [2410]
@@ -1669,9 +1669,9 @@ ATAQUE REDNECK!
 [2462]
 TESTE DO TÁXI TRAIDOR!
 [2463]
-ÁGUA MOLE EM PEDRA DURA!
+ÁGUAS PASSADAS!
 [2464]
-CIÊNCIA EM ATRITO!
+FRICÇÃO CIENTÍFICA!
 [2465]
 BOMBEIROS EM CHAMAS!
 [2466]
@@ -1743,7 +1743,7 @@ JÁ!
 [2552]
 ⅺUma #picape# soltando fumaça não derruba prédio nenhum, Gecko. O serviço acabou pra você.
 [2553]
-ⅺIndo bem, Gecko! Estacione a #picape# no lado sul do Centro de Testes de Clones.
+ⅺEstá indo bem, Gecko! Estacione a #picape# no lado sul do Centro de Testes de Clones.
 [2554]
 ⅺTermine o serviço, Gecko. Estacione a #picape# ao lado do Centro de Testes de Clones.
 [2555]
@@ -1759,7 +1759,7 @@ JÁ!
 [2560]
 ⅺPuta merda, Gecko! Que ESTRONDO! Que EXPLOSÃO! Tome #$30.000# por um trabalho bem feito.
 [2561]
-ⅺIsso deve manter a SRS ocupada por um tempo. Você é um operador doentio, Gecko, mas eu gosto! Vou te dar $15.000 mais $15.000 de bônus pelo estilo.
+ⅺIsso deve manter a SRS ocupada por um tempo. Você é um cara doentio, Gecko, mas eu gosto! Vou te dar $15.000 mais $15.000 de bônus pelo estilo.
 [2591]
 ⅺGecko! Aqui é o Red Valdez. Um novo #lança-chamas da SRS# está sendo levado pela cidade num furgão de segurança da SRS, e eu quero ele.
 [2592]
@@ -1799,7 +1799,7 @@ JÁ!
 [2609]
 ⅺA Zaibatsu não está de brincadeira, Gecko! Entre no #caminhão de bombeiros# e dirija até #Mobile RV#.
 [2610]
-ⅺÓtimo! Mãos à obra no fogão, Gecko!
+ⅺÓtimo! Hora do churrasco, Gecko!
 [2611]
 ⅺEste serviço está pegando fogo, Gecko! Volte pro #caminhão de bombeiros# e asse os Rednecks.
 [2612]
@@ -1849,7 +1849,7 @@ JÁ!
 [2658]
 ⅺDe volta ao #cavalo mecânico#, Gecko, e vá até aquele #guindaste#!
 [2659]
-ⅺEssa é a única #viatura# que eu já precisei inteira, Gecko, e você estraga. Me ligue quando aprender as regras.
+ⅺEra a única #viatura# de que eu precisava inteira, Gecko, e você estraga tudo. Me ligue quando aprender as regras.
 [2660]
 ⅺVocê parece um palhaço de circo barato, Gecko. Engate o #reboque# no #cavalo mecânico#.
 [2661]
@@ -1893,23 +1893,23 @@ BENSON NA BRASA!
 [2799]
 ⅳVocê já pegou este serviço e fez uma lambança!
 [2801]
-ⅲVolta quando a gente tiver bom motivo pra respeitar ocê mais!
+ⅲVolta quando a gente tiver bom motivo pra te respeitar mais!
 [2802]
-ⅲQuem diabos é ocê? Sai do nosso território! Vai matar uns verme cientista!
+ⅲQuem diabos é você? Sai do nosso território! Vai matar uns cientistas nojentos!
 [2803]
-ⅲEscuta aqui, burro: volta quando terminar o serviço que ocê tá fazendo.
+ⅲEscuta aqui, burro: volta quando terminar o serviço que cê tá fazendo.
 [2804]
-ⅲMexe com a gente e a gente acaba com ocê!
+ⅲMexe com a gente e a gente acaba com você!
 [2805]
-ⅲA gente num dá serviço pra quem tá de rabo preso com os cientista!
+ⅲA gente num dá serviço pra quem tá de rabo preso com os cientistas!
 [2806]
 ⅲA gente num faz negócio com quem gosta de cientista!
 [2807]
-ⅲA gente num negocia com esses tipo chupa-merda de cientista!
+ⅲA gente num negocia com esses cientistas chupa-merda!
 [2808]
-ⅲCabeça de merda! Ocê já fez esse serviço!
+ⅲCabeça de merda! Cê já fez esse serviço!
 [2809]
-ⅲCabeça de merda! Ocê já estragou esse serviço!
+ⅲCabeça de merda! Cê já estragou esse serviço!
 [2811]
 ⅺNo momento temos pouquíssimo respeito por você. Suma!
 [2812]
@@ -1917,9 +1917,9 @@ BENSON NA BRASA!
 [2813]
 ⅺVocê já está num serviço! Volte quando terminar.
 [2814]
-ⅺEsteja avisado: não toleramos quem ousa cruzar nosso caminho.
+ⅺFique avisado: não toleramos quem ousa cruzar nosso caminho.
 [2815]
-ⅺNos recusamos a fazer negócio com quem os Rednecks respeitam!
+ⅺNós nos recusamos a fazer negócio com quem os Rednecks respeitam!
 [2816]
 ⅺNUNCA daremos trabalho a NINGUÉM respeitado pelos Rednecks!
 [2817]
@@ -1967,7 +1967,7 @@ BENSON NA BRASA!
 [2882]
 ⅺCom estilo, Gecko! Leve a #van da SWAT# até a minha #garagem#.
 [2883]
-ⅺPare de queimar tempo, Gecko. Eu quero uma #van da SWAT#!
+ⅺPare de enrolar, Gecko. Eu quero uma #van da SWAT#!
 [2884]
 ⅺEntão você dá conta de uma equipe da SWAT. Mas será que tem o que é preciso pra roubar um #carro de agente especial#, Gecko? Manda ver!
 [2885]
@@ -1991,9 +1991,9 @@ BENSON NA BRASA!
 [2901]
 ⅺQuer o nosso respeito? Experimente se livrar de uns Rednecks imundos!
 [2902]
-ⅲAqui são os Rednecks, rapaz! Ocê deve tá vendo uns de nós agora: o povo bonitão de cabelo vermelho lindo.
+ⅲCê tá falando com os Rednecks, rapaz! Cê deve tá vendo uns de nós agora: o povo bonitão de lindo cabelo ruivo.
 [2903]
-ⅲQuer o nosso respeito? Apaga uns desses cientista metido a besta!
+ⅲQuer o nosso respeito? Apaga uns desses cientistas metidos a besta!
 [2904]
 ⅳVocê está falando com os cientistas, meu jovem. Provavelmente já está vendo alguns de nós: os sujeitos inteligentes de amarelo.
 [2905]
@@ -2015,7 +2015,7 @@ Você não tem dinheiro pra sair deste distrito. Precisa de $3.000.000!
 [2945]
 ⅺVolte pro Mall, Gecko, e mate os cientistas!
 [2946]
-ⅺEssa foi uma exibição amargamente decepcionante, Gecko.
+ⅺQue exibição mais decepcionante, Gecko.
 [2947]
 ⅺHabilidades de combate louváveis, Gecko! Tome #$70.000# em reconhecimento à sua crueldade.
 [2948]
@@ -2027,7 +2027,7 @@ BUM NO CARRO DA GANGUE!
 [2956]
 PENALIDADE MÁXIMA!
 [2957]
-AFUNDA OU NADA!
+NADAR OU AFUNDAR!
 [2958]
 TRÉGUA FALSA!
 [2959]
@@ -2273,7 +2273,7 @@ Missão cumprida!
 [3100]
 SERVIÇO CONCLUÍDO!
 [3101]
-ⅭComo podemos dar trabalho a você se não temos respeito suficiente por você?
+ⅭComo podemos te dar trabalho se não temos respeito suficiente por você?
 [3102]
 ⅭEsta é a zona da Russian Mafia. #Mate uns Zaibatsu# se quiser serviço!
 [3103]
@@ -2291,7 +2291,7 @@ SERVIÇO CONCLUÍDO!
 [3109]
 ⅭVocê já tentou este contrato e fez uma lambança!
 [3110]
-MERDA DE BISCOITO!
+CACETE!
 [3111]
 ⅺSe quer trabalho da Zaibatsu, precisa conquistar nosso respeito!
 [3112]
@@ -2391,7 +2391,7 @@ MERDA DE BISCOITO!
 [3167]
 ⅫINFORME BRIEFING MORTO #3167# A BILLY THOMSON E SEAN TAYLOR!
 [3168]
-ⅫAfasta, baixinho, enquanto eu abro este #portão#.
+ⅫChega pra trás, baixinho, enquanto eu abro este #portão#.
 [3169]
 ⅫFui! Cuidado pros Krishna não transformarem seu cérebro em mingau.
 [3170]
@@ -2525,7 +2525,7 @@ Use uma #escopeta# pra atirar em #10 pessoas# em #90 segundos#!
 [3282]
 ⅺAdora isto, carola!
 [3283]
-ⅺVou explodir sua bunda até o Tibete!
+ⅺVou te explodir daqui até o Tibete!
 [3284]
 ⅺCurve-se a um poder maior, hippie!
 [3285]
@@ -2661,7 +2661,7 @@ Use uma #escopeta# pra atirar em #10 pessoas# em #90 segundos#!
 [3366]
 ⅺNunca mande um #tanque# fazer serviço de homem!
 [3367]
-ⅫFoi uma pena, Gafanhoto, mas o #complexo Z-Lab# é duro. Use meu #veículo blindado especial# pra entrar.
+ⅫFoi uma pena, Gafanhoto, mas o #complexo Z-Lab# é duro de roer. Use meu #veículo blindado especial# pra entrar.
 [3368]
 ⅫDirija com fé, Gafanhoto: o #veículo blindado especial# vai proteger você.
 [3369]
@@ -2823,7 +2823,7 @@ Use uma #escopeta# pra atirar em #10 pessoas# em #90 segundos#!
 [3469]
 ⅭChega, homens! Agora é a minha vez... Afastem-se!
 [3470]
-ⅭNinguém espalha sujeira sobre a minha mãe e continua vivo... MORRA!
+ⅭNinguém fala merda da minha mãe e continua vivo... MORRA!
 [3471]
 ⅭUm desempenho louvável, camarada. Estou muito satisfeito com seu trabalho hoje! Eis minha gratidão: #$80.000#!
 [3472]
@@ -2837,7 +2837,7 @@ Use uma #escopeta# pra atirar em #10 pessoas# em #90 segundos#!
 [3481]
 ⅫINFORME BRIEFING MORTO #3481# A BILLY THOMSON E SEAN TAYLOR!
 [3482]
-ⅫMova-se rápido, Gafanhoto, e #entregue# a #viatura# nos #guindastes#!
+ⅫSeja rápido, Gafanhoto, e #entregue# a #viatura# nos #guindastes#!
 [3483]
 ⅫSeu ritmo está lento demais, Gafanhoto. #Roube# uma #viatura# pra mim AGORA!
 [3484]
@@ -2901,7 +2901,7 @@ Pare de perder tempo! #Leve# a #viatura# aos #guindastes# pra ser esmagada!
 [3567]
 ⅭAchei que destruir viaturas seria uma tarefa simples até pra você, camarada. Como eu estava enganado...
 [3568]
-ⅭComo você conseguiu falhar em destruir um par de carros de agentes especiais, eu não sei... Inútil!
+ⅭComo você não conseguiu destruir dois carros de agente especial, eu não sei... Inútil!
 [3569]
 ⅭVocê faz isso parecer fácil, camarada! Por fim, também pretendemos competir com o governo, então você precisa #destruir DOIS carros de agente especial#!
 [3570]
@@ -2957,7 +2957,7 @@ Pare de perder tempo! #Leve# a #viatura# aos #guindastes# pra ser esmagada!
 [3643]
 ⅭVocê luta do jeito que a Zaibatsu joga cartas, camarada: de olhos fechados.
 [3644]
-ⅭMeu respeito vale nada por carros Kovski torrados, camarada. Volte pra escova de privada.
+ⅭCarros Kovski torrados não te rendem respeito nenhum, camarada. Volte pra escova de privada.
 [3645]
 ⅺFaça suas orações, homenzinho!
 [3646]
@@ -2989,9 +2989,9 @@ ZAIBATSU: SERVIÇOS FEITOS!
 [3677]
 Seu #progresso# foi #salvo#!
 [3680]
-ⅮParabéns, garoto! Suas atividades #irritaram seriamente os chefões russo, Krishna E da Zaibatsu# e agora TODOS querem varrer você da face da cidade!
+ⅮParabéns, garoto! Suas atividades #irritaram seriamente os chefões dos russos, dos Krishna E da Zaibatsu# e agora TODOS querem varrer você da face da cidade!
 [3681]
-ⅮOs três chefões estão numa cruzada pessoal pra pregar sua bunda no chão. Você não tem escolha a não ser #matá-los ou morrer#.
+ⅮOs três chefões estão numa cruzada pessoal pra acabar com a sua raça. Você não tem escolha a não ser #matá-los ou morrer#.
 [3682]
 ⅮEXCEPCIONAL! Você apagou #os três chefões#! Caramba, isso tem que ser algum tipo de recorde!
 [3683]
@@ -2999,7 +2999,7 @@ Seu #progresso# foi #salvo#!
 [3684]
 ⅮE como você vai eliminar os chefões agora?
 [3685]
-ⅮO #Uno Carb# foi furado de vez!
+ⅮO #Uno Carb# levou chumbo de vez!
 [3686]
 ⅮApagaram-se as luzes pro #Sunbeam#!
 [3687]
@@ -3099,7 +3099,7 @@ Você não tem grana pra sair deste distrito. Precisa de #$5.000.000#!
 [3773]
 ⅺO último traficante é um verdadeiro pavio curto, então fique frio, Gecko.
 [3774]
-ⅺQuando eu mando ficar frio, isso significa não congelar ninguém, Gecko. Volte quando estiver sob controle.
+ⅺQuando eu mando ficar frio, não é pra deixar ninguém frio, Gecko. Volte quando estiver sob controle.
 [3775]
 ⅺUm serviço bem-sucedido, Gecko. A escória Kovski me irrita, mas você lidou com eles de forma profissional.
 [3776]
@@ -3115,7 +3115,7 @@ Você não tem grana pra sair deste distrito. Precisa de #$5.000.000#!
 [3783]
 ⅺVocê foi um Super Zaibatsu neste serviço, Gecko! Tome #$20.000# além dos #$40.000# que eu te devo. Descanse um pouco, mas mantenha contato.
 [3784]
-ⅺA porta da frente é segura. Ache uma entrada pelos fundos e depois destrua os velhos #geradores soviéticos# lá dentro pra abrir a entrada.
+ⅺA porta da frente está bem guardada. Ache uma entrada pelos fundos e depois destrua os velhos #geradores soviéticos# lá dentro pra abrir a entrada.
 [3785]
 ⅺExcelente, a entrada está aberta. Traga o #caminhão# do contrabando pra mim AGORA, Gecko!
 [3786]
@@ -3181,7 +3181,7 @@ FUGA DA CONVERSÃO!
 [3845]
 RESGATE NOS TELHADOS!
 [3846]
-USINA!
+USINA DE ENERGIA!
 [3847]
 GUERRA DE GANGUES!
 [3848]
@@ -3221,7 +3221,7 @@ SERVIÇO FINAL!
 [3884]
 ⅺIncompetente, Gecko! O #Jefferson# foi destruído. Parece que eu julguei muito mal suas habilidades.
 [3885]
-ⅺUm #Bulwark Kovski# na #área russa# está esperando pra fazer uma entrega. Quebre e pegue, Gecko.
+ⅺUm #Bulwark Kovski# na #área russa# está esperando pra fazer uma entrega. Arrebente e leve, Gecko.
 [3886]
 ⅭVocê arrebentou meu #Bulwark#! Morre, garoto Z!
 [3887]
@@ -3235,7 +3235,7 @@ SERVIÇO FINAL!
 [3891]
 ⅺO carro está na ilha perto das #docas#, Gecko. O único acesso disponível é por estes telhados.
 [3892]
-ⅺO carro e as gatas estão destruídos e você definitivamente não serve de substituto, Gecko!
+ⅺO carro e as gatas estão destruídos e você com certeza não serve de substituto, Gecko!
 [3893]
 ⅺVem pro papai! Traga o #carro# e as #gatas# pro meu #esconderijo nos Zaibatsu Power Cores#.
 [3894]
@@ -3257,7 +3257,7 @@ SERVIÇO FINAL!
 [3902]
 ⅺVocê merece se divertir com o meu cartão Credex Gold, Gecko. Por enquanto, tome #$40.000#. Mantenha contato: operadores habilidosos são difíceis de achar.
 [3903]
-ⅺIsso é insano, Gecko! Como você conseguiu ferrar o serviço tão perto do fim?
+ⅺIsso é loucura, Gecko! Como você conseguiu estragar o serviço tão perto do fim?
 [3904]
 ⅺEstacione a #viatura# no lugar de sempre, Gecko.
 [3905]
@@ -3471,7 +3471,7 @@ SERVIÇO FINAL!
 [4051]
 ⅺEste assassino parece bom!
 [4052]
-ⅺSe dar mal com músculos militares ignorantes não é estilo Zaibatsu. O serviço era demais pra você, Gecko!
+ⅺLevar a pior contra a força bruta e burra dos militares não é estilo Zaibatsu. O serviço era demais pra você, Gecko!
 [4060]
 ⅺÔ, Gecko, é o Uno Carb. Preciso que você neutralize #TRÊS# agentes-chave de grupos rivais. Primeiro você precisa pegar um pacote especial...
 [4061]
@@ -3517,7 +3517,7 @@ SERVIÇO FINAL!
 [4081]
 ⅺVocê não entregou os cachorros-quentes envenenados, Gecko. Nosso alvo sumiu e o serviço ficou por fazer.
 [4082]
-ⅺVocê mostrou pouco cuidado com esta carga mortal, Gecko. Agora a Zaibatsu treinada vai terminar o serviço.
+ⅺVocê mostrou pouco cuidado com esta carga mortal, Gecko. Agora gente treinada da Zaibatsu vai terminar o serviço.
 [4083]
 ⅺGaranta que o Alvo Dois morra, Gecko!
 [4084]
@@ -3531,7 +3531,7 @@ SERVIÇO FINAL!
 [4088]
 ⅺMuito limpo, Gecko. Agora temos um russo pra despachar... Encontre seu contato Z no telhado.
 [4089]
-ⅺBobo de mim. Eu estava começando a acreditar que você estava à altura do serviço, Gecko. Agora uma equipe Z vai terminar a tarefa.
+ⅺQue bobo eu fui. Eu estava começando a acreditar que você estava à altura do serviço, Gecko. Agora uma equipe Z vai terminar a tarefa.
 [4090]
 ⅺVocê matou o contato Z! O serviço acabou pra você, Gecko.
 [4091]
@@ -3543,9 +3543,9 @@ SERVIÇO FINAL!
 [4094]
 ⅺA armadilha estava armada e você estragou tudo, Gecko. Isso não é jeito de um Zaibatsu se comportar!
 [4095]
-ⅺComo você conseguiu falhar da segurança de um telhado, Gecko? Você precisa de ajuda...
+ⅺComo você conseguiu falhar lá do alto de um telhado, sem correr risco nenhum, Gecko? Você precisa de ajuda...
 [4096]
-ⅺAquela limusine era vital pro plano, Gecko! Falta a você qualquer disciplina Zaibatsu.
+ⅺAquela limusine era vital pro plano, Gecko! Você não tem disciplina Zaibatsu nenhuma.
 [4097]
 ⅺA armadilha está armada, Gecko. Leve a limusine russa até o bairro Krishna.
 [4098]
@@ -3583,7 +3583,7 @@ SERVIÇO FINAL!
 [4211]
 ⅺIsto é ineficiente, Gecko. Só me interessa contratar quem consegue terminar o que começa.
 [4212]
-ⅺBobo de mim. Eu estava começando a acreditar que você estava à altura do serviço, Gecko. Vou ter que usar uma equipe Z pra terminar a tarefa?
+ⅺQue bobo eu fui. Eu estava começando a acreditar que você estava à altura do serviço, Gecko. Vou ter que usar uma equipe Z pra terminar a tarefa?
 [4213]
 ⅺVocê arruinou o plano, Gecko! Isso não é jeito de um Zaibatsu se comportar!
 [4214]
@@ -3599,7 +3599,7 @@ SERVIÇO FINAL!
 [4219]
 ⅺA Zaibatsu acaba de romper relações com você, Gecko!
 [4220]
-ⅭQue jeito covarde de evitar terminar um serviço, camarada!
+ⅭQue jeito covarde de fugir do serviço, camarada!
 [4221]
 ⅭDepois de um esforço tão fraco, você pode apodrecer na rua que a gente nem liga, camarada.
 [4222]
@@ -3611,7 +3611,7 @@ SERVIÇO FINAL!
 [4225]
 ⅭQue incompetência incrível, camarada! Acho que não devia esperar menos de uma merda ocidental.
 [4226]
-ⅭKovski forte nunca se permite o luxo de ser preso.
+ⅭUm Kovski forte nunca se dá ao luxo de ser preso.
 [4227]
 ⅭOs tiras odeiam todos os Kovski, camarada. Sua prisão deve ser muito dolorosa.
 [4228]
@@ -3659,11 +3659,11 @@ Use uma #escopeta# pra atirar em #40 pessoas# em #60 segundos#!
 [4329]
 Use uma #escopeta# pra atirar em #20 tiras# em #90 segundos#!
 [5000]
-SEU TEMPO FOI ESTENDIDO!
+TEMPO EXTRA!
 [5001]
 1. LUGAR! VOCÊ É O CARA, BABY! 12 VANS!
 [5002]
-2. LUGAR! UM OPERADOR DE CLASSE! 11 VANS!
+2. LUGAR! UM CARA DE CLASSE! 11 VANS!
 [5003]
 3. LUGAR! SEU EXIBIDO! 10 VANS!
 [5004]
@@ -3717,9 +3717,9 @@ ACABOU O TEMPO, AMIGÃO!
 [5028]
 Que PERDEDOOOR! Passado pra trás por duas vanzinhas de sorvete e um bando de comedores de rosquinha! Você é um desperdício de pele! Some daqui!
 [5029]
-Bom trabalho, otário! Com essas vans de sorvete fora do caminho, podemos trazer nossa própria marca de caos sabor framboesa pra cidade e mostrar a TODOS o verdadeiro significado de 'SORVETE DE GRITO'!
+Bom trabalho, otário! Com essas vans de sorvete fora do caminho, podemos trazer nossa própria marca de caos sabor framboesa pra cidade e mostrar a TODOS o que é um sorvete DE ARREPIAR!
 [5030]
-Pegue o máximo de bônus que puder antes que os tiras alcancem você e te transformem em ração de gato.
+Pegue o máximo de bônus que puder antes que os tiras te alcancem e te transformem em ração de gato.
 [5031]
 Ah, foi mal... Doeu?
 [5032]
@@ -3763,7 +3763,7 @@ MORTE ÀS VANS DE SORVETE!
 [5055]
 TORRESMINHO!
 [5056]
-VOCÊ VIROU TORRADA, AMIGÃO!
+TÁ TORRADO, AMIGÃO!
 [5057]
 COMA CHUMBO MORTAL, MOLEQUE!
 [5058]
@@ -3855,9 +3855,9 @@ EXCEPCIONAL! 75 PESSOAS ABATIDAS! MULTIPLICADOR X6
 [6000]
 ⅮBom trabalho, garoto! Agora os chefões dos Rednecks, da SRS E da Zaibatsu estão TODOS atrás da sua cabeça!
 [6003]
-ⅮIsso resolve a Corporação Zaibatsu!
+ⅮJá era a Corporação Zaibatsu!
 [6004]
-ⅮEssa foi um soco no olho daqueles Rednecks aberrações!
+ⅮEssa foi um soco no olho daquelas aberrações dos Rednecks!
 [6005]
 ⅮRá! Isso estragou a festa dos cientistas!
 [6006]
@@ -3867,7 +3867,7 @@ EXCEPCIONAL! 75 PESSOAS ABATIDAS! MULTIPLICADOR X6
 [6008]
 ⅮEi! Aquele é o chefão da SRS, o Doutor LaBrat! Apague ele!
 [6009]
-ⅮIncrível! Você venceu os três! É melhor levar sua bunda pro Industrial District da cidade antes que as coisas piorem.
+ⅮIncrível! Você venceu os três! É melhor dar no pé e ir pro Industrial District da cidade antes que as coisas piorem.
 [6100]
 FÚRIA ASSASSINA!
 [6101]
@@ -3967,23 +3967,23 @@ BÔNUS WANG CAR!
 [6150]
 ⅲOcê acabou de perder o serviço, Rooster.
 [6151]
-ⅲE ocê se diz durão, Rooster?
+ⅲE cê se diz durão, Rooster?
 [6152]
 ⅲIsso foi pura burrice, Rooster. Quase fiquei impressionado.
 [6153]
-ⅲMerda, Rooster. Nem acredito que a gente contratou ocê.
+ⅲMerda, Rooster. Nem acredito que a gente contratou você.
 [6154]
-ⅲComo ocê conseguiu ferrar isso, Rooster? Foi muita burrice.
+ⅲComo cê conseguiu estragar isso, Rooster? Foi muita burrice.
 [6155]
-ⅲEspero, pro seu bem, que os tira estejam de bom humor, Rooster.
+ⅲEspero, pro seu bem, que os tiras estejam de bom humor, Rooster.
 [6156]
-ⅲPra onde ocê vai tá mais lotado que granja de galinha, Rooster.
+ⅲPra onde cê vai tá mais lotado que granja de galinha, Rooster.
 [6157]
-ⅲFicar de amizade com os tira num vai te dar muitos amigo no Mobile RV, Rooster!
+ⅲFicar de amizade com os tiras num vai te dar muitos amigos no Mobile RV, Rooster!
 [6158]
-ⅲBom, Rooster, ocê tá fora do serviço por enquanto.
+ⅲBom, Rooster, cê tá fora do serviço por enquanto.
 [6159]
-ⅲEspero que os tira esfolem esse seu traseiro de frouxo. Isso vai te ensinar a não estragar serviço de Redneck.
+ⅲEspero que os tiras esfolem esse seu traseiro de frouxo. Isso vai te ensinar a não estragar serviço de Redneck.
 [6160]
 ⅳEsse foi um desempenho inadequado, THC-303. Digno de um Redneck no seu estado mais atrasado, eu diria.
 [6161]
@@ -4001,7 +4001,7 @@ BÔNUS WANG CAR!
 [6167]
 ⅳVocê não vai encontrar cientistas na Alma Mater, THC-303. Até a próxima, então... Você está por conta própria.
 [6168]
-ⅳEsteja avisado, THC-303. Revele qualquer coisa sobre suas ligações com a SRS e os drones clones vão eliminar você na prisão.
+ⅳFique avisado, THC-303. Revele qualquer coisa sobre suas ligações com a SRS e os drones clones vão eliminar você na prisão.
 [6169]
 ⅳQue uso ineficiente do nosso tempo, THC-303. Por favor, garanta que estará mais apto pra esse tipo de trabalho no futuro.
 [6170]
@@ -4009,7 +4009,7 @@ BÔNUS WANG CAR!
 [6171]
 ⅺAlguns diriam que essa foi uma conclusão adequada pro seu comportamento inaceitável, Gecko.
 [6172]
-ⅺQue resultado amargamente decepcionante, Gecko. Suponho que devo procurar agentes adequados em outro lugar.
+ⅺQue resultado mais decepcionante, Gecko. Pelo visto, vou ter que procurar agentes adequados em outro lugar.
 [6173]
 ⅺComo você espera subir na hierarquia da Zaibatsu com exibições tão lamentáveis, Gecko?
 [6174]
@@ -4021,7 +4021,7 @@ BÔNUS WANG CAR!
 [6177]
 ⅺSer preso não é estilo Zaibatsu, Gecko!
 [6178]
-ⅺIsso foi relaxado, Gecko. Vou ter que considerar outros agentes?
+ⅺIsso foi desleixo, Gecko. Vou ter que considerar outros agentes?
 [6179]
 ⅺQue desperdício miserável de tempo e dinheiro você é, Gecko!
 [6180]
@@ -4029,15 +4029,15 @@ Caramba, filho, você gosta mesmo de deixar pra última hora. Meu nome é Buster
 [6181]
 Muito bem, Gecko! Você concluiu todos os serviços da #Zaibatsu#.
 [6182]
-Jesus Cristinho, Rooster! Ocê concluiu todos os serviços dos #Rednecks#.
+Jesus Cristinho, Rooster! Cê concluiu todos os serviços dos #Rednecks#.
 [6183]
 Excelente trabalho, THC-303! Você concluiu todos os serviços dos #cientistas#.
 [6184]
-CIENTISTAS: GANGUE CONCLUÍDA!
+CIENTISTAS: SERVIÇOS FEITOS!
 [6185]
-REDNECKS: GANGUE CONCLUÍDA!
+REDNECKS: SERVIÇOS FEITOS!
 [6186]
-ZAIBATSU: GANGUE CONCLUÍDA!
+ZAIBATSU: SERVIÇOS FEITOS!
 [7000]
 ⅹVolte e feche o negócio!
 [7001]
@@ -4123,7 +4123,7 @@ FÚRIA ASSASSINA!
 [7061]
 Use a #metralhadora S-Uzi com silenciador# pra matar #25 pessoas# em #60 segundos#!
 [7062]
-Arrasador! Você conseguiu!
+Arrasou! Você conseguiu!
 [7063]
 FÚRIA SUPERADA!
 [7064]
@@ -4141,7 +4141,7 @@ FÚRIA FRACASSADA!
 [7074]
 ⅬAi... Jumbo, Jumbo, Jumbo! Que desperdício!
 [7075]
-ⅬRi-ri-ru! Sua loucura desvairada te levou pra cadeia, Jumbo!
+ⅬHi-hi-hu! Sua loucura desvairada te levou pra cadeia, Jumbo!
 [7076]
 ⅬVocê é LOUCO, Jumbo! Divirta-se lá dentro... E não esqueça de escrever!
 [7077]
@@ -4181,7 +4181,7 @@ FÚRIA FRACASSADA!
 [7094]
 ⅹEste serviço acabou pra você, Kosai!
 [7095]
-ⅹFalta disciplina a você, Kosai. A Yakuza não se deixa pegar!
+ⅹVocê não tem disciplina, Kosai. A Yakuza não se deixa pegar!
 [7096]
 ⅹSua fraqueza é detestável, Kosai!
 [7097]
@@ -4755,7 +4755,7 @@ EDITAR NOME
 [edtnm_i]
 EDITAR NOME
 [elvis_d]
-Elvis Saiu do Prédio!
+Elvis Deixou o Prédio!
 [em_dest]
 Emergência Médica!
 [ent_i]
@@ -5087,7 +5087,7 @@ QUER SAIR?
 [psxss0]
 ESTE É UM PONTO DE
 [psxss1]
-GRAVAÇÃO. QUER SALVAR
+SALVAMENTO. QUER SALVAR
 [psxss2]
 O SEU PROGRESSO?
 [psxtext]
@@ -5151,7 +5151,7 @@ COMEÇAR A JOGAR NA ÁREA
 [sure]
 TEM CERTEZA?
 [svcanc]
-Gravação cancelada!
+Salvamento cancelado!
 [svdone]
 #Seu #progresso# foi #salvo#!#
 [svmiss]
