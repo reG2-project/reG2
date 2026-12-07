@@ -1,4 +1,5 @@
 #include "kanji.hpp"
+#include "kanji_big.hpp"
 #include "Frontend.hpp"
 #include "KanjiFont.hpp"
 #include "TextTable.hpp"
@@ -171,10 +172,6 @@ wchar_t Visible(const std::vector<wchar_t>& text, s32 i, s32 step, s32 end)
     return 0;
 }
 
-bool IsNarrow(u16 font_type, wchar_t text_char)
-{
-    return sOurs && font_type >= 101 && text_char < 0x100;
-}
 } // namespace
 
 void Select(const char* pLanguage)
@@ -231,6 +228,7 @@ bool Load(KanjiFont* pFont)
         pData = file.data();
         size = file.size();
     }
+    PortKanjiBig::ClearMasks();
     if (!pData || size < 6 || memcmp(pData, "KANJ", 4) != 0 || (pData[4] | pData[5] << 8) != 100)
     {
         return false;
@@ -251,6 +249,11 @@ bool Load(KanjiFont* pFont)
             {
                 pFont->mpKidX[i] = static_cast<u16>(pChunk[2 * i] | pChunk[2 * i + 1] << 8);
             }
+        }
+        else if (memcmp(pData + pos, "KB", 2) == 0 && pData[pos + 2] >= '0' && pData[pos + 2] <= '9' && pData[pos + 3] >= '0' &&
+                 pData[pos + 3] <= '9')
+        {
+            PortKanjiBig::AddMasks((pData[pos + 2] - '0') * 10 + pData[pos + 3] - '0', pChunk, len);
         }
         else if (memcmp(pData + pos, "KBIT", 4) == 0 && !pFont->mpKBIT)
         {
@@ -326,6 +329,7 @@ void Reset(KanjiFont* pFont)
 
 void Free(KanjiFont*)
 {
+    PortKanjiBig::Reset();
     for (s32 i = 0; i < 2; i++)
     {
         for (const auto& entry : sTextures[i])
@@ -342,19 +346,49 @@ void Free(KanjiFont*)
     }
 }
 
-sprite_index* Sprite(sprite_index* pDefault, u16 font_type, wchar_t text_char)
+void Glyph(u16 font_type, wchar_t text_char, s32 palette_type, s16 palette, sprite_index** ppSprite, STexture** ppTexture)
 {
-    return IsNarrow(font_type, text_char) ? &sNarrow[font_type >= 201][text_char] : pDefault;
+    if (!sOurs || font_type < 101)
+    {
+        return;
+    }
+    if (font_type >= 201)
+    {
+        PortKanjiBig::Glyph(font_type, text_char, gKanjiFont ? GlyphIndex(gKanjiFont, text_char) : 0xFFFF, palette_type, palette, ppSprite,
+                            ppTexture);
+    }
+    else if (text_char < 0x100)
+    {
+        *ppSprite = &sNarrow[0][text_char];
+    }
 }
 
 u16 Width(u16 font_type, wchar_t text_char)
 {
-    return IsNarrow(font_type, text_char) ? sNarrow[font_type >= 201][text_char].mWidth : 0;
+    if (!sOurs || font_type < 101)
+    {
+        return 0;
+    }
+    if (font_type >= 201)
+    {
+        return PortKanjiBig::Width(font_type, text_char, gKanjiFont ? GlyphIndex(gKanjiFont, text_char) : 0xFFFF);
+    }
+    return text_char < 0x100 ? sNarrow[0][text_char].mWidth : 0;
 }
 
 u16 SpaceWidth(u16 font_type)
 {
-    return sOurs && font_type >= 101 ? (font_type >= 201 ? 10 : 5) : 0;
+    if (!sOurs || font_type < 101)
+    {
+        return 0;
+    }
+    const u16 big = font_type >= 201 ? PortKanjiBig::SpaceWidth(font_type) : 0;
+    return big ? big : (font_type >= 201 ? 10 : 5);
+}
+
+s16 LineSpacing(u16 font_type)
+{
+    return sOurs && font_type >= 201 ? PortKanjiBig::LineSpacing(font_type) : 0;
 }
 
 s32 InsertLineBreaks(wchar_t* pDest, const wchar_t* pSrc, s32 max_width, u16 font_type)

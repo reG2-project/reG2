@@ -476,10 +476,10 @@ void __stdcall DrawString(const wchar_t* pText,
                 pTexture = gKanjiFont->GetSmallGlyphTexture(text_char);
             }
 #if defined(GTA2_PORT)
-            // Port: Latin in the port's CJK font has its own width (port/src/kanji.hpp).
+            // Port: the port's CJK font, Latin at its own width and the large fonts in the style's big font's look.
             if (font_type >= 101u)
             {
-                pSprIdx = PortKanji::Sprite(pSprIdx, font_type, text_char);
+                PortKanji::Glyph(font_type, text_char, curr_palette_type, curr_palette, &pSprIdx, &pTexture);
             }
 #endif
 

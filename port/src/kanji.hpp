@@ -28,11 +28,13 @@ STexture* Texture(KanjiFont* pFont, wchar_t text_char, bool large);
 void Reset(KanjiFont* pFont);
 void Free(KanjiFont* pFont);
 
-// With the port's font, characters below 0x100 are drawn at their own width: their sprite size, else pDefault.
-sprite_index* Sprite(sprite_index* pDefault, u16 font_type, wchar_t text_char);
-// Their width, 0 for the font's standard width.
+// With the port's font: in the small fonts the characters below 0x100 at their own width, in the large ones the
+// style's big Latin font's look (kanji_big.hpp). Leaves the sprite and texture where neither applies.
+void Glyph(u16 font_type, wchar_t text_char, s32 palette_type, s16 palette, sprite_index** ppSprite, STexture** ppTexture);
+// Their width, space width and line spacing; 0 for the font's standard ones.
 u16 Width(u16 font_type, wchar_t text_char);
 u16 SpaceWidth(u16 font_type);
+s16 LineSpacing(u16 font_type);
 
 // TextTable::InsertLineBreaksAndGetNumLines for CJK text: lines also break between characters, not before closing
 // punctuation nor after opening punctuation, and not inside runs of Latin letters and digits. Returns the line count.

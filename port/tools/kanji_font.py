@@ -11,6 +11,8 @@ File: "KANJ", u16 version 100, then chunks (4-char id, u32 size):
         so the text's codes for other characters never end in 0x00 (text_code below). Index 0x2100 ('!') is the game's
         fallback; reG2 shows U+25A1 for characters its own font lacks.
   KBIT: 32 bytes per glyph, 16 rows of 16 pixels, 1 bit each, high bit leftmost.
+  KBnn (reG2 only): the same glyphs' full width characters as nn x nn masks, rows padded to bytes, for the large
+        fonts (201-203), which reG2 draws in the colours and edges of the style's own big font.
   INFO: this font's copyright and licence notice; the game skips chunks it does not know.
 The game outlines each glyph one pixel around (16x17, doubled for the large fonts), so strokes stay in columns 1-14 and
 rows 1-15. Codes below 0x100 are drawn half width in reG2: their width is their rightmost column plus the outline.
@@ -112,7 +114,26 @@ class Renderer:
         return rows
 
 
-def build(chars, renderer):
+def big_mask(font, em, ch):
+    """The em square of a full width character, em rows of em bits (rows padded to bytes); empty below 0x100."""
+    stride = (em + 7) // 8
+    out = bytearray(stride * em)
+    if ord(ch) < 0x100:
+        return out
+    pad = em // 2
+    img = Image.new("1", (em + 2 * pad, em + 2 * pad), 0)
+    d = ImageDraw.Draw(img)
+    d.fontmode = "1"
+    d.text((pad, pad + round(0.88 * em)), ch, font=font, fill=1, anchor="ls")
+    px = img.load()
+    for y in range(em):
+        for x in range(em):
+            if px[x + pad, y + pad]:
+                out[y * stride + x // 8] |= 0x80 >> (x % 8)
+    return out
+
+
+def build(chars, renderer, bigs=()):
     kidx = [0xFFFF] * 0x10000
     bits = bytearray()
     glyphs = {}
@@ -129,6 +150,10 @@ def build(chars, renderer):
     data = bytearray(b"KANJ" + struct.pack("<H", 100))
     data += b"KIDX" + struct.pack("<I", 2 * len(kidx)) + struct.pack("<65536H", *kidx)
     data += b"KBIT" + struct.pack("<I", len(bits)) + bits
+    for path, em in bigs:
+        font = ImageFont.truetype(path, em, index=DEFAULT_INDEX, layout_engine=ImageFont.Layout.RAQM)
+        masks = b"".join(big_mask(font, em, ch) for ch in glyphs)
+        data += b"KB%02d" % em + struct.pack("<I", len(masks)) + masks
     data += b"INFO" + struct.pack("<I", len(INFO)) + INFO
     return bytes(data), glyphs
 
@@ -218,6 +243,7 @@ def main():
     ap.add_argument("--sheet", help="PNG contact sheet of the glyphs as the game colours and outlines them")
     ap.add_argument("--zoom", type=int, default=4)
     ap.add_argument("--sample", action="append", default=[])
+    ap.add_argument("--big", action="append", default=[], help="weight:em of a large font mask set, e.g. Bold:48")
     ap.add_argument("--compare", action="store_true", help="the sheet compares weights, sizes and modes")
     args = ap.parse_args()
 
@@ -237,7 +263,9 @@ def main():
         return
     renderer = Renderer(args.font, args.index, args.size, args.mode, args.threshold)
     chars = sorted(set(chars) | set("".join(args.sample)) - {" "}) if args.sample else chars
-    data, glyphs = build(chars, renderer)
+    bigs = [("/usr/share/fonts/noto-cjk/NotoSansCJK-%s.ttc" % b.split(":")[0], int(b.split(":")[1]))
+            for b in args.big or ["Bold:48", "Medium:24"]]
+    data, glyphs = build(chars, renderer, bigs)
     if args.output:
         with open(args.output, "wb") as f:
             f.write(data)
