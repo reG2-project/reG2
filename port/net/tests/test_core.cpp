@@ -240,6 +240,19 @@ void TestDelta()
         net::Snapshot got;
         net::ReadDelta(r, s, a, got);
     }
+    // Ids that wrap around 2^32 back to one taken: refused (the entities must stay sorted and unique)
+    net::BitWriter wrap;
+    wrap.VarU(3);
+    for (uint32_t gap : {5u, 0xFFFFFFFFu, 1u})
+    {
+        wrap.VarU(gap);
+        wrap.Bits(1, 2); // a new entity
+        wrap.VarU(0);
+        wrap.Bits(0, (int)s.types[0].fields.size()); // its fields, all 0
+    }
+    net::BitReader wr(wrap.Data().data(), wrap.ByteCount());
+    net::Snapshot wrapped;
+    CHECK(!net::ReadDelta(wr, s, empty, wrapped));
 }
 
 void TestMessages()
