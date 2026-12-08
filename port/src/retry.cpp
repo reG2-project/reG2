@@ -101,14 +101,6 @@ bool Enabled()
     return PortSettings::Retry() && InGame();
 }
 
-// Downtown's tutorial is no job to retry: a loaded save's script rings its phone again, which gives it again.
-bool IsTutorial(const SCR_CMD_HEADER* pCmd)
-{
-    const SCR_POINTER* pLaunch = static_cast<const SCR_POINTER*>(pCmd);
-    str_table_entry* pName = pCmd && pCmd->mType == SCRCMD_LAUNCH_MISSION ? gScriptManager->FindStringById(pLaunch->mIndex) : NULL;
-    return pName && !_stricmp(pName->get_name(), "wil_tra.scr");
-}
-
 bool JobScriptRunning()
 {
     ScriptThread* pThread = miss2_0x11C_Pool->mPool.mpPrev;
@@ -229,7 +221,7 @@ void Relaunch()
     const SCR_POINTER* pCmd = static_cast<const SCR_POINTER*>(gScriptManager->GetBasePointer(sRelaunch));
     str_table_entry* pName = pCmd && pCmd->mType == SCRCMD_LAUNCH_MISSION ? gScriptManager->FindStringById(pCmd->mIndex) : NULL;
     sRelaunch = 0;
-    if (!pName || !gScriptManager->mMissionFlag || *gScriptManager->mMissionFlag || IsTutorial(pCmd) || !CanLaunchJob())
+    if (!pName || !gScriptManager->mMissionFlag || *gScriptManager->mMissionFlag || !CanLaunchJob())
     {
         return;
     }
@@ -315,8 +307,9 @@ void Start()
 
 void BeforeStart(PortSaves::Checkpoint kind, const SCR_CMD_HEADER* pCmd)
 {
+    // The script launches the Downtown tutorial itself before any job is passed: it is no job to retry.
     if (!Enabled() || !gScriptManager->mMissionFlag || *gScriptManager->mMissionFlag || gScriptManager->IsKillFrenzyActive() ||
-        IsTutorial(pCmd))
+        (pCmd && pCmd->mType == SCRCMD_LAUNCH_MISSION && !PassedCount(kind)))
     {
         return;
     }
