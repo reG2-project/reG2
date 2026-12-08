@@ -5147,7 +5147,7 @@ Grand Theft Auto!
 [stl_car]
 VEÍCULOS VAZIOS ROUBADOS
 [strtlev]
-COMEÇAR A JOGAR NA ÁREA
+JOGAR NA ÁREA
 [sure]
 TEM CERTEZA?
 [svcanc]
