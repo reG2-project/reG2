@@ -1234,7 +1234,8 @@ void GetLayout(Layout* pLayout)
         if (item.mKind == kSetting || item.mKind == kBinding || item.mKind == kSave || item.mKind == kRadio)
         {
             ItemValues(item, texts);
-            nameWidth = Max(nameWidth, Width(ItemName(item), normal));
+            // As wide as when selected: the red font is wider.
+            nameWidth = Max(nameWidth, TextAt(ItemName(item), 0, 0, normal, true, false, false));
             for (s32 c = 0; c < columns; c++)
             {
                 widths[c] = Max(widths[c], (c ? 0 : TextOffset(item)) + Width(texts[c], normal));
