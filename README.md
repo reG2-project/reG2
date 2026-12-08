@@ -35,7 +35,7 @@ stays optional, so you choose your own balance between 1999 and today.
 
 - **Faithful first.** CLASSIC is the 1999 game, exactly as it played.
 - **Modern comfort.** Autosave, job retry and frenzy respawn spare you long replays.
-- **Menus.** Every menu works with mouse, keyboard, gamepad or touch, in your language.
+- **Menus.** Every menu works with mouse, keyboard, gamepad or touch.
 - **Sturdier than the original.** Crashes of the original are fixed, including some the community found.
 - **Modern multiplayer.** A new netcode replaces the original's outdated DirectPlay game: players just join,
   with no ports to open, and the game stays responsive even with lag.
