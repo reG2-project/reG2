@@ -6,6 +6,9 @@
 #include "Player.hpp"
 #include "char.hpp"
 #include "TextTable.hpp"
+#include "glyphs.hpp"
+#include "kanji.hpp"
+#include "languages.hpp"
 #include "menu.hpp"
 #include "minimap.hpp"
 #include "pause_menu.hpp"
@@ -122,6 +125,34 @@ const char* const kLabels[5][kNumLabels] = {
     {"ATACAR", "SALTAR", "SUBIR", "GAS", "FRENO", "DISPARAR", "CLAXON", "BAJAR", "OK", "ATRAS", "<", ">",
      "II", "^", "v", "<", ">", "X", "PUNTOS", "CHAT"},
 };
+
+// The port's languages (PortLanguages): each label's key in <code>_ui.txt, NULL for the symbols. Drawn in the game's font
+// only, as lang kPortLabels; English where the translation lacks one.
+const char* const kLabelKeys[kNumLabels] = {"r2_327", "r2_328", "r2_329", "r2_330", "r2_331", "r2_332", "r2_333", "r2_334", "r2_335",
+                                            "r2_336", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, "r2_337", "r2_338"};
+const s32 kPortLabels = 5;
+
+// The label in the table's glyph codes, '\n' between its lines.
+void LabelText(Label label, s32 lang, wchar_t* pOut, size_t size)
+{
+    const wchar_t* pText = lang == kPortLabels && kLabelKeys[label] && gText_0x14 ? PortLanguages::OwnText(gText_0x14, kLabelKeys[label]) : NULL;
+    size_t n = 0;
+    if (pText)
+    {
+        for (; pText[n] && n + 1 < size; n++)
+        {
+            pOut[n] = pText[n] == '\n' ? pText[n] : static_cast<wchar_t>(gText_0x14->ToUpper(pText[n]));
+        }
+    }
+    else
+    {
+        for (const char* p = kLabels[lang == kPortLabels ? 0 : lang][label]; p[n] && n + 1 < size; n++)
+        {
+            pOut[n] = static_cast<u8>(p[n]);
+        }
+    }
+    pOut[n] = 0;
+}
 
 // Places from the safe area's right and bottom edges (top, a share of its height, for the pause button), size: in
 // density-independent pixels at SIZE 100. Either a button bit or a trigger axis.
@@ -1077,6 +1108,41 @@ s32 sLabelRow[kNumLabels][2], sLabelW[kNumLabels][2], sLabelH;
 s32 sLabelLines[kNumLabels];
 const void* sLabelsStyle;
 s32 sLabelsFont = -1, sLabelsLang = -1;
+u32 sLabelsGeneration;
+
+// A CJK character from the font's bitmap at (x, top) in sLabels, white with a one pixel dark edge; its width.
+s32 KanjiLabelGlyph(wchar_t c, s32 x, s32 top)
+{
+    s32 w = 0;
+    const u8* pBits = PortKanji::Bitmap(c, &w);
+    if (!pBits)
+    {
+        return 0;
+    }
+    const auto ink = [&](s32 gx, s32 gy)
+    { return gx >= 0 && gy >= 0 && gx < 16 && gy < 16 && ((pBits[2 * gy] << 8 | pBits[2 * gy + 1]) & (0x8000 >> gx)); };
+    for (s32 y = -1; y <= 16; y++)
+    {
+        for (s32 gx = -1; gx <= 16; gx++)
+        {
+            const s32 px = x + gx, py = top + y;
+            if (px < 0 || py < 0 || px >= sLabelsW || py >= sLabelsH)
+            {
+                continue;
+            }
+            u32& pixel = sLabels[static_cast<size_t>(py) * sLabelsW + px];
+            if (ink(gx, y))
+            {
+                pixel = 0xFFFFFFFFu;
+            }
+            else if (!pixel && (ink(gx - 1, y) || ink(gx + 1, y) || ink(gx, y - 1) || ink(gx, y + 1)))
+            {
+                pixel = 0xC8000000u;
+            }
+        }
+    }
+    return w;
+}
 
 bool MakeLabels(s32 lang)
 {
@@ -1086,23 +1152,50 @@ bool MakeLabels(s32 lang)
     {
         return false;
     }
-    if (pGtx == sLabelsStyle && font == sLabelsFont && lang == sLabelsLang)
+    if (pGtx == sLabelsStyle && font == sLabelsFont && lang == sLabelsLang && sLabelsGeneration == PortLanguages::Generation())
     {
         return !sLabels.empty();
     }
     const bool upload = !sLabels.empty();
-    sLabelsStyle = pGtx, sLabelsFont = font, sLabelsLang = lang;
+    sLabelsStyle = pGtx, sLabelsFont = font, sLabelsLang = lang, sLabelsGeneration = PortLanguages::Generation();
     sLabels.clear();
     const u16 fontType = static_cast<u16>(font);
     const s32 space = pGtx->GetSpaceCharWidth(&fontType);
-    const auto glyph = [&](char c) { return pGtx->GetSpriteTrueIndex(sprite_types_enum::font_7, pGtx->GetSpriteIdxFromFont(fontType, c - 33)); };
+    const auto glyph = [&](wchar_t c) { return pGtx->GetSpriteTrueIndex(sprite_types_enum::font_7, pGtx->GetSpriteIdxFromFont(fontType, c - 33)); };
+    // The font's letters' palette, for the letters built at run time (PortGlyphs) drawn in it.
+    const u8* pFontPal = pGtx->GetPalData(pGtx->get_phys_pal(pGtx->GetTruePalette(palette_types_enum::sprites_2, glyph('A'))));
+    // A character's sprite and palette; CJK characters (PortKanji) as the font's 16x16 bitmap instead, white.
+    const auto sprite = [&](wchar_t c, const u8** ppPal) -> const sprite_index*
+    {
+        if (PortGlyphs::IsGlyph(c))
+        {
+            *ppPal = pFontPal;
+            return PortGlyphs::Find(pGtx, fontType, c);
+        }
+        const u16 index = glyph(c);
+        *ppPal = pGtx->GetPalData(pGtx->get_phys_pal(pGtx->GetTruePalette(palette_types_enum::sprites_2, index)));
+        return pGtx->get_sprite_index(index);
+    };
+    const bool kanji = PortKanji::Active();
+    const auto width = [&](wchar_t c) -> s32
+    {
+        s32 w = 0;
+        const u8* pPal;
+        const sprite_index* pIndex = kanji ? NULL : sprite(c, &pPal);
+        return kanji ? (PortKanji::Bitmap(c, &w) ? w : 0) : (pIndex ? pIndex->mWidth : 0);
+    };
+    wchar_t texts[kNumLabels][32];
+    for (s32 i = 0; i < kNumLabels; i++)
+    {
+        LabelText(static_cast<Label>(i), lang, texts[i], GTA2_COUNTOF(texts[i]));
+    }
     // Each line's width and the tallest glyph, then the pixels.
     s32 rows = 0;
-    sLabelsW = 1, sLabelH = 1;
+    sLabelsW = 1, sLabelH = kanji ? 18 : 1;
     for (s32 i = 0; i < kNumLabels; i++)
     {
         sLabelLines[i] = 0;
-        for (const char* p = kLabels[lang][i]; *p && sLabelLines[i] < 2;)
+        for (const wchar_t* p = texts[i]; *p && sLabelLines[i] < 2;)
         {
             s32 w = 0;
             for (; *p && *p != '\n'; p++)
@@ -1112,9 +1205,10 @@ bool MakeLabels(s32 lang)
                     w += space;
                     continue;
                 }
-                const sprite_index* pIndex = pGtx->get_sprite_index(glyph(*p));
-                w += pIndex->mWidth;
-                sLabelH = SDL_max(sLabelH, static_cast<s32>(pIndex->mHeight));
+                w += width(*p);
+                const u8* pPal;
+                const sprite_index* pIndex = kanji ? NULL : sprite(*p, &pPal);
+                sLabelH = pIndex ? SDL_max(sLabelH, static_cast<s32>(pIndex->mHeight)) : sLabelH;
             }
             p += *p == '\n';
             sLabelW[i][sLabelLines[i]] = w;
@@ -1126,7 +1220,7 @@ bool MakeLabels(s32 lang)
     sLabels.assign(static_cast<size_t>(sLabelsW) * sLabelsH, 0);
     for (s32 i = 0; i < kNumLabels; i++)
     {
-        const char* p = kLabels[lang][i];
+        const wchar_t* p = texts[i];
         for (s32 line = 0; line < sLabelLines[i]; line++)
         {
             s32 x = 0;
@@ -1138,9 +1232,17 @@ bool MakeLabels(s32 lang)
                     x += space;
                     continue;
                 }
-                const u16 index = glyph(*p);
-                const sprite_index* pIndex = pGtx->get_sprite_index(index);
-                const u8* pPal = pGtx->GetPalData(pGtx->get_phys_pal(pGtx->GetTruePalette(palette_types_enum::sprites_2, index)));
+                if (kanji)
+                {
+                    x += KanjiLabelGlyph(*p, x, top);
+                    continue;
+                }
+                const u8* pPal;
+                const sprite_index* pIndex = sprite(*p, &pPal);
+                if (!pIndex)
+                {
+                    continue;
+                }
                 for (s32 y = 0; y < pIndex->mHeight; y++)
                 {
                     for (s32 gx = 0; gx < pIndex->mWidth; gx++)
@@ -1226,7 +1328,15 @@ void Text(Label label, f32 x, f32 y, f32 room, f32 alpha)
         return;
     }
     const char* pCode = gText_0x14 ? strchr(kLanguageCodes, gText_0x14->mLangCode) : NULL;
-    const s32 lang = pCode && *pCode ? static_cast<s32>(pCode - kLanguageCodes) : 0;
+    s32 lang = pCode && *pCode ? static_cast<s32>(pCode - kLanguageCodes) : 0;
+    if (gText_0x14 && PortLanguages::Translated(gText_0x14))
+    {
+        if (GameText(label, kPortLabels, x, y, room, alpha))
+        {
+            return;
+        }
+        lang = 0;
+    }
     if (GameText(label, lang, x, y, room, alpha))
     {
         return;

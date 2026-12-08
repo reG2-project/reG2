@@ -381,6 +381,21 @@ u16 Width(u16 font_type, wchar_t text_char)
     return text_char < 0x100 ? sNarrow[0][text_char].mWidth : 0;
 }
 
+const u8* Bitmap(wchar_t text_char, s32* pWidth)
+{
+    if (!gKanjiFont || !gKanjiFont->mpKidX || !gKanjiFont->mpKBIT)
+    {
+        return NULL;
+    }
+    const u16 glyph = GlyphIndex(gKanjiFont, text_char);
+    if (glyph >= sGlyphCount)
+    {
+        return NULL;
+    }
+    *pWidth = sOurs && text_char < 0x100 ? sNarrow[0][text_char].mWidth : 16;
+    return &gKanjiFont->mpKBIT[32 * glyph];
+}
+
 u16 SpaceWidth(u16 font_type)
 {
     if (!sOurs || font_type < 101)

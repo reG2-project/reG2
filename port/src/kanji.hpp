@@ -46,6 +46,10 @@ s32 InsertLineBreaks(wchar_t* pDest, const wchar_t* pSrc, s32 max_width, u16 fon
 // (num_chars) otherwise.
 s32 ReadingLength(const wchar_t* pText, s32 num_chars);
 
+// The character's 16x16 1 bpp bitmap in the loaded font (rows of 2 bytes, high bit leftmost) and its width (narrower
+// below 0x100 in the port's font); NULL without a font.
+const u8* Bitmap(wchar_t text_char, s32* pWidth);
+
 // After the LANGUAGE option made a new gText_0x14: the kanji font made or freed to match, the fonts set again.
 void LanguageChanged();
 } // namespace PortKanji
