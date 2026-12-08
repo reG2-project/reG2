@@ -1094,12 +1094,22 @@ const wchar_t* NextConversion(const wchar_t* p, char* pType)
             continue;
         }
         p++;
+        // Flags and width are part of the type, so a translation cannot widen what the English text prints.
+        s32 n = 0;
         while (*p && ((*p >= '0' && *p <= '9') || *p == '-' || *p == '+' || *p == ' ' || *p == '#' || *p == '.'))
         {
+            if (n < 4)
+            {
+                pType[n++] = static_cast<char>(*p);
+            }
+            else
+            {
+                pType[0] = '!';
+            }
             p++;
         }
-        s32 n = 0;
-        while (*p && n < 3 && (*p == 'l' || *p == 'h'))
+        const s32 flags = n;
+        while (*p && n < flags + 3 && (*p == 'l' || *p == 'h'))
         {
             pType[n++] = static_cast<char>(*p++);
         }
@@ -1119,7 +1129,7 @@ bool SameArguments(const wchar_t* pForm, size_t length, const wchar_t* pEnglish)
     form[length] = 0;
     const wchar_t* p = form;
     const wchar_t* e = pEnglish;
-    char a[8], b[8];
+    char a[16], b[16];
     while ((p = NextConversion(p, a)) != NULL)
     {
         e = e ? NextConversion(e, b) : NULL;

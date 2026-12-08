@@ -130,7 +130,7 @@ def build(args):
         print('%s: %d texts, %d missing %s' % (code, len(keys) - len(missing), len(missing), ' '.join(missing)))
 
 
-CONV = re.compile(r'%(?:%|[-+ #0-9.]*((?:[lh]{0,2})[a-zA-Z]))')
+CONV = re.compile(r'%(?:%|([-+ #0-9.]*[lh]{0,2}[a-zA-Z]))')
 
 
 def conversions(text):
