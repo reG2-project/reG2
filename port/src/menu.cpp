@@ -936,25 +936,39 @@ void FitText(wchar_t* pText, f32 width)
 }
 
 // The space from index from on that cuts the text in two rows of the most even widths, the first at most maxFirst
-// wide; -1 if there is none.
-s32 BalancedSplit(wchar_t* pText, s32 from, f32 maxFirst = 100000)
+// wide; -1 if there is none. *pSkip: 1 for a space (dropped by the cut), 0 between two characters.
+s32 BalancedSplit(wchar_t* pText, s32 from, f32 maxFirst = 100000, s32* pSkip = NULL)
 {
     s32 split = -1;
     f32 best = 0;
+    bool space = false;
+    // CJK text (PortKanji) also breaks between two characters one of which is CJK, where it has no space to break at.
+    bool cjk = PortKanji::Active();
+    for (s32 i = from; pText[i] && cjk; i++)
+    {
+        cjk = pText[i] != L' ';
+    }
     for (s32 i = from; pText[i]; i++)
     {
-        if (pText[i] == L' ')
+        const bool between = cjk && i > from && (pText[i] >= 0x100 || pText[i - 1] >= 0x100);
+        if (pText[i] == L' ' || between)
         {
+            const wchar_t c = pText[i];
             pText[i] = 0;
             const f32 first = Width(pText, MenuFont());
-            const f32 longest = Max(first, Width(pText + i + 1, MenuFont()));
-            pText[i] = L' ';
+            pText[i] = c;
+            const f32 longest = Max(first, Width(pText + i + (c == L' '), MenuFont()));
             if (first <= maxFirst && (split < 0 || longest < best))
             {
                 split = i;
                 best = longest;
+                space = c == L' ';
             }
         }
+    }
+    if (pSkip)
+    {
+        *pSkip = space;
     }
     return split;
 }
@@ -978,10 +992,11 @@ s32 RetryRows(wchar_t (*pTexts)[kTextLength])
         // Too wide: two rows, split in the title.
         const s32 titleStart = static_cast<s32>(wcslen(pTexts[0]) - wcslen(title));
         const s32 from = titleStart > 0 ? titleStart - 1 : 0;
-        const s32 split = Width(pTexts[0], MenuFont()) > kRetryWidth ? BalancedSplit(pTexts[0], from, kRetryWidth) : -1;
+        s32 skip = 1;
+        const s32 split = Width(pTexts[0], MenuFont()) > kRetryWidth ? BalancedSplit(pTexts[0], from, kRetryWidth, &skip) : -1;
         if (split > 0)
         {
-            wcscpy(pTexts[1], pTexts[0] + split + 1);
+            wcscpy(pTexts[1], pTexts[0] + split + skip);
             pTexts[0][split] = 0;
             rows = 2;
         }
@@ -1141,16 +1156,18 @@ void DrawTitle(const wchar_t* pTitle, f32 x, f32 y, f32 right)
 void DrawHelp(const wchar_t* pText, f32 x, f32 y, f32 left, f32 right, bool dim = true)
 {
     const s16 font = MenuFont();
-    wchar_t first[96];
-    wcsncpy(first, pText, 95);
-    first[95] = 0;
-    const wchar_t* pSecond = L"";
-    const s32 split = Width(pText, font) > right - x ? BalancedSplit(first, 0) : -1;
+    wchar_t first[PortSettings::kMaxText + 1];
+    wcsncpy(first, pText, PortSettings::kMaxText);
+    first[PortSettings::kMaxText] = 0;
+    wchar_t second[PortSettings::kMaxText + 1] = {};
+    s32 skip = 1;
+    const s32 split = Width(pText, font) > right - x ? BalancedSplit(first, 0, 100000, &skip) : -1;
     if (split >= 0)
     {
+        wcscpy(second, first + split + skip);
         first[split] = 0;
-        pSecond = first + split + 1;
     }
+    const wchar_t* pSecond = second;
     const f32 longest = Max(Width(first, font), Width(pSecond, font));
     x = Max(left, x < right - longest ? x : right - longest);
     Text(first, x, y, font, false, dim);
