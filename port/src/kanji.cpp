@@ -381,6 +381,23 @@ u16 Width(u16 font_type, wchar_t text_char)
     return text_char < 0x100 ? sNarrow[0][text_char].mWidth : 0;
 }
 
+s16 MenuFont(s16 latin_font, f32* pScale)
+{
+    *pScale = 1.0f;
+    if (!Active() || !sOurs || latin_font >= 101)
+    {
+        return latin_font;
+    }
+    if (latin_font == gFrontendTitleFont)
+    {
+        return 201;
+    }
+    // The menus' lines are 12 to 13 pixels apart, the kanji 17 high.
+    *pScale = 0.75f;
+    const bool red = latin_font == gFrontendSelectedFont || latin_font == gFrontendPlayMenuScoreFont;
+    return red ? 102 : 101;
+}
+
 const u8* Bitmap(wchar_t text_char, s32* pWidth)
 {
     if (!gKanjiFont || !gKanjiFont->mpKidX || !gKanjiFont->mpKBIT)

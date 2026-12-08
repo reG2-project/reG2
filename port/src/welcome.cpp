@@ -4,6 +4,7 @@
 #include "Function.hpp"
 #include "SoundObject.hpp"
 #include "gbh_graphics.hpp"
+#include "kanji.hpp"
 #include "menu.hpp"
 #include "png.hpp"
 #include "prompts.hpp"
@@ -241,7 +242,9 @@ f32 Width(const wchar_t* pText, s16 font)
     wchar_t text[PortSettings::kMaxText + 1];
     wcsncpy(text, pText, PortSettings::kMaxText);
     text[PortSettings::kMaxText] = 0;
-    return static_cast<f32>(Frontend::GetMaxTextWidth(text, font));
+    f32 size;
+    const s16 kanji = PortKanji::MenuFont(font, &size);
+    return static_cast<f32>(Frontend::GetMaxTextWidth(text, kanji)) * size;
 }
 
 Fix16 Fx(f32 v)
@@ -254,7 +257,9 @@ f32 Text(const wchar_t* pText, f32 x, f32 y, s16 font, f32 scale, s32 align, f32
 {
     const f32 width = Width(pText, font);
     scale = width * scale > maxWidth ? maxWidth / width : scale;
-    DrawStringDefaultPalette(pText, Fx(x - (align + 1) * width * scale / 2), Fx(y), font, Fx(scale));
+    f32 size;
+    const s16 kanji = PortKanji::MenuFont(font, &size);
+    DrawStringDefaultPalette(pText, Fx(x - (align + 1) * width * scale / 2), Fx(y), kanji, Fx(scale * size));
     return width * scale;
 }
 

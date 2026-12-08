@@ -11,6 +11,7 @@
 #include "Player.hpp"
 #include "ScriptManager.hpp"
 #include "TextTable.hpp"
+#include "kanji.hpp"
 #include "enums.hpp"
 #include "explored.hpp"
 #include "gtx_0x106C.hpp"
@@ -215,8 +216,9 @@ bool HandleInput(f32 left, f32 top, f32 right, f32 bottom, f32 ui)
 // each at its area's middle clear of other names and the markers, else just above or below; smaller zoomed out.
 void DrawLabels(const View& v, const std::vector<Spot>& spots)
 {
-    const u16 font = static_cast<u16>(gStyleTextFont);
-    const f32 scale = v.mUi / 1.5f * fminf(fmaxf(v.mPixelsPerBlock / 8.0f, 0.6f), 1.0f);
+    f32 size;
+    const u16 font = static_cast<u16>(PortKanji::MenuFont(gStyleTextFont, &size));
+    const f32 scale = size * v.mUi / 1.5f * fminf(fmaxf(v.mPixelsPerBlock / 8.0f, 0.6f), 1.0f);
     const f32 height = GetLineSpacingFromFontType(font) * scale;
     struct Box
     {

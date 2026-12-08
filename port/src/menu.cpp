@@ -686,8 +686,20 @@ const f32 kDashY = 8;
 // Draws the text if asked; its width. Dim: half transparent, grey on the panel or the frontend's black.
 f32 TextAt(const wchar_t* pText, f32 x, f32 y, s16 font, bool selected, bool dim, bool draw)
 {
-    const bool bars = GetCharWidthFromFontType(font, L'-') < 3;
     font = selected && font == MenuFont() ? gFrontendPlayMenuScoreFont : font;
+    f32 size;
+    const s16 kanji = PortKanji::MenuFont(font, &size);
+    if (kanji != font)
+    {
+        // Red for selected, its own colours: no remap.
+        if (draw)
+        {
+            DrawString(pText, Fx(sLeft + x * sScale), Fx(sTop + y * sScale), kanji, Fx(sScale * size), palette_types_enum::sprites_2, 0,
+                       dim ? 1 : 0, dim ? 12 : 0);
+        }
+        return Frontend::GetMaxTextWidth(const_cast<wchar_t*>(pText), kanji) * size;
+    }
+    const bool bars = GetCharWidthFromFontType(font, L'-') < 3;
     f32 width = 0;
     while (*pText)
     {
@@ -1145,9 +1157,13 @@ void DrawTitle(const wchar_t* pTitle, f32 x, f32 y, f32 right)
     wchar_t text[kTextLength];
     wcsncpy(text, pTitle, kTextLength - 1);
     text[kTextLength - 1] = 0;
-    DrawString(text, Fx(sLeft + x * sScale), Fx(sTop + y * sScale), gFrontendFont6, Fx(sScale * size), palette_types_enum::sprites_2,
+    f32 kanjiSize;
+    // In CJK text the red font: the Latin one's red and white letters.
+    const s16 kanjiFont = PortKanji::MenuFont(gFrontendFont6, &kanjiSize);
+    const s16 font = kanjiFont != gFrontendFont6 ? 102 : kanjiFont;
+    DrawString(text, Fx(sLeft + x * sScale), Fx(sTop + y * sScale), font, Fx(sScale * size * kanjiSize), palette_types_enum::sprites_2,
                0, 0, 0);
-    const f32 width = Frontend::GetMaxTextWidth(text, gFrontendFont6) * size;
+    const f32 width = Frontend::GetMaxTextWidth(text, font) * size * kanjiSize;
     Rect(x + width + 6, y + kTitleRuleY, right, y + kTitleRuleY + 1, 0x7A1A1A);
 }
 

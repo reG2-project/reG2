@@ -50,6 +50,11 @@ s32 ReadingLength(const wchar_t* pText, s32 num_chars);
 // below 0x100 in the port's font); NULL without a font.
 const u8* Bitmap(wchar_t text_char, s32* pWidth);
 
+// The port's own menus in CJK text: the kanji font for a Latin font they use (101 white, 102 red for the selected
+// fonts, 201 for the title),
+// *pScale its size against the Latin one's line height (1 for the title); the font itself and 1 otherwise.
+s16 MenuFont(s16 latin_font, f32* pScale);
+
 // After the LANGUAGE option made a new gText_0x14: the kanji font made or freed to match, the fonts set again.
 void LanguageChanged();
 } // namespace PortKanji
