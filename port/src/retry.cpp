@@ -11,6 +11,8 @@
 #include "Player.hpp"
 #include "ScriptManager.hpp"
 #include "ScriptThread.hpp"
+#include "ScriptGosubStack.hpp"
+#include "ScriptStackFramePool.hpp"
 #include "gtx_0x106C.hpp"
 #include "map_0x370.hpp"
 #include "menu.hpp"
@@ -73,6 +75,10 @@ const f32 kMaxSampleDistance = 20;
 // Cars catch fire from there (Car::AccumulateDamage).
 const s16 kBurningDamage = 16000;
 Sample sSamples[kNumSamples];
+// The thread running a job's script and the GOSUB frame launch_mission pushed for it, popped as the job ends.
+ScriptThread* sJobThread;
+ScriptStackFrame* sJobFrame;
+s16 sJobReturn;
 s32 sNumSamples;
 u32 sSteps;
 
@@ -101,6 +107,23 @@ bool IsTutorial(const SCR_CMD_HEADER* pCmd)
     const SCR_POINTER* pLaunch = static_cast<const SCR_POINTER*>(pCmd);
     str_table_entry* pName = pCmd && pCmd->mType == SCRCMD_LAUNCH_MISSION ? gScriptManager->FindStringById(pLaunch->mIndex) : NULL;
     return pName && !_stricmp(pName->get_name(), "wil_tra.scr");
+}
+
+bool JobScriptRunning()
+{
+    ScriptThread* pThread = miss2_0x11C_Pool->mPool.mpPrev;
+    while (pThread && pThread != sJobThread)
+    {
+        pThread = pThread->mpNext;
+    }
+    for (ScriptStackFrame* pFrame = pThread ? pThread->mGosubStack->mCurrent : NULL; pFrame; pFrame = pFrame->mpNext)
+    {
+        if (pFrame == sJobFrame && pFrame->mReturnCmd == sJobReturn)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 s32 PassedCount(PortSaves::Checkpoint kind)
@@ -206,7 +229,7 @@ void Relaunch()
     const SCR_POINTER* pCmd = static_cast<const SCR_POINTER*>(gScriptManager->GetBasePointer(sRelaunch));
     str_table_entry* pName = pCmd && pCmd->mType == SCRCMD_LAUNCH_MISSION ? gScriptManager->FindStringById(pCmd->mIndex) : NULL;
     sRelaunch = 0;
-    if (!pName || !gScriptManager->mMissionFlag || *gScriptManager->mMissionFlag || IsTutorial(pCmd))
+    if (!pName || !gScriptManager->mMissionFlag || *gScriptManager->mMissionFlag || IsTutorial(pCmd) || !CanLaunchJob())
     {
         return;
     }
@@ -309,6 +332,23 @@ void BeforeStart(PortSaves::Checkpoint kind, const SCR_CMD_HEADER* pCmd)
     sRunning = kind;
     sPassedBefore = PassedCount(kind);
     sShown = 0;
+}
+
+bool CanLaunchJob()
+{
+    if (JobScriptRunning())
+    {
+        Log("a job's script still runs: no other job launched");
+        return false;
+    }
+    return true;
+}
+
+void JobLaunched(ScriptThread* pThread)
+{
+    sJobThread = pThread;
+    sJobFrame = pThread->mGosubStack->mCurrent;
+    sJobReturn = sJobFrame->mReturnCmd;
 }
 
 void JobLoaded(const SCR_CMD_HEADER* pCmd, u16 base)
