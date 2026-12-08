@@ -217,22 +217,10 @@ u16 TextCode(u32 code_point)
     return static_cast<u16>(code_point & 0xFF ? code_point : 0xF000 | code_point >> 8);
 }
 
-bool Load(KanjiFont* pFont)
+namespace
 {
-    sOurs = false;
-    if (!sSelected)
-    {
-        return false;
-    }
-    // A font in the game folder first, for translators adding characters.
-    std::vector<unsigned char> file;
-    const unsigned char* pData = sSelected->mpData;
-    size_t size = sSelected->mSize;
-    if (ReadFile(std::string("translations\\") + sSelected->mLanguage + ".kanji", &file))
-    {
-        pData = file.data();
-        size = file.size();
-    }
+bool Parse(KanjiFont* pFont, const unsigned char* pData, size_t size)
+{
     PortKanjiBig::ClearMasks();
     if (!pData || size < 6 || memcmp(pData, "KANJ", 4) != 0 || (pData[4] | pData[5] << 8) != 100)
     {
@@ -270,6 +258,10 @@ bool Load(KanjiFont* pFont)
     }
     if (!pFont->mpKidX || !pFont->mpKBIT)
     {
+        delete[] pFont->mpKidX;
+        delete[] pFont->mpKBIT;
+        pFont->mpKidX = NULL;
+        pFont->mpKBIT = NULL;
         return false;
     }
     // Glyph numbers past KBIT would read outside it.
@@ -279,6 +271,25 @@ bool Load(KanjiFont* pFont)
         {
             pFont->mpKidX[i] = 0xFFFF;
         }
+    }
+    return true;
+}
+
+} // namespace
+
+bool Load(KanjiFont* pFont)
+{
+    sOurs = false;
+    if (!sSelected)
+    {
+        return false;
+    }
+    // A font in the game folder first, for translators adding characters; the built-in one if it is unreadable.
+    std::vector<unsigned char> file;
+    if (!(ReadFile(std::string("translations\\") + sSelected->mLanguage + ".kanji", &file) && Parse(pFont, file.data(), file.size())) &&
+        !Parse(pFont, sSelected->mpData, sSelected->mSize))
+    {
+        return false;
     }
     sOurs = true;
     SetNarrowSizes(pFont);
