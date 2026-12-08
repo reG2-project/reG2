@@ -82,15 +82,88 @@ const unsigned char kChinese[] = {
 #define PORT_CHINESE NULL, 0
 #endif
 
+// The port's own menu texts and key names of each language: <code>_ui.txt, in the same format.
+#if __has_embed("../resources/translations/pl_ui.txt")
+const unsigned char kPolishUi[] = {
+#embed "../resources/translations/pl_ui.txt"
+};
+#define PORT_POLISH_UI kPolishUi, sizeof(kPolishUi)
+#else
+#define PORT_POLISH_UI NULL, 0
+#endif
+#if __has_embed("../resources/translations/pt_BR_ui.txt")
+const unsigned char kBrazilianUi[] = {
+#embed "../resources/translations/pt_BR_ui.txt"
+};
+#define PORT_BRAZILIAN_UI kBrazilianUi, sizeof(kBrazilianUi)
+#else
+#define PORT_BRAZILIAN_UI NULL, 0
+#endif
+#if __has_embed("../resources/translations/pt_PT_ui.txt")
+const unsigned char kPortugueseUi[] = {
+#embed "../resources/translations/pt_PT_ui.txt"
+};
+#define PORT_PORTUGUESE_UI kPortugueseUi, sizeof(kPortugueseUi)
+#else
+#define PORT_PORTUGUESE_UI NULL, 0
+#endif
+#if __has_embed("../resources/translations/nl_ui.txt")
+const unsigned char kDutchUi[] = {
+#embed "../resources/translations/nl_ui.txt"
+};
+#define PORT_DUTCH_UI kDutchUi, sizeof(kDutchUi)
+#else
+#define PORT_DUTCH_UI NULL, 0
+#endif
+#if __has_embed("../resources/translations/ru_ui.txt")
+const unsigned char kRussianUi[] = {
+#embed "../resources/translations/ru_ui.txt"
+};
+#define PORT_RUSSIAN_UI kRussianUi, sizeof(kRussianUi)
+#else
+#define PORT_RUSSIAN_UI NULL, 0
+#endif
+#if __has_embed("../resources/translations/uk_ui.txt")
+const unsigned char kUkrainianUi[] = {
+#embed "../resources/translations/uk_ui.txt"
+};
+#define PORT_UKRAINIAN_UI kUkrainianUi, sizeof(kUkrainianUi)
+#else
+#define PORT_UKRAINIAN_UI NULL, 0
+#endif
+#if __has_embed("../resources/translations/tr_ui.txt")
+const unsigned char kTurkishUi[] = {
+#embed "../resources/translations/tr_ui.txt"
+};
+#define PORT_TURKISH_UI kTurkishUi, sizeof(kTurkishUi)
+#else
+#define PORT_TURKISH_UI NULL, 0
+#endif
+#if __has_embed("../resources/translations/zh_CN_ui.txt")
+const unsigned char kChineseUi[] = {
+#embed "../resources/translations/zh_CN_ui.txt"
+};
+#define PORT_CHINESE_UI kChineseUi, sizeof(kChineseUi)
+#else
+#define PORT_CHINESE_UI NULL, 0
+#endif
+
 struct BuiltIn
 {
     const unsigned char* mpData;
     size_t mSize;
+    const unsigned char* mpUi;
+    size_t mUiSize;
 };
-const BuiltIn kBuiltIn[] = {{PORT_POLISH}, {PORT_BRAZILIAN}, {PORT_PORTUGUESE}, {PORT_DUTCH}, {PORT_RUSSIAN}, {PORT_UKRAINIAN}, {PORT_TURKISH}, {PORT_CHINESE}};
+const BuiltIn kBuiltIn[] = {{PORT_POLISH, PORT_POLISH_UI}, {PORT_BRAZILIAN, PORT_BRAZILIAN_UI}, {PORT_PORTUGUESE, PORT_PORTUGUESE_UI},
+                            {PORT_DUTCH, PORT_DUTCH_UI}, {PORT_RUSSIAN, PORT_RUSSIAN_UI}, {PORT_UKRAINIAN, PORT_UKRAINIAN_UI},
+                            {PORT_TURKISH, PORT_TURKISH_UI}, {PORT_CHINESE, PORT_CHINESE_UI}};
 
 std::map<const TextTable*, std::vector<wchar_t>> sTexts;
 std::map<const TextTable*, bool> sTurkish;
+// Keys data\e.gxt lacks (the port's own texts): their text's start in sTexts.
+std::map<const TextTable*, std::map<std::string, size_t>> sOwnKeys;
+u32 sGeneration;
 
 s32 IndexOf(const char* pCode)
 {
@@ -104,9 +177,9 @@ s32 IndexOf(const char* pCode)
     return -1;
 }
 
-std::string FilePath(const char* pCode)
+std::string FilePath(const char* pCode, const char* pSuffix = "")
 {
-    return std::string("translations\\") + pCode + ".txt";
+    return std::string("translations\\") + pCode + pSuffix + ".txt";
 }
 
 bool ReadFile(const std::string& path, std::string* pOut)
@@ -139,6 +212,16 @@ bool Text(s32 index, std::string* pOut)
     }
     pOut->assign(reinterpret_cast<const char*>(kBuiltIn[index].mpData), kBuiltIn[index].mSize);
     return true;
+}
+
+// <code>_ui.txt, the same way: the game folder's first, else the built-in one; empty without either.
+void UiText(s32 index, std::string* pOut)
+{
+    if (!ReadFile(FilePath(kLanguages[index].mCode, "_ui"), pOut))
+    {
+        pOut->assign(reinterpret_cast<const char*>(kBuiltIn[index].mpUi ? kBuiltIn[index].mpUi : reinterpret_cast<const unsigned char*>("")),
+                     kBuiltIn[index].mUiSize);
+    }
 }
 
 // The next code point of the UTF-8 text, U+FFFD for a bad sequence.
@@ -254,11 +337,12 @@ void Apply(TextTable* pTable)
 {
     Free(pTable);
     const Language* pLanguage = Selected();
-    std::string text;
+    std::string text, ui;
     if (!pLanguage || !Text(static_cast<s32>(pLanguage - kLanguages), &text))
     {
         return;
     }
+    UiText(static_cast<s32>(pLanguage - kLanguages), &ui);
     // Each entry's key and its text's start in the buffer, the buffer filled first: it does not move after.
     std::vector<std::pair<std::string, size_t>> entries;
     std::vector<wchar_t>& buffer = sTexts[pTable];
@@ -286,31 +370,38 @@ void Apply(TextTable* pTable)
         buffer.push_back(0);
         entries.push_back({key, start});
     };
-    size_t pos = text.size() >= 3 && text.compare(0, 3, "\xEF\xBB\xBF") == 0 ? 3 : 0;
-    while (pos < text.size())
+    // Lines before a file's first key are not part of a text (a header).
+    const auto parse = [&](const std::string& text)
     {
-        size_t end = text.find('\n', pos);
-        end = end == std::string::npos ? text.size() : end;
-        std::string line = text.substr(pos, end - pos);
-        pos = end + 1;
-        if (!line.empty() && line.back() == '\r')
+        inEntry = false;
+        size_t pos = text.size() >= 3 && text.compare(0, 3, "\xEF\xBB\xBF") == 0 ? 3 : 0;
+        while (pos < text.size())
         {
-            line.pop_back();
+            size_t end = text.find('\n', pos);
+            end = end == std::string::npos ? text.size() : end;
+            std::string line = text.substr(pos, end - pos);
+            pos = end + 1;
+            if (!line.empty() && line.back() == '\r')
+            {
+                line.pop_back();
+            }
+            std::string newKey;
+            if (IsKeyLine(line, &newKey))
+            {
+                finish();
+                key = newKey;
+                body.clear();
+                inEntry = true;
+            }
+            else if (inEntry)
+            {
+                body += body.empty() ? line : "\n" + line;
+            }
         }
-        std::string newKey;
-        if (IsKeyLine(line, &newKey))
-        {
-            finish();
-            key = newKey;
-            body.clear();
-            inEntry = true;
-        }
-        else if (inEntry)
-        {
-            body += body.empty() ? line : "\n" + line;
-        }
-    }
-    finish();
+        finish();
+    };
+    parse(text);
+    parse(ui);
     for (const auto& entry : entries)
     {
         TextKeyEntry* pEntry = static_cast<TextKeyEntry*>(
@@ -319,6 +410,10 @@ void Apply(TextTable* pTable)
         {
             pEntry->mPwstr = &buffer[entry.second];
         }
+        else
+        {
+            sOwnKeys[pTable][entry.first] = entry.second;
+        }
     }
 }
 
@@ -326,6 +421,24 @@ void Free(const TextTable* pTable)
 {
     sTexts.erase(pTable);
     sTurkish.erase(pTable);
+    sOwnKeys.erase(pTable);
+    sGeneration++;
+}
+
+const wchar_t* OwnText(const TextTable* pTable, const char* pKey)
+{
+    const auto table = sOwnKeys.find(pTable);
+    if (table == sOwnKeys.end())
+    {
+        return NULL;
+    }
+    const auto entry = table->second.find(pKey);
+    return entry == table->second.end() ? NULL : &sTexts[pTable][entry->second];
+}
+
+u32 Generation()
+{
+    return sGeneration;
 }
 
 bool Turkish(const TextTable* pTable)
