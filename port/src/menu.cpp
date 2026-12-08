@@ -649,6 +649,8 @@ Result Back()
 f32 sScale;
 f32 sLeft;
 f32 sTop;
+// How far past the layout's 640 wide area the screen reaches on each side (a wide screen in game), less a margin.
+f32 sRoom;
 
 Fix16 Fx(f32 v)
 {
@@ -1244,7 +1246,7 @@ void GetLayout(Layout* pLayout)
     const f32 x = controls ? 80.0f : (saves ? 40.0f : (centred ? 320 - Width(ItemName(pItems[0]), normal) / 2 : 140.0f));
     f32 columnX[kNumColumns];
     f32 right;
-    // Narrower gaps for a page wider than the screen even moved left.
+    // Narrower gaps for a page wider than the screen even moved left (into a wide screen's sides in game).
     for (f32 gap = controls ? 16.0f : 24.0f; gap >= 8; gap -= 4)
     {
         columnX[0] = Max(controls ? 260.0f : (saves ? 0.0f : 360.0f), x + nameWidth + gap);
@@ -1253,14 +1255,14 @@ void GetLayout(Layout* pLayout)
             columnX[c] = columnX[c - 1] + widths[c - 1] + gap;
         }
         right = columnX[columns - 1] + widths[columns - 1];
-        if (right - (x - 20) <= 630)
+        if (right - (x - 20) <= 630 + 2 * sRoom)
         {
             break;
         }
     }
-    // Inside the frontend's screen: the page moves left, down to x 20.
-    f32 shift = right - 630;
-    shift = shift < 0 ? 0 : (shift > x - 20 ? x - 20 : shift);
+    // Inside the frontend's screen: the page moves left, down to x 20 (less the room on a wide screen).
+    f32 shift = right - 630 - sRoom;
+    shift = shift < 0 ? 0 : (shift > x - 20 + sRoom ? x - 20 + sRoom : shift);
 
     pLayout->mCount = count;
     pLayout->mControls = controls;
@@ -1943,6 +1945,7 @@ Result HandleMouse(f32 scale, f32 left, f32 top)
     int rightClicks;
     int wheel;
     const bool moved = port_TakeMouse(&frameX, &frameY, &leftClicks, &rightClicks, &wheel);
+    sRoom = Max(0, left / scale - 10);
     if (sCapturing >= 0)
     {
         // The right button cancels, but binds as a second key.
@@ -2029,6 +2032,7 @@ const wchar_t* Title()
 
 void Draw(f32 scale, f32 left, f32 top, bool panel)
 {
+    sRoom = Max(0, left / scale - 10);
     sScale = scale;
     sLeft = left;
     sTop = top;
