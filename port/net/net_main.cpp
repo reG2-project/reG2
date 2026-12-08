@@ -184,6 +184,10 @@ std::string RouterLine(const net::HostStatus& host, const std::string& code, std
     {
         return "Your router opened port " + host.publicAddress.substr(host.publicAddress.rfind(':') + 1);
     }
+    if (host.upnp == "private")
+    {
+        return "No public address, a friend may need to host";
+    }
     if (code.empty() && lan.empty())
     {
         lan = net::LanAddress();

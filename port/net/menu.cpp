@@ -520,12 +520,14 @@ Screen Build(const MenuPage& page)
                 const net::HostStatus host = net::GetHostStatus();
                 const std::string code = host.code.size() == 6 ? host.code : "";
                 const bool answered = !code.empty() || host.code == "none";
-                const bool closed = host.upnp == "closed";
+                const bool closed = host.upnp == "closed", shared = host.upnp == "private";
                 s.title = "Starting " + gTitle;
                 s.text = Step(host.port ? 1 : 0, "Game started") +
                          Step(!host.port ? -1 : answered ? 1 : 0, code.empty() && answered ? "No code: the game list didn't answer" : "Code ready") +
                          (code.empty() ? "" : "#" + code + "\n") +
-                         Step(!host.port ? -1 : host.upnp == "pending" ? 0 : 1, closed ? "Router closed: friends join with the code" : "Opening your router");
+                         Step(!host.port ? -1 : host.upnp == "pending" ? 0 : 1, closed   ? "Router closed: friends join with the code"
+                                                                         : shared ? "Your router has no public address"
+                                                                                  : "Opening your router");
                 s.hint = code.empty() ? "This can take a few seconds." : "Your friends can already join with the code. Taking you in...";
             }
             else if (gQuick)
