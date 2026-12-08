@@ -93,6 +93,17 @@ set_source_files_properties(src/languages.cpp PROPERTIES OBJECT_DEPENDS "${PORT_
 file(GLOB PORT_FONTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/resources/fonts/*.kanji)
 file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/fonts.list CONTENT "${PORT_FONTS}")
 set_source_files_properties(src/kanji.cpp PROPERTIES OBJECT_DEPENDS "${PORT_FONTS};${CMAKE_BINARY_DIR}/fonts.list")
+# The port's menu texts in each language (<code>_ui.txt) checked against the buffers they go through: the build fails
+# where one would be cut or would format other arguments than the English text (tools/ui_translations.py check).
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/ui_translations.ok
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_LIST_DIR}/tools/ui_translations.py check
+        COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_BINARY_DIR}/ui_translations.ok
+        DEPENDS ${CMAKE_CURRENT_LIST_DIR}/tools/ui_translations.py ${PORT_TRANSLATIONS} ${PORT_FONTS}
+            ${CMAKE_CURRENT_LIST_DIR}/src/settings.cpp ${CMAKE_CURRENT_LIST_DIR}/src/touch_controls.cpp)
+    add_custom_target(ui_translations_check ALL DEPENDS ${CMAKE_BINARY_DIR}/ui_translations.ok)
+endif()
 
 if(WIN32 AND GTA2_PORT_DIRECTX)
     include_directories(${CMAKE_CURRENT_LIST_DIR}/include ${ROOT}/Source ${ROOT})
