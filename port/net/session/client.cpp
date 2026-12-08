@@ -1405,8 +1405,10 @@ void net::Client::SendCommands()
     const uint32_t next = mTick + 1;
     InputCmd cmds[kMaxCmdsPerPacket];
     int n = 0;
-    for (uint32_t t = next >= (uint32_t)kMaxCmdsPerPacket ? next - kMaxCmdsPerPacket + 1 : 1; t <= next; t++)
+    const uint32_t count = next < (uint32_t)kMaxCmdsPerPacket ? next : (uint32_t)kMaxCmdsPerPacket; // ticks 1..next
+    for (uint32_t k = 0; k < count; k++)
     {
+        const uint32_t t = next - count + 1 + k;
         if (mHist[t % kRing].tick == t)
         {
             cmds[n].tick = t;
