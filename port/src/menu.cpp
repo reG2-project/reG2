@@ -10,6 +10,8 @@
 #include "registry.hpp"
 #include "settings.hpp"
 #include "TextTable.hpp"
+#include "kanji.hpp"
+#include "languages.hpp"
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -193,6 +195,7 @@ struct KeyName
     wchar_t mName[24];
 };
 std::vector<KeyName> sKeyNames;
+u32 sKeyNamesGeneration;
 
 // A page of settings, each group's title over its first one, then BACK. A group without settings shows nothing.
 s32 SettingsPage(Item* pItems, const PortSettings::Id* pIds, s32 count)
@@ -414,6 +417,7 @@ void LoadKeyNames()
     char path[64];
     sprintf(path, "data\\keyboard\\%s_kb.cfg", kFiles[layout >= 0 && layout < 7 ? layout : 0]);
     sKeyNames.clear();
+    sKeyNamesGeneration = PortLanguages::Generation();
     FILE* f = fopen(path, "rb");
     if (!f)
     {
@@ -435,6 +439,22 @@ void LoadKeyNames()
         }
     }
     fclose(f);
+    // The port's languages: their names for the keys, kn_<DirectInput code in hex> in <code>_ui.txt.
+    if (gText_0x14 && PortLanguages::Translated(gText_0x14))
+    {
+        sKeyNames.resize(256);
+        for (s32 dik = 0; dik < 256; dik++)
+        {
+            char key[8];
+            snprintf(key, sizeof(key), "kn_%02X", dik);
+            if (const wchar_t* pName = PortLanguages::OwnText(gText_0x14, key))
+            {
+                wcsncpy(sKeyNames[dik].mName, pName, GTA2_COUNTOF(sKeyNames[dik].mName) - 1);
+                sKeyNames[dik].mName[GTA2_COUNTOF(sKeyNames[dik].mName) - 1] = 0;
+                gText_0x14->StrToUpper(sKeyNames[dik].mName);
+            }
+        }
+    }
 }
 
 void KeyName(s32 dik, wchar_t* pOut)
@@ -1139,7 +1159,7 @@ void DrawHelp(const wchar_t* pText, f32 x, f32 y, f32 left, f32 right, bool dim 
 
 void GetLayout(Layout* pLayout)
 {
-    if (sKeyNames.empty())
+    if (sKeyNames.empty() || sKeyNamesGeneration != PortLanguages::Generation())
     {
         LoadKeyNames();
     }
