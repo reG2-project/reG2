@@ -311,6 +311,16 @@ void net::WritePings(BitWriter& w, const Pings& m)
     }
 }
 
+std::vector<uint8_t> net::PongFor(const std::vector<uint8_t>& ping)
+{
+    std::vector<uint8_t> pong(ping.begin(), ping.begin() + std::min(ping.size(), kPingBytes));
+    if (!pong.empty())
+    {
+        pong[0] = kMsgPong;
+    }
+    return pong;
+}
+
 bool net::ReadPings(BitReader& r, Pings& m)
 {
     for (int i = 0; i < kMaxPlayers; i++)

@@ -160,6 +160,9 @@ struct Pings
     }
 };
 void WritePings(BitWriter& w, const Pings& m);
+// A ping (kMsgPing) is its type, the client's clock (32 bits) and its ping (16): the pong (kMsgPong) is those bytes back
+const size_t kPingBytes = 7;
+std::vector<uint8_t> PongFor(const std::vector<uint8_t>& ping);
 bool ReadPings(BitReader& r, Pings& m);
 void WriteMapChange(BitWriter& w, const MapChange& m);
 bool ReadMapChange(BitReader& r, MapChange& m);

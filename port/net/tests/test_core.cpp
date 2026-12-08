@@ -332,6 +332,13 @@ void TestMessages()
     CHECK(pr.Bits(8) == net::kMsgPings && net::ReadPings(pr, pgot) && pgot.ms[0] == net::kPingBot && pgot.ms[1] == 37 &&
           pgot.ms[2] == net::kPingNone && pgot.ms[net::kMaxPlayers - 1] == net::kPingMax);
 
+    // A pong is the ping's bytes back, never more than a ping has
+    std::vector<uint8_t> ping(2000, 0xAB);
+    ping[0] = net::kMsgPing;
+    const std::vector<uint8_t> pong = net::PongFor(ping);
+    CHECK(pong.size() == net::kPingBytes && pong[0] == net::kMsgPong && pong[1] == 0xAB);
+    CHECK(net::PongFor(std::vector<uint8_t>(1, net::kMsgPing)).size() == 1 && net::PongFor(std::vector<uint8_t>()).empty());
+
     net::MapChange mc;
     mc.gmp = "MP1-comp.gmp";
     mc.sty = "wil.sty";

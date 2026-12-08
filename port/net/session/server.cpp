@@ -558,8 +558,7 @@ void net::Server::OnCommands(int slot, BitReader& r)
 
 void net::Server::AnswerPing(const TransportEvent& e)
 {
-    std::vector<uint8_t> pong = e.data;
-    pong[0] = kMsgPong;
+    const std::vector<uint8_t> pong = PongFor(e.data);
     mTransport->Send(e.peer, kChannelUnreliable, pong.data(), pong.size(), false);
     BitReader r(e.data.data(), e.data.size());
     r.Bits(8 + 32);
