@@ -1263,7 +1263,10 @@ const wchar_t* TranslatePlural(const wchar_t* pEnglish, s32 n)
     {
         return pEnglish;
     }
-    if (const char* pKey = kTranslations[i].mGameKey)
+    // English and Japanese keep the English text: e.gxt words some of these keys differently and j.gxt's text does
+    // not fit the menu fonts.
+    const char* pKey = kTranslations[i].mGameKey;
+    if (pKey && (TranslationLanguage(gText_0x14->mLangCode) >= 0 || PortLanguages::Translated(gText_0x14)))
     {
         return gText_0x14->KeyExists(pKey) ? gText_0x14->Find(pKey) : pEnglish;
     }
