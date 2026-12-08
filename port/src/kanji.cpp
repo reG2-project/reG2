@@ -392,8 +392,9 @@ s16 MenuFont(s16 latin_font, f32* pScale)
     {
         return 201;
     }
-    // The menus' lines are 12 to 13 pixels apart, the kanji 17 high.
-    *pScale = 0.75f;
+    // The frontend's big menu fonts at the kanji's size; the small ones' lines are 12 to 13 pixels apart, the kanji 17 high.
+    const bool big = latin_font == gFrontendNormalFont || latin_font == gFrontendSelectedFont;
+    *pScale = big ? 1.25f : 0.75f;
     const bool red = latin_font == gFrontendSelectedFont || latin_font == gFrontendPlayMenuScoreFont;
     return red ? 102 : 101;
 }
