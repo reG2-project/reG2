@@ -225,6 +225,10 @@ bool ChooseLanguage()
             {
                 order.push_back(ppLocales[i]->country && strcmp(ppLocales[i]->country, "BR") == 0 ? "pt_BR" : "pt_PT");
             }
+            if (strcmp(pLanguage, "zh") == 0)
+            {
+                order.push_back("zh_CN");
+            }
         }
         SDL_free(ppLocales);
     }

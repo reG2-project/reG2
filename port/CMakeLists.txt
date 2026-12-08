@@ -85,11 +85,14 @@ if(ANDROID)
     add_compile_options(-U_FORTIFY_SOURCE)
 endif()
 
-# languages.cpp embeds the translations (#embed, __has_embed): rebuilt when one changes or one is added or removed,
-# even with an old date (the list file is rewritten only when the list changes).
+# languages.cpp and kanji.cpp embed the translations and fonts (#embed, __has_embed): rebuilt when one changes or
+# one is added or removed, even with an old date (a list file is rewritten only when its list changes).
 file(GLOB PORT_TRANSLATIONS CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/resources/translations/*.txt)
 file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/translations.list CONTENT "${PORT_TRANSLATIONS}")
 set_source_files_properties(src/languages.cpp PROPERTIES OBJECT_DEPENDS "${PORT_TRANSLATIONS};${CMAKE_BINARY_DIR}/translations.list")
+file(GLOB PORT_FONTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/resources/fonts/*.kanji)
+file(CONFIGURE OUTPUT ${CMAKE_BINARY_DIR}/fonts.list CONTENT "${PORT_FONTS}")
+set_source_files_properties(src/kanji.cpp PROPERTIES OBJECT_DEPENDS "${PORT_FONTS};${CMAKE_BINARY_DIR}/fonts.list")
 
 if(WIN32 AND GTA2_PORT_DIRECTX)
     include_directories(${CMAKE_CURRENT_LIST_DIR}/include ${ROOT}/Source ${ROOT})
@@ -101,7 +104,7 @@ if(WIN32 AND GTA2_PORT_DIRECTX)
     target_compile_definitions(binkw32 PRIVATE BUILD_BINK)
 
     add_executable(gta2 WIN32 ${lib_src} ${ROOT}/test.cpp ${ROOT}/StdAfx.cpp
-        src/debug_stubs.cpp src/menu.cpp src/options_menu.cpp src/pause_menu.cpp src/lights.cpp src/heat_haze.cpp src/fire_smoke.cpp src/shot_flash.cpp src/shadows.cpp src/settings.cpp src/game_hooks.cpp src/frame_loop.cpp src/interpolation.cpp src/view.cpp src/day_night.cpp src/ambient_occlusion.cpp src/twin_stick.cpp src/rumble.cpp src/ptr_slot.cpp src/saves.cpp src/explored.cpp src/autosave.cpp src/retry.cpp src/minimap.cpp src/minimap_data.cpp src/city_map.cpp src/png.cpp src/welcome.cpp src/prompts.cpp src/layout_checks.cpp src/port_globals.cpp src/rand/rand.cpp src/rand/particle.cpp src/pool/guard.cpp src/net_hooks.cpp src/player_names.cpp src/cd_scripts.cpp src/glyphs.cpp src/glyph_compose.cpp src/languages.cpp net/core/crc32.cpp ${CMAKE_CURRENT_LIST_DIR}/resources.rc)
+        src/debug_stubs.cpp src/menu.cpp src/options_menu.cpp src/pause_menu.cpp src/lights.cpp src/heat_haze.cpp src/fire_smoke.cpp src/shot_flash.cpp src/shadows.cpp src/settings.cpp src/game_hooks.cpp src/frame_loop.cpp src/interpolation.cpp src/view.cpp src/day_night.cpp src/ambient_occlusion.cpp src/twin_stick.cpp src/rumble.cpp src/ptr_slot.cpp src/saves.cpp src/explored.cpp src/autosave.cpp src/retry.cpp src/minimap.cpp src/minimap_data.cpp src/city_map.cpp src/png.cpp src/welcome.cpp src/prompts.cpp src/layout_checks.cpp src/port_globals.cpp src/rand/rand.cpp src/rand/particle.cpp src/pool/guard.cpp src/net_hooks.cpp src/player_names.cpp src/cd_scripts.cpp src/glyphs.cpp src/glyph_compose.cpp src/languages.cpp src/kanji.cpp src/kanji_big.cpp net/core/crc32.cpp ${CMAKE_CURRENT_LIST_DIR}/resources.rc)
     target_link_libraries(gta2 PRIVATE mss32 binkw32
         ddraw dinput dxguid dplayx winmm ole32 oleaut32 user32 gdi32 advapi32 version shell32 comdlg32)
     target_link_options(gta2 PRIVATE -static -static-libgcc -static-libstdc++ -lpthread)
@@ -202,7 +205,7 @@ else()
 
     list(FILTER lib_src EXCLUDE REGEX "/Source/(NetPlay|NetUi)\\.cpp$")
     set(gta2_src ${lib_src} ${net_game_src} ${ROOT}/test.cpp ${ROOT}/StdAfx.cpp
-        src/debug_stubs.cpp src/menu.cpp src/options_menu.cpp src/pause_menu.cpp src/lights.cpp src/heat_haze.cpp src/fire_smoke.cpp src/shot_flash.cpp src/shadows.cpp src/settings.cpp src/game_hooks.cpp src/frame_loop.cpp src/interpolation.cpp src/view.cpp src/day_night.cpp src/ambient_occlusion.cpp src/twin_stick.cpp src/rumble.cpp src/ptr_slot.cpp src/saves.cpp src/explored.cpp src/autosave.cpp src/retry.cpp src/minimap.cpp src/minimap_data.cpp src/city_map.cpp src/png.cpp src/welcome.cpp src/prompts.cpp src/layout_checks.cpp src/port_globals.cpp src/rand/rand.cpp src/rand/particle.cpp src/pool/guard.cpp src/net_hooks.cpp src/player_names.cpp src/cd_scripts.cpp src/glyphs.cpp src/glyph_compose.cpp src/languages.cpp src/build_id.cpp ${compat_src})
+        src/debug_stubs.cpp src/menu.cpp src/options_menu.cpp src/pause_menu.cpp src/lights.cpp src/heat_haze.cpp src/fire_smoke.cpp src/shot_flash.cpp src/shadows.cpp src/settings.cpp src/game_hooks.cpp src/frame_loop.cpp src/interpolation.cpp src/view.cpp src/day_night.cpp src/ambient_occlusion.cpp src/twin_stick.cpp src/rumble.cpp src/ptr_slot.cpp src/saves.cpp src/explored.cpp src/autosave.cpp src/retry.cpp src/minimap.cpp src/minimap_data.cpp src/city_map.cpp src/png.cpp src/welcome.cpp src/prompts.cpp src/layout_checks.cpp src/port_globals.cpp src/rand/rand.cpp src/rand/particle.cpp src/pool/guard.cpp src/net_hooks.cpp src/player_names.cpp src/cd_scripts.cpp src/glyphs.cpp src/glyph_compose.cpp src/languages.cpp src/kanji.cpp src/kanji_big.cpp src/build_id.cpp ${compat_src})
     if(ANDROID)
         # libmain.so, whose SDL_main SDLActivity runs (android/README.md), with the touch controls.
         add_library(gta2 SHARED ${gta2_src} src/touch_controls.cpp)

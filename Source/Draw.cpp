@@ -9,6 +9,7 @@
 #include "TextureCache.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/glyphs.hpp"
+#include "../port/src/kanji.hpp"
 #endif
 
 // gbh_DrawQuad flags, named as in GTA2Hax's d3ddll
@@ -474,6 +475,13 @@ void __stdcall DrawString(const wchar_t* pText,
                 pSprIdx = gKanjiFont->mSpriteIndex8D4;
                 pTexture = gKanjiFont->GetSmallGlyphTexture(text_char);
             }
+#if defined(GTA2_PORT)
+            // Port: the port's CJK font, Latin at its own width and the large fonts in the style's big font's look.
+            if (font_type >= 101u)
+            {
+                PortKanji::Glyph(font_type, text_char, curr_palette_type, curr_palette, &pSprIdx, &pTexture);
+            }
+#endif
 
             sprite_w = Fix16(pSprIdx->mWidth) * scale_fp;
             sprite_h = Fix16(pSprIdx->mHeight) * scale_fp;

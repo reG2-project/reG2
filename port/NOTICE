@@ -24,4 +24,7 @@ Modified versions, and works based on this Program, must keep this attribution i
 Appropriate Legal Notices and in their documentation: "Based on reG2,
 https://github.com/reG2-project/reG2".
 
+The Chinese bitmap font port/resources/fonts/zh_CN.kanji ("reG2 CJK 16") is derived from Noto Sans
+CJK SC and is licensed under the SIL Open Font License 1.1, not the AGPL: see port/resources/fonts/OFL.txt.
+
 reG2 includes no game data. Grand Theft Auto and GTA2 are trademarks of Take-Two Interactive.

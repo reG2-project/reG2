@@ -12,6 +12,7 @@
 #include "debug.hpp"
 #include "map_0x370.hpp"
 #include "languages.hpp"
+#include "kanji.hpp"
 #include "registry.hpp"
 #include "root_sound.hpp"
 #include "saves.hpp"
@@ -1047,6 +1048,8 @@ void RefreshFrontend()
     {
         selected[i] = gFrontend->mMenuPagesArray[i].mCurrentOptionIdx;
     }
+    // The start menu's elements are all the port's, added by the setup: from none, as at start.
+    gFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mNumberOfElements = 0;
     gFrontend->SetupMenuStringsOptionsElements();
     for (s32 i = 0; i < numPages; i++)
     {
@@ -1716,6 +1719,7 @@ void Change(Id id, s32 delta)
             delete gText_0x14;
             gText_0x14 = new TextTable();
             gText_0x14->Load();
+            PortKanji::LanguageChanged();
             if (inGame)
             {
                 RefreshZoneName();
