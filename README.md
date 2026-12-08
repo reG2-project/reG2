@@ -35,7 +35,7 @@ stays optional, so you choose your own balance between 1999 and today.
 
 - **Faithful first.** CLASSIC is the 1999 game, exactly as it played.
 - **Modern comfort.** Autosave, job retry and frenzy respawn spare you long replays.
-- **Menus.** Every menu works with mouse, keyboard, gamepad or touch, in your copy's language.
+- **Menus.** Every menu works with mouse, keyboard, gamepad or touch, in your language.
 - **Sturdier than the original.** Crashes of the original are fixed, including some the community found.
 - **Modern multiplayer.** A new netcode replaces the original's outdated DirectPlay game: players just join,
   with no ports to open, and the game stays responsive even with lag.
@@ -129,6 +129,9 @@ territories, and the church where you save. Garages, phones and other places app
 them, and the streets you have yet to visit stay dark. Zoom in, look around and set a waypoint: an arrow then leads you there.
 
 ![The map of Residential, partly explored](docs/images/pc_city_map.png)
+
+**More languages.** On top of GTA2's English, French, German, Italian, Spanish and Japanese, reG2 is translated
+into Polish, Portuguese (Brazil and Portugal), Dutch, Russian, Ukrainian, Turkish and Simplified Chinese (简体中文).
 
 **And also** 3D sound, camera zoom, HUD scale, a frame rate counter. The new menus follow the game's language, as far as your
 copy of the game has it.
