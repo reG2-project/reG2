@@ -45,6 +45,7 @@ namespace PortMenu
 namespace
 {
 using PortSettings::Translate;
+using PortSettings::TranslatePlural;
 
 enum Page
 {
@@ -147,7 +148,7 @@ const wchar_t* const kSaveHeadings[kSaveColumns] = {L"MONEY", L"JOBS", L"DATE"};
 // What the kind's column leaves of the page, a job's title cut to fit.
 f32 sSaveNameWidth = 200;
 const s32 kMaxTexts = 4;
-const s32 kTextLength = 64;
+const s32 kTextLength = PortSettings::kValueLength;
 
 // The frontend's user sprites: arrows.
 const s16 kLeftArrowSprite = 37;
@@ -390,7 +391,7 @@ const wchar_t* ItemName(const Item& item)
     if (pSave && pSave->mKind == PortSaves::kRetry && pSave->mCheckpoint == PortSaves::kBeforeJob &&
         JobTitle(pSave->mJob, title, GTA2_COUNTOF(title)))
     {
-        swprintf(sName, Translate(L"BEFORE: %ls"), title);
+        PortSettings::Format(sName, kTextLength, Translate(L"BEFORE: %ls"), title);
         FitText(sName, sSaveNameWidth);
         return sName;
     }
@@ -398,7 +399,7 @@ const wchar_t* ItemName(const Item& item)
     // MAP with the key that opens it in game, but for the pad, as the hints.
     if (item.mKind == kGoTo && item.mArg == kMapPage && !PadMode())
     {
-        swprintf(sName, Translate(L"MAP (%lc)"), KeyCap(DIK_M));
+        PortSettings::Format(sName, kTextLength, Translate(L"MAP (%lc)"), KeyCap(DIK_M));
         return sName;
     }
 #endif
@@ -454,7 +455,7 @@ void KeyName(s32 dik, wchar_t* pOut)
     }
     else
     {
-        swprintf(pOut, Translate(L"KEY %d"), dik);
+        PortSettings::Format(pOut, kTextLength, Translate(L"KEY %d"), dik);
     }
 }
 
@@ -463,7 +464,7 @@ void PadName(s32 code, wchar_t* pOut)
     static const wchar_t* const kDirections[] = {L"LEFT", L"RIGHT", L"UP", L"DOWN"};
     if (code >= kPadLeft && code <= kPadDown)
     {
-        wcscpy(pOut, Translate(kDirections[code - kPadLeft]));
+        PortSettings::Format(pOut, kTextLength, L"%ls", Translate(kDirections[code - kPadLeft]));
     }
     else
     {
@@ -476,13 +477,13 @@ void AltName(s32 code, wchar_t* pOut)
 {
     if (code >= kWheelUpCode)
     {
-        swprintf(pOut, L"%ls %ls", Translate(L"WHEEL"), code == kWheelUpCode ? L"+" : L"-");
+        PortSettings::Format(pOut, kTextLength, Translate(L"WHEEL %ls"), code == kWheelUpCode ? L"+" : L"-");
     }
     else if (code > kMouseCode)
     {
         // SDL's buttons 1 to 5 are left, middle, right, back and forward: mouse 1, 3, 2, 4, 5.
         const s32 button = code - kMouseCode;
-        swprintf(pOut, L"%ls %d", Translate(L"MOUSE"), button == 2 ? 3 : (button == 3 ? 2 : button));
+        PortSettings::Format(pOut, kTextLength, Translate(L"MOUSE %d"), button == 2 ? 3 : (button == 3 ? 2 : button));
     }
     else if (code > 0)
     {
@@ -789,7 +790,7 @@ void DrawRequirement(const Item& item, f32 x, f32 y)
     wchar_t text[64];
     const wchar_t* pName = requirement == PortSettings::kLighting ? L"DAY-NIGHT CYCLE"
                                                                   : (requirement == PortSettings::kControls ? L"TWIN STICK" : PortSettings::Name(requirement));
-    swprintf(text, L"%ls %ls", Translate(L"NEEDS"), Translate(pName));
+    PortSettings::Format(text, GTA2_COUNTOF(text), Translate(L"NEEDS %ls"), Translate(pName));
     Text(text, x, y, MenuFont());
 }
 
@@ -842,7 +843,7 @@ void DateText(long long fileTime, wchar_t* pOut, bool underHeading = false)
     const long long days = (static_cast<long long>(Midnight(today)) - Midnight(local) + 43200) / 86400;
     if (days >= 2)
     {
-        swprintf(pOut, Translate(L"%d DAYS AGO"), static_cast<int>(days));
+        PortSettings::Format(pOut, kTextLength, TranslatePlural(L"%d DAYS AGO", static_cast<s32>(days)), static_cast<int>(days));
     }
     else if (days == 0 && underHeading)
     {
@@ -850,7 +851,7 @@ void DateText(long long fileTime, wchar_t* pOut, bool underHeading = false)
     }
     else
     {
-        swprintf(pOut, L"%ls %d:%02d", Translate(days == 1 ? L"YESTERDAY" : L"TODAY"), local.tm_hour, local.tm_min);
+        PortSettings::Format(pOut, kTextLength, Translate(days == 1 ? L"YESTERDAY %d:%02d" : L"TODAY %d:%02d"), local.tm_hour, local.tm_min);
     }
 }
 
@@ -860,11 +861,11 @@ void AgeText(long long fileTime, wchar_t* pOut)
     const long long age = static_cast<long long>(time(NULL)) - fileTime;
     if (fileTime >= 0 && age < 60)
     {
-        wcscpy(pOut, Translate(L"JUST NOW"));
+        PortSettings::Format(pOut, kTextLength, L"%ls", Translate(L"JUST NOW"));
     }
     else if (fileTime >= 0 && age < 3600)
     {
-        swprintf(pOut, Translate(L"%d MIN AGO"), static_cast<int>(age / 60));
+        PortSettings::Format(pOut, kTextLength, TranslatePlural(L"%d MIN AGO", static_cast<s32>(age / 60)), static_cast<int>(age / 60));
     }
     else
     {
@@ -953,7 +954,7 @@ s32 RetryRows(wchar_t (*pTexts)[kTextLength])
     }
     else
     {
-        swprintf(pTexts[0], Translate(sRestart ? L"RESTART: %ls" : L"RETRY: %ls"), title);
+        PortSettings::Format(pTexts[0], kTextLength, Translate(sRestart ? L"RESTART: %ls" : L"RETRY: %ls"), title);
         // Too wide: two rows, split in the title.
         const s32 titleStart = static_cast<s32>(wcslen(pTexts[0]) - wcslen(title));
         const s32 from = titleStart > 0 ? titleStart - 1 : 0;
@@ -973,12 +974,11 @@ s32 RetryRows(wchar_t (*pTexts)[kTextLength])
     {
         wcscat(pDetails, L"   ");
     }
-    wchar_t text[kTextLength];
-    MoneyText(sRetryMoney, text);
-    wcscat(pDetails, text);
-    wcscat(pDetails, L"   ");
-    AgeText(sRetryTime, text);
-    wcscat(pDetails, text);
+    wchar_t money[kTextLength], age[kTextLength];
+    MoneyText(sRetryMoney, money);
+    AgeText(sRetryTime, age);
+    const size_t used = wcslen(pDetails);
+    PortSettings::Format(pDetails + used, kTextLength - used, L"%ls   %ls", money, age);
     return rows + 1;
 }
 
@@ -1023,7 +1023,7 @@ void ItemValues(const Item& item, wchar_t (*pTexts)[kTextLength])
         }
         if (sCapturing == item.mArg)
         {
-            wcscpy(pTexts[sColumn], Translate(L"PRESS"));
+            PortSettings::Format(pTexts[sColumn], kTextLength, L"%ls", Translate(L"PRESS"));
         }
     }
 }

@@ -445,15 +445,15 @@ void Draw()
     // Under SAVING, above a job's titles.
     const s32 kTop = 78;
     const PortPrompts::Glyph glyph = PortMenu::PadMode() ? PortPrompts::kPadStart : PortPrompts::kKeyEscape;
-    wchar_t text[64];
+    wchar_t text[96];
     if (!PortPrompts::Available())
     {
-        swprintf(text, PortSettings::Translate(L"%ls: RETRY"), PortSettings::Translate(L"ESC"));
+        PortSettings::Format(text, GTA2_COUNTOF(text), PortSettings::Translate(L"%ls: RETRY"), PortSettings::Translate(L"ESC"));
         DrawStringScaled(text, Fix16(320 - Frontend::GetMaxTextWidth(text, gDebugFont) / 2), Fix16(kTop), gDebugFont);
         return;
     }
     // Escape's or Start's picture, then RETRY, centred; the picture placed as the HUD places its layout.
-    wcscpy(text, PortSettings::Translate(L"RETRY"));
+    PortSettings::Format(text, GTA2_COUNTOF(text), L"%ls", PortSettings::Translate(L"RETRY"));
     const f32 ui = gViewCamera->mUiScale.ToFloat();
     const f32 size = PortPrompts::Size(16 * ui);
     const f32 glyphWidth = PortPrompts::Width(glyph, size) / ui;

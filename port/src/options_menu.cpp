@@ -6,6 +6,7 @@
 #include "PlyDat.hpp"
 #include "SoundObject.hpp"
 #include "TextTable.hpp"
+#include "languages.hpp"
 #include "menu.hpp"
 #include "reg2_version.h"
 #include "retry.hpp"
@@ -394,13 +395,14 @@ void Setup(Frontend* pFrontend)
     soon.mFontPalette = 0xFFFF;
 #endif
 
-    // RESUME SAVED STATUS named as the page it opens; the Japanese text stays, the port has no translation for it.
+    // RESUME SAVED STATUS named as the page it opens; the Japanese text stays, the port has no translation for it (its
+    // CJK languages have theirs).
     const struct
     {
         s32 mPage;
         s32 mOption;
     } kLoadGame[] = {{MENUPAGE_PLAY, 1}, {MENUPAGE_RESULTS_PLAYER_QUIT, 0}, {MENUPAGE_DEAD, 0}, {MENUPAGE_AREA_COMPLETE, 1}};
-    for (s32 i = 0; i < 4 && !gText_0x14->LangIsJapanese(); i++)
+    for (s32 i = 0; i < 4 && (!gText_0x14->LangIsJapanese() || PortLanguages::Translated(gText_0x14)); i++)
     {
         MenuItem& option = pFrontend->mMenuPagesArray[kLoadGame[i].mPage].mOptionsArray[kLoadGame[i].mOption];
         wcsncpy(option.mOptionNameStr, PortSettings::Translate(L"LOAD GAME"), 50);
@@ -499,14 +501,14 @@ bool Update(Frontend* pFrontend)
     return true;
 }
 
-// The warning in lines; where CONTINUE goes under it.
+// The warning in lines (pLines: 320 characters, the text's 160 and the breaks CJK text adds); where CONTINUE goes under it.
 s32 DialogQuestion(Frontend* pFrontend, wchar_t* pLines)
 {
     static const wchar_t* const kCities[PortSaves::kNumCities] = {L"DOWNTOWN", L"RESIDENTIAL", L"INDUSTRIAL"};
     const u8 city = static_cast<u8>(gGameSession.GetMainStageIdx());
-    wchar_t text[128];
-    swprintf(text, PortSettings::Translate(L"YOUR %ls AUTOSAVE WILL BE REPLACED"),
-             PortSettings::Translate(kCities[city < PortSaves::kNumCities ? city : 0]));
+    wchar_t text[160];
+    PortSettings::Format(text, GTA2_COUNTOF(text), PortSettings::Translate(L"YOUR %ls AUTOSAVE WILL BE REPLACED"),
+                         PortSettings::Translate(kCities[city < PortSaves::kNumCities ? city : 0]));
     const s32 count = TextTable::InsertLineBreaksAndGetNumLines(pLines, text, kQuestionWidth, pFrontend->mNormalFont);
     return kQuestionTop + count * GetLineSpacingFromFontType(pFrontend->mNormalFont) + 10;
 }
@@ -542,7 +544,7 @@ bool UpdateDialog(Frontend* pFrontend)
     int wheel;
     const bool moved = port_TakeMouse(&x, &y, &left, &right, &wheel);
     pFrontend->mEscapePressed = pFrontend->mEscapePressed || right;
-    wchar_t lines[160];
+    wchar_t lines[320];
     const s32 continueTop = DialogQuestion(pFrontend, lines);
     const u16 choices[2] = {kContinueY, kCancelY};
     const wchar_t* const names[2] = {PortSettings::Translate(L"CONTINUE"), PortSettings::Translate(L"CANCEL")};
@@ -591,7 +593,7 @@ bool DrawDialog(Frontend* pFrontend)
     // In the title bar as the original dialog's DELETE PLAYER, then the question and its choices.
     DrawStringDefaultPalette(PortSettings::Translate(L"AUTOSAVE"), Fix16(275), Fix16(gText_0x14->LangIsJapanese() ? 16 : 12),
                              pFrontend->mHeadingFont, Fix16(1));
-    wchar_t lines[160];
+    wchar_t lines[320];
     const s32 continueTop = DialogQuestion(pFrontend, lines);
     DrawStringDefaultPalette(lines, Fix16(kQuestionLeft), Fix16(kQuestionTop), static_cast<s16>(pFrontend->mNormalFont), Fix16(1));
     const u16 cursor = pFrontend->mDialogCursorYpos;
