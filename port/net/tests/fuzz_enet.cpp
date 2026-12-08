@@ -48,7 +48,7 @@ enet_uint32 gNow = 1000000;
 bool gLoopback; // seeding: sends between our sockets are delivered
 std::vector<Datagram>* gTrace; // seeding: what this socket received
 int gTraced = -1;
-int gNewest = -1; // the socket made last
+int gNewest = -1; // the socket of the host made last
 
 uint16_t PortOf(int socket)
 {
@@ -72,18 +72,10 @@ ENetAddress Sender(int index)
 extern "C"
 {
 int __real_enet_socket_bind(ENetSocket socket, const ENetAddress* address);
-ENetSocket __real_enet_socket_create(ENetSocketType type);
 int __real_enet_socket_get_address(ENetSocket socket, ENetAddress* address);
 ENetHost* __real_enet_host_create(const ENetAddress* address, size_t peerCount, size_t channelLimit, enet_uint32 incomingBandwidth,
                                   enet_uint32 outgoingBandwidth);
 void __real_enet_socket_destroy(ENetSocket socket);
-
-ENetSocket __wrap_enet_socket_create(ENetSocketType type)
-{
-    const ENetSocket socket = __real_enet_socket_create(type);
-    gNewest = socket;
-    return socket;
-}
 
 int __wrap_enet_socket_bind(ENetSocket socket, const ENetAddress* address)
 {
@@ -192,6 +184,7 @@ ENetHost* __wrap_enet_host_create(const ENetAddress* address, size_t peerCount, 
     if (host)
     {
         host->randomSeed = 0x12345678; // else from the host's address
+        gNewest = host->socket;
     }
     return host;
 }

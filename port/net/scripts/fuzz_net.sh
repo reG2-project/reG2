@@ -42,7 +42,7 @@ nice -n 19 $CXX $CXXFLAGS -fsanitize=fuzzer -Wl,--wrap=_ZNSt13random_device9_M_g
 echo "$OUT/fuzz_net"
 
 # fuzz_enet: ENet's socket reads, sends and waits, its clock and its random numbers are the target's
-wrap=$(for f in enet_socket_create enet_socket_bind enet_socket_get_address enet_socket_destroy enet_socket_send enet_socket_receive \
+wrap=$(for f in enet_socket_bind enet_socket_get_address enet_socket_destroy enet_socket_send enet_socket_receive \
   enet_socket_wait enet_time_get enet_host_random_seed enet_host_create _ZNSt13random_device9_M_getvalEv; do printf -- "-Wl,--wrap=%s " $f; done)
 nice -n 19 $CXX $CXXFLAGS -fsanitize=fuzzer $wrap "$(obj "$NET/tests/fuzz_enet.cpp")" $(for f in "$NET"/transport/enet_transport.cpp; do obj "$f"; done) \
   $core $enet -o "$OUT/fuzz_enet"
