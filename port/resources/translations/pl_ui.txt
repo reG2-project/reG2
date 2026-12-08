@@ -1,0 +1,933 @@
+reG2's own menu texts and key names (pl), next to pl.txt; built by port/tools/ui_translations.py.
+Format: a line [KEY], then the text on the next lines. [r2_NNN]: a text of settings.cpp's kTranslations (mPortKey) or
+touch_controls.cpp's kLabelKeys; [kn_XX]: the key with DirectInput code XX in the controls page.
+A text with a number (%d) may give its plural forms separated by |: one|few|many in Polish, Russian and Ukrainian,
+one|other in the others (CLDR rules, PortSettings::TranslatePlural); a missing form takes the last one given.
+Keep the English text's % conversions in their order. ui_translations.py check tests both and the buffers' sizes.
+
+[r2_001]
+ANULUJ
+
+[r2_002]
+KLAWISZ %d
+
+[r2_003]
+ENTER
+
+[r2_004]
+WYBIERZ
+
+[r2_005]
+STYL
+
+[r2_006]
+BARDZO SZYBKO
+
+[r2_007]
+BARDZO WOLNO
+
+[r2_008]
+EFEKTY DŹWIĘKOWE
+
+[r2_009]
+MUZYKA
+
+[r2_010]
+DŹWIĘK 3D
+
+[r2_011]
+TEMPO TEKSTU
+
+[r2_012]
+JĘZYK
+
+[r2_013]
+WYŚWIETLANIE
+
+[r2_014]
+PEŁNY EKRAN
+
+[r2_015]
+JASNOŚĆ
+
+[r2_016]
+OŚWIETLENIE
+
+[r2_017]
+ZMIERZCH
+
+[r2_018]
+POŁUDNIE
+
+[r2_019]
+CYKL DNIA I NOCY
+
+[r2_020]
+DŁUGOŚĆ DOBY
+
+[r2_021]
+GODZINA STARTU
+
+[r2_022]
+ZEGAR
+
+[r2_023]
+WYBUCHAJĄCE PUNKTY
+
+[r2_024]
+KREW
+
+[r2_025]
+GRA WIELOOSOBOWA
+
+[r2_026]
+WKRÓTCE
+
+[r2_027]
+AKTUALIZACJE
+
+[r2_028]
+AUTOZAPIS
+
+[r2_029]
+PO KAŻDYM ZLECENIU I SZALE ORAZ PRZY WYJŚCIU Z ZAPISEM
+
+[r2_031]
+ZAPISZ I WYJDŹ
+
+[r2_032]
+WYJDŹ
+
+[r2_033]
+NIE PODCZAS ZLECENIA ANI SZAŁU
+
+[r2_035]
+NIE TERAZ
+
+[r2_036]
+NIE TUTAJ
+
+[r2_037]
+AUTOZAPIS Z %ls ZOSTANIE ZASTĄPIONY
+
+[r2_039]
+ZAPISY
+
+[r2_040]
+POZIOM TRUDNOŚCI
+
+[r2_041]
+PORA DNIA
+
+[r2_042]
+OBRAZ
+
+[r2_043]
+EKRAN
+
+[r2_044]
+WIDOK
+
+[r2_045]
+HUD
+
+[r2_046]
+PUNKTY WYBUCHAJĄ TAM, GDZIE JE ZDOBYTO
+
+[r2_048]
+DŹWIĘKI WOKÓŁ CIEBIE, Z ECHEM OTOCZENIA
+
+[r2_050]
+JASNY DZIEŃ, BEZ ŚWIATEŁ
+
+[r2_052]
+WIECZORNE ŚWIATŁO JAK W ORYGINALE, LATARNIE ZAPALONE
+
+[r2_054]
+DZIEŃ, ZMIERZCH, NOC I ŚWIT MIJAJĄ PODCZAS GRY
+
+[r2_056]
+ILE PRAWDZIWYCH MINUT TRWA CAŁA DOBA
+
+[r2_058]
+O KTÓREJ GODZINIE ZACZYNA SIĘ POZIOM
+
+[r2_060]
+TEMPO ORYGINAŁU: JEDNA KLATKA NA KROK GRY
+
+[r2_062]
+KLATKI POŚREDNIE MIĘDZY 30 KROKAMI GRY NA SEKUNDĘ
+
+[r2_064]
+ODSTĘP HUD OD KRAWĘDZI EKRANU, W PROCENTACH
+
+[r2_066]
+PIESZO: IDŹ I CELUJ MYSZĄ LUB PRAWĄ GAŁKĄ
+
+[r2_068]
+PIESZO: STEROWANIE CZOŁGOWE JAK W ORYGINALE
+
+[r2_070]
+KAMERA PRZESUWA SIĘ W STRONĘ CELU. SHIFT, LT LUB R3: DALEJ
+
+[r2_072]
+EKSPERYMENTALNE: NOGI IDĄ ZA RUCHEM, NIE ZA CELEM
+
+[r2_074]
+BIEG JAK W ORYGINALE, NOGI ZWRÓCONE KU CELOWI
+
+[r2_076]
+OKRĄG POKAZUJE, GDZIE CELUJESZ
+
+[r2_078]
+BEZ OKRĘGU: GRACZ PATRZY TAM, GDZIE CELUJESZ
+
+[r2_080]
+KAMERA ZAWSZE NA GRACZU
+
+[r2_082]
+PAD WIBRUJE, GDY OBRYWASZ, PRZY WYBUCHACH I KRAKSACH
+
+[r2_084]
+SNOPY ŚWIATŁA PRZED AUTAMI PO ZMROKU
+
+[r2_086]
+ŚWIATŁO OGNIA, WYBUCHÓW, STRZAŁÓW I ŚWIATEŁ STOP
+
+[r2_088]
+DRGANIE POWIETRZA, DYM I ISKRY WOKÓŁ OGNIA
+
+[r2_090]
+MIĘKKI CIEŃ W KĄTACH I U PODNÓŻA ŚCIAN
+
+[r2_092]
+JAK W ORYGINALE: WSZYSTKIE OPCJE PONIŻEJ WYŁĄCZONE
+
+[r2_094]
+NOWE ŚWIATŁO, MIĘKKIE CIENIE, PEŁNE BARWY, GŁADKIE KRAWĘDZIE
+
+[r2_096]
+WŁASNY ZESTAW OPCJI PONIŻEJ
+
+[r2_098]
+ŚWIATŁO LICZONE DLA KAŻDEGO PIKSELA, NIE W ROGACH KAFLI
+
+[r2_100]
+POŚWIATA WOKÓŁ OGNIA, WYBUCHÓW I ŚWIATEŁ
+
+[r2_102]
+PEŁNE KOLORY ZAMIAST 16-BITOWYCH TEKSTUR ORYGINAŁU
+
+[r2_104]
+PEŁNY EKRAN W TEJ ROZDZIELCZOŚCI I CZĘSTOTLIWOŚCI
+
+[r2_106]
+PEŁNY EKRAN W ROZDZIELCZOŚCI PULPITU
+
+[r2_108]
+DALEJ
+
+[r2_109]
+POSTĘP OD OSTATNIEGO ZAPISU ZOSTANIE UTRACONY
+
+[r2_111]
+ZAPISYWANIE
+
+[r2_112]
+BŁĄD ZAPISU
+
+[r2_113]
+POWTÓRKI ZLECEŃ
+
+[r2_114]
+POWTÓRZ ZAWALONE ZLECENIE LUB SZAŁ Z MENU PAUZY
+
+[r2_116]
+POWRÓT SZAŁU
+
+[r2_117]
+OBLANY SZAŁ ZNÓW POJAWIA SIĘ NA MAPIE
+
+[r2_119]
+NIESKOŃCZONE ŻYCIA
+
+[r2_120]
+ŻYCIA NIGDY SIĘ NIE KOŃCZĄ: NIE MA KOŃCA GRY
+
+[r2_122]
+%ls: POWTÓRZ
+
+[r2_123]
+POWTÓRZ
+
+[r2_124]
+POWTÓRZ: %ls
+
+[r2_125]
+POWTÓRZ ZLECENIE
+
+[r2_126]
+POWTÓRZ SZAŁ
+
+[r2_127]
+OD NOWA: %ls
+
+[r2_128]
+ZLECENIE OD NOWA
+
+[r2_129]
+SZAŁ OD NOWA
+
+[r2_130]
+PRZED ZLECENIEM
+
+[r2_131]
+PRZED SZAŁEM
+
+[r2_132]
+PRZED CHWILĄ
+
+[r2_133]
+%d MIN TEMU
+
+[r2_134]
+WCZYTAJ GRĘ
+
+[r2_135]
+KASA
+
+[r2_136]
+ZLECENIA
+
+[r2_137]
+DATA
+
+[r2_138]
+MIASTO
+
+[r2_139]
+BRAK ZAPISU
+
+[r2_140]
+PRZED: %ls
+
+[r2_141]
+KOŚCIÓŁ
+
+[r2_142]
+DOWNTOWN
+
+[r2_143]
+RESIDENTIAL
+
+[r2_144]
+INDUSTRIAL
+
+[r2_147]
+%d DZIEŃ TEMU|%d DNI TEMU|%d DNI TEMU
+
+[r2_148]
+LIMIT KLATEK
+
+[r2_149]
+VSYNC
+
+[r2_150]
+POKAŻ FPS
+
+[r2_151]
+ORYGINAŁ
+
+[r2_152]
+BEZ LIMITU
+
+[r2_153]
+SKALA HUD
+
+[r2_154]
+MARGINES HUD
+
+[r2_155]
+EKRAN DOTYKOWY
+
+[r2_156]
+STEROWANIE DOTYKOWE
+
+[r2_157]
+ROZMIAR
+
+[r2_158]
+KRYCIE
+
+[r2_159]
+AUTO
+
+[r2_160]
+POKAZANE PRZY DOTYKU, UKRYTE PRZY PADZIE LUB KLAWIATURZE
+
+[r2_162]
+ROZMIAR STEROWANIA DOTYKOWEGO, W PROCENTACH
+
+[r2_164]
+KRYCIE STEROWANIA DOTYKOWEGO, W PROCENTACH
+
+[r2_166]
+TRYB EKRANU
+
+[r2_167]
+PULPIT
+
+[r2_168]
+POŚWIATA
+
+[r2_169]
+PEŁNY KOLOR
+
+[r2_170]
+ŚWIATŁO PIKSELOWE
+
+[r2_171]
+REFLEKTORY AUT
+
+[r2_172]
+ZOOM KAMERY
+
+[r2_173]
+ZOOM W AUCIE
+
+[r2_174]
+W AUCIE: ZOOM KAMERY PLUS TE KROKI. PONIŻEJ 0 WIDAĆ DALEJ
+
+[r2_176]
+KAMERA W AUCIE
+
+[r2_177]
+CENTRALNA
+
+[r2_178]
+STAŁA
+
+[r2_179]
+KAMERA WYPRZEDZA AUTO I UNOSI SIĘ WRAZ Z PRĘDKOŚCIĄ
+
+[r2_181]
+AUTO NA ŚRODKU, KAMERA UNOSI SIĘ WRAZ Z PRĘDKOŚCIĄ
+
+[r2_183]
+AUTO NA ŚRODKU, KAMERA NA STAŁEJ WYSOKOŚCI
+
+[r2_185]
+EFEKTY ŚWIETLNE
+
+[r2_186]
+FILTROWANIE TEKSTUR
+
+[r2_187]
+DWULINIOWE
+
+[r2_188]
+ANIZOTROPOWE
+
+[r2_189]
+PIKSELOWE
+
+[r2_190]
+OSTRE DWULINIOWE
+
+[r2_191]
+ANTYALIASING
+
+[r2_192]
+CIENIE
+
+[r2_193]
+OKLUZJA OTOCZENIA
+
+[r2_194]
+EFEKTY OGNIA
+
+[r2_195]
+MIĘKKIE
+
+[r2_196]
+PROFIL
+
+[r2_197]
+KLASYCZNY
+
+[r2_198]
+ULEPSZONY
+
+[r2_199]
+WŁASNY
+
+[r2_200]
+WYBIERZ STYL
+
+[r2_201]
+GRA TAKA, JAKA BYŁA W 1999
+
+[r2_203]
+DOPRACOWANE ŚWIATŁA I CIENIE
+
+[r2_205]
+CYKL DNIA I NOCY
+
+[r2_206]
+STEROWANIE DWIEMA GAŁKAMI
+
+[r2_208]
+AUTOZAPIS I POWTÓRKI ZLECEŃ
+
+[r2_210]
+W KAŻDYM STYLU
+
+[r2_211]
+SZEROKI EKRAN
+
+[r2_212]
+ROZDZIELCZOŚCI HD
+
+[r2_213]
+PŁYNNE 60+ FPS
+
+[r2_214]
+TO I WIELE WIĘCEJ ZMIENISZ W OPCJACH
+
+[r2_216]
+WŁ.
+
+[r2_217]
+WYŁ.
+
+[r2_218]
+GRA
+
+[r2_219]
+GRAFIKA
+
+[r2_220]
+DŹWIĘK
+
+[r2_221]
+STATYSTYKI
+
+[r2_222]
+HISTORIA WIADOMOŚCI
+
+[r2_223]
+BRAK WIADOMOŚCI
+
+[r2_225]
+GRACZE
+
+[r2_226]
+GRACZ
+
+[r2_227]
+FRAGI
+
+[r2_228]
+PUNKTY
+
+[r2_229]
+BEREK
+
+[r2_230]
+ZGONY
+
+[r2_231]
+PING
+
+[r2_232]
+GOTOWY
+
+[r2_233]
+NIEGOTOWY
+
+[r2_234]
+GŁOSUJ ZA
+
+[r2_235]
+GŁOSUJ PRZECIW
+
+[r2_236]
+OPUŚĆ GRĘ
+
+[r2_237]
+OPUŚĆ
+
+[r2_238]
+NIE W GRZE SIECIOWEJ
+
+[r2_239]
+STEROWANIE
+
+[r2_240]
+KAMERA CELOWANIA
+
+[r2_241]
+ANIMACJA NÓG
+
+[r2_242]
+CELOWNIK
+
+[r2_243]
+MINIMAPA
+
+[r2_244]
+MAPA ULIC WOKÓŁ CIEBIE, ZE ZLECENIAMI I CELAMI
+
+[r2_246]
+MAPA
+
+[r2_247]
+MAPA (%lc)
+
+[r2_248]
+TY
+
+[r2_249]
+CEL ZLECENIA
+
+[r2_250]
+ŁATWE ZLECENIE
+
+[r2_251]
+ŚREDNIE ZLECENIE
+
+[r2_252]
+TRUDNE ZLECENIE
+
+[r2_253]
+DŹWIG
+
+[r2_254]
+KOŚCIÓŁ - ZAPIS
+
+[r2_255]
+GARAŻ
+
+[r2_256]
+INFO O GANGU
+
+[r2_257]
+TERYTORIUM
+
+[r2_258]
+ZBADANE
+
+[r2_259]
+NIEZBADANE
+
+[r2_260]
+DWORZEC
+
+[r2_261]
+STRZAŁKI LUB MYSZ - PRZESUŃ
+
+[r2_263]
+KÓŁKO LUB %lc I %lc - ZOOM
+
+[r2_265]
+ESC LUB %lc - WRÓĆ
+
+[r2_266]
+LEWA GAŁKA - PRZESUŃ
+
+[r2_268]
+B - WRÓĆ
+
+[r2_269]
+ZNACZNIK
+
+[r2_270]
+POTRZEBA WIĘCEJ SZACUNKU
+
+[r2_271]
+ENTER LUB KLIK - ZNACZNIK
+
+[r2_273]
+SPACJA - TWOJA POZYCJA
+
+[r2_275]
+PRAWA GAŁKA - ZOOM
+
+[r2_276]
+A - ZNACZNIK
+
+[r2_277]
+X - TWOJA POZYCJA
+
+[r2_278]
+PRZECIĄGNIJ - PRZESUŃ
+
+[r2_279]
+SZCZYPNIJ - ZOOM
+
+[r2_280]
+STUKNIJ - ZNACZNIK
+
+[r2_281]
+TYLKO MINIMAPA
+
+[r2_282]
+STRZAŁKI GRY UKRYTE: TELEFONY I CELE TYLKO NA MINIMAPIE
+
+[r2_284]
+STRZAŁKI GRY JAK ZAWSZE, RAZEM Z MINIMAPĄ
+
+[r2_286]
+STYL MINIMAPY
+
+[r2_287]
+SKANER
+
+[r2_288]
+RADAR
+
+[r2_289]
+POLICYJNY SKANER W STYLU HUD
+
+[r2_291]
+ZWYKŁY OKRĄGŁY RADAR, JAK W GTA3
+
+[r2_293]
+WIBRACJE
+
+[r2_294]
+DWIE GAŁKI
+
+[r2_295]
+DOMYŚLNE
+
+[r2_296]
+KLAWIATURA
+
+[r2_297]
+PAD
+
+[r2_298]
+DODATKOWY
+
+[r2_301]
+WYCZYŚĆ
+
+[r2_302]
+NACIŚNIJ
+
+[r2_303]
+DO PRZODU
+
+[r2_304]
+DO TYŁU
+
+[r2_305]
+ATAK
+
+[r2_306]
+WSIĄDŹ/WYSIĄDŹ
+
+[r2_307]
+SKOK/HAMULEC
+
+[r2_308]
+POPRZEDNIA BROŃ
+
+[r2_309]
+NASTĘPNA BROŃ
+
+[r2_310]
+KLAKSON/ZACZEPKA
+
+[r2_311]
+ROZEJRZYJ SIĘ
+
+[r2_312]
+WYNIKI
+
+[r2_313]
+POPRZEDNIA STACJA
+
+[r2_314]
+NASTĘPNA STACJA
+
+[r2_315]
+RADIO
+
+[r2_316]
+OK
+
+[r2_317]
+%d MIN
+
+[r2_318]
+%dX%d %dHZ
+
+[r2_319]
+%u FPS
+
+[r2_320]
+30 (%ls)
+
+[r2_321]
+%ls (%ls)
+
+[r2_322]
+WYMAGA: %ls
+
+[r2_323]
+DZIŚ %d:%02d
+
+[r2_324]
+WCZORAJ %d:%02d
+
+[r2_325]
+KÓŁKO %ls
+
+[r2_326]
+MYSZ %d
+
+[r2_327]
+ATAK
+
+[r2_328]
+SKOK
+
+[r2_329]
+WSIĄDŹ
+
+[r2_330]
+GAZ
+
+[r2_331]
+HAMULEC
+
+[r2_332]
+STRZAŁ
+
+[r2_333]
+KLAKSON
+
+[r2_334]
+WYSIĄDŹ
+
+[r2_335]
+OK
+
+[r2_336]
+WRÓĆ
+
+[r2_337]
+WYNIKI
+
+[r2_338]
+CZAT
+
+[kn_1D]
+Lewy Ctrl
+
+[kn_29]
+Grawis
+
+[kn_2A]
+Lewy Shift
+
+[kn_36]
+Prawy Shift
+
+[kn_37]
+* (klaw. num.)
+
+[kn_38]
+Lewy Alt
+
+[kn_39]
+Spacja
+
+[kn_47]
+7 (klaw. num.)
+
+[kn_48]
+8 (klaw. num.)
+
+[kn_49]
+9 (klaw. num.)
+
+[kn_4A]
+- (klaw. num.)
+
+[kn_4B]
+4 (klaw. num.)
+
+[kn_4C]
+5 (klaw. num.)
+
+[kn_4D]
+6 (klaw. num.)
+
+[kn_4E]
++ (klaw. num.)
+
+[kn_4F]
+1 (klaw. num.)
+
+[kn_50]
+2 (klaw. num.)
+
+[kn_51]
+3 (klaw. num.)
+
+[kn_52]
+0 (klaw. num.)
+
+[kn_53]
+. (klaw. num.)
+
+[kn_8D]
+= (klaw. num.)
+
+[kn_90]
+Daszek
+
+[kn_93]
+Podkreślenie
+
+[kn_97]
+Bez opisu
+
+[kn_9C]
+Enter (klaw. num.)
+
+[kn_9D]
+Prawy Ctrl
+
+[kn_B3]
+, (klaw. num.)
+
+[kn_B5]
+/ (klaw. num.)
+
+[kn_B8]
+Prawy Alt
+
+[kn_C8]
+Strzałka w górę
+
+[kn_CB]
+Strzałka w lewo
+
+[kn_CD]
+Strzałka w prawo
+
+[kn_D0]
+Strzałka w dół
+
+[kn_DB]
+Lewy Win
+
+[kn_DC]
+Prawy Win
+
+[kn_DD]
+Klawisz menu

@@ -1,0 +1,957 @@
+reG2's own menu texts and key names (tr), next to tr.txt; built by port/tools/ui_translations.py.
+Format: a line [KEY], then the text on the next lines. [r2_NNN]: a text of settings.cpp's kTranslations (mPortKey) or
+touch_controls.cpp's kLabelKeys; [kn_XX]: the key with DirectInput code XX in the controls page.
+A text with a number (%d) may give its plural forms separated by |: one|few|many in Polish, Russian and Ukrainian,
+one|other in the others (CLDR rules, PortSettings::TranslatePlural); a missing form takes the last one given.
+Keep the English text's % conversions in their order. ui_translations.py check tests both and the buffers' sizes.
+
+[r2_001]
+İPTAL
+
+[r2_002]
+TUŞ %d
+
+[r2_003]
+ENTER
+
+[r2_004]
+SEÇ
+
+[r2_005]
+TARZ
+
+[r2_006]
+ÇOK HIZLI
+
+[r2_007]
+ÇOK YAVAŞ
+
+[r2_008]
+SES EFEKTLERİ
+
+[r2_009]
+MÜZİK
+
+[r2_010]
+3D SES
+
+[r2_011]
+METİN HIZI
+
+[r2_012]
+DİL
+
+[r2_013]
+GÖRÜNTÜ
+
+[r2_014]
+TAM EKRAN
+
+[r2_015]
+PARLAKLIK
+
+[r2_016]
+AYDINLATMA
+
+[r2_017]
+AKŞAMÜSTÜ
+
+[r2_018]
+ÖĞLE
+
+[r2_019]
+GECE-GÜNDÜZ DÖNGÜSÜ
+
+[r2_020]
+DÖNGÜ SÜRESİ
+
+[r2_021]
+BAŞLAMA SAATİ
+
+[r2_022]
+SAAT
+
+[r2_023]
+PATLAYAN PUANLAR
+
+[r2_024]
+KAN
+
+[r2_025]
+ÇOK OYUNCULU
+
+[r2_026]
+YAKINDA
+
+[r2_027]
+GÜNCELLEME KONTROLÜ
+
+[r2_028]
+OTOMATİK KAYIT
+
+[r2_029]
+HER İŞ YA DA KATLİAMDAN SONRA, KAYDEDİP ÇIKINCA DA
+
+[r2_031]
+KAYDET VE ÇIK
+
+[r2_032]
+ÇIK
+
+[r2_033]
+İŞ YA DA KATLİAM SIRASINDA OLMAZ
+
+[r2_035]
+ŞU AN OLMAZ
+
+[r2_036]
+BURADA OLMAZ
+
+[r2_037]
+%ls OTOMATİK KAYDININ ÜZERİNE YAZILACAK
+
+[r2_039]
+KAYITLAR
+
+[r2_040]
+ZORLUK
+
+[r2_041]
+GÜNÜN SAATİ
+
+[r2_042]
+RESİM
+
+[r2_043]
+EKRAN
+
+[r2_044]
+GÖRÜNÜM
+
+[r2_045]
+HUD
+
+[r2_046]
+PUANLAR KAZANILDIKLARI YERDE PATLAR
+
+[r2_048]
+SESLER ETRAFINDAN GELİR, MEKANIN YANKISIYLA
+
+[r2_050]
+GÜPEGÜNDÜZ, IŞIKLAR KAPALI
+
+[r2_052]
+ORİJİNALDEKİ AKŞAM IŞIĞI, SOKAK LAMBALARI YANIK
+
+[r2_054]
+OYNADIKÇA GÜNDÜZ, AKŞAM, GECE VE ŞAFAK GELİP GEÇER
+
+[r2_056]
+TAM BİR GÜN KAÇ GERÇEK DAKİKA SÜRER
+
+[r2_058]
+BÖLÜMÜN BAŞLADIĞI SAAT
+
+[r2_060]
+ORİJİNALİN TEMPOSU: HER OYUN ADIMINA BİR KARE
+
+[r2_062]
+OYUNUN SANİYEDEKİ 30 ADIMI ARASINA ARA KARELER
+
+[r2_064]
+HUD'UN EKRAN KENARLARINA UZAKLIĞI, YÜZDE OLARAK
+
+[r2_066]
+YAYAYKEN: YÜRÜ, FAREYLE YA DA SAĞ ANALOGLA NİŞAN AL
+
+[r2_068]
+YAYAYKEN: ORİJİNALİN TANK KONTROLLERİ
+
+[r2_070]
+KAMERA NİŞANA DOĞRU KAYAR. SHIFT, LT YA DA R3: DAHA UZAK
+
+[r2_072]
+DENEYSEL: BACAKLAR NİŞANI DEĞİL, HAREKETİ İZLER
+
+[r2_074]
+ORİJİNALDEKİ KOŞU, BACAKLAR NİŞANA DÖNÜK
+
+[r2_076]
+BİR HALKA NİŞAN ALDIĞIN YERİ GÖSTERİR
+
+[r2_078]
+HALKA YOK: OYUNCU NİŞAN ALDIĞIN YÖNE BAKAR
+
+[r2_080]
+KAMERA HEP OYUNCUDA
+
+[r2_082]
+VURULUNCA, PATLAMALARDA VE KAZALARDA KOL TİTRER
+
+[r2_084]
+KARANLIKTA ARABALARIN ÖNÜNDE FAR IŞIKLARI
+
+[r2_086]
+YANGIN, PATLAMA, SİLAH ATEŞİ VE FREN LAMBALARININ IŞIĞI
+
+[r2_088]
+ATEŞİN ETRAFINDA SICAK HAVA DALGASI, DUMAN VE KIVILCIM
+
+[r2_090]
+KÖŞELERDE VE DUVAR DİPLERİNDE YUMUŞAK GÖLGE
+
+[r2_092]
+ORİJİNAL GÖRÜNÜM: AŞAĞIDAKİ TÜM AYARLAR KAPALI
+
+[r2_094]
+YENİ IŞIKLAR, YUMUŞAK GÖLGELER, GERÇEK RENK, DÜZGÜN KENARLAR
+
+[r2_096]
+AŞAĞIDAKİ AYARLARI KENDİN SEÇ
+
+[r2_098]
+IŞIK KARO KÖŞELERİNDE DEĞİL, HER PİKSEL İÇİN HESAPLANIR
+
+[r2_100]
+ATEŞ, PATLAMA VE IŞIKLARIN ETRAFINDA PARILTI
+
+[r2_102]
+ORİJİNALİN 16 BİT DOKULARI YERİNE GERÇEK RENKLER
+
+[r2_104]
+BU ÇÖZÜNÜRLÜK VE YENİLEME HIZINDA TAM EKRAN
+
+[r2_106]
+MASAÜSTÜ ÇÖZÜNÜRLÜĞÜNDE TAM EKRAN
+
+[r2_108]
+DEVAM
+
+[r2_109]
+SON KAYITTAN BU YANA İLERLEMEN KAYBOLACAK
+
+[r2_111]
+KAYDEDİLİYOR
+
+[r2_112]
+KAYIT BAŞARISIZ
+
+[r2_113]
+İŞ TEKRARI
+
+[r2_114]
+BAŞARISIZ İŞİ YA DA KATLİAMI DURAKLATMA MENÜSÜNDEN TEKRARLA
+
+[r2_116]
+KATLİAM TEKRARI
+
+[r2_117]
+BAŞARISIZ KATLİAM HARİTAYA GERİ GELİR
+
+[r2_119]
+SONSUZ CAN
+
+[r2_120]
+CANIN HİÇ BİTMEZ: OYUN BİTTİ EKRANI YOK
+
+[r2_122]
+%ls: TEKRARLA
+
+[r2_123]
+TEKRARLA
+
+[r2_124]
+TEKRARLA: %ls
+
+[r2_125]
+İŞİ TEKRARLA
+
+[r2_126]
+KATLİAMI TEKRARLA
+
+[r2_127]
+BAŞTAN BAŞLA: %ls
+
+[r2_128]
+İŞE BAŞTAN BAŞLA
+
+[r2_129]
+KATLİAMA BAŞTAN BAŞLA
+
+[r2_130]
+İŞTEN ÖNCE
+
+[r2_131]
+KATLİAMDAN ÖNCE
+
+[r2_132]
+AZ ÖNCE
+
+[r2_133]
+%d DK ÖNCE
+
+[r2_134]
+OYUN YÜKLE
+
+[r2_135]
+PARA
+
+[r2_136]
+İŞLER
+
+[r2_137]
+TARİH
+
+[r2_138]
+ŞEHİR
+
+[r2_139]
+KAYIT YOK
+
+[r2_140]
+%ls ÖNCESİ
+
+[r2_141]
+KİLİSE
+
+[r2_142]
+DOWNTOWN
+
+[r2_143]
+RESIDENTIAL
+
+[r2_144]
+INDUSTRIAL
+
+[r2_147]
+%d GÜN ÖNCE
+
+[r2_148]
+KARE SINIRI
+
+[r2_149]
+VSYNC
+
+[r2_150]
+FPS GÖSTER
+
+[r2_151]
+ORİJİNAL
+
+[r2_152]
+SINIRSIZ
+
+[r2_153]
+HUD ÖLÇEĞİ
+
+[r2_154]
+KENAR BOŞLUĞU
+
+[r2_155]
+DOKUNMATİK EKRAN
+
+[r2_156]
+DOKUNMATİK KONTROL
+
+[r2_157]
+BOYUT
+
+[r2_158]
+OPAKLIK
+
+[r2_159]
+OTO
+
+[r2_160]
+DOKUNARAK OYNARKEN GÖRÜNÜR, KOL YA DA KLAVYEDE GİZLENİR
+
+[r2_162]
+DOKUNMATİK KONTROLLERİN BOYUTU, YÜZDE OLARAK
+
+[r2_164]
+DOKUNMATİK KONTROLLERİN OPAKLIĞI, YÜZDE OLARAK
+
+[r2_166]
+GÖRÜNTÜ MODU
+
+[r2_167]
+MASAÜSTÜ
+
+[r2_168]
+BLOOM
+
+[r2_169]
+GERÇEK RENK
+
+[r2_170]
+PİKSEL AYDINLATMA
+
+[r2_171]
+ARABA FARLARI
+
+[r2_172]
+KAMERA ZOOMU
+
+[r2_173]
+ARAÇTA ZOOM
+
+[r2_174]
+ARAÇTA KAMERA ZOOMUNA EKLENİR: 0 ALTI DAHA UZAĞI GÖSTERİR
+
+[r2_176]
+ARAÇ KAMERASI
+
+[r2_177]
+ORTALI
+
+[r2_178]
+SABİT
+
+[r2_179]
+KAMERA ARABANIN ÖNÜNE BAKAR, HIZ ARTTIKÇA YÜKSELİR
+
+[r2_181]
+ARABA ORTADA KALIR, KAMERA HIZ ARTTIKÇA YÜKSELİR
+
+[r2_183]
+ARABA ORTADA KALIR, KAMERA AYNI YÜKSEKLİKTE
+
+[r2_185]
+IŞIK EFEKTLERİ
+
+[r2_186]
+DOKU FİLTRELEME
+
+[r2_187]
+BİLİNEER
+
+[r2_188]
+ANİZOTROPİK
+
+[r2_189]
+PİKSELLİ
+
+[r2_190]
+KESKİN BİLİNEER
+
+[r2_191]
+KENAR YUMUŞATMA
+
+[r2_192]
+GÖLGELER
+
+[r2_193]
+ORTAM PERDELEME
+
+[r2_194]
+ATEŞ EFEKTLERİ
+
+[r2_195]
+YUMUŞAK
+
+[r2_196]
+ÖN AYAR
+
+[r2_197]
+KLASİK
+
+[r2_198]
+GELİŞMİŞ
+
+[r2_199]
+ÖZEL
+
+[r2_200]
+TARZINI SEÇ
+
+[r2_201]
+OYUN 1999'DAKİ HALİYLE
+
+[r2_203]
+İYİLEŞTİRİLMİŞ IŞIK VE GÖLGE
+
+[r2_205]
+GECE-GÜNDÜZ DÖNGÜSÜ
+
+[r2_206]
+ÇİFT ANALOG KONTROL
+
+[r2_208]
+OTOMATİK KAYIT VE İŞ TEKRARI
+
+[r2_210]
+HER TARZDA
+
+[r2_211]
+GENİŞ EKRAN
+
+[r2_212]
+HD ÇÖZÜNÜRLÜKLER
+
+[r2_213]
+AKICI 60+ FPS
+
+[r2_214]
+TÜM BUNLAR VE DAHASI SEÇENEKLER MENÜSÜNDE
+
+[r2_216]
+AÇIK
+
+[r2_217]
+KAPALI
+
+[r2_218]
+OYUN
+
+[r2_219]
+GRAFİK
+
+[r2_220]
+SES
+
+[r2_221]
+İSTATİSTİKLER
+
+[r2_222]
+MESAJ GEÇMİŞİ
+
+[r2_223]
+HENÜZ MESAJ YOK
+
+[r2_225]
+OYUNCULAR
+
+[r2_226]
+OYUNCU
+
+[r2_227]
+LEŞ
+
+[r2_228]
+PUAN
+
+[r2_229]
+EBE
+
+[r2_230]
+ÖLÜM
+
+[r2_231]
+PING
+
+[r2_232]
+HAZIR
+
+[r2_233]
+HAZIR DEĞİL
+
+[r2_234]
+EVET OYU VER
+
+[r2_235]
+HAYIR OYU VER
+
+[r2_236]
+OYUNDAN AYRIL
+
+[r2_237]
+AYRIL
+
+[r2_238]
+AĞ OYUNUNDA OLMAZ
+
+[r2_239]
+KONTROLLER
+
+[r2_240]
+NİŞAN KAMERASI
+
+[r2_241]
+YAN ADIM ANİMASYONU
+
+[r2_242]
+NİŞANGAH
+
+[r2_243]
+MİNİ HARİTA
+
+[r2_244]
+ÇEVRENDEKİ SOKAKLARIN HARİTASI, İŞLER VE HEDEFLERLE
+
+[r2_246]
+HARİTA
+
+[r2_247]
+HARİTA (%lc)
+
+[r2_248]
+SEN
+
+[r2_249]
+İŞ HEDEFİ
+
+[r2_250]
+KOLAY İŞ
+
+[r2_251]
+ORTA İŞ
+
+[r2_252]
+ZOR İŞ
+
+[r2_253]
+VİNÇ
+
+[r2_254]
+KİLİSE - KAYIT
+
+[r2_255]
+GARAJ
+
+[r2_256]
+ÇETE BİLGİSİ
+
+[r2_257]
+BÖLGE
+
+[r2_258]
+KEŞFEDİLDİ
+
+[r2_259]
+KEŞFEDİLMEDİ
+
+[r2_260]
+TREN İSTASYONU
+
+[r2_261]
+OKLAR YA DA FARE - KAYDIR
+
+[r2_263]
+TEKER YA DA %lc VE %lc - YAKINLAŞTIR
+
+[r2_265]
+ESC YA DA %lc - GERİ
+
+[r2_266]
+SOL ANALOG - KAYDIR
+
+[r2_268]
+B - GERİ
+
+[r2_269]
+İŞARET
+
+[r2_270]
+DAHA FAZLA SAYGI GEREK
+
+[r2_271]
+ENTER YA DA TIKLA - İŞARET
+
+[r2_273]
+BOŞLUK - KENDİNE DÖN
+
+[r2_275]
+SAĞ ANALOG - YAKINLAŞTIR
+
+[r2_276]
+A - İŞARET
+
+[r2_277]
+X - KENDİNE DÖN
+
+[r2_278]
+SÜRÜKLE - KAYDIR
+
+[r2_279]
+İKİ PARMAK - YAKINLAŞTIR
+
+[r2_280]
+DOKUN - İŞARET
+
+[r2_281]
+SADECE MİNİ HARİTA
+
+[r2_282]
+OKLAR GİZLİ: TELEFON VE HEDEFLER YALNIZCA MİNİ HARİTADA
+
+[r2_284]
+OYUNUN OKLARI HER ZAMANKİ GİBİ, MİNİ HARİTAYLA BİRLİKTE
+
+[r2_286]
+MİNİ HARİTA TARZI
+
+[r2_287]
+TARAYICI
+
+[r2_288]
+RADAR
+
+[r2_289]
+HUD TARZINDA BİR POLİS TARAYICISI
+
+[r2_291]
+GTA3'TEKİ GİBİ SADE, YUVARLAK BİR RADAR
+
+[r2_293]
+TİTREŞİM
+
+[r2_294]
+ÇİFT ANALOG
+
+[r2_295]
+VARSAYILANLAR
+
+[r2_296]
+KLAVYE
+
+[r2_297]
+OYUN KOLU
+
+[r2_298]
+ALTERNATİF
+
+[r2_301]
+TEMİZLE
+
+[r2_302]
+TUŞA BAS
+
+[r2_303]
+İLERİ
+
+[r2_304]
+GERİ
+
+[r2_305]
+SALDIRI
+
+[r2_306]
+BİN/İN
+
+[r2_307]
+ZIPLA/EL FRENİ
+
+[r2_308]
+ÖNCEKİ SİLAH
+
+[r2_309]
+SONRAKİ SİLAH
+
+[r2_310]
+KORNA/ALAY ET
+
+[r2_311]
+ETRAFA BAK
+
+[r2_312]
+PUANLAR
+
+[r2_313]
+ÖNCEKİ KANAL
+
+[r2_314]
+SONRAKİ KANAL
+
+[r2_315]
+RADYO
+
+[r2_316]
+TAMAM
+
+[r2_317]
+%d DK
+
+[r2_318]
+%dX%d %dHZ
+
+[r2_319]
+%u FPS
+
+[r2_320]
+30 (%ls)
+
+[r2_321]
+%ls (%ls)
+
+[r2_322]
+GEREKLİ: %ls
+
+[r2_323]
+BUGÜN %d:%02d
+
+[r2_324]
+DÜN %d:%02d
+
+[r2_325]
+TEKER %ls
+
+[r2_326]
+FARE %d
+
+[r2_327]
+SALDIR
+
+[r2_328]
+ZIPLA
+
+[r2_329]
+BİN
+
+[r2_330]
+GAZ
+
+[r2_331]
+FREN
+
+[r2_332]
+ATEŞ
+
+[r2_333]
+KORNA
+
+[r2_334]
+İN
+
+[r2_335]
+TAMAM
+
+[r2_336]
+GERİ
+
+[r2_337]
+PUANLAR
+
+[r2_338]
+SOHBET
+
+[kn_01]
+Esc
+
+[kn_1D]
+Sol Ctrl
+
+[kn_29]
+Ters Tırnak
+
+[kn_2A]
+Sol Shift
+
+[kn_36]
+Sağ Shift
+
+[kn_37]
+* (Sayısal)
+
+[kn_38]
+Sol Alt
+
+[kn_39]
+Boşluk
+
+[kn_3A]
+Büyük Harf
+
+[kn_47]
+7 (Sayısal)
+
+[kn_48]
+8 (Sayısal)
+
+[kn_49]
+9 (Sayısal)
+
+[kn_4A]
+- (Sayısal)
+
+[kn_4B]
+4 (Sayısal)
+
+[kn_4C]
+5 (Sayısal)
+
+[kn_4D]
+6 (Sayısal)
+
+[kn_4E]
++ (Sayısal)
+
+[kn_4F]
+1 (Sayısal)
+
+[kn_50]
+2 (Sayısal)
+
+[kn_51]
+3 (Sayısal)
+
+[kn_52]
+0 (Sayısal)
+
+[kn_53]
+. (Sayısal)
+
+[kn_79]
+Dönüştür
+
+[kn_7B]
+Dönüştürme
+
+[kn_8D]
+= (Sayısal)
+
+[kn_90]
+Şapka
+
+[kn_93]
+Alt Çizgi
+
+[kn_95]
+Durdur
+
+[kn_97]
+Etiketsiz
+
+[kn_9C]
+Enter (Sayısal)
+
+[kn_9D]
+Sağ Ctrl
+
+[kn_B3]
+, (Sayısal)
+
+[kn_B5]
+/ (Sayısal)
+
+[kn_B7]
+SYSRQ
+
+[kn_B8]
+Sağ Alt
+
+[kn_C8]
+Yukarı Ok
+
+[kn_C9]
+PgUp
+
+[kn_CB]
+Sol Ok
+
+[kn_CD]
+Sağ Ok
+
+[kn_D0]
+Aşağı Ok
+
+[kn_D1]
+PgDn
+
+[kn_DB]
+Sol Win
+
+[kn_DC]
+Sağ Win
+
+[kn_DD]
+Uygulama Menüsü
