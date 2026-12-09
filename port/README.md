@@ -8,7 +8,8 @@ Native builds of the decompiled game with clang, 64-bit and 32-bit. Plan: `docs/
 | Linux (i686) | the same, with the host's 32-bit libraries | `toolchain-linux32-clang.cmake` |
 | Windows (MinGW, x86_64) | the same as Linux | `toolchain-mingw64-clang.cmake` |
 | Windows (MinGW, i686) | the same as Linux; `-DGTA2_PORT_DIRECTX=ON` for DMA's DirectX, Miles and Bink DLLs | `toolchain-mingw32-clang.cmake` |
-| macOS (universal: arm64 and x86_64) | the same as Linux, OpenGL 3.3 core; makes `reG2.app` (untested) | none (Xcode's clang) |
+| macOS (universal: arm64 and x86_64) | the same as Linux, OpenGL 3.3 core; makes `reG2.app` | none (Xcode's clang) |
+| Android (arm64) | the same as Linux, OpenGL ES 3.0, touch controls; an APK made with Gradle ([android/README.md](android/README.md)) | the NDK's |
 
 ## Windows
 
@@ -25,6 +26,10 @@ ninja -C build_port
 
 For x64, `toolchain-mingw64-clang.cmake` and the SDK's `x86_64-w64-mingw32` folder.
 
+The renderer asks for OpenGL 3.3 core. A driver without it (Intel HD Graphics 2000 and 3000 stop at 3.1) gets
+OpenGL ES 3.0 from ANGLE on Direct3D 11 instead, if `libEGL.dll` and `libGLESv2.dll` are next to `reg2.exe`, as in
+the x64 package.
+
 ## macOS
 
 Not tested yet. `packaging/deps.sh macos` builds the libraries (SDL3, OpenAL Soft, libarchive, unshield)
@@ -32,6 +37,12 @@ for arm64 and x86_64 in one go, `packaging/build.sh macos` the universal app, `p
 (the `macos` job of `.github/workflows/port.yml`, on an Intel runner). `lipo` checks that every library and the
 executable hold both architectures. The OpenGL declarations come from `renderer/khronos`, the
 Khronos headers, which macOS lacks.
+
+## Android
+
+An arm64 APK: SDL's Android activity around the game built as `libmain.so` from this CMake project, the setup with
+SDL's dialogs, and touch controls. `android/deps.sh` builds the libraries with
+the NDK, then Gradle the APK; [android/README.md](android/README.md) has the steps.
 
 ## Linux
 
@@ -67,11 +78,13 @@ They also take the mouse: pointing selects, a click enters or changes a value, t
 button goes back, the wheel changes a value; the cursor shows while the mouse is in use over a menu.
 Each control has a key, a second key (ALTERNATE: a key, a mouse button or a wheel notch, by default
 WASD by their position (ZQSD on AZERTY) to move, F to enter or exit, E for the horn, the left button to attack
-and the wheel to change weapons; Delete clears it) and a gamepad input. F1 to F12 cannot be bound: they keep their
+and the wheel to change weapons; Delete clears it) and a gamepad input. F3 to F12 cannot be bound: they keep their
 own uses (F7 the brief, F9 the zone name, F10 the network chat).
 The original's SPECIAL 1 is HORN OR TAUNT (C by default), SPECIAL 2 is LOOK AROUND, and SPECIAL 3,
 which the game never reads, is not listed but keeps its bindings. Saved bindings keep their keys.
-SCORES, after LOOK AROUND, shows a network game's scoreboard while held (Tab by default; on a gamepad, Back held).
+PREVIOUS STATION and NEXT STATION change the car radio's station as the original's F1 and F2 (their default keys; no
+gamepad input by default), its name shown where the car's shows; a network game has no radio.
+SCORES, after them, shows a network game's scoreboard while held (Tab by default; on a gamepad, Back held).
 When another control has SCORES' key too (an older profile's HORN OR TAUNT on Tab), a network game only shows the board.
 CONTROLS on the controls page chooses how the player walks on foot: CLASSIC, the original's tank
 controls, or TWIN STICK, which moves and aims apart, both relative to the screen.
@@ -195,7 +208,7 @@ PIXELATED: the game's textures drawn as sharp squares of texels, the menus left 
 Their settings are grouped under small titles, and the less common ones say under the page what they
 do, or what their value does (PRESET, LIGHTING, FRAME LIMIT, CONTROLS, AIM CAMERA, STRAFE ANIMATION).
 In a game, Escape opens the same menu as a pause menu, with RESUME, RADIO (in a car with a radio: its station by
-name, Left and Right or Enter to change it, as F1 and F2 did), MAP (the city, also M in game; see
+name, Left and Right or Enter to change it, as PREVIOUS STATION and NEXT STATION do), MAP (the city, also M in game; see
 [docs/minimap](docs/minimap/README.md#in-the-game)), STATISTICS (the original pause screen's lines),
 MISSION TRANSCRIPT (the last mission messages, newest first), LOAD GAME and QUIT GAME. The hints under the pages show the keys, or once a pad is used its
 buttons: PlayStation's symbols on a PlayStation pad, otherwise Xbox's pictures with the letters
@@ -247,6 +260,7 @@ machine) is not read. The DISPLAY settings page chooses how often frames are dra
   does not give its refresh rate, a timer paces them.
 - DISPLAY MODE (`port_fullscreen_width`, `_height`, `_centihz`): full screen at the desktop's
   mode (borderless) or one of the screen's own modes (resolution and refresh rate).
+- ASPECT RATIO (`port_aspect_ratio`): AUTO follows the screen, the others keep that shape with black bars.
 
 After a stall the game catches up at most 4 steps before the next frame, then drops the rest.
 
@@ -323,6 +337,7 @@ code below keeps its own license. The rest of the repository comes from gta2_re,
 | [libarchive](https://github.com/libarchive/libarchive/releases/tag/v3.8.11) | 3.8.11 | BSD | setup: disc images and archives (linked) |
 | [unshield](https://github.com/twogood/unshield/releases/tag/1.6.2) | 1.6.2 | MIT | setup: InstallShield cabinets (linked) |
 | [ENet](http://enet.bespin.org) | 1.3.18 | MIT | the network game (vendored in `net/enet`) |
+| [ANGLE](https://chromium.googlesource.com/angle/angle) ([build](https://github.com/mmozeiko/build-angle/releases/tag/2026-11-29)) | b81797b0 | BSD, Abseil's Apache 2.0 | Windows: OpenGL ES 3.0 on Direct3D 11 when the driver has no OpenGL 3.3 (loaded at run time) |
 | [zlib](https://github.com/madler/zlib/releases/tag/v1.3.2), [xz](https://github.com/tukaani-project/xz/releases/tag/v5.8.4) | 1.3.2, 5.8.4 | zlib, 0BSD | their compression, where the system has none (MinGW) |
 
 libbink is linked statically, so the LGPL asks that its users can rebuild the game with a changed copy:
@@ -388,8 +403,9 @@ docker run --rm $BWRAP -v $PWD/../fpwork/out:/out:ro -v $PWD/port/packaging:/p:r
 
 The releases are 64-bit:
 
-- Windows: `reG2-windows-x64.zip`, with `reg2.exe` (SDL 3 linked in), `OpenAL32.dll`, this README
-  and the libraries' licences. Built with llvm-mingw on UCRT, part of Windows 10 and later. The exe with
+- Windows: `reG2-windows-x64.zip`, with `reg2.exe` (SDL 3 linked in), `OpenAL32.dll`, ANGLE's
+  `libEGL.dll` and `libGLESv2.dll`, this README and the libraries' licences. Built with llvm-mingw on UCRT, part of
+  Windows 10 and later. The exe with
   its debug information is `work/symbols/reg2-x64.exe` (the `symbols-*` artifact): the frames of a
   crash report in `reG2.log` are module+offset, and the exe's are found with
   `llvm-symbolizer --obj=reg2-x64.exe -f -C 0x<0x140000000 + offset>`.
@@ -426,8 +442,9 @@ To release:
    generated from the pull requests since the last release.
 3. Edit the notes if needed, then Publish release.
 
-The start menu looks for a newer release at most once a day (`curl`, else `wget`, on
-`api.github.com/repos/reG2-project/reG2/releases/latest`), and shows it beside the version: a click opens the
+The start menu looks for a newer release at most once a day (`api.github.com/repos/reG2-project/reG2/releases/latest`,
+through the system's HTTPS client with [naett](3rdParty/naett/README.md): WinHTTP, NSURLSession, Android's
+`java.net`, or libcurl on Linux when it is installed), and shows it beside the version: a click opens the
 release's page. OPTIONS, GAME, CHECK FOR UPDATES turns it off; `-DGTA2_UPDATE_CHECK=OFF` leaves it out, as in the
 Flatpak. `GTA2_UPDATE_URL` replaces the API's URL, for tests.
 
@@ -469,6 +486,7 @@ the AppImage in a clean Debian, Ubuntu or Arch Linux container with the librarie
 | `GTA2_AO_DEBUG=1` | AMBIENT OCCLUSION alone, in grey, on the surfaces it applies to |
 | `GTA2_HAZE_DEBUG=1` | FIRE EFFECTS' heat haze: its heat shown as a colour ramp |
 | `GTA2GL_CAPTURE=<dir>,<frame>,<a>-<b>,...` | write those frames as BMP (the first frame drawn at each); `GTA2GL_CAPTURE_FLIPS=1` counts presented frames instead |
+| `GTA2GL_MSAA_BLIT=1` | anti-aliasing resolved by a blit even where the GPU can resolve it in its tile memory (`EXT_multisampled_render_to_texture`), to compare |
 | `GTA2_LOOP_STATS=1` | logic steps and frames per second on stderr, every 5 seconds |
 | `GTA2_LOOP_TRACE=<file>` | the player's and the camera's position after each step (`S`) and as drawn (`D`), in a network game the other players' too (`p<slot>`); then the player's place its markers are drawn at against its sprite (`pedcam`), each exploding score's size (`score`) and how far objects on cars are drawn off their car (`attached`, blocks), and each burning car's flames (`flames <car sprite> <flame sprite>@<x>,<y>`); last the time (`ns`) and the game's tick (`tick`) |
 | `GTA2_TEST_SCORE=<step>,...` | an exploding score over the player at those steps (for the trace) |

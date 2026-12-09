@@ -4,6 +4,7 @@
 #include "../../net/eval/sim_bench.hpp"
 #include "../../renderer/gl_context.hpp"
 #include "../../renderer/vid_system.hpp"
+#include <algorithm>
 #include <stdlib.h>
 #include <vector>
 
@@ -24,6 +25,8 @@ bool sHasGameOptions;
 // Test frames: flips, except the game's own frames, for which logic steps count instead.
 unsigned sTestFrame;
 bool sGameFlip;
+
+void FitAspect(int* pW, int* pH);
 
 // The start-up steps the log shows: the first frame, of the frontend, of a game.
 void LogFirstFrames()
@@ -100,6 +103,17 @@ bool port_SoftShadows()
 int port_MaxMsaaSamples()
 {
     return sVidSystem && sVidSystem->Renderer().MaxSamples() > 0 ? sVidSystem->Renderer().MaxSamples() : 8;
+}
+
+void port_GbhContextRestored();
+
+void port_RecoverGLContext()
+{
+    SDL_Log("OpenGL context lost: the renderer is made again");
+    if (sVidSystem && sVidSystem->RecoverContext())
+    {
+        port_GbhContextRestored();
+    }
 }
 
 unsigned port_FrameCount()
@@ -187,6 +201,7 @@ int port_SetFrameWidth(bool wide)
     SDL_Window* pWindow = port_MainSDLWindow();
     if (wide && pWindow && SDL_GetWindowSizeInPixels(pWindow, &windowW, &windowH) && windowH > 0)
     {
+        FitAspect(&windowW, &windowH);
         w = windowW * 480 / windowH > 640 ? (windowW * 480 / windowH) & ~1 : 640;
     }
     if (sVidSystem && sVidSystem->Renderer().LogicalWidth() != w)
@@ -206,6 +221,7 @@ void port_ShowMovieFrame(const unsigned char* pRgba, int width, int height)
     sVidSystem->SetTestFrame(sTestFrame);
     sVidSystem->ShowImage(pRgba, width, height);
     LogFirstFrames();
+    port_MouseEndFrame(); // a click on a movie is not kept for the menu after it
 }
 
 namespace
@@ -278,10 +294,22 @@ std::vector<FullscreenMode> FullscreenModes()
     return modes;
 }
 
+// ASPECT RATIO (port/src/settings.cpp): the largest part of the screen in that shape, black bars around it.
+void FitAspect(int* pW, int* pH)
+{
+    static const int kRatios[][2] = {{4, 3}, {16, 10}, {16, 9}, {21, 9}};
+    const DWORD index = ScreenGet("port_aspect_ratio", 0);
+    if (index == 0) return;
+    const int* pRatio = kRatios[(index > 4 ? 4 : index) - 1];
+    *pW = std::min(*pW, *pH * pRatio[0] / pRatio[1]);
+    *pH = std::min(*pH, *pW * pRatio[1] / pRatio[0]);
+}
+
 // The game draws at the screen's resolution: its view keeps the original's 4:3 height and widens
 // with the screen (Camera::UpdateBoundaries), its HUD follows (Camera::SetScreenSize).
 void GameSize(int screenW, int screenH, int* pW, int* pH)
 {
+    FitAspect(&screenW, &screenH);
     *pW = screenW < 640 ? 640 : screenW & ~1;
     *pH = screenH < 480 ? 480 : screenH;
 }
@@ -383,18 +411,20 @@ void port_UpdateGameResolution()
 {
     int w;
     int h;
-#if defined(__EMSCRIPTEN__)
-    // The page's canvas is the screen, full screen or not; the browser's screen size says nothing about it.
+#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
+    // The page's canvas (or the Android window) is the screen, full screen or not; the browser's screen size says nothing about it.
     int canvasW = 0;
     int canvasH = 0;
     SDL_Window* pWindow = port_MainSDLWindow();
     if (pWindow && SDL_GetWindowSizeInPixels(pWindow, &canvasW, &canvasH) && canvasW > 0 && canvasH > 0)
     {
         GameSize(canvasW, canvasH, &w, &h);
+#if defined(__EMSCRIPTEN__)
         if (w != (int)ScreenGet("full_width", 0) || h != (int)ScreenGet("full_height", 0))
         {
             port_WebCanvasResized();
         }
+#endif
         ScreenSet("full_width", w);
         ScreenSet("full_height", h);
         ScreenSet("window_width", w);
@@ -535,15 +565,29 @@ VID_EXPORT s32 GTA2_CC Vid_SetMode(SVideo* pVideo, HWND hWnd, s32 modeId)
         IGLContext* pCtx = CreateGLContext(pWindow, &pError);
         if (!pCtx || !pSys->AttachContext(pCtx, &pError))
         {
-            SDL_Log("OpenGL ES 3.0 initialisation failed: %s", pError);
+            SDL_Log("OpenGL initialisation failed: %s", pError);
             const std::string shown = port_WithLogPath(pError);
             if (!port_NoMessageBox())
             {
-                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenGL ES 3.0 initialisation failed", shown.c_str(), pWindow);
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenGL initialisation failed", shown.c_str(), pWindow);
             }
-            return 1;
+            // The game would follow with its own "Failed to set fullscreen videomode" box, which says nothing more.
+            exit(EXIT_FAILURE);
         }
         port_ApplyVsync();
+        const GLRenderer& renderer = pSys->Renderer();
+        if (renderer.MaxLights() == 0)
+        {
+            SDL_Log("OpenGL: no enhanced scene program, the original's rendering only: %s", renderer.LightsError());
+        }
+        else if (renderer.MaxLights() < 256)
+        {
+            SDL_Log("OpenGL: %d dynamic lights at most, the driver's limit", renderer.MaxLights());
+        }
+        if (renderer.MsaaInTileMemory())
+        {
+            SDL_Log("OpenGL: anti-aliasing resolved in tile memory (EXT_multisampled_render_to_texture)");
+        }
     }
     pSys->SetMode(modeId, w, h);
     SDL_Log("Vid_SetMode %d: done", modeId);

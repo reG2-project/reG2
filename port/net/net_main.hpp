@@ -18,6 +18,7 @@ void NetMenu_Cancel();
 const std::string& NetMenu_DefaultName(); // --name, if the command line gave one
 void NetMenu_Install(); // the page's hooks in the frontend (port/net/menu.cpp)
 int NetMenu_Page(); // its frontend page
+bool NetMenu_Typing(); // a field typed into
 void NetMenu_SetStatus(const std::string& status); // the line under its options
 // The joined game's code for its players to invite with (NetMenu_Join's); <host>: our host page's server, whose code
 // and router's state come from it as they change

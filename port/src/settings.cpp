@@ -36,6 +36,11 @@ int port_FullscreenModeCount();
 int port_FullscreenModeIndex();
 void port_FullscreenModeSize(int index, int* pW, int* pH, int* pCentiHz);
 void port_SetFullscreenModeIndex(int index);
+void port_UpdateGameResolution();
+#endif
+#if defined(GTA2_PORT_SDL)
+#include <SDL3/SDL.h>
+SDL_Window* port_MainSDLWindow();
 #endif
 
 namespace PortSettings
@@ -60,21 +65,26 @@ const Id kGraphicsSettings[] = {kPreset,
 // On the web the page owns full screen, there are no display modes, the frames follow the browser's and
 // there is no OpenAL for 3D sound.
 #if defined(__EMSCRIPTEN__)
-const Id kDisplaySettings[] = {kScreenGroup, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kHudGroup, kHudScale, kSafeArea,
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
                                kMinimap, kMinimapSkin, kMinimapOnly};
+#elif defined(__ANDROID__)
+// Android: always full screen at the display's mode, and no OpenAL for 3D sound.
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
+                               kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly,
+                               kTouchGroup, kTouchControls, kTouchSize, kTouchOpacity};
 #else
-const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kVsync, kFrameLimit, kShowFps,
-                               kViewGroup, kBrightness, kZoom, kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin,
+const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kAspectRatio, kVsync, kFrameLimit, kShowFps,
+                               kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin,
                                kMinimapOnly};
 #endif
 #else
 const Id kGraphicsSettings[] = {kHeadlights, kLightEffects};
-const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kHudGroup, kHudScale,
+const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale,
                                kSafeArea};
 #endif
 const s32 kNumGraphicsSettings = sizeof(kGraphicsSettings) / sizeof(kGraphicsSettings[0]);
 const s32 kNumDisplaySettings = sizeof(kDisplaySettings) / sizeof(kDisplaySettings[0]);
-#if defined(__EMSCRIPTEN__)
+#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
 const Id kSoundSettings[] = {kSfxVolume, kMusicVolume};
 #else
 const Id kSoundSettings[] = {kSfxVolume, kMusicVolume, k3dSound};
@@ -86,8 +96,8 @@ namespace
 const wchar_t* const kNames[kCount] = {L"SOUND EFFECTS", L"MUSIC", L"3D SOUND", L"TEXT SPEED", L"LANGUAGE",
                                        L"FULL SCREEN", L"BRIGHTNESS", L"LIGHTING", L"EXPLODING SCORES", L"FRAME LIMIT",
                                        L"TRUE COLOUR", L"BLOOM", L"PIXEL LIGHTING", L"CAR HEADLIGHTS",
-                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE"};
-const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD"};
+                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO"};
+const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN"};
 
 struct Language
 {
@@ -107,6 +117,12 @@ const s32 kNumTextureFilters = sizeof(kTextureFilters) / sizeof(kTextureFilters[
 // In the order of PortMinimap's kSkins (minimap.cpp).
 const wchar_t* const kMinimapSkins[] = {L"SCANNER", L"RADAR"};
 const s32 kNumMinimapSkins = sizeof(kMinimapSkins) / sizeof(kMinimapSkins[0]);
+// In the order of PortCarCameraMode.
+const wchar_t* const kCarCameras[] = {L"ORIGINAL", L"CENTRED", L"LOCKED"};
+const s32 kNumCarCameras = sizeof(kCarCameras) / sizeof(kCarCameras[0]);
+// In the order of port_aspect_ratio's values (video_port.cpp's FitAspect).
+const wchar_t* const kAspectRatios[] = {L"AUTO", L"4:3", L"16:10", L"16:9", L"21:9"};
+const s32 kNumAspectRatios = sizeof(kAspectRatios) / sizeof(kAspectRatios[0]);
 const s32 kMsaaValues[] = {0, 2, 4, 8};
 const s32 kNumMsaaValues = sizeof(kMsaaValues) / sizeof(kMsaaValues[0]);
 
@@ -234,12 +250,12 @@ const Translation kTranslations[] = {
     {L"THE PAD SHAKES WHEN YOU ARE HIT, IN EXPLOSIONS AND IN CRASHES", NULL,
      {L"LA MANETTE VIBRE AUX COUPS RECUS, EXPLOSIONS ET ACCIDENTS", L"DAS GAMEPAD VIBRIERT BEI TREFFERN, EXPLOSIONEN UND UNFÄLLEN",
       L"IL GAMEPAD VIBRA SE SEI COLPITO, IN ESPLOSIONI E SCONTRI", L"EL MANDO VIBRA AL RECIBIR GOLPES, EN EXPLOSIONES Y CHOQUES"}},
-    {L"BEAMS OF LIGHT AHEAD OF CARS AFTER DARK", NULL,
-     {L"FAISCEAUX DEVANT LES VOITURES A LA NUIT TOMBEE", L"LICHTKEGEL VOR DEN AUTOS, WENN ES DUNKEL IST",
-      L"FASCI DI LUCE DAVANTI ALLE AUTO CON IL BUIO", L"HACES DE LUZ DELANTE DE LOS COCHES AL ANOCHECER"}},
-    {L"LIGHT FROM FIRES, EXPLOSIONS, GUNFIRE AND BRAKE LIGHTS", NULL,
-     {L"LUMIERE DES FEUX, EXPLOSIONS, TIRS ET FEUX STOP", L"LICHT VON FEUER, EXPLOSIONEN, SCHÜSSEN UND BREMSLICHTERN",
-      L"LUCE DI FUOCHI, ESPLOSIONI, SPARI E LUCI DEI FRENI", L"LUZ DE FUEGOS, EXPLOSIONES, DISPAROS Y LUCES DE FRENO"}},
+    {L"HEADLIGHT BEAMS AND BRAKE LIGHTS ON CARS AFTER DARK", NULL,
+     {L"PHARES ET FEUX STOP DES VOITURES A LA NUIT TOMBEE", L"SCHEINWERFER UND BREMSLICHTER DER AUTOS, WENN ES DUNKEL IST",
+      L"FARI E LUCI DEI FRENI DELLE AUTO CON IL BUIO", L"FAROS Y LUCES DE FRENO DE LOS COCHES AL ANOCHECER"}},
+    {L"LIGHT FROM FIRES, EXPLOSIONS AND GUNFIRE", NULL,
+     {L"LUMIERE DES FEUX, EXPLOSIONS ET TIRS", L"LICHT VON FEUER, EXPLOSIONEN UND SCHÜSSEN",
+      L"LUCE DI FUOCHI, ESPLOSIONI E SPARI", L"LUZ DE FUEGOS, EXPLOSIONES Y DISPAROS"}},
     {L"HEAT HAZE, SMOKE AND EMBERS AROUND FIRES", NULL,
      {L"AIR CHAUD, FUMEE ET BRAISES AUTOUR DES FEUX", L"HITZEFLIMMERN, RAUCH UND GLUT UM FEUER",
       L"ARIA CALDA, FUMO E BRACI INTORNO AI FUOCHI", L"AIRE CALIENTE, HUMO Y BRASAS EN LOS FUEGOS"}},
@@ -321,13 +337,48 @@ const Translation kTranslations[] = {
     {L"UNLIMITED", NULL, {L"ILLIMITE", L"UNBEGRENZT", L"ILLIMITATO", L"ILIMITADO"}},
     {L"HUD SCALE", NULL, {L"TAILLE HUD", L"HUD-GRÖSSE", L"SCALA HUD", L"ESCALA HUD"}},
     {L"SAFE AREA", NULL, {L"MARGE ECRAN", L"BILDRAND", L"MARGINE SCHERMO", L"MARGEN PANTALLA"}},
+    {L"TOUCH SCREEN", NULL, {L"ECRAN TACTILE", L"TOUCHSCREEN", L"SCHERMO TATTILE", L"PANTALLA TÁCTIL"}},
+    {L"TOUCH CONTROLS", NULL, {L"COMMANDES TACTILES", L"TOUCH-STEUERUNG", L"COMANDI TATTILI", L"CONTROLES TÁCTILES"}},
+    {L"SIZE", NULL, {L"TAILLE", L"GRÖSSE", L"DIMENSIONE", L"TAMAÑO"}},
+    {L"OPACITY", NULL, {L"OPACITE", L"DECKKRAFT", L"OPACITÀ", L"OPACIDAD"}},
+    {L"AUTO", NULL, {L"AUTO", L"AUTO", L"AUTO", L"AUTO"}},
+    {L"SHOWN WHILE YOU PLAY BY TOUCH, HIDDEN WHILE A GAMEPAD OR KEYBOARD IS USED", NULL,
+     {L"AFFICHEES QUAND VOUS JOUEZ AU DOIGT, CACHEES AVEC UNE MANETTE OU UN CLAVIER",
+      L"SICHTBAR BEIM SPIEL PER TOUCH, VERSTECKT MIT GAMEPAD ODER TASTATUR",
+      L"VISIBILI SE GIOCHI AL TOCCO, NASCOSTI CON UN GAMEPAD O UNA TASTIERA",
+      L"VISIBLES AL JUGAR CON EL DEDO, OCULTOS CON UN MANDO O UN TECLADO"}},
+    {L"THE TOUCH CONTROLS' SIZE, IN PERCENT", NULL,
+     {L"TAILLE DES COMMANDES TACTILES, EN POURCENT", L"GRÖSSE DER TOUCH-STEUERUNG IN PROZENT",
+      L"DIMENSIONE DEI COMANDI TATTILI, IN PERCENTUALE", L"TAMAÑO DE LOS CONTROLES TÁCTILES, EN PORCENTAJE"}},
+    {L"HOW SOLID THE TOUCH CONTROLS ARE DRAWN, IN PERCENT", NULL,
+     {L"OPACITE DES COMMANDES TACTILES, EN POURCENT", L"DECKKRAFT DER TOUCH-STEUERUNG IN PROZENT",
+      L"OPACITÀ DEI COMANDI TATTILI, IN PERCENTUALE", L"OPACIDAD DE LOS CONTROLES TÁCTILES, EN PORCENTAJE"}},
     {L"DISPLAY MODE", NULL, {L"MODE VIDEO", L"BILDSCHIRMMODUS", L"MODALITÀ VIDEO", L"MODO DE VÍDEO"}},
     {L"DESKTOP", NULL, {L"BUREAU", L"DESKTOP", L"DESKTOP", L"ESCRITORIO"}},
+    {L"ASPECT RATIO", NULL, {L"FORMAT D'IMAGE", L"SEITENVERHÄLTNIS", L"PROPORZIONI", L"RELACIÓN DE ASPECTO"}},
     {L"BLOOM", NULL, {L"FLOU LUMINEUX", L"BLOOM", L"BLOOM", L"RESPLANDOR"}},
     {L"TRUE COLOUR", NULL, {L"VRAIES COULEURS", L"ECHTFARBEN", L"COLORI REALI", L"COLOR REAL"}},
     {L"PIXEL LIGHTING", NULL, {L"ECLAIRAGE PIXEL", L"PIXEL-LICHT", L"LUCE PER PIXEL", L"LUZ POR PÍXEL"}},
     {L"CAR HEADLIGHTS", NULL, {L"PHARES", L"SCHEINWERFER", L"FARI", L"FAROS"}},
     {L"CAMERA ZOOM", NULL, {L"ZOOM CAMERA", L"KAMERAZOOM", L"ZOOM CAMERA", L"ZOOM CÁMARA"}},
+    {L"CAR ZOOM", NULL, {L"ZOOM VOITURE", L"FAHRZEUGZOOM", L"ZOOM VEICOLO", L"ZOOM COCHE"}},
+    {L"IN A CAR, CAMERA ZOOM PLUS THESE STEPS: BELOW 0 SEES FURTHER", NULL,
+     {L"EN VOITURE, LE ZOOM CAMERA PLUS CES CRANS : SOUS 0 VOIT PLUS LOIN",
+      L"IM AUTO DER KAMERAZOOM PLUS DIESE STUFEN: UNTER 0 SIEHT WEITER",
+      L"IN AUTO, LO ZOOM CAMERA PIÙ QUESTI SCATTI: SOTTO 0 VEDE PIÙ LONTANO",
+      L"EN COCHE, EL ZOOM CÁMARA MÁS ESTOS PASOS: BAJO 0 VE MÁS LEJOS"}},
+    {L"CAR CAMERA", NULL, {L"CAMERA VOITURE", L"AUTOKAMERA", L"CAMERA AUTO", L"CÁMARA COCHE"}},
+    {L"CENTRED", NULL, {L"CENTREE", L"ZENTRIERT", L"CENTRATA", L"CENTRADA"}},
+    {L"LOCKED", NULL, {L"FIXE", L"FEST", L"FISSA", L"FIJA"}},
+    {L"THE VIEW LOOKS AHEAD OF THE CAR AND RISES WITH SPEED", NULL,
+     {L"LA VUE REGARDE DEVANT LA VOITURE ET MONTE AVEC LA VITESSE", L"DIE SICHT SCHAUT VOR DAS AUTO UND STEIGT MIT DEM TEMPO",
+      L"LA VISTA GUARDA DAVANTI ALL'AUTO E SALE CON LA VELOCITÀ", L"LA VISTA MIRA DELANTE DEL COCHE Y SUBE CON LA VELOCIDAD"}},
+    {L"THE CAR STAYS AT THE CENTRE, THE VIEW RISES WITH SPEED", NULL,
+     {L"LA VOITURE RESTE AU CENTRE, LA VUE MONTE AVEC LA VITESSE", L"DAS AUTO BLEIBT IN DER MITTE, DIE SICHT STEIGT MIT DEM TEMPO",
+      L"L'AUTO RESTA AL CENTRO, LA VISTA SALE CON LA VELOCITÀ", L"EL COCHE SE QUEDA EN EL CENTRO, LA VISTA SUBE CON LA VELOCIDAD"}},
+    {L"THE CAR STAYS AT THE CENTRE, THE VIEW AT ONE HEIGHT", NULL,
+     {L"LA VOITURE RESTE AU CENTRE, LA VUE A UNE SEULE HAUTEUR", L"DAS AUTO BLEIBT IN DER MITTE, DIE SICHT AUF EINER HÖHE",
+      L"L'AUTO RESTA AL CENTRO, LA VISTA A UNA SOLA ALTEZZA", L"EL COCHE SE QUEDA EN EL CENTRO, LA VISTA A UNA SOLA ALTURA"}},
     {L"LIGHT EFFECTS", NULL, {L"EFFETS LUMINEUX", L"LICHTEFFEKTE", L"EFFETTI LUCE", L"EFECTOS DE LUZ"}},
     {L"TEXTURE FILTERING", NULL, {L"FILTRAGE TEXTURES", L"TEXTURFILTER", L"FILTRO TEXTURE", L"FILTRADO TEXTURAS"}},
     {L"BILINEAR", NULL, {L"BILINEAIRE", L"BILINEAR", L"BILINEARE", L"BILINEAL"}},
@@ -428,6 +479,9 @@ const Translation kTranslations[] = {
     {L"RIGHT STICK - ZOOM", NULL, {L"STICK DROIT - ZOOM", L"RECHTER STICK - ZOOM", L"LEVETTA DESTRA - ZOOM", L"STICK DERECHO - ZOOM"}},
     {L"A - WAYPOINT", NULL, {L"A - POINT DE PASSAGE", L"A - WEGPUNKT", L"A - PUNTO DI PASSAGGIO", L"A - PUNTO DE RUTA"}},
     {L"X - BACK TO YOU", NULL, {L"X - REVENIR A VOUS", L"X - ZURÜCK ZU IHNEN", L"X - TORNA A TE", L"X - VOLVER A TI"}},
+    {L"DRAG - MOVE", NULL, {L"GLISSER - DEPLACER", L"ZIEHEN - BEWEGEN", L"TRASCINA - SPOSTA", L"ARRASTRAR - MOVER"}},
+    {L"PINCH - ZOOM", NULL, {L"PINCER - ZOOM", L"ZWEI FINGER - ZOOM", L"PIZZICA - ZOOM", L"PELLIZCAR - ZOOM"}},
+    {L"TAP - WAYPOINT", NULL, {L"TOUCHER - POINT DE PASSAGE", L"TIPPEN - WEGPUNKT", L"TOCCA - PUNTO DI PASSAGGIO", L"TOCAR - PUNTO DE RUTA"}},
     {L"MINIMAP ONLY", NULL, {L"MINI-CARTE SEULE", L"NUR MINIKARTE", L"SOLO MINIMAPPA", L"SOLO MINIMAPA"}},
     {L"THE GAME'S ARROWS HIDDEN: PHONES AND TARGETS ON THE MINIMAP ONLY", NULL,
      {L"FLECHES DU JEU CACHEES : TELEPHONES ET CIBLES SUR LA MINI-CARTE SEULE",
@@ -467,6 +521,8 @@ const Translation kTranslations[] = {
     {L"HORN OR TAUNT", NULL, {L"KLAXON/NARGUER", L"HUPE/SPOTT", L"CLACSON/PROVOCA", L"CLÁXON/BURLA"}},
     {L"LOOK AROUND", NULL, {L"REGARDER AUTOUR", L"UMSCHAUEN", L"GUARDARSI INTORNO", L"MIRAR ALREDEDOR"}},
     {L"SCORES", NULL, {L"SCORES", L"PUNKTE", L"PUNTEGGI", L"PUNTOS"}},
+    {L"PREVIOUS STATION", NULL, {L"STATION PRECEDENTE", L"VORIGER SENDER", L"STAZIONE PRECEDENTE", L"EMISORA ANTERIOR"}},
+    {L"NEXT STATION", NULL, {L"STATION SUIVANTE", L"NÄCHSTER SENDER", L"STAZIONE SUCCESSIVA", L"EMISORA SIGUIENTE"}},
 };
 const s32 kNumTranslations = sizeof(kTranslations) / sizeof(kTranslations[0]);
 
@@ -556,6 +612,12 @@ const char* ScreenName(Id id)
             return "hud_scale";
         case kSafeArea:
             return "hud_margin";
+        case kTouchControls:
+            return "touch_controls";
+        case kTouchSize:
+            return "touch_size";
+        case kTouchOpacity:
+            return "touch_opacity";
         case kLightEffects:
             return "light_effects";
         case kTextureFilter:
@@ -604,6 +666,12 @@ const char* ScreenName(Id id)
             return "port_minimap_only";
         case kMinimapSkin:
             return "port_minimap_skin";
+        case kCarCamera:
+            return "port_car_camera";
+        case kCarZoom:
+            return "port_car_zoom";
+        case kAspectRatio:
+            return "port_aspect_ratio";
         default:
             return "car_headlights";
     }
@@ -611,6 +679,10 @@ const char* ScreenName(Id id)
 
 #if defined(GTA2_PORT_SDL)
 s32 PresetDefault(Id id);
+#endif
+
+#if defined(GTA2_PORT_SDL)
+s32 DefaultHudScale();
 #endif
 
 // The game's own settings are on by default; the port's graphics additions off.
@@ -627,9 +699,19 @@ s32 ScreenDefault(Id id)
     {
         return 60;
     }
+#if defined(GTA2_PORT_SDL)
     if (id == kHudScale)
     {
+        return DefaultHudScale();
+    }
+#endif
+    if (id == kHudScale || id == kTouchSize)
+    {
         return 100;
+    }
+    if (id == kTouchOpacity)
+    {
+        return 60;
     }
     if (id == kDayLength)
     {
@@ -715,10 +797,55 @@ s32 Zoom()
     return sZoom;
 }
 
+s32 CarZoom()
+{
+    return Clamp(Screen(kCarZoom), kMinZoom, kMaxZoom);
+}
+
+s32 CarCamera()
+{
+    return Clamp(Screen(kCarCamera), 0, kNumCarCameras - 1);
+}
+
+s32 AspectRatio()
+{
+    return Clamp(Screen(kAspectRatio), 0, kNumAspectRatios - 1);
+}
+
 // HUD SCALE in percent, by steps of 10; SAFE AREA in percent. Cached: each HUD element reads them.
 const s32 kMinHudScale = 50;
 const s32 kMaxHudScale = 150;
+
+#if defined(GTA2_PORT_SDL)
+// A screen under 600 dp high (a phone's) gets a HUD larger by what it lacks, up to the most. From the display's mode and
+// content scale: the window's display scale depends on its asking for high pixel density.
+s32 DefaultHudScale()
+{
+    static s32 sDefault = -1;
+    if (sDefault < 0)
+    {
+        SDL_Window* pWindow = port_MainSDLWindow();
+        const SDL_DisplayID display = pWindow ? SDL_GetDisplayForWindow(pWindow) : SDL_GetPrimaryDisplay();
+        const SDL_DisplayMode* pMode = display ? SDL_GetCurrentDisplayMode(display) : NULL;
+        const f32 scale = display ? SDL_GetDisplayContentScale(display) : 0.0f;
+        const s32 side = pMode ? SDL_min(pMode->w, pMode->h) : 0;
+        if (scale <= 0 || side <= 0)
+        {
+            return 100;
+        }
+        const f32 heightDp = side / scale;
+        sDefault = Clamp(static_cast<s32>(60000.0f / heightDp) / 10 * 10, 100, kMaxHudScale);
+        SDL_Log("HUD SCALE %d by default: the screen %.0f dp high (%d at a content scale of %.2f)", sDefault, heightDp, side, scale);
+    }
+    return sDefault;
+}
+#endif
 const s32 kMaxSafeArea = 10;
+const s32 kMinTouchSize = 50;
+const s32 kMaxTouchSize = 200;
+const s32 kMinTouchOpacity = 10;
+const s32 kMaxTouchOpacity = 100;
+const wchar_t* const kTouchModes[] = {L"AUTO", L"ON", L"OFF"};
 s32 sHudScale = -1;
 s32 sSafeArea = -1;
 s32 sTwinStick = -1;
@@ -800,8 +927,14 @@ struct PresetValue
     Id mId;
     s32 mValue[2];
 };
+// Phones and the web: ENHANCED without anti-aliasing, 4x cost 2 ms a frame on an Adreno 630.
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+const s32 kEnhancedMsaa = 0;
+#else
+const s32 kEnhancedMsaa = 4;
+#endif
 const PresetValue kPresetValues[] = {{kTrueColour, {0, 1}},   {kBloom, {0, 2}},        {kPerPixelLighting, {0, 1}},
-                                     {kTextureFilter, {0, 2}}, {kAntiAliasing, {0, 4}}, {kShadows, {0, 1}},
+                                     {kTextureFilter, {0, 2}}, {kAntiAliasing, {0, kEnhancedMsaa}}, {kShadows, {0, 1}},
                                      {kHeadlights, {0, 1}},    {kLightEffects, {0, 1}}, {kAmbientOcclusion, {0, 1}},
                                      {kFireEffects, {0, 1}}};
 const s32 kNumPresetValues = sizeof(kPresetValues) / sizeof(kPresetValues[0]);
@@ -832,7 +965,7 @@ bool OtherPresetValuesEnhanced()
 {
     for (s32 i = 0; i < kNumPresetValues; i++)
     {
-        if (kPresetValues[i].mId != kAmbientOcclusion && kPresetValues[i].mId != kFireEffects && kPresetValues[i].mId != kBloom && PresetSetting(kPresetValues[i].mId) != PresetTarget(kPresetValues[i], kEnhanced))
+        if (kPresetValues[i].mId != kAmbientOcclusion && kPresetValues[i].mId != kFireEffects && kPresetValues[i].mId != kBloom && kPresetValues[i].mId != kAntiAliasing && PresetSetting(kPresetValues[i].mId) != PresetTarget(kPresetValues[i], kEnhanced))
         {
             return false;
         }
@@ -963,6 +1096,21 @@ const wchar_t* Name(Id id)
 f32 HudScale()
 {
     return HudScalePercent() / 100.0f;
+}
+
+s32 TouchControls()
+{
+    return Clamp(Screen(kTouchControls), 0, 2);
+}
+
+f32 TouchSize()
+{
+    return Clamp(Screen(kTouchSize), kMinTouchSize, kMaxTouchSize) / 10 * 10 / 100.0f;
+}
+
+f32 TouchOpacity()
+{
+    return Clamp(Screen(kTouchOpacity), kMinTouchOpacity, kMaxTouchOpacity) / 10 * 10 / 100.0f;
 }
 
 f32 SafeArea()
@@ -1121,6 +1269,12 @@ const wchar_t* Help(Id id)
                                   : L"FRAMES BETWEEN THE GAME'S 30 STEPS A SECOND, INTERPOLATED";
         case kSafeArea:
             return L"THE HUD'S DISTANCE FROM THE SCREEN'S EDGES, IN PERCENT";
+        case kTouchControls:
+            return TouchControls() == 0 ? L"SHOWN WHILE YOU PLAY BY TOUCH, HIDDEN WHILE A GAMEPAD OR KEYBOARD IS USED" : NULL;
+        case kTouchSize:
+            return L"THE TOUCH CONTROLS' SIZE, IN PERCENT";
+        case kTouchOpacity:
+            return L"HOW SOLID THE TOUCH CONTROLS ARE DRAWN, IN PERCENT";
         case kControls:
             return TwinStick() ? L"ON FOOT: WALK, AND AIM WITH THE MOUSE OR RIGHT STICK"
                                : L"ON FOOT: THE ORIGINAL'S TANK CONTROLS";
@@ -1135,9 +1289,9 @@ const wchar_t* Help(Id id)
         case kVibration:
             return L"THE PAD SHAKES WHEN YOU ARE HIT, IN EXPLOSIONS AND IN CRASHES";
         case kHeadlights:
-            return L"BEAMS OF LIGHT AHEAD OF CARS AFTER DARK";
+            return L"HEADLIGHT BEAMS AND BRAKE LIGHTS ON CARS AFTER DARK";
         case kLightEffects:
-            return L"LIGHT FROM FIRES, EXPLOSIONS, GUNFIRE AND BRAKE LIGHTS";
+            return L"LIGHT FROM FIRES, EXPLOSIONS AND GUNFIRE";
         case kAmbientOcclusion:
             return L"SOFT SHADE IN CORNERS AND AT THE FOOT OF WALLS";
         case kFireEffects:
@@ -1149,6 +1303,15 @@ const wchar_t* Help(Id id)
                               : L"THE GAME'S ARROWS AS ALWAYS, WITH THE MINIMAP";
         case kMinimapSkin:
             return MinimapSkin() ? L"A PLAIN ROUND RADAR, AS IN GTA3" : L"A POLICE SCANNER IN THE STYLE OF THE HUD";
+        case kCarZoom:
+            return L"IN A CAR, CAMERA ZOOM PLUS THESE STEPS: BELOW 0 SEES FURTHER";
+        case kCarCamera:
+        {
+            static const wchar_t* const kHelp[] = {L"THE VIEW LOOKS AHEAD OF THE CAR AND RISES WITH SPEED",
+                                                   L"THE CAR STAYS AT THE CENTRE, THE VIEW RISES WITH SPEED",
+                                                   L"THE CAR STAYS AT THE CENTRE, THE VIEW AT ONE HEIGHT"};
+            return kHelp[CarCamera()];
+        }
 #if defined(GTA2_PORT_SDL)
         case kPreset:
         {
@@ -1252,6 +1415,11 @@ bool Range(Id id, s32* pMin, s32* pMax, s32* pValue)
             *pMax = kMaxZoom;
             *pValue = Zoom();
             return true;
+        case kCarZoom:
+            *pMin = kMinZoom;
+            *pMax = kMaxZoom;
+            *pValue = CarZoom();
+            return true;
         case kHudScale:
             *pMin = kMinHudScale / 10;
             *pMax = kMaxHudScale / 10;
@@ -1261,6 +1429,16 @@ bool Range(Id id, s32* pMin, s32* pMax, s32* pValue)
             *pMin = 0;
             *pMax = kMaxSafeArea;
             *pValue = SafeAreaPercent();
+            return true;
+        case kTouchSize:
+            *pMin = kMinTouchSize / 10;
+            *pMax = kMaxTouchSize / 10;
+            *pValue = Clamp(Screen(id), kMinTouchSize, kMaxTouchSize) / 10;
+            return true;
+        case kTouchOpacity:
+            *pMin = kMinTouchOpacity / 10;
+            *pMax = kMaxTouchOpacity / 10;
+            *pValue = Clamp(Screen(id), kMinTouchOpacity, kMaxTouchOpacity) / 10;
             return true;
         case kDayLength:
             *pMin = kMinDayLength;
@@ -1360,6 +1538,15 @@ void Value(Id id, wchar_t* pOut)
         case kZoom:
             swprintf(pOut, L"%d", Zoom());
             break;
+        case kCarZoom:
+            swprintf(pOut, L"%d", CarZoom());
+            break;
+        case kCarCamera:
+            wcscpy(pOut, Translate(kCarCameras[CarCamera()]));
+            break;
+        case kAspectRatio:
+            wcscpy(pOut, Translate(kAspectRatios[AspectRatio()]));
+            break;
         case kHudScale:
             swprintf(pOut, L"%d", HudScalePercent());
             break;
@@ -1368,6 +1555,14 @@ void Value(Id id, wchar_t* pOut)
             break;
         case kMinimapSkin:
             wcscpy(pOut, Translate(kMinimapSkins[MinimapSkin()]));
+            break;
+        case kTouchControls:
+            wcscpy(pOut, Translate(kTouchModes[TouchControls()]));
+            break;
+        case kTouchSize:
+        case kTouchOpacity:
+            swprintf(pOut, L"%d", Clamp(Screen(id), id == kTouchSize ? kMinTouchSize : kMinTouchOpacity,
+                                        id == kTouchSize ? kMaxTouchSize : kMaxTouchOpacity) / 10 * 10);
             break;
         case kControls:
             wcscpy(pOut, Translate(TwinStick() ? L"TWIN STICK" : L"CLASSIC"));
@@ -1608,6 +1803,12 @@ void Change(Id id, s32 delta)
             ApplyRenderOptions();
             break;
         }
+        case kAspectRatio:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(AspectRatio() + delta, kNumAspectRatios));
+            port_UpdateGameResolution();
+            SetVideoModeFromSettings();
+            OnVideoModeChanged();
+            break;
         case kDisplayMode:
             port_SetFullscreenModeIndex(Wrap(port_FullscreenModeIndex() + delta, port_FullscreenModeCount()));
             if (gRegistry.Get_Screen_Setting("start_mode", 1))
@@ -1621,6 +1822,12 @@ void Change(Id id, s32 delta)
             SetZoom(Zoom() + delta);
             gRegistry.Set_Screen_Setting(ScreenName(id), sZoom);
             break;
+        case kCarZoom:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(CarZoom() + delta, kMinZoom, kMaxZoom));
+            break;
+        case kCarCamera:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(CarCamera() + delta, kNumCarCameras));
+            break;
         case kHudScale:
             sHudScale = Clamp(HudScalePercent() + delta * 10, kMinHudScale, kMaxHudScale);
             gRegistry.Set_Screen_Setting(ScreenName(id), sHudScale);
@@ -1633,6 +1840,18 @@ void Change(Id id, s32 delta)
             sSafeArea = Clamp(SafeAreaPercent() + delta, 0, kMaxSafeArea);
             gRegistry.Set_Screen_Setting(ScreenName(id), sSafeArea);
             RefreshHud();
+            break;
+        case kTouchControls:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(TouchControls() + delta, 3));
+            break;
+        case kTouchSize:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(Clamp(Screen(id), kMinTouchSize, kMaxTouchSize) / 10 * 10 + delta * 10,
+                                                               kMinTouchSize, kMaxTouchSize));
+            break;
+        case kTouchOpacity:
+            gRegistry.Set_Screen_Setting(ScreenName(id),
+                                         Clamp(Clamp(Screen(id), kMinTouchOpacity, kMaxTouchOpacity) / 10 * 10 + delta * 10,
+                                               kMinTouchOpacity, kMaxTouchOpacity));
             break;
         case kControls:
             sTwinStick = !TwinStick();
@@ -1676,4 +1895,20 @@ Fix16 PortCameraZoom(Fix16 zoom)
 void PortSetNetworkCameraZoom(s32 step)
 {
     PortSettings::sNetworkZoomFactor = PortSettings::ZoomFactor(step);
+}
+
+// The camera decides where traffic spawns: a network game's ends and a replay's recording must have the same.
+s32 PortCarCamera()
+{
+    return bStartNetworkGame || PortSaves::Replaying() ? kPortCarCameraOriginal : PortSettings::CarCamera();
+}
+
+Fix16 PortCarCameraZoom(Fix16 zoom)
+{
+    if (bStartNetworkGame || PortSaves::Replaying() || !PortSettings::CarZoom())
+    {
+        return zoom;
+    }
+    const s32 step = PortSettings::Clamp(PortSettings::Zoom() + PortSettings::CarZoom(), PortSettings::kMinZoom, PortSettings::kMaxZoom);
+    return zoom * PortSettings::ZoomFactor(step) / PortSettings::sZoomFactor;
 }

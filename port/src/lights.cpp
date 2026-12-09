@@ -122,8 +122,10 @@ void AddLight(f32 x, f32 y, f32 z, f32 radius, s32 intensity, u32 colour, f32 dx
     {
         intensity = static_cast<s32>(intensity * sSmokeScale);
     }
+    // The radius has 8 bits: a large blast's 8.7 blocks would wrap to under one.
+    const u32 radius32 = radius * 32 > 255.0f ? 255 : static_cast<u32>(radius * 32);
     SLight light;
-    light.field_0 = 0x10000 | static_cast<u32>(radius * 32) << 8 | (intensity > 255 ? 255 : intensity);
+    light.field_0 = 0x10000 | radius32 << 8 | (intensity > 255 ? 255 : intensity);
     light.field_4_x = x;
     light.field_8_y = y;
     light.field_C_z = z;
@@ -148,7 +150,7 @@ void AddLight(f32 x, f32 y, f32 z, f32 radius, s32 intensity, u32 colour, f32 dx
 #endif
 }
 
-void CarLights(Car* pCar, bool headlights, bool effects)
+void CarLights(Car* pCar)
 {
     Sprite* pSprite = pCar->mCarSprite;
     if (!pSprite || pSprite->mZoom)
@@ -173,12 +175,12 @@ void CarLights(Car* pCar, bool headlights, bool effects)
     {
         f32 x;
         f32 y;
-        if (headlights && bits.mask_bit(kHead[i]) && LampPosition(pSprite, kHeadlightDelta, i == 1, x, y))
+        if (bits.mask_bit(kHead[i]) && LampPosition(pSprite, kHeadlightDelta, i == 1, x, y))
         {
             AddLight(x, y, z, 1.2f, 110, kHalogen, fx, fy, 0.06f);
         }
         // A small red glow behind a brake light while the game shows it lit (Car::UpdateBrakeLights).
-        if (effects && bits.mask_bit(kBrake[i]) && LampPosition(pSprite, kBrakeLightDelta, i == 1, x, y))
+        if (bits.mask_bit(kBrake[i]) && LampPosition(pSprite, kBrakeLightDelta, i == 1, x, y))
         {
             AddLight(x, y, z, 0.45f, 105, kRed, -fx, -fy, 0.06f);
         }
@@ -309,9 +311,9 @@ void Submit(s32 min_x, s32 min_y, s32 max_x, s32 max_y)
         return;
     }
     sMinX = min_x - 6.0f, sMinY = min_y - 6.0f, sMaxX = max_x + 6.0f, sMaxY = max_y + 6.0f;
-    for (Car* pCar = gCar_BC_Pool ? gCar_BC_Pool->GetFirstCar_420E50() : NULL; pCar; pCar = pCar->mpNext)
+    for (Car* pCar = headlights && gCar_BC_Pool ? gCar_BC_Pool->GetFirstCar_420E50() : NULL; pCar; pCar = pCar->mpNext)
     {
-        CarLights(pCar, headlights, effects);
+        CarLights(pCar);
     }
     if (!effects)
     {

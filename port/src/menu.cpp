@@ -17,6 +17,9 @@
 #if defined(GTA2_PORT_SDL)
     #include <SDL3/SDL_clipboard.h>
 #endif
+#if defined(__ANDROID__)
+    #include "touch_controls.hpp"
+#endif
 
 // No std::wstring: with -fshort-wchar its traits would call the C library's 4-byte wide functions.
 
@@ -29,7 +32,6 @@ int port_DefaultPadBinding(int control);
 int port_GetAltBinding(int control);
 void port_SetAltBinding(int control, int code);
 int port_DefaultAltBinding(int control);
-int port_DefaultKey(int control);
 int port_KeyLetter(int dik);
 int port_KeyChar(int dik);
 void port_CaptureStart();
@@ -93,26 +95,30 @@ struct Item
     const wchar_t* mTitle; // its group's title above it, in English, NULL if none
 };
 
-const s32 kMaxItems = 20;
+const s32 kMaxItems = 21;
 const wchar_t* const kTitles[kNumPages] = {L"OPTIONS", L"GAME", L"GRAPHICS", L"DISPLAY", L"SOUND", L"CONTROLS", L"STATISTICS",
                                            L"MISSION TRANSCRIPT", L"MAP", L"LOAD GAME", L"LOAD GAME", L"QUIT GAME", L"PLAYERS"};
 
-// The game's 12 controls, then SCORES: held, a network game's scoreboard (compat/src/pad.cpp); its pad input is Back.
-// The DirectX build has no network game.
-#if defined(GTA2_PORT_SDL)
+// The game's 12 controls; SCORES: held, a network game's scoreboard (compat/src/pad.cpp), its pad input Back; then the
+// radio's, which the pause menu takes (StationKey).
 const s32 kScoresControl = 12;
-const s32 kNumControls = 13;
-#else
-const s32 kNumControls = 12;
+const s32 kPreviousStationControl = 13;
+const s32 kNumControls = 15;
+// The page's order. SPECIAL 3 does nothing in the game: it keeps its bindings but is not shown. The DirectX build has no
+// network game, so no SCORES.
+const s32 kShownControls[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14,
+#if defined(GTA2_PORT_SDL)
+                              kScoresControl
 #endif
-// SPECIAL 3 does nothing in the game: it keeps its bindings but is not shown.
-const s32 kSpecial3Control = 11;
-const s32 kShownControls = kNumControls - 1;
-const s32 kDefaultControls[12] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LCONTROL, DIK_RETURN,
-                                  DIK_SPACE, DIK_Z, DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT};
-const wchar_t* const kControlNames[13] = {L"FORWARD", L"BACKWARD", L"LEFT", L"RIGHT", L"ATTACK",
-                                          L"ENTER OR EXIT", L"JUMP OR BRAKE", L"PREVIOUS WEAPON",
-                                          L"NEXT WEAPON", L"HORN OR TAUNT", L"LOOK AROUND", L"SPECIAL 3", L"SCORES"};
+};
+const s32 kNumShownControls = GTA2_COUNTOF_S(kShownControls);
+// As compat/src/pad.cpp's
+const s32 kDefaultControls[kNumControls] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LCONTROL, DIK_RETURN, DIK_SPACE, DIK_Z,
+                                            DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, DIK_TAB, DIK_F1, DIK_F2};
+const wchar_t* const kControlNames[kNumControls] = {L"FORWARD", L"BACKWARD", L"LEFT", L"RIGHT", L"ATTACK", L"ENTER OR EXIT",
+                                                    L"JUMP OR BRAKE", L"PREVIOUS WEAPON", L"NEXT WEAPON", L"HORN OR TAUNT",
+                                                    L"LOOK AROUND", L"SPECIAL 3", L"SCORES", L"PREVIOUS STATION",
+                                                    L"NEXT STATION"};
 // Pad binding codes (compat/src/pad.cpp): buttons 0 to 11, then the stick and d-pad directions.
 const wchar_t* const kPadButtonNames[12] = {L"A", L"B", L"X", L"Y", L"LB", L"RB", L"BACK", L"START", L"L3", L"R3", L"LT", L"RT"};
 const s32 kPadB = 1;
@@ -309,9 +315,9 @@ s32 Items(Page page, Item* pItems)
             pItems[n++] = Item{kBack, 1, false};
             break;
         default:
-            for (s32 i = 0; i < kShownControls; i++)
+            for (s32 i = 0; i < kNumShownControls; i++)
             {
-                pItems[n++] = Item{kBinding, i < kSpecial3Control ? i : i + 1, false};
+                pItems[n++] = Item{kBinding, kShownControls[i], false};
             }
 #if defined(GTA2_PORT_SDL)
             pItems[n++] = Item{kSetting, PortSettings::kControls, true};
@@ -321,7 +327,7 @@ s32 Items(Page page, Item* pItems)
             pItems[n++] = Item{kSetting, PortSettings::kVibration, false};
 #endif
             // Under the TWIN STICK settings, or set apart from the bindings.
-            const bool gap = n == kShownControls;
+            const bool gap = n == kNumShownControls;
             pItems[n++] = Item{kDefaultKeys, 0, gap};
             pItems[n++] = Item{kBack, 0, false};
             break;
@@ -500,15 +506,8 @@ void AltName(s32 code, wchar_t* pOut)
     }
 }
 
-// SCORES' is compat/src/pad.cpp's
 s32 DefaultKey(s32 control)
 {
-#if defined(GTA2_PORT_SDL)
-    if (control >= 12)
-    {
-        return port_DefaultKey(control);
-    }
-#endif
     return kDefaultControls[control];
 }
 
@@ -767,14 +766,14 @@ void DrawSlider(const Slider& slider, f32 x, f32 y, bool selected, bool dim)
     Rect(knob - 3, middle - 7, knob + 3, middle + 7, colour);
 }
 
-// What a network game turns off (port/docs/netcode.md): TWIN STICK and MINIMAP with their settings, and ZOOM.
+// What a network game turns off (port/docs/netcode.md): TWIN STICK and MINIMAP with their settings, and the camera's.
 bool OffInNetworkGame(const Item& item)
 {
     const PortSettings::Id id = static_cast<PortSettings::Id>(item.mArg);
     const PortSettings::Id need = PortSettings::Requirement(id);
     return sNetwork && item.mKind == kSetting &&
-        (id == PortSettings::kControls || id == PortSettings::kZoom || id == PortSettings::kMinimap || need == PortSettings::kControls ||
-         need == PortSettings::kMinimap);
+        (id == PortSettings::kControls || id == PortSettings::kZoom || id == PortSettings::kCarZoom || id == PortSettings::kCarCamera ||
+         id == PortSettings::kMinimap || need == PortSettings::kControls || need == PortSettings::kMinimap);
 }
 
 bool IsEnabled(const Item& item)
@@ -1091,7 +1090,7 @@ f32 ListTop()
 // From a line's top to the next, or to one set apart; a save's line, and the space after it; from the saves page's
 // tabs to its first line. A page that would reach the hints has its lines closer, down to kMinLineStep.
 const f32 kLineStep = 16;
-const f32 kMinLineStep = 14;
+const f32 kMinLineStep = 12;
 // The space a group's title takes above its first line, half a line more unless it tops the page, and its rule's height.
 const f32 kTitleStep = 14;
 const f32 kTitleRuleY = 9;
@@ -1323,6 +1322,16 @@ struct Hint
     const wchar_t* mLabel;
 };
 
+// The touch controls' OK and BACK named in the hints while they are shown.
+bool TouchHints()
+{
+#if defined(__ANDROID__)
+    return PortTouch::Shown();
+#else
+    return false;
+#endif
+}
+
 // The hint at x if drawn; its width.
 f32 HintAt(const Hint& hint, f32 x, f32 y, bool draw)
 {
@@ -1371,6 +1380,7 @@ void DrawHints(f32 y)
     using PortPrompts::kNoGlyph;
     const bool resume = port_GameRunning() && sPage == kMainPage;
     const bool pad = PadMode();
+    const bool touch = TouchHints();
     // LOAD GAME's other keys for the city: Q and E where they are on this keyboard.
     wchar_t cityKeys[8] = L"Q E";
     PortPrompts::Glyph cityGlyphs[2] = {kNoGlyph, kNoGlyph};
@@ -1385,8 +1395,9 @@ void DrawHints(f32 y)
     }
 #endif
     const Hint kNavigate[] = {
-        {{pad ? PortPrompts::kPadSouth : PortPrompts::kKeyEnter, kNoGlyph}, L"ENTER", L"SELECT"},
-        {{pad ? PortPrompts::kPadEast : PortPrompts::kKeyEscape, kNoGlyph}, L"ESC", resume ? L"RESUME" : L"BACK"},
+        {{touch ? kNoGlyph : (pad ? PortPrompts::kPadSouth : PortPrompts::kKeyEnter), kNoGlyph}, touch ? L"OK" : L"ENTER", L"SELECT"},
+        {{touch ? kNoGlyph : (pad ? PortPrompts::kPadEast : PortPrompts::kKeyEscape), kNoGlyph}, touch ? L"BACK" : L"ESC",
+         resume ? L"RESUME" : (touch ? L"" : L"BACK")},
         {{pad ? PortPrompts::kPadLeftShoulder : cityGlyphs[0], pad ? PortPrompts::kPadRightShoulder : cityGlyphs[1]}, cityKeys, L"CITY"}};
     // Capture: B cancels on the keyboard columns, Back on the pad column (B can be bound there); Delete
     // clears a second key or a pad input.
@@ -1395,7 +1406,7 @@ void DrawHints(f32 y)
     const Hint kCapture[] = {{{cancel, kNoGlyph}, pad && padColumn ? L"BACK" : L"ESC", L"CANCEL"},
                              {{PortPrompts::kKeyDelete, kNoGlyph}, L"DEL", L"CLEAR"}};
     const bool capturing = sCapturing >= 0;
-    const s32 count = capturing && sColumn == kKeyColumn ? 1 : (!capturing && sPage == kSavesPage ? 3 : 2);
+    const s32 count = capturing && sColumn == kKeyColumn ? 1 : (!capturing && sPage == kSavesPage && !touch ? 3 : 2);
     DrawHintRow(capturing ? kCapture : kNavigate, count, y);
 }
 
@@ -1631,6 +1642,18 @@ void OfferRadio(const wchar_t* pStation)
     sRadio = pStation;
 }
 
+s32 StationKey(s32 dik)
+{
+    for (s32 next = 0; next < 2; next++)
+    {
+        if (dik && GetKey(kPreviousStationControl + next) == dik)
+        {
+            return next;
+        }
+    }
+    return -1;
+}
+
 void OfferQuitChoices(const wchar_t* pBlocked)
 {
     sQuitChoices = true;
@@ -1850,10 +1873,11 @@ bool IsCapturing()
     return sCapturing >= 0;
 }
 
-// F1 to F12 stay the game's own keys (brief, zone name, chat, debug cameras), never a control.
+// F3 to F12 stay the game's own keys (brief, zone name, chat, debug cameras), never a control; F1 and F2 are the
+// stations' by default, as in the original.
 bool IsFunctionKey(s32 key)
 {
-    return (key >= DIK_F1 && key <= DIK_F10) || key == DIK_F11 || key == DIK_F12;
+    return (key >= DIK_F3 && key <= DIK_F10) || key == DIK_F11 || key == DIK_F12;
 }
 
 Result UpdateCapture()
@@ -2106,8 +2130,11 @@ void DrawChoiceHints()
     sLeft = 0;
     sTop = 0;
     const bool pad = PadMode();
-    const Hint kHints[] = {{{pad ? PortPrompts::kPadSouth : PortPrompts::kKeyEnter, kNoGlyph}, L"ENTER", L"SELECT"},
-                           {{pad ? PortPrompts::kPadEast : PortPrompts::kKeyEscape, kNoGlyph}, L"ESC", L"BACK"}};
+    const bool touch = TouchHints();
+    const Hint kHints[] = {
+        {{touch ? kNoGlyph : (pad ? PortPrompts::kPadSouth : PortPrompts::kKeyEnter), kNoGlyph}, touch ? L"OK" : L"ENTER", L"SELECT"},
+        {{touch ? kNoGlyph : (pad ? PortPrompts::kPadEast : PortPrompts::kKeyEscape), kNoGlyph}, touch ? L"BACK" : L"ESC",
+         touch ? L"" : L"BACK"}};
     DrawHintRow(kHints, 2, kHintsY);
 }
 

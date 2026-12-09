@@ -6,7 +6,8 @@
 // arrows, Enter and Escape. With TWIN STICK on foot, the sticks move and aim (port_TwinStickInput) and RT
 // attacks. Each control's second key (alt_<n>), a key, mouse button or wheel notch, presses it the same way.
 // A network game's round: Back held shows the scoreboard (ready and votes are in the Start menu), and the results' map
-// list takes the d-pad and A. SCORES, a 13th binding the game never sees, holds the scoreboard too.
+// list takes the d-pad and A. SCORES, a 13th binding the game never sees, holds the scoreboard too. PREVIOUS STATION and
+// NEXT STATION, outside a network game, press their key as the game's controls do: the pause menu takes it.
 #define DIRECTINPUT_VERSION 0x0700
 #include <windows.h>
 #include <dinput.h>
@@ -20,18 +21,23 @@ namespace
 {
 const int kNumControls = 12;
 const int kScoresControl = 12;
-const int kNumBindings = 13;
-// SCORES' default key, the controls menu's too (port_DefaultKey)
-const DWORD kScoresKey = DIK_TAB;
-const DWORD kDefaultKeys[kNumBindings] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LCONTROL, DIK_RETURN,
-                                          DIK_SPACE, DIK_Z, DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, kScoresKey};
+const int kNumBindings = 15;
+// As the controls menu's (port/src/menu.cpp)
+const DWORD kDefaultKeys[kNumBindings] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LCONTROL, DIK_RETURN, DIK_SPACE, DIK_Z,
+                                          DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, DIK_TAB, DIK_F1, DIK_F2};
 // Forward, backward, left, right, attack, enter/exit, jump/handbrake, previous and next weapon,
-// special 1 to 3, scores (Back, fixed: the capture takes Back as cancel).
-const int kDefaultPad[kNumBindings] = {kPadUp, kPadDown, kPadLeft, kPadRight, 0, 3, 1, 4, 5, 2, 10, 11, 6};
+// special 1 to 3, scores (Back, fixed: the capture takes Back as cancel), the stations (none).
+const int kDefaultPad[kNumBindings] = {kPadUp, kPadDown, kPadLeft, kPadRight, 0, 3, 1, 4, 5, 2, 10, 11, 6, -1, -1};
 // W, S, A, D, F and E by position.
 const int kDefaultAlt[kNumBindings] = {DIK_W, DIK_S, DIK_A, DIK_D, kMouseCode + SDL_BUTTON_LEFT, DIK_F, 0,
-                                       kWheelUpCode, kWheelDownCode, DIK_E, 0, 0, 0};
+                                       kWheelUpCode, kWheelDownCode, DIK_E, 0, 0, 0, 0, 0};
 const Sint16 kThreshold = 24000;
+
+// The bindings that press their keyboard key in game: all but SCORES.
+bool Presses(int control)
+{
+    return control != kScoresControl;
+}
 
 const int kMaxGamepads = 8;
 SDL_Gamepad* sGamepads[kMaxGamepads];
@@ -47,8 +53,8 @@ enum Mode
     kMouseMode,
 };
 Mode sMode; // the device that gave the last input
-bool sHeld[kNumControls];
-DWORD sHeldKey[kNumControls];
+bool sHeld[kNumBindings];
+DWORD sHeldKey[kNumBindings];
 bool sPrevCode[256];
 int sCapturedKey = -1;
 int sCapturedPad = -1;
@@ -362,9 +368,9 @@ static bool LtLooks()
 bool port_LookFurther()
 {
     bool r3 = CodeDown(9);
-    for (int i = 0; i < kNumControls; i++)
+    for (int i = 0; i < kNumBindings; i++)
     {
-        r3 = r3 && port_GetPadBinding(i) != 9;
+        r3 = r3 && (!Presses(i) || port_GetPadBinding(i) != 9);
     }
     return sKeyDown[DIK_LSHIFT] || r3 || (LtLooks() && CodeDown(10));
 }
@@ -468,11 +474,6 @@ void port_SetPadBinding(int control, int code)
     WriteControl("pad_%d", control, static_cast<DWORD>(code));
 }
 
-int port_DefaultKey(int control)
-{
-    return static_cast<int>(kDefaultKeys[control]);
-}
-
 int port_DefaultPadBinding(int control)
 {
     return kDefaultPad[control];
@@ -525,13 +526,13 @@ bool port_AltKeyInGame(DWORD dik)
         return false;
     }
     bool alt = false;
-    for (int i = 0; i < kNumControls; i++)
+    for (int i = 0; i < kNumBindings; i++)
     {
-        if (KeyFor(i) == dik)
+        if (Presses(i) && KeyFor(i) == dik)
         {
             return false;
         }
-        alt = alt || port_GetAltBinding(i) == static_cast<int>(dik);
+        alt = alt || (Presses(i) && port_GetAltBinding(i) == static_cast<int>(dik));
     }
     return alt;
 }
@@ -780,15 +781,20 @@ void port_UpdatePad()
     const bool quitShown = inGame && port_QuitMessageShown();
     const int roundPad = inGame && !quitShown ? port_NetRoundPad() : 0;
     const bool roundMenu = roundPad == 2;
+    const bool gameListens = inGame && !quitShown && !roundMenu;
     const bool chatting = inGame && port_ChatTyping(); // W, A, S, D and F type: they are no controls' second keys then
     const int twin = inGame && !quitShown ? port_TwinStick() : 0;
+    // RT both accelerates and, on foot in TWIN STICK, fires: held from a car or while getting in one, it stays the
+    // accelerator until released, so the player doesn't shoot as he gets in or out.
     sAccelHeld = CodeDown(11) && (sAccelHeld || port_Driving() || port_EnteringCar());
-    // The vehicle's triggers, unless FORWARD or BACKWARD has a pad input of the player's choice.
-    const bool car = inGame && !quitShown && port_Driving() && port_GetPadBinding(0) == kPadUp && port_GetPadBinding(1) == kPadDown;
+    // The vehicle's triggers, unless FORWARD or BACKWARD has a pad input of the player's choice; how far they and the
+    // stick press only in single player, as a network game's server gets the input bits alone.
+    const bool car = inGame && !quitShown && port_InVehicle() && port_GetPadBinding(0) == kPadUp && port_GetPadBinding(1) == kPadDown;
+    const bool analog = car && port_Driving();
     bool l3Free = true;
-    for (int i = 0; i < kNumControls; i++)
+    for (int i = 0; i < kNumBindings; i++)
     {
-        l3Free = l3Free && port_GetPadBinding(i) != 8;
+        l3Free = l3Free && (!Presses(i) || port_GetPadBinding(i) != 8);
     }
     const bool lt = LtLooks();
     // TWIN STICK in a vehicle with a roof gun: RB fires, so the thumb stays on the aiming stick.
@@ -797,42 +803,56 @@ void port_UpdatePad()
     const Sint16 x = Axis(SDL_GAMEPAD_AXIS_LEFTX);
     const bool steerFull = key(2) || key(3) || Button(SDL_GAMEPAD_BUTTON_DPAD_LEFT) || Button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
     const float steer = CarAnalog(steerFull, x < 0 ? static_cast<Sint16>(-(x + 1)) : x, kStickDeadZone);
-    sCarForward = CarAnalog(!car || key(0) || Button(SDL_GAMEPAD_BUTTON_DPAD_UP), Axis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER), kTriggerDeadZone);
-    sCarBackward = CarAnalog(!car || key(1) || Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN), Axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER), kTriggerDeadZone);
-    // From three fifths of the wheels' turn: less, a car at town speeds slides sideways without turning.
-    sCarSteer = car && steer < 1.0f ? 0.6f + 0.4f * steer : 1.0f;
-    for (int i = 0; i < kNumControls; i++)
+    sCarForward = CarAnalog(!analog || key(0) || Button(SDL_GAMEPAD_BUTTON_DPAD_UP), Axis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER), kTriggerDeadZone);
+    sCarBackward = CarAnalog(!analog || key(1) || Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN), Axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER), kTriggerDeadZone);
+    // From three fifths of the wheels' turn: less, a car at town speeds slides sideways without turning. A thumb on the
+    // touch controls has no spring to hold a stick part way: from two fifths.
+    SDL_Gamepad* pActive = port_ActivePad();
+    const char* pName = pActive ? SDL_GetGamepadName(pActive) : NULL;
+    const float least = pName && strcmp(pName, "Touch controls") == 0 ? 0.4f : 0.6f;
+    sCarSteer = analog && steer < 1.0f ? least + (1.0f - least) * steer : 1.0f;
+    for (int i = 0; i < kNumBindings; i++)
     {
+        if (!Presses(i))
+        {
+            continue;
+        }
         // TWIN STICK on foot: the stick, d-pad and movement second keys move (port_TwinStickInput), RT attacks.
         const int code = port_GetPadBinding(i);
         const bool move = twin == 1 && i < 4;
         const bool pad = (car ? CarPadDown(i, code, l3Free) : CodeDown(code) && !(twin == 1 && (code == 11 || (code == 10 && lt)))) &&
             !(rbFires && code == 5);
         const bool down = !move && (pad || (AltDown(i) && !chatting) || (twin == 1 && i == 4 && CodeDown(11) && !sAccelHeld) || (rbFires && i == 4 && CodeDown(5)));
-        Press(i, inGame && !quitShown && !roundMenu && down);
+        // A press begun in a menu, as the A that closes it, is the menu's: its control waits for the next one.
+        static bool sMenuPress[kNumBindings];
+        sMenuPress[i] = down && (!gameListens || sMenuPress[i]);
+        // No station keys in a network game: it has no radio, and F1 is its READY.
+        Press(i, down && !sMenuPress[i] && (i < kNumControls || !roundPad));
     }
+    // The press a control waits for is that control's, not the pause menu's.
+    const bool menuTaps = quitShown && !port_MenuCapturing();
     if (inGame)
     {
         if (start && !sPrevStart)
         {
             Tap(DIK_ESCAPE);
         }
-        if ((quitShown || roundMenu) && a && !sPrevA)
+        if ((menuTaps || roundMenu) && a && !sPrevA)
         {
             Tap(DIK_RETURN);
         }
         bool backFree = true; // unless a control has it
-        for (int i = 0; i < kNumControls; i++)
+        for (int i = 0; i < kNumBindings; i++)
         {
-            backFree = backFree && port_GetPadBinding(i) != 6;
+            backFree = backFree && (!Presses(i) || port_GetPadBinding(i) != 6);
         }
         // From a press in a network game's round, not one in a menu or a chat line
         sBackScores = (sBackScores || !sPrevBack) && back && roundPad && backFree;
-        if (quitShown && b && !sPrevB)
+        if (menuTaps && b && !sPrevB)
         {
             Tap(DIK_ESCAPE);
         }
-        if (quitShown && padX && !sPrevX)
+        if (menuTaps && padX && !sPrevX)
         {
             Tap(DIK_DELETE); // the MAP's back to the player
         }
@@ -843,7 +863,7 @@ void port_UpdatePad()
         for (int d = 0; d < 6; d++)
         {
             const bool down = CodeDown(dirs[d]);
-            if ((quitShown || (roundMenu && d < 2)) && down && !sPrevDir[d])
+            if ((menuTaps || (roundMenu && d < 2)) && down && !sPrevDir[d])
             {
                 Tap(keys[d]);
             }

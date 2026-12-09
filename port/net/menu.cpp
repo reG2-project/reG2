@@ -1354,7 +1354,6 @@ void Escape(Frontend* pFrontend)
     if (gPage == kMainPage)
     {
         pFrontend->ChangeMenuPage(MENUPAGE_START_MENU);
-        pFrontend->mMenuScreen = Options_0; // "Multiplayer" still chosen there
         return;
     }
     if (gPage == kProgressPage)
@@ -1418,19 +1417,28 @@ void Type(Frontend* pFrontend, const bool* pressed)
     }
 }
 
+// The picture beside the main menu (UpdateMenuScreen knows three options) and beside ours: the options' one
+void Picture(Frontend* pFrontend)
+{
+    const u16 option = pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx;
+    if (pFrontend->mCurrentPageIdx == kPage || (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU && option == 2))
+    {
+        pFrontend->mMenuScreen = Options_0;
+    }
+    else if (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU && option == 3)
+    {
+        pFrontend->mMenuScreen = Quit_2;
+    }
+}
+
 bool Input(Frontend* pFrontend)
 {
     if (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU)
     {
-        // The picture beside the main menu (UpdateMenuScreen knows three options): ours shows the options' one
-        const u16 option = pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx;
-        pFrontend->mMenuScreen = option == 2 ? Options_0 : option == 3 ? Quit_2 : pFrontend->mMenuScreen;
-        if (option == 2 && pFrontend->mReturnPressed)
+        if (pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx == 2 && pFrontend->mReturnPressed)
         {
-            // Ours too: the game's page change draws a level's picture for a frame (UpdateMenuScreen)
             pFrontend->ChangeMenuPage(kPage);
             ShowPage(pFrontend, kMainPage);
-            pFrontend->mMenuScreen = Options_0;
             snd1.mObjectType = 5;
             gNotice = true;
             gNoticeButton = kNoticeOk;
@@ -1443,7 +1451,6 @@ bool Input(Frontend* pFrontend)
     {
         return false;
     }
-    pFrontend->mMenuScreen = Options_0; // the main menu's picture for "Multiplayer" (the game's: a level's)
     // The code page takes what a keyboard types at once; a pad types with its d-pad (PadKey), no on-screen keyboard then
     const bool codeTyping = gPage == kCodePage && gEditing < 0 && !PortMenu::PadMode();
     port_SetTyping(codeTyping || (gEditing >= 0 && (!SDL_HasScreenKeyboardSupport() || !PortMenu::PadMode())));
@@ -2002,5 +2009,6 @@ void NetMenu_Install()
     gPortFrontendSetup = Setup;
     gPortFrontendInput = Input;
     gPortFrontendDraw = DrawPage;
+    gPortFrontendScreen = Picture;
 #endif
 }

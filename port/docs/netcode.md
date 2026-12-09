@@ -37,7 +37,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 | | Options |
 |---|---|
 | Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list, with a join code: the coordinator at 37.120.165.27, or `GTA2_COORDINATOR`), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
-| Round flow | `--minplayers N` (2), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
+| Round flow | `--minplayers N` (people in for a round to start: 2, 1 with bots on the server), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
 | Client | `--connect host[:port]` or `--connect <code>` (through the coordinator: hole punching), `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
 | Either end | `--lag ms`, `--jitter ms`, `--loss %`, `--lossburst N`, `--spike ms:on:every`: a link conditioner on this end's sends (losses in bursts of N on average; ms more delay for `on` s every `every` s); `--mtu N`: the link's MTU (IP packets, 1280 by default, which fits the VPNs people play over: Tailscale 1280, WireGuard 1420, Hamachi 1404; 1428 the most) |
@@ -284,7 +284,9 @@ player's name, as far as all that fit agree; when several fit they show over the
 **Rounds** (`session/round_flow.cpp`): a match is rounds in phases, run by the server and shown on every client:
 
 1. **Warmup**: the map is played as usual. It ends when `--minplayers` are in and all are ready (F1, the pause menu's READY, or `/ready`), or
-   `--warmup` seconds after the minimum was reached (0: only when all are ready).
+   `--warmup` seconds after the minimum was reached (0: only when all are ready). The server's own bots (`--bots`,
+   `--arena`) don't count, so they never start a round alone (a client's `--bot` does): with them the minimum is one
+   person by default.
 2. **Countdown**, 5 s, large in the middle of the frame, in **a fresh game**: every round is a game of its own, started
    on the server and every client the way a map change starts one (on the same map, or the voted one), so scores,
    money, weapons, wanted levels, wrecks and the camera are as at a game's start. Its map script sets it up while the
@@ -387,7 +389,7 @@ steps don't depend on it, an arena's world is the same tick by tick without it),
   worth (its traffic has drivers of its own: more ran the ped pool out). Before anything spawns, each client's camera
   bounds grow ahead along its motion by that client's lead, so nothing appears inside what it already shows.
 - **One view for everyone**: every player sees the same, 16:9 at the server's zoom step (`--zoom`, in the Welcome; -1,
-  one step wider than the original's). The player's CAMERA ZOOM doesn't apply in a network game (`PortCameraZoom`), a wider screen shows bars at its sides (`ReadScreenSettings` keeps the game's screen
+  one step wider than the original's). The player's CAMERA ZOOM, CAR ZOOM and CAR CAMERA don't apply in a network game (`PortCameraZoom`, `PortCarCamera`), a wider screen shows bars at its sides (`ReadScreenSettings` keeps the game's screen
   16:9 at most, the renderer its aspect) and a narrower one sees less width. The server gives every player's cameras
   that view, so peds and cars spawn and go out of everyone's sight, and a traffic car, which the game spawns 5 blocks
   beyond one camera's edge, isn't spawned where another player's view is (`TrafficSpawner::SpawnTrafficCar`).

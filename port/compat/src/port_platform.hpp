@@ -55,6 +55,17 @@ bool port_NoMessageBox();
 
 // The registry (registry.cpp): a count that changes with every value written or deleted, for readers that cache values.
 unsigned port_RegistryGeneration();
+// Writes the changes a menu holds back now, as when the app goes to the background and may be ended there.
+void port_FlushRegistry();
+// The app went to the background (Android): the game paused and the settings written.
+void port_EnterBackground();
+// The app lost the focus a while but stays in view (Android: the shade, Recents): a solo game paused, the settings written.
+void port_GameAway();
+// Android: the sound's focus lost to a call or another app's audio (GameActivity), and the mixer paused meanwhile.
+bool port_AudioFocusLost();
+void port_PauseAudio(bool pause);
+// The OpenGL ES context was lost while in the background and SDL made a new one: the renderer rebuilt on it.
+void port_RecoverGLContext();
 
 // Scripted key presses and exit (GTA2_INPUT, GTA2_EXIT_AT), checked as the message loop pumps.
 void port_InitTestInput();
@@ -87,7 +98,6 @@ bool port_RumbleAllowed();
 bool port_MouseMode(); // the mouse gave the last input
 int port_GetPadBinding(int control);
 void port_SetPadBinding(int control, int code);
-int port_DefaultKey(int control); // a control's default keyboard key (DIK), SCORES' included
 int port_DefaultPadBinding(int control);
 int port_GetAltBinding(int control);
 void port_SetAltBinding(int control, int code);
@@ -150,6 +160,7 @@ bool port_DikHeld(DWORD dik);
 // Game state the gamepad needs (port/src/game_hooks.cpp).
 bool port_GameRunning();
 bool port_QuitMessageShown(); // or the pause menu
+bool port_MenuCapturing(); // a menu waits for the input to bind to a control
 bool port_FrontendActive();
 bool port_FrontendTyping(); // a player name or password: the letters type it
 bool port_ChatTyping(); // a network game's chat line: every key types, no second key binding acts
@@ -167,8 +178,10 @@ int port_TwinStick();
 bool port_ControlHeld(int control);
 // TWIN STICK aims: on foot, or in a vehicle with a roof gun.
 bool port_TwinStickAims();
-// The local player with the controls on, in a vehicle, in either CONTROLS style.
+// The local player with the controls on, in a vehicle or driving one by remote control, in either CONTROLS style.
 bool port_Driving();
+// The local player in a vehicle or driving one by remote control, in any game (port_Driving: single player only).
+bool port_InVehicle();
 // The local player on his way into a vehicle (walking to it or getting in).
 bool port_EnteringCar();
 // The player's vehicle: how far RT, LT and the stick press FORWARD, BACKWARD and the steering, 0 to 1, 1 for
