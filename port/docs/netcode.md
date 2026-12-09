@@ -198,8 +198,8 @@ game, another build, and back from a game, the
 connection lost (RECONNECT) or the host ending the game. The web build's page says online play needs the desktop or
 Android version for now.
 
-**The server list.** BROWSE GAMES fetches the coordinator's `GET /servers` (`server_list.cpp`, HTTP/1.0 on miniupnpc's
-connect in the background) and shows six games at a time, scrolled with up and down or the wheel: the name and players,
+**The server list.** BROWSE GAMES fetches the coordinator's `GET /servers` (`server_list.cpp`, in the background through
+the system's HTTP client with naett) and shows six games at a time, scrolled with up and down or the wheel: the name and players,
 then the map, the mode and, for a game the coordinator reached at a public address, the ping of an info query to it
 (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second apart), coloured
 green, yellow or red; "?" when it can't be measured. FULL and OTHER VERSION take the ping's place, dim the row and

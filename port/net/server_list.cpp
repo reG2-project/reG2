@@ -9,10 +9,8 @@
 #include <algorithm>
 #include <enet/enet.h>
 #if !defined(SDL_PLATFORM_EMSCRIPTEN)
-extern "C"
-{
-    #include "../3rdParty/miniupnpc/src/connecthostport.h"
-}
+#include "naett.h"
+#include "port/src/http.hpp"
 #endif
 #include <memory>
 #include <stdlib.h>
@@ -24,8 +22,7 @@ namespace
 struct Job
 {
     SDL_Mutex* lock = SDL_CreateMutex();
-    std::string host, path, body;
-    uint16_t port = 0;
+    std::string url, body;
     net::FetchState state = net::kFetching;
     ~Job()
     {
@@ -37,67 +34,64 @@ const size_t kMaxBody = 4 << 20; // bytes: about 15000 listings
 const Uint64 kFetchMs = 8000;
 
 #if !defined(SDL_PLATFORM_EMSCRIPTEN)
-// HTTP/1.0 on a socket from miniupnpc's connect (no curl or wget, which Android lacks): the body comes unchunked until
-// the connection closes, read as it comes so an answer too large or too slow is cut short. The coordinator answered
-// that it has no such thing (404: kNotFound) or not
-net::FetchState HttpGet(const std::string& host, uint16_t port, const std::string& path, std::string* body)
+// naett's body writer: past the cap or the deadline, a short write stops the transfer
+struct Body
 {
-    if (enet_initialize() != 0) // Windows' sockets
+    std::string text;
+    Uint64 end;
+};
+
+int WriteBody(const void* data, int bytes, void* user)
+{
+    Body* b = (Body*)user;
+    if (bytes <= 0 || (size_t)bytes > kMaxBody - b->text.size() || SDL_GetTicks() >= b->end)
     {
-        return net::kUnreachable;
+        return 0;
     }
-    const Uint64 end = SDL_GetTicks() + kFetchMs;
-    const ENetSocket s = connecthostport(host.c_str(), port, 0);
-    std::string answer;
-    bool done = false;
-    if (!ISINVALID(s))
+    b->text.append((const char*)data, (size_t)bytes);
+    return bytes;
+}
+
+// <job>'s state and body: the coordinator answered that it has no such thing (404: kNotFound) or not
+void HttpGet(Job& job)
+{
+    Body* b = new Body();
+    b->end = SDL_GetTicks() + kFetchMs;
+    const naettOption* options[] = {naettTimeout((int)kFetchMs), naettBodyWriter(WriteBody, b)};
+    naettReq* request = naettRequestWithOptions(job.url.c_str(), SDL_arraysize(options), options);
+    naettRes* response = request ? naettMake(request) : NULL;
+    while (response && !naettComplete(response) && SDL_GetTicks() < b->end)
     {
-        const std::string request = "GET " + path + " HTTP/1.0\r\nHost: " + host + "\r\nConnection: close\r\n\r\n";
-        ENetBuffer buffer;
-        buffer.data = (void*)request.data();
-        buffer.dataLength = request.size();
-        char data[4096];
-        bool failed = enet_socket_send(s, NULL, &buffer, 1) != (int)request.size();
-        for (Uint64 now; !failed && !done && (now = SDL_GetTicks()) < end && answer.size() <= kMaxBody + sizeof(data);)
+        SDL_Delay(20);
+    }
+    const int status = response && naettComplete(response) ? naettGetStatus(response) : 0;
+    SDL_LockMutex(job.lock);
+    job.state = status == 200 ? net::kFetched : status == 404 ? net::kNotFound : net::kUnreachable;
+    job.body = job.state == net::kFetched ? b->text : std::string();
+    SDL_UnlockMutex(job.lock);
+    // naett closes only a complete response: one past the deadline ends on naett's own timeouts, else is left
+    for (const Uint64 end = SDL_GetTicks() + 60000; response && !naettComplete(response) && SDL_GetTicks() < end;)
+    {
+        SDL_Delay(100);
+    }
+    if (!response || naettComplete(response))
+    {
+        if (response)
         {
-            enet_uint32 condition = ENET_SOCKET_WAIT_RECEIVE;
-            if (enet_socket_wait(s, &condition, (enet_uint32)(end - now)) != 0)
-            {
-                break;
-            }
-            if (condition & ENET_SOCKET_WAIT_RECEIVE)
-            {
-                buffer.data = data;
-                buffer.dataLength = sizeof(data);
-                const int n = enet_socket_receive(s, NULL, &buffer, 1);
-                answer.append(data, n > 0 ? (size_t)n : 0);
-                done = n == 0; // readable with nothing to read: closed
-                failed = n < 0;
-            }
+            naettClose(response);
         }
-        done = done && !failed;
-        enet_socket_destroy(s);
+        if (request)
+        {
+            naettFree(request);
+        }
+        delete b;
     }
-    enet_deinitialize();
-    const size_t headers = answer.find("\r\n\r\n");
-    int status = 0;
-    if (!done || headers == std::string::npos || sscanf(answer.c_str(), "HTTP/%*d.%*d %d", &status) != 1)
-    {
-        return net::kUnreachable;
-    }
-    body->assign(answer, headers + 4, std::string::npos);
-    return status == 200 ? net::kFetched : status == 404 ? net::kNotFound : net::kUnreachable;
 }
 
 int SDLCALL Run(void* data)
 {
     std::shared_ptr<Job>* job = (std::shared_ptr<Job>*)data;
-    std::string body;
-    const net::FetchState state = HttpGet((*job)->host, (*job)->port, (*job)->path, &body);
-    SDL_LockMutex((*job)->lock);
-    (*job)->body = body;
-    (*job)->state = state;
-    SDL_UnlockMutex((*job)->lock);
+    HttpGet(**job);
     delete job;
     return 0;
 }
@@ -107,15 +101,15 @@ int SDLCALL Run(void* data)
 std::shared_ptr<Job> Start(const std::string& path)
 {
     std::shared_ptr<Job> job = std::make_shared<Job>();
-    job->port = net::kCoordinatorPort;
-    net::ParseAddress(net::CoordinatorAddress(), &job->host, &job->port);
-    job->path = path;
-    const std::string url = "http://" + job->host + ":" + std::to_string(job->port) + path;
-    SDL_Log("Network page: fetching %s", url.c_str());
+    std::string host;
+    uint16_t port = net::kCoordinatorPort;
+    net::ParseAddress(net::CoordinatorAddress(), &host, &port);
+    job->url = "http://" + host + ":" + std::to_string(port) + path;
+    SDL_Log("Network page: fetching %s", job->url.c_str());
 #if defined(SDL_PLATFORM_EMSCRIPTEN)
     job->state = net::kUnreachable; // no sockets nor threads: the web's page offers no list (menu.cpp)
 #else
-    SDL_Thread* thread = SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job));
+    SDL_Thread* thread = port_HttpInit() ? SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job)) : NULL;
     if (thread)
     {
         SDL_DetachThread(thread);

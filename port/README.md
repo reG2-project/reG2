@@ -338,6 +338,7 @@ code below keeps its own license. The rest of the repository comes from gta2_re,
 | [unshield](https://github.com/twogood/unshield/releases/tag/1.6.2) | 1.6.2 | MIT | setup: InstallShield cabinets (linked) |
 | [ENet](http://enet.bespin.org) | 1.3.18 | MIT | the network game (`3rdParty/enet`, built in) |
 | [miniupnpc](https://github.com/miniupnp/miniupnp) | 2.3.5 | BSD | opening the hosted game's port on the router (`3rdParty/miniupnpc`, built in) |
+| [naett](https://github.com/erkkah/naett) | 0.3.3 | MIT | HTTP(S) through the system's client: the server list, the update check (`3rdParty/naett`, built in) |
 | [ANGLE](https://chromium.googlesource.com/angle/angle) ([build](https://github.com/mmozeiko/build-angle/releases/tag/2026-11-29)) | b81797b0 | BSD, Abseil's Apache 2.0 | Windows: OpenGL ES 3.0 on Direct3D 11 when the driver has no OpenGL 3.3 (loaded at run time) |
 | [zlib](https://github.com/madler/zlib/releases/tag/v1.3.2), [xz](https://github.com/tukaani-project/xz/releases/tag/v5.8.4) | 1.3.2, 5.8.4 | zlib, 0BSD | their compression, where the system has none (MinGW) |
 

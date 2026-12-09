@@ -1,5 +1,5 @@
 // port/net (port/docs/netcode.md, "Playing"): the network page's server list and join codes. The coordinator's HTTP
-// API (port/net/coordinator/README.md) is read in the background over HTTP/1.0, and the servers listed with an address
+// API (port/net/coordinator/README.md) is read in the background with naett, and the servers listed with an address
 // answer an info query: their ping.
 #pragma once
 #include "core/list_json.hpp"
