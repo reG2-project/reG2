@@ -452,8 +452,11 @@ void ApplyAttached(const std::vector<Owner>& owners)
             pSprite->mRotation = pOwner->mRotation + a->mOffsetRot;
             pSprite->mRotation.Normalize();
             pSprite->InvalidateZColAndBBoxes();
-            // Its car's layer, as the step gives it: its own is lower where only the car reaches a slope's top
-            pSprite->set_z_col(pOwner->ComputeZLayer());
+            // On a car, the higher of its layer and the car's, as the step gives it (PropagateMaxZLayer)
+            if (pOwner->AsCar() && pSprite->ComputeZLayer() < pOwner->ComputeZLayer())
+            {
+                pSprite->set_z_col(pOwner->ComputeZLayer());
+            }
         }
     }
 }
