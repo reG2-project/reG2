@@ -1,7 +1,8 @@
 // libFuzzer target for what the game reads from the coordinator and other servers: the HTTP API's JSON
 // (core/list_json.cpp) and the UDP messages (session/coordinator_wire.hpp). Not part of the CMake build:
-//   clang++ -std=c++17 -g -O1 -fsanitize=fuzzer,address,undefined -Iport/net port/net/tests/fuzz_coordinator.cpp \
-//     port/net/core/list_json.cpp port/net/core/hmac_sha256.cpp -o fuzz_coordinator
+//   clang -g -O1 -fsanitize=fuzzer-no-link,address,undefined -c port/3rdParty/cjson/cJSON.c -o cJSON.o
+//   clang++ -std=c++17 -g -O1 -fsanitize=fuzzer,address,undefined -Iport/net -Iport/3rdParty/cjson \
+//     port/net/tests/fuzz_coordinator.cpp port/net/core/list_json.cpp port/net/core/hmac_sha256.cpp cJSON.o -o fuzz_coordinator
 //   ./fuzz_coordinator -max_total_time=180 corpus/
 // The first byte picks the parser. Seeds: the vectors of port/net/testdata/coordinator_wire.txt, after a byte 1.
 #include "core/list_json.hpp"

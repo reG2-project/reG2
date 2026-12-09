@@ -1,5 +1,7 @@
 // port/net (port/docs/netcode.md, "Playing"): see list_json.hpp.
 #include "list_json.hpp"
+#include "cJSON.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -8,161 +10,139 @@ namespace
 const size_t kMaxGames = 256;
 const size_t kMaxText = 64; // a string's bytes kept: the longest the coordinator sends is 40
 
-// An object or an array of objects: their strings, numbers and booleans by key. Never reads past the text's end
-struct Json
+// cJSON's allocations for one game, so a hostile one is refused instead of taking memory in proportion to its size
+thread_local size_t tBudget;
+
+void* Allocate(size_t size)
 {
-    const char* p;
-
-    void Space()
+    if (size > tBudget)
     {
-        while (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t')
-        {
-            p++;
-        }
+        return NULL;
     }
+    tBudget -= size;
+    return malloc(size);
+}
 
-    bool Take(char c)
+cJSON* Parse(const char* text, size_t size, const char** end)
+{
+    static const bool hooked = [] {
+        cJSON_Hooks hooks = {Allocate, free};
+        cJSON_InitHooks(&hooks);
+        return true;
+    }();
+    (void)hooked;
+    tBudget = 1 << 20;
+    return cJSON_ParseWithLengthOpts(text, size, end, 0);
+}
+
+// A string's contents, a number's or a literal's text; nothing for an object or an array. Printable and capped
+std::string Text(const cJSON* value)
+{
+    char number[32] = "";
+    const char* text = number;
+    if (cJSON_IsString(value))
     {
-        Space();
-        if (*p != c)
+        text = value->valuestring;
+    }
+    else if (cJSON_IsNumber(value))
+    {
+        snprintf(number, sizeof(number), "%.15g", value->valuedouble);
+    }
+    else if (cJSON_IsBool(value) || cJSON_IsNull(value))
+    {
+        text = cJSON_IsTrue(value) ? "true" : cJSON_IsFalse(value) ? "false" : "null";
+    }
+    std::string out;
+    for (; *text && out.size() < kMaxText; text++)
+    {
+        out.push_back(*text >= 0x20 && *text <= 0x7E ? *text : '?');
+    }
+    return out;
+}
+
+int Number(const cJSON* value)
+{
+    return cJSON_IsNumber(value) ? value->valueint : cJSON_IsString(value) ? atoi(value->valuestring) : 0;
+}
+
+// An object's fields by key, the last of a repeated one; other keys and types are tolerated
+bool Read(const cJSON* object, net::ListedGame* g)
+{
+    if (!cJSON_IsObject(object))
+    {
+        return false;
+    }
+    std::string* text[] = {&g->name, &g->map, &g->version, &g->code, &g->address, &g->mode};
+    const char* keys[] = {"name", "map", "version", "code", "address", "mode"};
+    for (const cJSON* field = object->child; field; field = field->next)
+    {
+        for (int i = 0; i < 6; i++)
         {
-            return false;
+            *text[i] = strcmp(field->string, keys[i]) == 0 ? Text(field) : *text[i];
         }
+        g->players = strcmp(field->string, "players") == 0 ? Number(field) : g->players;
+        g->max = strcmp(field->string, "max") == 0 ? Number(field) : g->max;
+        g->reachable = strcmp(field->string, "reachable") == 0 ? cJSON_IsTrue(field) || Text(field) == "true" : g->reachable;
+    }
+    return true;
+}
+
+const char* Space(const char* p, const char* end)
+{
+    while (p < end && (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t'))
+    {
         p++;
-        return true;
     }
-
-    bool String(std::string* out)
-    {
-        if (!Take('"'))
-        {
-            return false;
-        }
-        for (; *p && *p != '"'; p++)
-        {
-            char c = *p;
-            if (*p == '\\' && p[1])
-            {
-                p++;
-                c = *p == 'u' ? '?' : *p == 'n' || *p == 't' || *p == 'r' ? ' ' : *p;
-                p += *p == 'u' ? strnlen(p + 1, 4) : 0;
-            }
-            if (out->size() < kMaxText)
-            {
-                out->push_back(c >= 0x20 && c <= 0x7E ? c : '?');
-            }
-        }
-        return Take('"');
-    }
-
-    // An object or an array as a value, skipped whole: a later coordinator may add some
-    bool Nested()
-    {
-        int depth = 0;
-        do
-        {
-            if (*p == '"')
-            {
-                std::string ignored;
-                if (!String(&ignored))
-                {
-                    return false;
-                }
-                continue;
-            }
-            if (!*p)
-            {
-                return false;
-            }
-            depth += *p == '{' || *p == '[' ? 1 : *p == '}' || *p == ']' ? -1 : 0;
-            p++;
-        } while (depth > 0);
-        return true;
-    }
-
-    // One value as text: a string's contents, a number's or a literal's characters; nothing for an object or an array
-    bool Value(std::string* out)
-    {
-        Space();
-        if (*p == '"')
-        {
-            return String(out);
-        }
-        if (*p == '{' || *p == '[')
-        {
-            return Nested();
-        }
-        for (; *p && *p != ',' && *p != '}' && *p != ']' && *p != ' ' && *p != '\n'; p++)
-        {
-            if (out->size() < kMaxText)
-            {
-                out->push_back(*p >= 0x20 && *p <= 0x7E ? *p : '?');
-            }
-        }
-        return !out->empty();
-    }
-
-    bool Object(net::ListedGame* g)
-    {
-        if (!Take('{'))
-        {
-            return false;
-        }
-        for (;;)
-        {
-            if (Take('}'))
-            {
-                return true;
-            }
-            std::string key, value;
-            if (!String(&key) || !Take(':') || !Value(&value))
-            {
-                return false;
-            }
-            std::string* text[] = {&g->name, &g->map, &g->version, &g->code, &g->address, &g->mode};
-            const char* keys[] = {"name", "map", "version", "code", "address", "mode"};
-            for (int i = 0; i < 6; i++)
-            {
-                *text[i] = key == keys[i] ? value : *text[i];
-            }
-            g->players = key == "players" ? atoi(value.c_str()) : g->players;
-            g->max = key == "max" ? atoi(value.c_str()) : g->max;
-            g->reachable = key == "reachable" ? value == "true" : g->reachable;
-            Take(',');
-        }
-    }
-};
+    return p;
+}
 } // namespace
 
 bool net::ParseListedGame(const std::string& body, ListedGame* game)
 {
-    Json json = {body.c_str()};
     *game = ListedGame();
-    return json.Object(game);
+    cJSON* object = Parse(body.data(), body.size(), NULL);
+    const bool ok = Read(object, game);
+    cJSON_Delete(object);
+    return ok;
 }
 
+// The array's games one at a time, so what follows the first 256 is never parsed
 bool net::ParseListedGames(const std::string& body, std::vector<ListedGame>* games)
 {
-    Json json = {body.c_str()};
     games->clear();
-    if (!json.Take('['))
+    const char* end = body.data() + body.size();
+    const char* p = Space(body.data(), end);
+    if (p == end || *p++ != '[')
     {
         return false;
     }
-    while (!json.Take(']'))
+    p = Space(p, end);
+    if (p < end && *p == ']')
     {
+        return true;
+    }
+    for (;;)
+    {
+        const char* next = NULL;
+        cJSON* object = Parse(p, (size_t)(end - p), &next);
         ListedGame g;
-        if (!json.Object(&g))
+        const bool ok = Read(object, &g);
+        cJSON_Delete(object);
+        if (!ok)
         {
             games->clear();
             return false;
         }
         games->push_back(g);
-        if (games->size() == kMaxGames)
+        p = Space(next, end);
+        if (games->size() == kMaxGames || (p < end && *p == ']'))
         {
             return true;
         }
-        json.Take(',');
+        if (p == end || *p++ != ',')
+        {
+            games->clear();
+            return false;
+        }
     }
-    return true;
 }

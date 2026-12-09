@@ -28,6 +28,12 @@ if(NOT EMSCRIPTEN)
     endif()
 endif()
 
+# cJSON (3rdParty/cjson/README-reG2.md), plain C: the coordinator's JSON (core/list_json.cpp)
+add_library(cjson STATIC ${NET}/../3rdParty/cjson/cJSON.c)
+target_include_directories(cjson PUBLIC ${NET}/../3rdParty/cjson)
+target_compile_options(cjson PRIVATE ${arch_flags} -w)
+target_compile_definitions(cjson PUBLIC CJSON_HIDE_SYMBOLS)
+
 file(GLOB net_core_src ${NET}/core/*.cpp)
 file(GLOB net_transport_src ${NET}/transport/*.cpp)
 
@@ -44,6 +50,9 @@ add_executable(test_link_warning ${NET}/tests/test_link_warning.cpp ${NET}/sessi
 add_executable(test_pacing ${NET}/tests/test_pacing.cpp ${NET}/session/pacing.cpp)
 target_compile_definitions(test_core PRIVATE NET_TESTDATA="${NET}/testdata")
 target_compile_definitions(test_coordinator PRIVATE NET_TESTDATA="${NET}/testdata")
+foreach(t test_core test_encoder test_transport test_coordinator)
+    target_link_libraries(${t} PRIVATE cjson)
+endforeach()
 set(net_tests test_core test_encoder test_transport test_coordinator test_bot test_rounds test_link_warning test_pacing)
 foreach(t ${net_tests})
     target_compile_options(${t} PRIVATE ${arch_flags})

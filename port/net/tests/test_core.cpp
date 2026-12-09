@@ -856,8 +856,12 @@ void TestListJson()
     CHECK(net::ParseListedGames(" [ ] ", &games) && games.empty());
     net::ListedGame g;
     CHECK(net::ParseListedGame(list.substr(1, list.find('}')), &g) && g.version == "v0.9.0-abc1234");
-    // A value that isn't a string is kept as a string's would be: 64 bytes at most, printable
-    CHECK(net::ParseListedGame("{\"map\":A\"\xdd\x01" + std::string(100, 'x') + "}", &g) && g.map.size() == 64 && g.map.substr(0, 4) == "A\"??");
+    // A value of another type is tolerated: a number or a literal kept as text, an object or an array as nothing
+    CHECK(net::ParseListedGame("{\"map\": 1e300, \"name\": true, \"code\": null, \"version\": [1], \"mode\": {}, \"players\": \"3\", "
+                               "\"max\": 6.9, \"reachable\": \"true\"}",
+                               &g));
+    CHECK(g.map == "1e+300" && g.name == "true" && g.code == "null" && g.version.empty() && g.mode.empty() && g.players == 3 && g.max == 6 &&
+          g.reachable);
     for (size_t n = 0; n < list.size(); n++)
     {
         // Each truncation in a buffer of its own size, so reading past its end is caught
@@ -880,6 +884,14 @@ void TestListJson()
     }
     flood += "{}]";
     CHECK(net::ParseListedGames(flood, &games) && games.size() == 256);
+    // One game of 4 MB of values would take 40 times that in nodes: refused
+    std::string deep = "[{\"tags\": [";
+    while (deep.size() < (4u << 20))
+    {
+        deep += "1,";
+    }
+    deep += "1]}]";
+    CHECK(!net::ParseListedGames(deep, &games) && !net::ParseListedGame(deep.substr(1, deep.size() - 2), &g));
     CHECK(net::ParseListedGames("[{\"name\":\"" + std::string(100000, 'W') + "\",\"map\":\"a\x01\x1b\xff\\u0007b\"}]", &games));
     CHECK(games.size() == 1 && games[0].name == std::string(64, 'W') && games[0].map == "a????b");
     // Fields a later coordinator may add, objects and arrays, are skipped
