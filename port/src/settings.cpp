@@ -65,12 +65,12 @@ const Id kGraphicsSettings[] = {kPreset,
 // On the web the page owns full screen, there are no display modes, the frames follow the browser's and
 // there is no OpenAL for 3D sound.
 #if defined(__EMSCRIPTEN__)
-const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
-                               kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly};
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
+                               kMinimap, kMinimapSkin, kMinimapOnly};
 #elif defined(__ANDROID__)
 // Android: always full screen at the display's mode, and no OpenAL for 3D sound.
-const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom,
-                               kCarCamera, kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly,
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
+                               kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly,
                                kTouchGroup, kTouchControls, kTouchSize, kTouchOpacity};
 #else
 const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kAspectRatio, kVsync, kFrameLimit, kShowFps,
@@ -356,12 +356,9 @@ const Translation kTranslations[] = {
     {L"DISPLAY MODE", NULL, {L"MODE VIDEO", L"BILDSCHIRMMODUS", L"MODALITÀ VIDEO", L"MODO DE VÍDEO"}},
     {L"DESKTOP", NULL, {L"BUREAU", L"DESKTOP", L"DESKTOP", L"ESCRITORIO"}},
     {L"ASPECT RATIO", NULL, {L"FORMAT D'IMAGE", L"SEITENVERHÄLTNIS", L"PROPORZIONI", L"RELACIÓN DE ASPECTO"}},
-    {L"THE IMAGE TAKES THE SCREEN'S SHAPE", NULL,
-     {L"L'IMAGE PREND LA FORME DE L'ECRAN", L"DAS BILD NIMMT DIE FORM DES BILDSCHIRMS AN", L"L'IMMAGINE PRENDE LA FORMA DELLO SCHERMO",
-      L"LA IMAGEN TOMA LA FORMA DE LA PANTALLA"}},
-    {L"THE IMAGE KEEPS THIS SHAPE, BLACK BARS AROUND IT", NULL,
-     {L"L'IMAGE GARDE CETTE FORME, BANDES NOIRES AUTOUR", L"DAS BILD BEHÄLT DIESE FORM, SCHWARZE BALKEN DRUMHERUM",
-      L"L'IMMAGINE MANTIENE QUESTA FORMA, BANDE NERE INTORNO", L"LA IMAGEN MANTIENE ESTA FORMA, CON BANDAS NEGRAS"}},
+    {L"BLACK BARS KEEP THIS SHAPE", NULL,
+     {L"DES BANDES NOIRES GARDENT CE FORMAT", L"SCHWARZE BALKEN HALTEN DIESES FORMAT", L"BANDE NERE MANTENGONO QUESTO FORMATO",
+      L"BANDAS NEGRAS MANTIENEN ESTE FORMATO"}},
     {L"BLOOM", NULL, {L"FLOU LUMINEUX", L"BLOOM", L"BLOOM", L"RESPLANDOR"}},
     {L"TRUE COLOUR", NULL, {L"VRAIES COULEURS", L"ECHTFARBEN", L"COLORI REALI", L"COLOR REAL"}},
     {L"PIXEL LIGHTING", NULL, {L"ECLAIRAGE PIXEL", L"PIXEL-LICHT", L"LUCE PER PIXEL", L"LUZ POR PÍXEL"}},
@@ -1312,7 +1309,7 @@ const wchar_t* Help(Id id)
         case kCarZoom:
             return L"IN A CAR, CAMERA ZOOM PLUS THESE STEPS: BELOW 0 SEES FURTHER";
         case kAspectRatio:
-            return AspectRatio() ? L"THE IMAGE KEEPS THIS SHAPE, BLACK BARS AROUND IT" : L"THE IMAGE TAKES THE SCREEN'S SHAPE";
+            return AspectRatio() ? L"BLACK BARS KEEP THIS SHAPE" : NULL;
         case kCarCamera:
         {
             static const wchar_t* const kHelp[] = {L"THE VIEW LOOKS AHEAD OF THE CAR AND RISES WITH SPEED",
