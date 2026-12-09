@@ -411,7 +411,7 @@ void ApplyAttached(const std::vector<Owner>& owners)
 {
     for (size_t i = 0; i < owners.size(); i++)
     {
-        const Sprite* pOwner = owners[i].mpSprite;
+        Sprite* pOwner = owners[i].mpSprite;
         const Pose& step = owners[i].mAtStep;
         const Pose& before = sPoses[pOwner - gSpritePool->mPool.mPool];
         if (before.mId != step.mId || Abs(TurnBetween(before.mRot, step.mRot)) > kMaxAttachedTurn)
@@ -452,6 +452,8 @@ void ApplyAttached(const std::vector<Owner>& owners)
             pSprite->mRotation = pOwner->mRotation + a->mOffsetRot;
             pSprite->mRotation.Normalize();
             pSprite->InvalidateZColAndBBoxes();
+            // Its car's layer, as the step gives it: its own is lower where only the car reaches a slope's top
+            pSprite->set_z_col(pOwner->ComputeZLayer());
         }
     }
 }
