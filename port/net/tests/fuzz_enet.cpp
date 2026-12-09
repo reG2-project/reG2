@@ -1,4 +1,4 @@
-// libFuzzer target for the datagrams anyone can send to a server's or a client's UDP socket: ENet's protocol (port/net/enet,
+// libFuzzer target for the datagrams anyone can send to a server's or a client's UDP socket: ENet's protocol (port/3rdParty/enet,
 // with reG2's changes) under the transport (transport/enet_transport.cpp: its intercept, the raw datagrams, the punch
 // replies, the peers per address). The sockets are real but ENet's reads, sends, waits and clock are the input's
 // (-Wl,--wrap, port/net/scripts/fuzz_net.sh), and its random numbers fixed, so a run is the same every time.

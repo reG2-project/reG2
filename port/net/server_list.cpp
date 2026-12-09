@@ -11,7 +11,7 @@
 #if !defined(SDL_PLATFORM_EMSCRIPTEN)
 extern "C"
 {
-    #include "miniupnpc/src/connecthostport.h"
+    #include "../3rdParty/miniupnpc/src/connecthostport.h"
 }
 #endif
 #include <memory>

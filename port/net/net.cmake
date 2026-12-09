@@ -2,10 +2,10 @@
 # (ctest -L net). Included before the game's compile options: these are plain C and C++.
 set(NET ${CMAKE_CURRENT_LIST_DIR})
 
-# ENet 1.3.18 as upstream's master has it (5a9c537), plain C, with what its configure finds on Linux and macOS
-file(GLOB enet_src ${NET}/enet/*.c)
+# ENet (3rdParty/enet/README-reG2.md), plain C, with what its configure finds on Linux and macOS
+file(GLOB enet_src ${NET}/../3rdParty/enet/*.c)
 add_library(enet STATIC ${enet_src})
-target_include_directories(enet PUBLIC ${NET}/enet/include)
+target_include_directories(enet PUBLIC ${NET}/../3rdParty/enet/include)
 target_compile_options(enet PRIVATE ${arch_flags} -w)
 target_compile_definitions(enet PRIVATE HAS_OFFSETOF=1)
 if(WIN32)
@@ -15,11 +15,11 @@ else()
         HAS_GETNAMEINFO=1 HAS_INET_PTON=1 HAS_INET_NTOP=1)
 endif()
 
-# miniupnpc 2.3.5 (miniupnpc_2_3_5), its client library's files, for a server's --upnp (session/upnp.cpp)
+# miniupnpc (3rdParty/miniupnpc/README-reG2.md), for a server's --upnp (session/upnp.cpp)
 if(NOT EMSCRIPTEN)
-    file(GLOB miniupnpc_src ${NET}/miniupnpc/src/*.c)
+    file(GLOB miniupnpc_src ${NET}/../3rdParty/miniupnpc/src/*.c)
     add_library(miniupnpc STATIC ${miniupnpc_src})
-    target_include_directories(miniupnpc PUBLIC ${NET}/miniupnpc/include)
+    target_include_directories(miniupnpc PUBLIC ${NET}/../3rdParty/miniupnpc/include)
     target_compile_options(miniupnpc PRIVATE ${arch_flags} -w)
     target_compile_definitions(miniupnpc PUBLIC MINIUPNP_STATICLIB PRIVATE MINIUPNPC_SET_SOCKET_TIMEOUT _BSD_SOURCE _DEFAULT_SOURCE)
     if(WIN32)
@@ -65,4 +65,4 @@ endif()
 # The rest is the game's: built into it with the game's flags (CMakeLists.txt). Its own NetPlay and NetUi stand in for
 # the game's DirectPlay ones (engine/netplay.cpp).
 file(GLOB_RECURSE net_game_src ${NET}/*.cpp)
-list(FILTER net_game_src EXCLUDE REGEX "/(tests|enet|miniupnpc)/")
+list(FILTER net_game_src EXCLUDE REGEX "/tests/")

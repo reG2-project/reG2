@@ -15,8 +15,8 @@ CC=${CC:-clang}
 SAN="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
 CXXFLAGS="-g -O1 $SAN -fsanitize=fuzzer-no-link -std=gnu++20 -fms-extensions -fshort-wchar -fsigned-char -fno-strict-aliasing -w
   -include $ROOT/port/compat/prelude.hpp -DGTA2_NET_PLAY -DGTA2_PORT -DGTA2_PORT_SDL -D__NT__ -DNET_TESTDATA=\"$NET/testdata\"
-  -I$ROOT/port/compat/include -I$ROOT/port/include -I$ROOT/Source -I$ROOT -I$NET -I$NET/enet/include"
-CFLAGS="-g -O1 $SAN -fsanitize=fuzzer-no-link -w -I$NET/enet/include -DHAS_OFFSETOF=1 -DHAS_SOCKLEN_T=1 -DHAS_POLL=1 -DHAS_FCNTL=1
+  -I$ROOT/port/compat/include -I$ROOT/port/include -I$ROOT/Source -I$ROOT -I$NET -I$NET/../3rdParty/enet/include"
+CFLAGS="-g -O1 $SAN -fsanitize=fuzzer-no-link -w -I$NET/../3rdParty/enet/include -DHAS_OFFSETOF=1 -DHAS_SOCKLEN_T=1 -DHAS_POLL=1 -DHAS_FCNTL=1
   -DHAS_MSGHDR_FLAGS=1 -DHAS_GETADDRINFO=1 -DHAS_GETNAMEINFO=1 -DHAS_INET_PTON=1 -DHAS_INET_NTOP=1"
 mkdir -p "$OUT/obj"
 
@@ -33,7 +33,7 @@ obj() {
 }
 
 core=$(for f in "$NET"/core/*.cpp; do obj "$f"; done)
-enet=$(for f in "$NET"/enet/*.c; do obj "$f"; done)
+enet=$(for f in "$NET"/../3rdParty/enet/*.c; do obj "$f"; done)
 session=$(for f in session/server session/client session/round_flow session/listing session/recording session/pacing session/link_warning \
   session/env session/bot session/bot_human session/bot_nav session/bot_nn dev/arena dev/client_probe dev/server_probe cmdline engine/schema engine/sanitize \
   tests/fuzz_net_stubs; do obj "$NET/$f.cpp"; done)
