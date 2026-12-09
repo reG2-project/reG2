@@ -34,6 +34,11 @@ target_include_directories(cjson PUBLIC ${NET}/../3rdParty/cjson)
 target_compile_options(cjson PRIVATE ${arch_flags} -w)
 target_compile_definitions(cjson PUBLIC CJSON_HIDE_SYMBOLS)
 
+# Monocypher (3rdParty/monocypher/README-reG2.md), plain C: the coordinator's punch-to MAC (session/coordinator_wire.hpp)
+add_library(monocypher STATIC ${NET}/../3rdParty/monocypher/monocypher.c ${NET}/../3rdParty/monocypher/optional/monocypher-ed25519.c)
+target_include_directories(monocypher PUBLIC ${NET}/../3rdParty/monocypher ${NET}/../3rdParty/monocypher/optional)
+target_compile_options(monocypher PRIVATE ${arch_flags} -w)
+
 file(GLOB net_core_src ${NET}/core/*.cpp)
 file(GLOB net_transport_src ${NET}/transport/*.cpp)
 
@@ -53,6 +58,8 @@ target_compile_definitions(test_coordinator PRIVATE NET_TESTDATA="${NET}/testdat
 foreach(t test_core test_encoder test_transport test_coordinator)
     target_link_libraries(${t} PRIVATE cjson)
 endforeach()
+target_link_libraries(test_transport PRIVATE monocypher)
+target_link_libraries(test_coordinator PRIVATE monocypher)
 set(net_tests test_core test_encoder test_transport test_coordinator test_bot test_rounds test_link_warning test_pacing)
 foreach(t ${net_tests})
     target_compile_options(${t} PRIVATE ${arch_flags})

@@ -1,7 +1,7 @@
 // port/net: the coordinator's UDP messages as port/net/coordinator/README.md ("UDP wire format") gives them, for the
 // server's listing (listing.cpp) and the joiner's punch transport (enet_transport.cpp). Little-endian, read byte by byte.
 #pragma once
-#include "../core/hmac_sha256.hpp"
+#include "monocypher-ed25519.h"
 #include "../transport/transport.hpp"
 #include <stddef.h>
 #include <stdint.h>
@@ -243,12 +243,12 @@ inline bool ParsePunchTo(const uint8_t* data, size_t size, const uint8_t token[8
         return false;
     }
     const size_t seqAt = 12 + 6 * (size_t)data[11];
-    uint8_t mac[32];
+    uint8_t mac[64];
     if (size < seqAt + 4 + 8)
     {
         return false;
     }
-    HmacSha256(token, 8, data, seqAt + 4, mac);
+    crypto_sha512_hmac(mac, token, 8, data, seqAt + 4);
     *seq = Get32(data + seqAt);
     if (memcmp(mac, data + seqAt + 4, 8) != 0 || *seq <= lastSeq)
     {

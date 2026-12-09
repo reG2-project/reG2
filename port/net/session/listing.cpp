@@ -2,7 +2,6 @@
 #include "listing.hpp"
 #include "coordinator_wire.hpp"
 #include "../cmdline.hpp"
-#include "../core/hmac_sha256.hpp"
 #include <algorithm>
 #include <atomic>
 #include <enet/enet.h>

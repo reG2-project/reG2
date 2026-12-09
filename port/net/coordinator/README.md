@@ -113,7 +113,7 @@ ASCII (anything else becomes `?`).
 | 6 | Info | server to the game | nonce (u32, the request's), players (u8), max players (u8), flags (u8), name, map, build (strings as the heartbeat's); never more bytes than the request |
 | 7 | Punch request | a joining game to coordinator | version (u8, 1), nonce (u32), code (6 ASCII bytes), cookie (8 bytes, as the heartbeat's), its LAN addresses as the heartbeat's (3 at most), then zeros to 48 bytes |
 | 8 | Punch reply | coordinator to the joining game | nonce (u32, the request's), status (u8: 0 ok, 1 no such code, 2 not IPv4), the server's address (4 bytes IPv4, port u16), then its LAN addresses as the heartbeat's (count and addresses) when the joining game has the server's public IP |
-| 9 | Punch to | coordinator to server | the joining game's address (4 bytes IPv4, port u16), then its LAN addresses as the heartbeat's (none unless it has the server's public IP), a sequence number (u32, from 1 for each listing) and a MAC (8 bytes: HMAC-SHA256 of everything before it, keyed by the listing's token) |
+| 9 | Punch to | coordinator to server | the joining game's address (4 bytes IPv4, port u16), then its LAN addresses as the heartbeat's (none unless it has the server's public IP), a sequence number (u32, from 1 for each listing) and a MAC (8 bytes: HMAC-SHA512 of everything before it, keyed by the listing's token, its first 8 bytes) |
 | 10 | Punch | server to the joining game | nothing |
 | 11 | Punch done | the joining game to coordinator | code (6 ASCII bytes), result (u8: 1 connected, 0 failed): counted once per punch-to its IP had for the code in the last 30 s |
 | 12 | Cookie | coordinator to server or joining game | nonce (u32, the heartbeat's or punch request's), cookie (8 bytes) |

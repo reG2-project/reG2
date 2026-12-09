@@ -262,7 +262,7 @@ else()
     endif()
     if(EMSCRIPTEN)
         include(${CMAKE_CURRENT_LIST_DIR}/web/web.cmake)
-        target_link_libraries(gta2 PRIVATE enet cjson)
+        target_link_libraries(gta2 PRIVATE enet cjson monocypher)
     else()
         # dladdr: the network game's random draw log (net/engine/dev/compare.cpp); in libdl before glibc 2.34.
         # pthread_sigmask (the crash report, compat/src/main.cpp): in libpthread before glibc 2.34.
@@ -275,7 +275,7 @@ else()
             target_link_libraries(reg2start PRIVATE gta2setup SDL3::SDL3 log)
             set(setup_lib reg2start)
         endif()
-        target_link_libraries(gta2 PRIVATE gta2gl ${setup_lib} bink SDL3::SDL3 enet cjson miniupnpc ${CMAKE_DL_LIBS} Threads::Threads)
+        target_link_libraries(gta2 PRIVATE gta2gl ${setup_lib} bink SDL3::SDL3 enet cjson monocypher miniupnpc ${CMAKE_DL_LIBS} Threads::Threads)
     endif()
     if(openal_runtime AND NOT APPLE)
         add_custom_command(TARGET gta2 POST_BUILD

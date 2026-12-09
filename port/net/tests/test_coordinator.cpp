@@ -1,7 +1,6 @@
 // port/net coordinator wire test (ctest): a server's listing (session/listing.cpp) against a fake coordinator, both on
 // the loopback, and the punch transport's side of the wire.
 #include "check.hpp"
-#include "../core/hmac_sha256.hpp"
 #include "../session/coordinator_wire.hpp"
 #include "../session/listing.hpp"
 #include "../transport/transport.hpp"
@@ -170,8 +169,8 @@ std::vector<uint8_t> PunchTo(uint16_t joiner, const std::vector<net::RawAddress>
         PutAddress(b, a);
     }
     Put32(b, seq);
-    uint8_t mac[32];
-    net::HmacSha256(token, 8, b.data(), b.size(), mac);
+    uint8_t mac[64];
+    crypto_sha512_hmac(mac, token, 8, b.data(), b.size());
     PutBytes(b, mac, 8);
     return b;
 }
@@ -190,20 +189,18 @@ std::string Hex(const uint8_t* p, size_t n)
 
 void TestHmac()
 {
-    uint8_t out[32];
-    net::Sha256((const uint8_t*)"abc", 3, out);
-    CHECK(Hex(out, 32) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    uint8_t out[64];
     // RFC 4231, test cases 1, 2 and 6 (a key longer than a block)
     uint8_t key[131];
     memset(key, 0x0b, 20);
-    net::HmacSha256(key, 20, (const uint8_t*)"Hi There", 8, out);
-    CHECK(Hex(out, 32) == "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
-    net::HmacSha256((const uint8_t*)"Jefe", 4, (const uint8_t*)"what do ya want for nothing?", 28, out);
-    CHECK(Hex(out, 32) == "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
+    crypto_sha512_hmac(out, key, 20, (const uint8_t*)"Hi There", 8);
+    CHECK(Hex(out, 64) == "87aa7cdea5ef619d4ff0b4241a1d6cb02379f4e2ce4ec2787ad0b30545e17cdedaa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854");
+    crypto_sha512_hmac(out, (const uint8_t*)"Jefe", 4, (const uint8_t*)"what do ya want for nothing?", 28);
+    CHECK(Hex(out, 64) == "164b7a7bfcf819e2e395fbe73b56e0a387bd64222e831fd610270cd7ea2505549758bf75c05a994a6d034f65f8f0e6fdcaeab1a34d4a6b4b636e070a38bce737");
     memset(key, 0xaa, sizeof(key));
     const char* text = "Test Using Larger Than Block-Size Key - Hash Key First";
-    net::HmacSha256(key, sizeof(key), (const uint8_t*)text, strlen(text), out);
-    CHECK(Hex(out, 32) == "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54");
+    crypto_sha512_hmac(out, key, sizeof(key), (const uint8_t*)text, strlen(text));
+    CHECK(Hex(out, 64) == "80b24263c7c1a3ebb71493c1dd7be8b49b46d1f41b4aeec1121b013783f8f3526b56d037e05f2598bd0fd2215d6a1e5295e64f73f63f0aec8b915a985d786598");
 }
 
 // A punch-to is taken only with the MAC of the listing's token, once: one spoofed from the coordinator's address

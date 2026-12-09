@@ -2,7 +2,7 @@ package main
 
 import (
 	"crypto/hmac"
-	"crypto/sha256"
+	"crypto/sha512"
 	"encoding/binary"
 	"errors"
 	"net/netip"
@@ -247,7 +247,7 @@ func encodePunchTo(joiner netip.AddrPort, lan []netip.AddrPort, seq uint32, toke
 		b = encodeAddr4(b, a)
 	}
 	b = binary.LittleEndian.AppendUint32(b, seq)
-	m := hmac.New(sha256.New, token[:])
+	m := hmac.New(sha512.New, token[:])
 	m.Write(b)
 	return m.Sum(b)[:len(b)+8]
 }
