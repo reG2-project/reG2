@@ -61,6 +61,7 @@ enum Page
     kLoadPage,
     kQuitPage,
     kPlayersPage,
+    kStereoPage,
     kNumPages,
 };
 
@@ -93,7 +94,7 @@ struct Item
 
 const s32 kMaxItems = 21;
 const wchar_t* const kTitles[kNumPages] = {L"OPTIONS", L"GAME", L"GRAPHICS", L"DISPLAY", L"SOUND", L"CONTROLS", L"STATISTICS",
-                                           L"MISSION TRANSCRIPT", L"MAP", L"LOAD GAME", L"LOAD GAME", L"QUIT GAME", L"PLAYERS"};
+                                           L"MISSION TRANSCRIPT", L"MAP", L"LOAD GAME", L"LOAD GAME", L"QUIT GAME", L"PLAYERS", L"STEREO"};
 
 // The game's 12 controls; SCORES: held, a network game's scoreboard (compat/src/pad.cpp), its pad input Back; then the
 // radio's, which the pause menu takes (StationKey).
@@ -202,7 +203,15 @@ s32 SettingsPage(Item* pItems, const PortSettings::Id* pIds, s32 count)
     {
         if (PortSettings::IsGroup(pIds[i]))
         {
-            pTitle = PortSettings::Name(pIds[i]);
+            if (pIds[i] == PortSettings::kStereoGroup)
+            {
+                pItems[n++] = Item{kGoTo, kStereoPage, false};
+                pTitle = NULL;
+            }
+            else
+            {
+                pTitle = PortSettings::Name(pIds[i]);
+            }
         }
         else
         {
@@ -274,6 +283,8 @@ s32 Items(Page page, Item* pItems)
             return SettingsPage(pItems, PortSettings::kGraphicsSettings, PortSettings::kNumGraphicsSettings);
         case kDisplayPage:
             return SettingsPage(pItems, PortSettings::kDisplaySettings, PortSettings::kNumDisplaySettings);
+        case kStereoPage:
+            return SettingsPage(pItems, PortSettings::kStereoSettings, PortSettings::kNumStereoSettings);
         case kSoundPage:
             return SettingsPage(pItems, PortSettings::kSoundSettings, PortSettings::kNumSoundSettings);
         case kStatsPage:
@@ -616,6 +627,11 @@ void GoTo(Page page)
 // In game the saves page goes back to the pause menu.
 Result Back()
 {
+    if (sPage == kStereoPage)
+    {
+        sPage = kDisplayPage;
+        return kWentBack;
+    }
     if (sPage == kMainPage || (sPage == kSavesPage && !port_GameRunning()))
     {
         return kClosed;

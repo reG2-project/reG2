@@ -57,6 +57,11 @@ enum Id
     kTouchControls,
     kTouchSize,
     kTouchOpacity,
+    kStereoMode,
+    kStereoStrength,
+    kStereoZeroDistance,
+    kStereoZeroToPlayer,
+    kStereoSwapEyes,
     kCount,
     // Group titles in the pages' lists: the settings after one, up to the next, are under it.
     kSavesGroup,
@@ -68,6 +73,7 @@ enum Id
     kViewGroup,
     kHudGroup,
     kTouchGroup,
+    kStereoGroup,
     kGroupsEnd,
 };
 
@@ -78,6 +84,8 @@ extern const Id kGraphicsSettings[];
 extern const s32 kNumGraphicsSettings;
 extern const Id kDisplaySettings[];
 extern const s32 kNumDisplaySettings;
+extern const Id kStereoSettings[];
+extern const s32 kNumStereoSettings;
 extern const Id kSoundSettings[];
 extern const s32 kNumSoundSettings;
 
@@ -126,6 +134,14 @@ bool Minimap();
 bool MinimapOnly();
 // MINIMAP STYLE: the minimap's skin, an index of PortMinimap's kSkins (0 the police scanner, 1 the round radar).
 s32 MinimapSkin();
+// STEREO (stereo.hpp): the mode (0 off, 1 red-cyan, 2 green-magenta, 3 interlaced rows, 4 interlaced columns), the eyes'
+// separation in percent of the default (0-200), the depth where the eyes' images meet (the camera's height over it plus 8,
+// the game's projection's), that depth at the player's instead, and the eyes swapped.
+s32 StereoMode();
+s32 StereoStrength();
+s32 StereoZeroDistance();
+bool StereoZeroToPlayer();
+bool StereoSwapEyes();
 
 // CONTROLS: TWIN STICK moves and aims apart on foot (twin_stick.hpp).
 bool TwinStick();
