@@ -250,7 +250,8 @@ both polled between frames). With no snapshot for 0.7 s it shows **Connection in
 last inputs held for 10 ticks (the fire for 5) after the last snapshot, then none. When ENet drops
 the connection (after 5-10 s) it shows **Lost the server, reconnecting** and connects again every 3 s with its slot's
 token (the welcome's): the server gives the slot back with its score and ammo, also while it still has the old
-connection (dropped then, the player stays where it is), else at a restart zone. A game the server went on to
+connection if no command came on it for 2 s (dropped then, the player stays where it is; sooner, the client is told
+to try again), else at a restart zone. A game the server went on to
 meanwhile (a round's fresh game, another map) starts here as a map change does, in the slot the welcome gives (a map
 change may have renumbered it; a dropped player's slot is kept if the map has room after those in, else he joins again as
 a new one). After 30 s it goes back to the

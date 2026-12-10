@@ -21,6 +21,7 @@ namespace
 const uint32_t kArenaPeer = ~0u; // an arena bot's slot (no transport peer has it)
 const int kHelloWaitMs = 4000;
 const int kDesertedWaitMs = 100;
+const int kTakeOverMs = 2000; // a rejoin takes its slot from a connection only once it has sent no command this long
 const int kComeBackSec = 40; // a client tries to reconnect for 30 s (client.cpp, kGiveUpMs) after its own timeout
 
 long long NowMs()
@@ -476,6 +477,13 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
             WriteReject(w, reject);
             printf("net: turned away a client: %s\n", reject.reason.c_str());
         }
+        else if (back >= 0 && mSlots[back].used && (long long)mSlots[back].silent * mConfig.game.tickMs < kTakeOverMs)
+        {
+            Reject reject;
+            reject.reason = "your old connection is still in";
+            WriteReject(w, reject);
+            printf("net: turned away a client: %s\n", reject.reason.c_str());
+        }
         else
         {
             refused = false;
@@ -484,7 +492,7 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
                 MakeRoom(room);
             }
             Slot& s = mSlots[slot];
-            const bool stillIn = back >= 0 && s.used; // its old connection hasn't timed out: dropped, the player stays
+            const bool stillIn = back >= 0 && s.used; // its old connection, silent, hasn't timed out: dropped, the player stays
             if (stillIn)
             {
                 mTransport->Disconnect(s.peer);

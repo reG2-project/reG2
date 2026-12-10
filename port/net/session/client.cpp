@@ -1052,12 +1052,12 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
             else if (type == kMsgReject && !mConnected && ReadReject(r, reject))
             {
                 printf("net: frame %u, the server won't have us back: %s\n", mFrame, Printable(reject.reason).c_str());
-                if (reject.reason != "the server is full")
+                if (reject.reason != "the server is full" && reject.reason != "your old connection is still in")
                 {
                     LeaveToMenu(Printable(reject.reason).c_str()); // another build, kicked: no use trying again
                     return;
                 }
-                mTransport.reset(); // and try again: it may be full only for now
+                mTransport.reset(); // and try again: it may be full, or our old connection not timed out, only for now
             }
         }
         else if (e.type == TransportEvent::kConnect && !mConnected && mTransport)
