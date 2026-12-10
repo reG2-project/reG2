@@ -29,36 +29,44 @@ npm run typecheck
 
 | Flag | Default | |
 |---|---|---|
-| `-udp` | `:27900` | UDP: heartbeats and goodbyes (IPv4) |
-| `-probe` | `:0` | UDP address probes are sent from; a second IP of the host if it has one (see the probe) |
-| `-http` | `127.0.0.1:27900` | TCP: `GET /servers`, for nginx in front (loopback only, so nginx's limits can't be bypassed) |
-| `-heartbeat` | `10s` | The heartbeat interval asked of servers, whole seconds from 1 s to 120 s |
-| `-ttl` | `35s` | A listing without a heartbeat for this long goes |
-| `-probe-interval` | `30s` | Time between probes of a listing |
-| `-max-per-ip`, `-max-listings` | 4, 500 | Servers per public IP, and in all (public and private) |
+| `--udp` | `:27900` | UDP: heartbeats and goodbyes (IPv4) |
+| `--probe` | `:0` | UDP address probes are sent from; a second IP of the host if it has one (see the probe) |
+| `--http` | `127.0.0.1:27900` | TCP: `GET /servers`, for nginx in front (loopback only, so nginx's limits can't be bypassed) |
+| `--heartbeat` | `10s` | The heartbeat interval asked of servers, whole seconds from 1 s to 120 s |
+| `--ttl` | `35s` | A listing without a heartbeat for this long goes |
+| `--probe-interval` | `30s` | Time between probes of a listing |
+| `--max-per-ip`, `--max-listings` | 4, 500 | Servers per public IP, and in all (public and private) |
 
-Flags take one dash or two (`-udp :27900`, `--udp=:27900`). An address is `host:port`, `:port` for every address,
-`[v6]:port`.
+`--help` lists them. An address is `host:port`, `:port` for every address, `[v6]:port`.
 
-## Deployment (VPS, systemd and nginx)
+## Deployment (VPS: a dedicated user, oxmgr and nginx)
 
-Node 26 LTS from the distribution or NodeSource, at `/usr/bin/node`. The service runs from `/opt/reg2-coordinator`:
+The public coordinator runs as the unprivileged user `webapps`, kept up by [oxmgr](https://github.com/Vladimir-Urik/OxMgr)
+(restarts, log rotation), with Node 26 LTS from NodeSource as `/usr/bin/node`:
 
 ```sh
-sudo mkdir -p /opt/reg2-coordinator
-sudo cp -r package.json package-lock.json src /opt/reg2-coordinator/
-cd /opt/reg2-coordinator && sudo npm ci --omit=dev
-sudo cp deploy/reg2-coordinator.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now reg2-coordinator
+sudo useradd --system --create-home --home-dir /home/webapps --shell /usr/sbin/nologin webapps
+sudo apt install oxmgr                    # from oxmgr's APT repository, see its README
+sudo cp -r package.json package-lock.json src /home/webapps/reg2-coordinator/
+sudo chown -R webapps:webapps /home/webapps/reg2-coordinator
+cd /home/webapps/reg2-coordinator && sudo -u webapps npm ci --omit=dev
+sudo cp deploy/oxfile.toml /home/webapps/ && sudo chown webapps:webapps /home/webapps/oxfile.toml
+sudo cp deploy/oxmgr-webapps.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now oxmgr-webapps
+sudo -u webapps oxmgr apply /home/webapps/oxfile.toml
 ```
 
-Open UDP 27900 in the firewall, and TCP 80 and 443 for nginx. Probes go out from an ephemeral port, whose replies a
-stateful firewall lets in. UDP 27900 always stays direct: a reverse proxy can't carry it, and the coordinator must see
-each server's own address and port.
+`deploy/oxmgr-webapps.service` runs oxmgr's daemon as `webapps` at boot (`oxmgr service install` would make a per-user
+unit, which needs a login session). Commands as that user: `sudo -u webapps oxmgr list`, `... oxmgr logs
+reg2-coordinator`, `... oxmgr restart reg2-coordinator`.
 
-The log (`journalctl -u reg2-coordinator`) has a JSON line per server added or dropped (name, IP, port, why).
-journald bounds it (`SystemMaxUse=` or `MaxRetentionSec=` in `/etc/systemd/journald.conf`). To ban an abusive host,
-use the firewall, which drops everything from it, for example an nftables set:
+Open UDP 27900 (heartbeats) and 27901 (probes, `--probe :27901` in the oxfile) in the firewall, and TCP 80 and 443 for
+nginx. UDP 27900 always stays direct: a reverse proxy can't carry it, and the coordinator must see each server's own
+address and port. A fixed probe port lets in the reply of a NAT that answers from another port than the probed one.
+
+The log has a JSON line per server added or dropped (name, IP, port, why); oxmgr rotates it (the `OXMGR_LOG_*`
+variables in the unit). To ban an abusive host, use the firewall, which drops everything from it, for example an
+nftables set:
 
 ```
 nft add set inet filter reg2_ban '{ type ipv4_addr; flags interval; }'
@@ -69,13 +77,14 @@ nft add element inet filter reg2_ban '{ 203.0.113.0/24 }'
 ### Updating
 
 ```sh
-sudo cp -a /opt/reg2-coordinator /opt/reg2-coordinator.prev
-sudo cp -r package.json package-lock.json src /opt/reg2-coordinator/
-cd /opt/reg2-coordinator && sudo npm ci --omit=dev && sudo systemctl restart reg2-coordinator
+sudo cp -a /home/webapps/reg2-coordinator /home/webapps/reg2-coordinator.prev
+sudo cp -r package.json package-lock.json src /home/webapps/reg2-coordinator/
+sudo chown -R webapps:webapps /home/webapps/reg2-coordinator
+cd /home/webapps/reg2-coordinator && sudo -u webapps npm ci --omit=dev && sudo -u webapps oxmgr restart reg2-coordinator
 ```
 
-Servers list again at their next heartbeat, 10 s at most. To roll back, put `/opt/reg2-coordinator.prev` back in place
-and restart.
+Servers list again at their next heartbeat, 10 s at most. To roll back, put `reg2-coordinator.prev` back in place and
+restart.
 
 ### Behind nginx
 
