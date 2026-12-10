@@ -45,7 +45,7 @@ const char kUsage[] =
     "  --upnp                open the port on the router (UPnP), for as long as the server runs\n"
     "  --exit-on-eof         end, as on SIGINT, when the standard input closes (the game's host page)\n"
     "  --public              list the game on the server list. Every server tells the coordinator (its URL in\n"
-    "                        GTA2_COORDINATOR, http://37.120.165.27:27900 by default; off for none) it runs, over UDP\n"
+    "                        GTA2_COORDINATOR, https://playreg2.duckdns.org by default; off for none) it runs, over UDP\n"
     "                        to the URL's port or 27900; it checks whether players can reach it. Without --public the\n"
     "                        game isn't listed\n"
     "  --password <text>     players need it to join (32 characters at most; a client's: the one it joins with)\n"

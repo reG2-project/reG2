@@ -13,7 +13,7 @@
 namespace net
 {
 // The official coordinator: the list at <url>/servers, the heartbeats to the same host over UDP
-const char* const kCoordinatorUrl = "http://37.120.165.27:27900";
+const char* const kCoordinatorUrl = "https://playreg2.duckdns.org";
 const uint16_t kCoordinatorPort = 27900; // the heartbeats', when the URL names no port
 
 // What a server tells the list about its game

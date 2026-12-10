@@ -443,8 +443,8 @@ void CheckUrl(const char* env, const char* url, const char* host, uint16_t port)
 
 void TestCoordinatorUrl()
 {
-    CheckUrl(NULL, "http://37.120.165.27:27900", "37.120.165.27", 27900);
-    CheckUrl("", "http://37.120.165.27:27900", "37.120.165.27", 27900);
+    CheckUrl(NULL, "https://playreg2.duckdns.org", "playreg2.duckdns.org", 27900);
+    CheckUrl("", "https://playreg2.duckdns.org", "playreg2.duckdns.org", 27900);
     CheckUrl("https://coordinator.example.org", "https://coordinator.example.org", "coordinator.example.org", 27900);
     CheckUrl("https://coordinator.example.org/", "https://coordinator.example.org/", "coordinator.example.org", 27900);
     CheckUrl("http://127.0.0.1:5000", "http://127.0.0.1:5000", "127.0.0.1", 5000);
