@@ -6,7 +6,7 @@ another port got through, and lists the public servers that are reachable at `GE
 through it. State lives in memory: a restart forgets every listing, and servers register again with their next
 heartbeat. The plan behind it is "Setting up games (plan)" in [`../../docs/netcode.md`](../../docs/netcode.md).
 
-TypeScript run directly by Node (24 or later, which strips the types itself: no build step).
+TypeScript run directly by Node (26 or later, which strips the types itself: no build step).
 
 | Dependency | Why |
 |---|---|
@@ -43,7 +43,7 @@ Flags take one dash or two (`-udp :27900`, `--udp=:27900`). An address is `host:
 
 ## Deployment (VPS, systemd and nginx)
 
-Node 24 LTS from the distribution or NodeSource, at `/usr/bin/node`. The service runs from `/opt/reg2-coordinator`:
+Node 26 LTS from the distribution or NodeSource, at `/usr/bin/node`. The service runs from `/opt/reg2-coordinator`:
 
 ```sh
 sudo mkdir -p /opt/reg2-coordinator
