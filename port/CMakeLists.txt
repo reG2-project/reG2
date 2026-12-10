@@ -220,7 +220,7 @@ else()
         set(GTA2_UPDATE_CHECK OFF CACHE BOOL "" FORCE)
     endif()
     option(GTA2_UPDATE_CHECK "Look for a newer release on GitHub at start, through the system's HTTPS client" ON)
-    # naett (3rdParty/naett/README.md), vendored: its warnings stay off. The server list's HTTP client, and the update
+    # naett (3rdParty/naett/README-reG2.md), vendored: its warnings stay off. The server list's HTTP client, and the update
     # check's.
     if(NOT EMSCRIPTEN)
         file(GLOB naett_src ${CMAKE_CURRENT_LIST_DIR}/3rdParty/naett/src/*.c)
