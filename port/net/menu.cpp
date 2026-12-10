@@ -793,7 +793,7 @@ void Fail(const std::string& title, const std::string& text, const std::vector<i
 
 void OtherVersion(const std::string& title)
 {
-    Fail("Joining " + title, "This game runs a different build of reG2: both players need the same one.", {kBack});
+    Fail("Joining " + title, "This game runs a different build: both players need the same one.", {kBack});
 }
 
 // The password page for gTarget: asked first, or again after a wrong one

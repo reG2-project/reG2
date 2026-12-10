@@ -278,7 +278,7 @@ net::HostReach net::GetHostReach(const HostStatus& s, bool brief)
     {
         r.unreachable = true;
         r.internet = brief ? "Not reachable from the internet. Open UDP port " + open + " on your router"
-                           : "Not reachable from the internet. Open UDP port " + open + " on your router and allow reG2 in your firewall.";
+                           : "Not reachable from the internet. Open UDP port " + open + " on your router and allow the game in your firewall.";
     }
     return r;
 }

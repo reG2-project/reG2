@@ -131,7 +131,7 @@ a join is turned away otherwise, with what differs on the multiplayer page (and 
    which takes UDP 27920, or the next free port up to 27929. The page shows its steps (game started, opening your
    router, checking access from the internet) and then how players reach the game, worded as OpenRA and DDNet do: "On
    your network at <LAN IP>" always, then "From the internet at <public IP> port <port>" when the coordinator's probe
-   got through, "Not reachable from the internet. Open UDP port <port> on your router and allow reG2 in your firewall"
+   got through, "Not reachable from the internet. Open UDP port <port> on your router and allow the game in your firewall"
    with HOW TO OPEN A PORT (the [hosting help](hosting.md) in the browser) when it didn't, or "No public address (CGNAT
    or mobile). Another player must host" when the router's own address is private. A public game adds that its public
    IP shows in the list. Reachable, offline (no coordinator answer: the LAN line only) or after 15 s, the game joins
