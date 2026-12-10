@@ -305,7 +305,7 @@ void TestForeignPeers()
 }
 
 // The coordinator's golden vectors (testdata/coordinator_wire.txt, from the fixed inputs of the coordinator's
-// golden_test.go, repeated here): what the game builds is what Go reads, and the other way round
+// test/wire.test.ts, repeated here): what the game builds is what the coordinator reads, and the other way round
 void TestGolden()
 {
     std::ifstream file(NET_TESTDATA "/coordinator_wire.txt");
