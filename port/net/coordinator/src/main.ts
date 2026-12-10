@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // reG2 coordinator: lists public games and checks players can reach them. See README.md.
 import { parseConfig, USAGE } from './config.ts';
 import { startCoordinator } from './coordinator.ts';
