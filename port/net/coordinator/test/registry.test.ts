@@ -27,11 +27,34 @@ test('expiry', () => {
 
 test('caps: per IP and in all', () => {
   const registry = new Registry(testCfg);
-  assert.ok(registry.heartbeat('203.0.113.5', 1, heartbeat(), T) && registry.heartbeat('203.0.113.5', 2, heartbeat(), T));
+  assert.ok(reachable(registry, '203.0.113.5', 1) && reachable(registry, '203.0.113.5', 2));
   assert.equal(registry.heartbeat('203.0.113.5', 3, heartbeat(), T), undefined, 'third from one IP');
-  assert.ok(registry.heartbeat('198.51.100.1', 1, heartbeat(), T));
+  reachable(registry, '198.51.100.1', 1);
   assert.equal(registry.heartbeat('198.51.100.2', 1, heartbeat(), T), undefined, 'past the total');
   assert.ok(registry.heartbeat('203.0.113.5', 1, heartbeat(), T), 'a refresh at the cap');
+});
+
+// Private or unreachable listings can't fill the registry: when full, a new one replaces the oldest of them, and the
+// listings GET /servers shows stay.
+test('full: a new listing replaces the oldest unlisted one', () => {
+  const registry = new Registry({ ...testCfg, maxListings: 4 });
+  reachable(registry, '198.51.100.1', 1);
+  registry.heartbeat('198.51.100.2', 1, heartbeat(), T);
+  reachable(registry, '198.51.100.3', 1, heartbeat({ flags: FLAG_PRIVATE }));
+  reachable(registry, '198.51.100.4', 1);
+  assert.ok(registry.heartbeat('203.0.113.5', 1, heartbeat(), T + 1000), 'replaces the unreachable one');
+  assert.deepEqual(registry.list(T + 1000).map((entry) => entry.address), ['198.51.100.1:1', '198.51.100.4:1']);
+  assert.ok(registry.heartbeat('203.0.113.6', 1, heartbeat(), T + 2000), 'replaces the private one');
+  const newest = registry.heartbeat('203.0.113.7', 1, heartbeat(), T + 3000)!;
+  assert.ok(newest, 'replaces the oldest new one');
+  const back = registry.heartbeat('198.51.100.2', 1, heartbeat({ players: 1 }), T + 3000)!;
+  assert.ok(back && !back.ack.reachable, 'back, replacing another');
+  assert.equal(registry.size, 4);
+  assert.deepEqual(registry.list(T + 3000).map((entry) => entry.address), ['198.51.100.1:1', '198.51.100.4:1']);
+  assert.deepEqual(registry.counts(), { byAddress: 4, byProbe: 4, maxPerIp: 1 });
+  registry.probeReply('203.0.113.7', newest.probe!.token, T + 3000);
+  registry.probeReply('198.51.100.2', back.probe!.token, T + 3000);
+  assert.equal(registry.heartbeat('203.0.113.8', 1, heartbeat(), T + 3000), undefined, 'every listing shown: refused');
 });
 
 test('reachable until two probes in a row go unanswered', () => {

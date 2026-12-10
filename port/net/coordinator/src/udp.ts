@@ -25,11 +25,12 @@ export interface UdpOptions {
 }
 
 // To a source not proven by a cookie, every answer is no larger than its request (a cookie, 17 bytes, to a heartbeat
-// of 27 at least), so a spoofed flood can't be amplified. Only a proven source changes state.
+// of 27 at least), so a spoofed flood can't be amplified and cookies need no rate limit it could spend. Only a proven
+// source changes state.
 export class UdpServer {
   readonly reg: Registry;
   readonly cookies = new CookieJar();
-  readonly unproven: IpRateLimit; // what has no valid cookie: its source may be spoofed
+  readonly goodbyes: IpRateLimit; // per ip:port, the listing a goodbye names, so guessing its token stays slow
   readonly proven: IpRateLimit; // heartbeats with a valid cookie, which a spoofed flood can't spend
   readonly #options: UdpOptions;
   readonly #now: () => number;
@@ -38,8 +39,8 @@ export class UdpServer {
     this.#options = options;
     this.reg = options.reg;
     this.#now = options.now ?? Date.now;
-    // 20 packets per IP every 2 s.
-    this.unproven = new IpRateLimit(20, 2000, 65536, this.#now);
+    // 20 packets per key every 2 s.
+    this.goodbyes = new IpRateLimit(20, 2000, 65536, this.#now);
     this.proven = new IpRateLimit(20, 2000, 65536, this.#now);
   }
 
@@ -49,7 +50,7 @@ export class UdpServer {
     const type = packetType(packet);
     if (type === MSG_GOODBYE) {
       const token = parseToken(packet, MSG_GOODBYE);
-      if (token && this.unproven.allow(ip)) this.reg.goodbye(ip, port, token);
+      if (token && this.goodbyes.allow(`${ip}:${port}`)) this.reg.goodbye(ip, port, token);
       return;
     }
     if (type !== MSG_HEARTBEAT) return;
@@ -57,14 +58,13 @@ export class UdpServer {
     if (!heartbeat) return;
     // An unproven source only gets a cookie, which its next heartbeat must carry.
     if (!this.cookies.valid(ip, port, heartbeat.cookie, now)) {
-      if (this.unproven.allow(ip)) this.#options.send(encodeCookie(heartbeat.nonce, this.cookies.cookie(ip, port, now)), ip, port);
+      this.#options.send(encodeCookie(heartbeat.nonce, this.cookies.cookie(ip, port, now)), ip, port);
       return;
     }
     if (!this.proven.allow(ip)) return;
     const result = this.reg.heartbeat(ip, port, heartbeat, now);
     if (!result) return;
     this.#options.send(encodeAck({ ...result.ack, interval: this.#options.intervalS }), ip, port);
-    // The next cookie before this one runs out, so a server never needs the unproven budget a flood can spend.
     if (!this.cookies.current(ip, port, heartbeat.cookie, now)) {
       this.#options.send(encodeCookie(heartbeat.nonce, this.cookies.cookie(ip, port, now)), ip, port);
     }
