@@ -18,7 +18,9 @@ PLAYER_NAT=${3:-cone}
 HERE=$(dirname "$(realpath "$0")")
 if [ -z "${NAT_TEST_INSIDE:-}" ]; then
   mkdir -p "$OUT"
-  (cd "$HERE/../coordinator" && CGO_ENABLED=0 go build -o "$OUT/coordinator" .) || exit 1
+  (cd "$HERE/../coordinator" && npm ci --silent) || exit 1
+  printf '#!/bin/sh\nexec node %q/src/main.ts "$@"\n' "$(realpath "$HERE/../coordinator")" > "$OUT/coordinator"
+  chmod +x "$OUT/coordinator"
   NAT_TEST_INSIDE=1 exec unshare --user --map-root-user --net --kill-child "$0" "$@"
 fi
 
