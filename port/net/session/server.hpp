@@ -33,7 +33,7 @@ struct ServerConfig
     int portTries = 10; // <port> taken: the next ones, this many ports in all (--port: that one only)
     std::string title; // --title: the game's name
     uint16_t publicPort = 0; // --public-port: the port a router forwards to <port>, listed instead of the heartbeats' source port
-    std::string coordinator; // heartbeated to ("host[:port]"), so it knows whether players can reach it; empty: none
+    std::string coordinator; // heartbeated to (its URL), so it knows whether players can reach it; empty: none
     bool listed = false; // --public: on the coordinator's list
     std::string password; // --password: asked of every client
     engine::NetworkGame game; // game.players: <slots>

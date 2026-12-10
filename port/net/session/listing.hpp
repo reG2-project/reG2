@@ -12,8 +12,9 @@
 
 namespace net
 {
-const char* const kCoordinatorHost = "37.120.165.27";
-const uint16_t kCoordinatorPort = 27900; // its UDP and its HTTP
+// The official coordinator: the list at <url>/servers, the heartbeats to the same host over UDP
+const char* const kCoordinatorUrl = "http://37.120.165.27:27900";
+const uint16_t kCoordinatorPort = 27900; // the heartbeats', when the URL names no port
 
 // What a server tells the list about its game
 struct ListingInfo
@@ -25,13 +26,16 @@ struct ListingInfo
     bool password = false;
 };
 
-// The coordinator's "host[:port]": GTA2_COORDINATOR, else the official one; empty for GTA2_COORDINATOR=off
-std::string CoordinatorAddress();
+// The coordinator's URL: GTA2_COORDINATOR (a bare host[:port] is taken as http://), else the official one; empty for
+// GTA2_COORDINATOR=off
+std::string CoordinatorUrl();
+// <url>'s host, and the heartbeats' port: the URL's, else kCoordinatorPort
+void ParseCoordinatorUrl(const std::string& url, std::string* host, uint16_t* port);
 
 class Listing
 {
   public:
-    // Takes <transport>'s raw datagrams; heartbeats to <coordinator> ("host[:port]") if it isn't empty, its name
+    // Takes <transport>'s raw datagrams; heartbeats to <coordinator> (a URL) if it isn't empty, its name
     // looked up again every 30 s in the background while that fails
     void Start(Transport* transport, const std::string& coordinator);
     // The port players join at when it isn't the one the heartbeats leave from (a router's mapping), 0 if it is:

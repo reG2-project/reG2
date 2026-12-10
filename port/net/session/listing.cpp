@@ -19,10 +19,19 @@ const int kNoAnswerS = 3; // no ack this long after the first heartbeat: said on
 const int kCheckS = 3; // a heartbeat this soon after a probe's ack: the next ack tells whether the probe came through
 } // namespace
 
-std::string net::CoordinatorAddress()
+std::string net::CoordinatorUrl()
 {
     const char* env = getenv("GTA2_COORDINATOR");
-    return env && !strcmp(env, "off") ? "" : env && *env ? env : kCoordinatorHost;
+    const std::string url = env && *env ? env : kCoordinatorUrl;
+    return url == "off" ? "" : url.find("://") == std::string::npos ? "http://" + url : url;
+}
+
+void net::ParseCoordinatorUrl(const std::string& url, std::string* host, uint16_t* port)
+{
+    const size_t scheme = url.find("://");
+    const size_t at = scheme == std::string::npos ? 0 : scheme + 3;
+    *port = kCoordinatorPort;
+    ParseAddress(url.substr(at, url.find('/', at) - at), host, port);
 }
 
 namespace net
@@ -58,8 +67,8 @@ void net::Listing::Start(Transport* transport, const std::string& coordinator)
     mOn = !coordinator.empty();
     if (mOn)
     {
-        uint16_t port = kCoordinatorPort;
-        ParseAddress(coordinator, &mCoordinatorHost, &port);
+        uint16_t port = 0;
+        ParseCoordinatorUrl(coordinator, &mCoordinatorHost, &port);
         mCoordinator.port = port;
         mCoordinatorText = mCoordinatorHost + ":" + std::to_string(port);
         mNonce = std::random_device()();

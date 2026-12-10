@@ -101,15 +101,13 @@ int SDLCALL Run(void* data)
 std::shared_ptr<Job> Start(const std::string& path)
 {
     std::shared_ptr<Job> job = std::make_shared<Job>();
-    std::string host;
-    uint16_t port = net::kCoordinatorPort;
-    net::ParseAddress(net::CoordinatorAddress(), &host, &port);
-    job->url = "http://" + host + ":" + std::to_string(port) + path;
+    const std::string coordinator = net::CoordinatorUrl();
+    job->url = coordinator.substr(0, coordinator.find_last_not_of('/') + 1) + path;
     SDL_Log("Network page: fetching %s", job->url.c_str());
 #if defined(SDL_PLATFORM_EMSCRIPTEN)
     job->state = net::kUnreachable; // no sockets nor threads: the web's page offers no list (menu.cpp)
 #else
-    SDL_Thread* thread = port_HttpInit() && !host.empty() ? SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job)) : NULL;
+    SDL_Thread* thread = port_HttpInit() && !coordinator.empty() ? SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job)) : NULL;
     if (thread)
     {
         SDL_DetachThread(thread);
