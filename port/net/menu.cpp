@@ -527,13 +527,13 @@ Screen Build(const MenuPage& page)
                 const bool checked = host.port && host.Checked();
                 s.title = "Starting " + gTitle;
                 s.text = Step(host.port ? 1 : 0, "Game started") + Step(!host.port ? -1 : host.upnp == "pending" ? 0 : 1, "Opening your router") +
-                         Step(!host.port || host.upnp == "pending" ? -1 : checked ? 1 : 0, "Checking access from the internet");
+                         Step(!host.port ? -1 : 0, "Checking access from the internet");
                 if (checked)
                 {
-                    s.text += reach.lan + "\n" + (reach.internet.empty() ? "" : reach.internet + "\n");
+                    s.text = reach.lan + "\n" + (reach.internet.empty() ? "" : reach.internet + "\n");
                     s.text += host.listed && host.coordinator == "reachable" ? "Your public IP shows in the game list.\n"
                               : host.listed && host.coordinator == "none"    ? "The game list didn't answer: the game isn't listed.\n"
-                              : host.listed                                  ? "Not on the game list until players can reach it.\n"
+                              : host.listed && reach.unreachable             ? "Not on the game list until players can reach it.\n"
                                                                              : "";
                 }
                 if (gStarting && checked && host.coordinator == "unreachable")
@@ -546,7 +546,7 @@ Screen Build(const MenuPage& page)
                     s.options.push_back({kCancel, "Cancel", ""});
                     s.hint = selected == kHostingHelp ? "Opens the hosting help in your browser."
                              : selected == kCancel    ? "Ends your game."
-                                                      : "Players on your network can join. Play takes you in.";
+                                                      : "Players on your network can join already.";
                     break;
                 }
                 s.hint = checked ? "Taking you in..." : "This can take a few seconds.";
@@ -799,6 +799,7 @@ void OtherVersion(const std::string& title)
 // The password page for gTarget: asked first, or again after a wrong one
 void AskPassword(bool wrong)
 {
+    SDL_Log("Network page: %s", wrong ? "wrong password, asked again" : "password asked");
     gWrongPassword = wrong;
     gPassword = wrong ? "" : gTarget.password;
     gJoining = false;
@@ -925,14 +926,23 @@ void PlayHosted()
 
 void PollHost()
 {
+    static Uint64 sCheckedMs; // the result shown this long before the join, to be read
     const net::HostStatus host = net::GetHostStatus();
     if (!host.running)
     {
         HostFailed(host.ended);
         return;
     }
+    const bool checked = host.port && host.Checked();
+    if (checked && !sCheckedMs)
+    {
+        sCheckedMs = SDL_GetTicks();
+        const net::HostReach reach = net::GetHostReach(host, false);
+        SDL_Log("Network page: hosted game: %s. %s", reach.lan.c_str(), reach.internet.c_str());
+    }
+    sCheckedMs = checked ? sCheckedMs : 0;
     const bool late = SDL_GetTicks() > gHostStartMs + kHostCheckMs;
-    if (host.port && ((host.Checked() && host.coordinator != "unreachable") || (late && !host.Checked())))
+    if ((checked && host.coordinator != "unreachable" && SDL_GetTicks() > sCheckedMs + 1500) || (host.port && late && !checked))
     {
         PlayHosted();
     }
@@ -1493,9 +1503,17 @@ bool Input(Frontend* pFrontend)
     if (gPage == kProgressPage)
     {
         PollJoin(pFrontend);
-        if (gPage == kProgressPage && (pFrontend->mEscapePressed || pFrontend->mReturnPressed))
+        if (gPage == kProgressPage && pFrontend->mEscapePressed)
         {
             Escape(pFrontend);
+        }
+        else if (gPage == kProgressPage && pFrontend->mReturnPressed && id >= 0)
+        {
+            Enter(pFrontend, id);
+        }
+        else
+        {
+            handled = false; // up and down: the game's
         }
     }
     else if (gEditing >= 0)
