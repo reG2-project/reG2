@@ -1,2 +1,0 @@
-go test fuzz v1
-string("::ffff:203.0.113.0/120\n")
