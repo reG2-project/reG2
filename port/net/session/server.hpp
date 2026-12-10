@@ -91,6 +91,7 @@ class Server
         uint32_t silent = 0; // ticks in a row without their command
         uint16_t ping = 0; // the ping its client reports in its kMsgPing (0: none yet)
         uint32_t ackTick = 0; // the newest snapshot the client has
+        CommandBudget commands;
         Snapshot sent[kRing]; // what was sent, by tick % kRing: the baselines
         std::unordered_map<uint32_t, uint32_t> lastFresh; // entity -> the tick its new state was last sent (PriceArea)
     };

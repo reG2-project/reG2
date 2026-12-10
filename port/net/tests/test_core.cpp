@@ -473,6 +473,19 @@ void TestPasswordTries()
     CHECK(!tries.Locked(7, 6000) && !tries.Locked(99999, 6000)); // 7, the oldest, made room
 }
 
+// A burst of commands, then one per interval
+void TestCommandBudget()
+{
+    net::CommandBudget budget;
+    for (int i = 0; i < net::CommandBudget::kBurst; i++)
+    {
+        CHECK(budget.Take(1000));
+    }
+    CHECK(!budget.Take(1000) && !budget.Take(1000 + net::CommandBudget::kEveryMs - 1));
+    CHECK(budget.Take(1000 + net::CommandBudget::kEveryMs) && !budget.Take(1000 + net::CommandBudget::kEveryMs));
+    CHECK(budget.Take(100000) && budget.Take(100000));
+}
+
 void TestCrc()
 {
     CHECK(net::Crc32("123456789", 9) == 0xCBF43926u);
@@ -970,6 +983,7 @@ int main()
     fflush(stdout);
     TestMessages();
     TestPasswordTries();
+    TestCommandBudget();
     TestCrc();
     TestNames();
     TestFileNames();

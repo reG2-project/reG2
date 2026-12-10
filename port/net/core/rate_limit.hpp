@@ -47,4 +47,26 @@ class PasswordTries
     };
     std::unordered_map<uint32_t, Entry> mByIP;
 };
+
+// A player's commands: kBurst at once, then one every kEveryMs
+class CommandBudget
+{
+  public:
+    static const int kBurst = 5;
+    static const long long kEveryMs = 500;
+
+    bool Take(long long nowMs)
+    {
+        const long long due = std::max(mDueMs, nowMs);
+        if (due - nowMs > (kBurst - 1) * kEveryMs)
+        {
+            return false;
+        }
+        mDueMs = due + kEveryMs;
+        return true;
+    }
+
+  private:
+    long long mDueMs = 0;
+};
 } // namespace net

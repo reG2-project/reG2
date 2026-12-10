@@ -1271,6 +1271,10 @@ void net::Server::OnCommand(int slot, BitReader& r)
         ReportSent(slot, text);
         return;
     }
+    if (!mSlots[slot].commands.Take(NowMs()))
+    {
+        return;
+    }
     printf("net: player %d (%s): %s\n", slot, mSlots[slot].name.c_str(), Printable(text).c_str());
     RoundActions actions;
     mRounds.Command(mTick, slot, text, mRoundPlayers, actions);
