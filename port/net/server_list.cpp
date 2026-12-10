@@ -12,6 +12,7 @@
 #include "port/src/http.hpp"
 #endif
 #include <memory>
+#include <random>
 #include <stdlib.h>
 #include <string.h>
 
@@ -164,7 +165,7 @@ struct Pings
 };
 std::shared_ptr<Pings> gPings;
 
-void Receive(ENetSocket socket, Pings& p, const Uint64 sent[3][256])
+void Receive(ENetSocket socket, Pings& p, const Uint64 sent[3][256], uint32_t key)
 {
     uint8_t data[512];
     ENetBuffer buffer;
@@ -175,15 +176,16 @@ void Receive(ENetSocket socket, Pings& p, const Uint64 sent[3][256])
     {
         uint32_t nonce = 0;
         net::ListingInfo info;
-        if (!net::ParseInfo(data, (size_t)n, &nonce, &info) || (nonce & 0xFF) >= p.to.size() || nonce >> 8 >= 3)
+        if (!net::ParseInfo(data, (size_t)n, &nonce, &info) || nonce >> 16 != key || (nonce & 0xFF) >= p.to.size() ||
+            (nonce >> 8 & 0xFF) >= 3)
         {
             continue;
         }
-        const size_t at = nonce & 0xFF;
+        const size_t at = nonce & 0xFF, round = nonce >> 8 & 0xFF;
         SDL_LockMutex(p.lock);
         if (p.ms[at] < 0 && from.host == p.to[at].host && from.port == p.to[at].port)
         {
-            p.ms[at] = (int)((SDL_GetTicksNS() - sent[nonce >> 8][at]) / 1000000);
+            p.ms[at] = (int)((SDL_GetTicksNS() - sent[round][at]) / 1000000);
             p.info[at] = info;
         }
         SDL_UnlockMutex(p.lock);
@@ -202,6 +204,7 @@ int SDLCALL Ping(void* data)
     }
     enet_socket_set_option(socket, ENET_SOCKOPT_NONBLOCK, 1);
     Uint64 sent[3][256] = {}; // by the nonce's round and game
+    const uint32_t key = std::random_device()() & 0xFFFF; // the nonce's high bits: an answer can't be forged blind
     for (uint32_t round = 0; round < 3; round++)
     {
         bool waiting = false;
@@ -212,7 +215,7 @@ int SDLCALL Ping(void* data)
             SDL_UnlockMutex(p->lock);
             if (ask)
             {
-                const std::vector<uint8_t> request = net::InfoRequest(round << 8 | (uint32_t)i);
+                const std::vector<uint8_t> request = net::InfoRequest(key << 16 | round << 8 | (uint32_t)i);
                 ENetBuffer buffer;
                 buffer.data = (void*)request.data();
                 buffer.dataLength = request.size();
@@ -234,7 +237,7 @@ int SDLCALL Ping(void* data)
             }
             enet_uint32 condition = ENET_SOCKET_WAIT_RECEIVE;
             enet_socket_wait(socket, &condition, (enet_uint32)(end - now));
-            Receive(socket, *p, sent);
+            Receive(socket, *p, sent, key);
         }
     }
     enet_socket_destroy(socket);
