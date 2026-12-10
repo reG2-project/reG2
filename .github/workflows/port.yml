@@ -36,16 +36,16 @@ jobs:
           cmake --build build-net -j"$(nproc)"
           ctest --test-dir build-net -L net --output-on-failure
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-node@v4
         with:
-          go-version-file: port/net/coordinator/go.mod
-          cache: false
+          node-version: 24
 
       - name: Coordinator tests
         working-directory: port/net/coordinator
         run: |
-          go vet ./...
-          go test -race ./...
+          npm ci
+          npm run typecheck
+          npm test
 
   package:
     strategy:
