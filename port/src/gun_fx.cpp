@@ -70,9 +70,9 @@ struct Casing
     f64 mBorn;
     u32 mSeed;
     s32 mBounces;
-    bool mFlat; // lying across its length, once landed
+    f32 mAngle, mSpin; // its length's on the screen, in radians, and how fast it turns
+    f32 mTumble; // end over end in the air
     bool mShell; // a shotgun's: red, with a brass end
-    bool mSmall; // a 9 mm's: one texel
 };
 
 struct Seen
@@ -303,29 +303,34 @@ void Update()
         }
         c.mX += c.mVx * dt;
         c.mY += c.mVy * dt;
+        c.mAngle += c.mSpin * dt;
         if (c.mZ > 0.0f || c.mVz > 0.0f)
         {
+            c.mTumble += 20.0f * dt;
             c.mVz -= kGravity * dt;
             c.mZ += c.mVz * dt;
             if (c.mZ <= 0.0f)
             {
-                // Two bounces, each lower, then it slides to a stop.
+                // A few bounces, each lower, then it stops where it lies.
                 c.mZ = 0.0f;
-                c.mVz = c.mBounces < 2 ? -c.mVz * (c.mBounces ? 0.25f : 0.35f) : 0.0f;
-                c.mVz = c.mVz > 0.15f ? c.mVz : 0.0f;
-                c.mVx *= 0.55f;
-                c.mVy *= 0.55f;
+                c.mVz = c.mBounces < 3 ? -c.mVz * (0.55f - 0.05f * c.mBounces) : 0.0f;
+                c.mVz = c.mVz > 0.12f ? c.mVz : 0.0f;
+                c.mVx *= 0.6f;
+                c.mVy *= 0.6f;
+                c.mSpin *= 0.5f;
+                c.mTumble = 0.0f;
                 c.mBounces++;
             }
         }
         else if (c.mVx != 0.0f || c.mVy != 0.0f)
         {
-            const f32 slow = expf(-6.0f * dt);
+            const f32 slow = expf(-25.0f * dt);
             c.mVx *= slow;
             c.mVy *= slow;
+            c.mSpin *= slow;
             if (c.mVx * c.mVx + c.mVy * c.mVy < 0.03f * 0.03f)
             {
-                c.mVx = c.mVy = 0.0f;
+                c.mVx = c.mVy = c.mSpin = 0.0f;
             }
         }
         sCasings[kept++] = c;
@@ -393,35 +398,99 @@ void DrawPuff(const Puff& p, f64 now)
 }
 
 #if defined(GTA2_PORT_SDL)
-const s32 kTex = 4;
-u32 sWhite[kTex * kTex];
-f32 sCorners[kMaxCasings * 3 * 28];
-u32 sColours[kMaxCasings * 3];
+// The casings' sprite (RGBA bytes), two cells of 4 game texels: a 9 mm's and a shotgun shell, pre-rendered as the game's sprites
+// are (a lit model brought down to texels, its edges partly transparent).
+const s32 kCell = 4;
+u32 sSprite[kCell * 2 * kCell];
+f32 sCorners[kMaxCasings * 2 * 28];
+u32 sColours[kMaxCasings * 2];
 
-// A casing: two of the game's texels on whole pixels (a 9 mm's one), its open end lighter (a shotgun's shell red with
-// a brass end), turning end over end in the air over a texel of shadow on the ground, lying either way once it lands.
-// Lit as the sprites are.
-void Texel(s32 count, f32 left, f32 top, f32 size, const Casing& c, f32 z, u32 colour)
+u32 Shade(u32 colour, f32 light)
 {
-    const f32 px[4] = {left, left + size, left + size, left}, py[4] = {top, top, top + size, top + size};
-    const f32 half = 1.0f / 128.0f;
-    const f32 wx[4] = {-half, half, half, -half}, wy[4] = {-half, -half, half, half};
+    u32 out = 0;
+    for (s32 shift = 0; shift < 24; shift += 8)
+    {
+        const f32 v = static_cast<f32>(colour >> shift & 0xFF) * light;
+        out |= static_cast<u32>(v > 255.0f ? 255.0f : v) << shift;
+    }
+    return out;
+}
+
+// A cylinder lying along x on the middle of the cell's second row of texels (filling them), lit from the top of the
+// screen, 8 by 8 samples a texel.
+void PreRender(s32 cell, f32 length, f32 width, bool shell)
+{
+    const s32 kSamples = 8;
+    for (s32 ty = 0; ty < kCell; ty++)
+    {
+        for (s32 tx = 0; tx < kCell; tx++)
+        {
+            f32 sum[3] = {}, covered = 0.0f;
+            for (s32 sy = 0; sy < kSamples; sy++)
+            {
+                for (s32 sx = 0; sx < kSamples; sx++)
+                {
+                    const f32 x = tx + (sx + 0.5f) / kSamples - 0.5f * kCell, y = ty + (sy + 0.5f) / kSamples - 1.5f;
+                    const f32 t = y / (0.5f * width);
+                    if (fabsf(x) > 0.5f * length || fabsf(t) > 1.0f)
+                    {
+                        continue;
+                    }
+                    const f32 diffuse = fmaxf(0.8f * sqrtf(1.0f - t * t) - 0.6f * t, 0.0f);
+                    const f32 end = x / (0.5f * length); // -1 at its base, 1 at its open end
+                    u32 colour = shell && end > -0.4f ? 0x8A2C1Au : 0x8E6E38u;
+                    f32 light = 0.55f + 0.9f * diffuse;
+                    if (!shell && end > 0.7f && fabsf(t) < 0.5f)
+                    {
+                        light *= 0.45f; // the open end
+                    }
+                    else if (end < -0.8f)
+                    {
+                        light *= 0.85f; // the rim
+                    }
+                    colour = Shade(colour, light);
+                    sum[0] += colour >> 16 & 0xFF;
+                    sum[1] += colour >> 8 & 0xFF;
+                    sum[2] += colour & 0xFF;
+                    covered += 1.0f;
+                }
+            }
+            u32 texel = shell ? 0x1A2C8Au : 0x386E8Eu; // its colour where transparent, so that filtering adds no dark edge
+            if (covered > 0.0f)
+            {
+                texel = static_cast<u32>(sum[0] / covered) | static_cast<u32>(sum[1] / covered) << 8 |
+                        static_cast<u32>(sum[2] / covered) << 16 |
+                        static_cast<u32>(covered * 255.0f / (kSamples * kSamples)) << 24;
+            }
+            sSprite[ty * kCell * 2 + cell * kCell + tx] = texel;
+        }
+    }
+}
+
+// The sprite turned to angle, length scaled (end on in the air), centred on screen at x, y; size is a game texel.
+void Quad(s32 count, f32 x, f32 y, f32 size, f32 angle, f32 length, const Casing& c, u32 colour)
+{
+    const f32 half = 0.5f * kCell * size;
+    const f32 ux = cosf(angle) * half * length, uy = sinf(angle) * half * length;
+    const f32 vx = -sinf(angle) * half, vy = cosf(angle) * half;
+    const f32 left = c.mShell ? 0.5f : 0.0f;
+    const f32 su[4] = {-1.0f, 1.0f, 1.0f, -1.0f}, sv[4] = {-1.0f, -1.0f, 1.0f, 1.0f};
     for (s32 k = 0; k < 4; k++)
     {
         f32* o = &sCorners[(count * 4 + k) * 7];
-        o[0] = px[k];
-        o[1] = py[k];
-        o[2] = (k == 1 || k == 2) ? 1.0f : 0.0f;
-        o[3] = k >= 2 ? 1.0f : 0.0f;
-        o[4] = c.mX + wx[k];
-        o[5] = c.mY + wy[k];
-        o[6] = z;
+        o[0] = x + su[k] * ux + (sv[k] + 0.25f) * vx; // the casing on its row, a quarter of the cell off centre
+        o[1] = y + su[k] * uy + (sv[k] + 0.25f) * vy;
+        o[2] = left + (su[k] > 0.0f ? 0.5f : 0.0f);
+        o[3] = sv[k] > 0.0f ? 1.0f : 0.0f;
+        o[4] = c.mX;
+        o[5] = c.mY;
+        o[6] = c.mGround;
     }
     sColours[count] = colour;
 }
 
 // The casings in the air (above the sprites, as the gun they leave) or on the ground with the shadows of those in the
-// air (under the sprites).
+// air (under the sprites). Lit as the sprites are.
 s32 BuildCasings(s32 layer, f64 now, bool air)
 {
     s32 count = 0;
@@ -441,34 +510,21 @@ s32 BuildCasings(s32 layer, f64 now, bool air)
         f32 sx, sy, ex, ey;
         PortView::GroundToScreen(c.mX, c.mY, c.mGround, &sx, &sy);
         PortView::GroundToScreen(c.mX + 1.0f / 64.0f, c.mY, c.mGround, &ex, &ey);
-        const f32 texel = fmaxf(floorf(ex - sx + 0.5f), 1.0f);
+        const f32 texel = ex - sx;
+        const f32 thin = c.mShell ? 0.45f : 0.5f; // its width over its length, seen end on
+        const f32 length = fmaxf(fabsf(cosf(c.mTumble)), thin);
         // Its height drawn as a rise up the screen over its shadow, as top-down games fake it.
         const bool inAir = c.mZ > 0.0f;
         if (inAir && !air)
         {
-            Texel(count++, floorf(sx), floorf(sy), texel, c, c.mGround, (a / 2) << 24);
+            Quad(count++, sx, sy, texel, c.mAngle, length, c, (a / 2) << 24);
         }
         if (inAir != air)
         {
             continue;
         }
-        sy -= floorf(c.mZ * 64.0f + 0.5f) * texel;
-        const bool flying = c.mVx != 0.0f || c.mVy != 0.0f;
-        const s32 turn = flying ? static_cast<s32>(age * (inAir ? 16.0f : 8.0f)) : 0;
-        const bool across = flying ? (turn & 1) != 0 : c.mFlat;
-        const bool flipped = flying ? (turn & 2) != 0 : Hash(c.mSeed, 3) < 0.5f;
-        const f32 left = floorf(sx - (across ? texel : 0.5f * texel) + 0.5f), top = floorf(sy - (across ? 0.5f * texel : texel) + 0.5f);
-        const u32 open = flying ? 0x9C8248u : 0x806A3Cu;
-        const u32 body = c.mShell ? (flying ? 0x7C2818u : 0x5E2014u) : (flying ? 0x806432u : 0x66502Au);
-        if (c.mSmall)
-        {
-            Texel(count++, floorf(sx - 0.5f * texel + 0.5f), floorf(sy - 0.5f * texel + 0.5f), texel, c, c.mGround,
-                  a << 24 | (flipped ? body : open));
-            continue;
-        }
-        const f32 ox = across ? texel : 0.0f, oy = across ? 0.0f : texel;
-        Texel(count++, left, top, texel, c, c.mGround, a << 24 | (flipped ? body : open));
-        Texel(count++, left + ox, top + oy, texel, c, c.mGround, a << 24 | (flipped ? open : body));
+        sy -= c.mZ * 64.0f * texel;
+        Quad(count++, sx, sy, texel, c.mAngle, length, c, a << 24 | (inAir ? 0xFFFFFFu : 0xE8E8E8u));
     }
     return count;
 }
@@ -550,13 +606,15 @@ void Shot(const Sprite* pShooter)
         c.mGround = ground;
         c.mVx = m[i].mSideX * speed - m[i].mAheadX * back;
         c.mVy = m[i].mSideY * speed - m[i].mAheadY * back;
-        c.mVz = 0.5f + 0.3f * Hash(0xCA5Eu, k * 4 + 2);
+        c.mVz = 0.8f + 0.3f * Hash(0xCA5Eu, k * 4 + 2);
         c.mBorn = now;
         c.mSeed = 0xCA5Eu ^ k * 0x165667B1u;
         c.mBounces = 0;
-        c.mFlat = Hash(0xCA5Eu, k * 4 + 3) < 0.5f;
+        const f32 turn = Hash(0xCA5Eu, k * 4 + 3);
+        c.mAngle = atan2f(m[i].mAheadY, m[i].mAheadX) + turn - 0.5f;
+        c.mSpin = (turn < 0.5f ? -1.0f : 1.0f) * (8.0f + 8.0f * turn);
+        c.mTumble = 0.0f;
         c.mShell = pWeapon && pWeapon->mWeaponType == weapon_type::shotgun;
-        c.mSmall = pWeapon && !c.mShell;
     }
 }
 
@@ -576,16 +634,14 @@ void DrawCasings(s32 layer, bool air)
     static bool sTexture;
     if (!sTexture)
     {
-        for (s32 i = 0; i < kTex * kTex; i++)
-        {
-            sWhite[i] = 0xFFFFFFFFu;
-        }
+        PreRender(0, 1.8f, 0.9f, false);
+        PreRender(1, 2.4f, 1.0f, true);
         sTexture = true;
     }
     const s32 count = BuildCasings(layer, PortFrameLoop::WorldSeconds(), air);
     if (count)
     {
-        port_DrawParticles(2, kTex, kTex, sWhite, 1, sCorners, sColours, count, false);
+        port_DrawParticles(2, kCell * 2, kCell, sSprite, 2, sCorners, sColours, count, false);
     }
 #endif
 }
