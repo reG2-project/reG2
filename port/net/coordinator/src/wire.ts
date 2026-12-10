@@ -14,9 +14,12 @@ export const MSG_GOODBYE = 13;
 // The lowest version taken: a later one only appends fields.
 export const WIRE_VERSION = 2;
 
+// Heartbeat flags: password, private, and the game mode in bits 2-3 (an index into MODES).
 export const FLAG_PASSWORD = 1 << 0;
 export const FLAG_PRIVATE = 1 << 1;
 export const MODE_SHIFT = 2;
+export const MODES = ['', 'frags', 'points', 'tag'] as const;
+// Ack flags.
 export const ACK_REACHABLE = 1 << 0;
 export const ACK_LISTED = 1 << 1;
 
@@ -25,14 +28,13 @@ export const MAX_MAP = 20;
 export const MAX_BUILD = 40;
 export const MAX_PLAYERS = 10;
 
-export const ACK_SIZE = 5 + 4 + 1 + 1 + 8 + 4 + 2;
-export const PROBE_SIZE = 5 + 8;
-export const COOKIE_SIZE = 5 + 4 + 8;
-export const GOODBYE_SIZE = 5 + 8;
+// Packet sizes, which the anti amplification rule compares (README.md, Security).
+export const ACK_SIZE = 25;
+export const PROBE_SIZE = 13;
+export const COOKIE_SIZE = 17;
+export const GOODBYE_SIZE = 13;
 // The shortest heartbeat parseHeartbeat takes: a one-letter name, empty map and build.
-export const MIN_HEARTBEAT = 5 + 1 + 4 + 2 + 3 + 2 + 1 + 1 + 8;
-
-export const MODES = ['', 'frags', 'points', 'tag'] as const;
+export const MIN_HEARTBEAT = 27;
 
 export interface Heartbeat {
   nonce: number;
@@ -56,69 +58,149 @@ export interface Ack {
   port: number;
 }
 
-export function packetType(b: Buffer): number {
-  return b.length >= 5 && b.subarray(0, 4).equals(MAGIC) ? b[4] : 0;
+// Reads a packet's fields in order. Throws a RangeError past the end or on a string longer than allowed.
+export class Reader {
+  #offset = 0;
+  readonly #packet: Buffer;
+
+  constructor(packet: Buffer) {
+    this.#packet = packet;
+  }
+
+  u8(): number {
+    return this.#packet.readUInt8(this.#offset++);
+  }
+
+  u16(): number {
+    const value = this.#packet.readUInt16LE(this.#offset);
+    this.#offset += 2;
+    return value;
+  }
+
+  u32(): number {
+    const value = this.#packet.readUInt32LE(this.#offset);
+    this.#offset += 4;
+    return value;
+  }
+
+  bytes(length: number): Buffer {
+    if (this.#offset + length > this.#packet.length) throw new RangeError('packet too short');
+    const start = this.#offset;
+    this.#offset += length;
+    return Buffer.from(this.#packet.subarray(start, this.#offset));
+  }
+
+  // Control and non-ASCII bytes become '?', so names are safe to show and to log.
+  string(maxLength: number): string {
+    const length = this.u8();
+    if (length > maxLength) throw new RangeError('string too long');
+    return String.fromCharCode(...this.bytes(length).map((byte) => (byte < 0x20 || byte > 0x7e ? 0x3f : byte)));
+  }
 }
 
-function printable(b: Buffer): string {
-  return String.fromCharCode(...b.map((c) => (c < 0x20 || c > 0x7e ? 0x3f : c)));
+// Builds a packet field by field; the header (MAGIC and the type) comes first.
+export class Writer {
+  readonly #parts: Buffer[];
+
+  constructor(type: number) {
+    this.#parts = [MAGIC, Buffer.from([type])];
+  }
+
+  u8(value: number): this {
+    this.#parts.push(Buffer.from([value]));
+    return this;
+  }
+
+  u16(value: number): this {
+    const part = Buffer.alloc(2);
+    part.writeUInt16LE(value);
+    this.#parts.push(part);
+    return this;
+  }
+
+  u32(value: number): this {
+    const part = Buffer.alloc(4);
+    part.writeUInt32LE(value);
+    this.#parts.push(part);
+    return this;
+  }
+
+  bytes(value: Buffer): this {
+    this.#parts.push(value);
+    return this;
+  }
+
+  string(value: string): this {
+    return this.u8(value.length).bytes(Buffer.from(value, 'latin1'));
+  }
+
+  done(): Buffer {
+    return Buffer.concat(this.#parts);
+  }
 }
 
-export function parseHeartbeat(b: Buffer): Heartbeat | undefined {
-  if (packetType(b) !== MSG_HEARTBEAT || b.length < MIN_HEARTBEAT || b[5] < WIRE_VERSION) return undefined;
-  let at = 15;
-  const str = (max: number): string | undefined => {
-    const n = b[at];
-    if (n === undefined || n > max || at + 1 + n > b.length) return undefined;
-    const s = printable(b.subarray(at + 1, at + 1 + n));
-    at += 1 + n;
-    return s;
-  };
-  const name = str(MAX_NAME)?.trim();
-  const map = str(MAX_MAP)?.trim();
-  const build = str(MAX_BUILD);
-  if (!name || map === undefined || build === undefined || at + 8 > b.length) return undefined;
-  const max = Math.min(b[13], MAX_PLAYERS);
-  return {
-    nonce: b.readUInt32LE(6),
-    publicPort: b.readUInt16LE(10),
-    players: Math.min(b[12], max),
-    max,
-    flags: b[14],
-    name,
-    map,
-    build,
-    cookie: Buffer.from(b.subarray(at, at + 8)),
-  };
+// The message type of a reG2 packet, 0 for anything else.
+export function packetType(packet: Buffer): number {
+  return packet.length > MAGIC.length && packet.subarray(0, MAGIC.length).equals(MAGIC) ? packet[MAGIC.length] : 0;
 }
 
-export function encodeAck(a: Ack): Buffer {
-  const b = Buffer.alloc(ACK_SIZE);
-  MAGIC.copy(b);
-  b[4] = MSG_ACK;
-  b.writeUInt32LE(a.nonce, 5);
-  b[9] = (a.reachable ? ACK_REACHABLE : 0) | (a.listed ? ACK_LISTED : 0);
-  b[10] = a.interval;
-  a.token.copy(b, 11);
-  Buffer.from(a.ip.split('.').map(Number)).copy(b, 19);
-  b.writeUInt16LE(a.port, 23);
-  return b;
+// A reader past the header of a packet of that type, undefined for another type.
+export function bodyReader(packet: Buffer, type: number): Reader | undefined {
+  if (packetType(packet) !== type) return undefined;
+  const reader = new Reader(packet);
+  reader.bytes(MAGIC.length + 1);
+  return reader;
 }
 
+// Decodes a heartbeat, undefined when it is malformed, too old or has a blank name.
+export function parseHeartbeat(packet: Buffer): Heartbeat | undefined {
+  const reader = bodyReader(packet, MSG_HEARTBEAT);
+  if (!reader) return undefined;
+  try {
+    if (reader.u8() < WIRE_VERSION) return undefined;
+    const nonce = reader.u32();
+    const publicPort = reader.u16();
+    const players = reader.u8();
+    const max = Math.min(reader.u8(), MAX_PLAYERS);
+    const flags = reader.u8();
+    const name = reader.string(MAX_NAME).trim();
+    const map = reader.string(MAX_MAP).trim();
+    const build = reader.string(MAX_BUILD);
+    const cookie = reader.bytes(8);
+    if (!name) return undefined;
+    return { nonce, publicPort, players: Math.min(players, max), max, flags, name, map, build, cookie };
+  } catch (error) {
+    if (error instanceof RangeError) return undefined;
+    throw error;
+  }
+}
+
+export function encodeAck(ack: Ack): Buffer {
+  return new Writer(MSG_ACK)
+    .u32(ack.nonce)
+    .u8((ack.reachable ? ACK_REACHABLE : 0) | (ack.listed ? ACK_LISTED : 0))
+    .u8(ack.interval)
+    .bytes(ack.token)
+    .bytes(Buffer.from(ack.ip.split('.').map(Number)))
+    .u16(ack.port)
+    .done();
+}
+
+// A message whose whole body is a token: probe, probe reply, goodbye.
 export function encodeToken(type: number, token: Buffer): Buffer {
-  return Buffer.concat([MAGIC, Buffer.from([type]), token]);
+  return new Writer(type).bytes(token).done();
 }
 
 // The token of a probe reply or a goodbye.
-export function parseToken(b: Buffer, type: number): Buffer | undefined {
-  return packetType(b) === type && b.length >= 13 ? Buffer.from(b.subarray(5, 13)) : undefined;
+export function parseToken(packet: Buffer, type: number): Buffer | undefined {
+  const reader = bodyReader(packet, type);
+  try {
+    return reader?.bytes(8);
+  } catch {
+    return undefined;
+  }
 }
 
 export function encodeCookie(nonce: number, cookie: Buffer): Buffer {
-  const b = Buffer.alloc(COOKIE_SIZE);
-  MAGIC.copy(b);
-  b[4] = MSG_COOKIE;
-  b.writeUInt32LE(nonce, 5);
-  cookie.copy(b, 9);
-  return b;
+  return new Writer(MSG_COOKIE).u32(nonce).bytes(cookie).done();
 }

@@ -5,52 +5,55 @@ import { UdpServer } from '../src/udp.ts';
 import {
   ACK_LISTED,
   ACK_REACHABLE,
-  ACK_SIZE,
-  COOKIE_SIZE,
-  MAGIC,
+  bodyReader,
   MSG_ACK,
   MSG_COOKIE,
   MSG_HEARTBEAT,
-  packetType,
   WIRE_VERSION,
+  Writer,
   type Ack,
   type Heartbeat,
 } from '../src/wire.ts';
 
-export function heartbeat(h: Partial<Heartbeat> = {}): Heartbeat {
-  return { nonce: 1, publicPort: 0, players: 0, max: 6, flags: 0, name: 'g', map: 'm', build: 'b', cookie: Buffer.alloc(8), ...h };
+export function heartbeat(fields: Partial<Heartbeat> = {}): Heartbeat {
+  return { nonce: 1, publicPort: 0, players: 0, max: 6, flags: 0, name: 'g', map: 'm', build: 'b', cookie: Buffer.alloc(8), ...fields };
 }
 
-export function encodeHeartbeat(h: Heartbeat, version = WIRE_VERSION): Buffer {
-  const head = Buffer.alloc(15);
-  MAGIC.copy(head);
-  head[4] = MSG_HEARTBEAT;
-  head[5] = version;
-  head.writeUInt32LE(h.nonce, 6);
-  head.writeUInt16LE(h.publicPort, 10);
-  head[12] = h.players;
-  head[13] = h.max;
-  head[14] = h.flags;
-  const strs = [h.name, h.map, h.build].map((s) => Buffer.concat([Buffer.from([s.length]), Buffer.from(s, 'latin1')]));
-  return Buffer.concat([head, ...strs, h.cookie]);
+export function encodeHeartbeat(heartbeat: Heartbeat, version = WIRE_VERSION): Buffer {
+  return new Writer(MSG_HEARTBEAT)
+    .u8(version)
+    .u32(heartbeat.nonce)
+    .u16(heartbeat.publicPort)
+    .u8(heartbeat.players)
+    .u8(heartbeat.max)
+    .u8(heartbeat.flags)
+    .string(heartbeat.name)
+    .string(heartbeat.map)
+    .string(heartbeat.build)
+    .bytes(heartbeat.cookie)
+    .done();
 }
 
-export function parseAck(b: Buffer): Ack | undefined {
-  if (packetType(b) !== MSG_ACK || b.length < ACK_SIZE) return undefined;
+// parseAck and parseCookie throw on a short packet: in a test that is a failure.
+export function parseAck(packet: Buffer): Ack | undefined {
+  const reader = bodyReader(packet, MSG_ACK);
+  if (!reader) return undefined;
+  const nonce = reader.u32();
+  const flags = reader.u8();
   return {
-    nonce: b.readUInt32LE(5),
-    reachable: (b[9] & ACK_REACHABLE) !== 0,
-    listed: (b[9] & ACK_LISTED) !== 0,
-    interval: b[10],
-    token: Buffer.from(b.subarray(11, 19)),
-    ip: [...b.subarray(19, 23)].join('.'),
-    port: b.readUInt16LE(23),
+    nonce,
+    reachable: (flags & ACK_REACHABLE) !== 0,
+    listed: (flags & ACK_LISTED) !== 0,
+    interval: reader.u8(),
+    token: reader.bytes(8),
+    ip: [...reader.bytes(4)].join('.'),
+    port: reader.u16(),
   };
 }
 
-export function parseCookie(b: Buffer): { nonce: number; cookie: Buffer } | undefined {
-  if (packetType(b) !== MSG_COOKIE || b.length < COOKIE_SIZE) return undefined;
-  return { nonce: b.readUInt32LE(5), cookie: Buffer.from(b.subarray(9, 17)) };
+export function parseCookie(packet: Buffer): { nonce: number; cookie: Buffer } | undefined {
+  const reader = bodyReader(packet, MSG_COOKIE);
+  return reader && { nonce: reader.u32(), cookie: reader.bytes(8) };
 }
 
 export function readGolden(): Record<string, Buffer> {
