@@ -1,8 +1,6 @@
 package main
 
 import (
-	"crypto/hmac"
-	"crypto/sha512"
 	"encoding/binary"
 	"errors"
 	"net/netip"
@@ -19,38 +17,27 @@ const (
 	msgProbe      = 3
 	msgProbeReply = 4
 	msgCookie     = 12
-	msgPunchAsk   = 7
-	msgPunchReply = 8
-	msgPunchTo    = 9
-	msgPunchDone  = 11
 	msgGoodbye    = 13
 
-	wireVersion = 1 // the lowest taken: a later version only appends fields
+	wireVersion = 2 // the lowest taken: a later version only appends fields
 
-	flagUnlisted  = 1 << 1
+	flagPassword  = 1 << 0
+	flagPrivate   = 1 << 1
 	flagModeShift = 2 // bits 2-3: the game type, 1 frags, 2 points, 3 tag, 0 unknown
-	flagReachable = 1 << 0
+
+	ackReachable = 1 << 0
+	ackListed    = 1 << 1
 
 	maxName  = 32
 	maxMap   = 20
 	maxBuild = 40
 
-	ackSize     = 5 + 4 + 6 + 1 + 1 + 8 + 8
+	ackSize     = 5 + 4 + 1 + 1 + 8 + 6
 	probeSize   = 5 + 8
 	cookieSize  = 5 + 4 + 8
 	goodbyeSize = 5 + 8
 
-	punchAskSize   = 48
-	punchReplySize = 5 + 4 + 1 + 6
-	punchDoneSize  = 5 + 6 + 1
-
-	punchOK      = 0
-	punchNoCode  = 1
-	punchNotIPv4 = 2
-
-	maxLAN      = 4
-	maxPlayers  = 10 // the game's NET_MAX_PLAYERS
-	punchAskLAN = 3  // what fits in a punch request after its cookie
+	maxPlayers = 10 // the game's NET_MAX_PLAYERS
 )
 
 type heartbeat struct {
@@ -62,19 +49,16 @@ type heartbeat struct {
 	Name       string
 	Map        string
 	Build      string
-	Cookie     [8]byte          // the last cookie message's, zeros before the first
-	LAN        []netip.AddrPort // the server's addresses on its LAN, for players behind the same router
-	Code       string           // the code it had, with Proof; "" for none
-	Proof      [8]byte          // the ack's for Code: it takes the code back after a restart, or over from another address
+	Cookie     [8]byte // the last cookie message's, zeros before the first
 }
 
 type ack struct {
 	Nonce     uint32
-	Code      string
 	Reachable bool
+	Listed    bool
 	Interval  byte
 	Token     [8]byte
-	Proof     [8]byte // proves the code is this server's (codeProof)
+	Public    netip.AddrPort // the server's address as the coordinator sees it, with the port it probes
 }
 
 var errBadPacket = errors.New("bad packet")
@@ -109,13 +93,6 @@ func parseHeartbeat(b []byte) (heartbeat, error) {
 		return hb, errBadPacket
 	}
 	hb.Cookie = [8]byte(rest)
-	rest = rest[len(hb.Cookie):]
-	hb.LAN = parseLAN(rest, maxLAN)
-	if len(rest) > 0 {
-		if at := 1 + 6*int(rest[0]); len(rest) >= at+codeLen+8 && validCode(string(rest[at:at+codeLen])) {
-			hb.Code, hb.Proof = string(rest[at:at+codeLen]), [8]byte(rest[at+codeLen:])
-		}
-	}
 	if hb.Name = strings.TrimSpace(hb.Name); hb.Name == "" {
 		return hb, errBadPacket
 	}
@@ -143,17 +120,26 @@ func printable(b []byte) string {
 	return s.String()
 }
 
+// encodeAddr4 is an IPv4 address and a port as the game reads them: the address's 4 bytes, the port little-endian.
+func encodeAddr4(b []byte, a netip.AddrPort) []byte {
+	ip := a.Addr().As4()
+	b = append(b, ip[:]...)
+	return binary.LittleEndian.AppendUint16(b, a.Port())
+}
+
 func (a ack) encode() []byte {
 	b := append(magic[:], msgAck)
 	b = binary.LittleEndian.AppendUint32(b, a.Nonce)
-	b = append(b, a.Code...)
 	var flags byte
 	if a.Reachable {
-		flags |= flagReachable
+		flags |= ackReachable
+	}
+	if a.Listed {
+		flags |= ackListed
 	}
 	b = append(b, flags, a.Interval)
 	b = append(b, a.Token[:]...)
-	return append(b, a.Proof[:]...)
+	return encodeAddr4(b, a.Public)
 }
 
 func encodeProbe(typ byte, token [8]byte) []byte {
@@ -177,77 +163,4 @@ func parseGoodbye(b []byte) ([8]byte, error) {
 		return [8]byte{}, errBadPacket
 	}
 	return [8]byte(b[5:13]), nil
-}
-
-type punchAsk struct {
-	Nonce  uint32
-	Code   string
-	Cookie [8]byte          // the last cookie message's, zeros before the first
-	LAN    []netip.AddrPort // the joiner's addresses on its LAN, for a server behind the same router
-}
-
-var sharedNAT = netip.MustParsePrefix("100.64.0.0/10") // a provider's NAT (RFC 6598)
-
-// privateLAN tells whether a is a LAN's address: RFC 1918, a provider's NAT or link-local. Only those are passed on, so
-// a LAN list can't send punches anywhere else.
-func privateLAN(a netip.Addr) bool {
-	return a.IsPrivate() || a.IsLinkLocalUnicast() || sharedNAT.Contains(a)
-}
-
-// parseLAN reads a count and that many IPv4 addresses (4 bytes, port u16), none if they don't fit or are too many,
-// and keeps the LAN's.
-func parseLAN(b []byte, max int) []netip.AddrPort {
-	if len(b) == 0 || int(b[0]) > max || len(b) < 1+6*int(b[0]) {
-		return nil
-	}
-	var lan []netip.AddrPort
-	for i := 0; i < int(b[0]); i++ {
-		a := b[1+6*i:]
-		if ip := netip.AddrFrom4([4]byte(a[:4])); privateLAN(ip) {
-			lan = append(lan, netip.AddrPortFrom(ip, binary.LittleEndian.Uint16(a[4:])))
-		}
-	}
-	return lan
-}
-
-func parsePunchAsk(b []byte) (punchAsk, error) {
-	if packetType(b) != msgPunchAsk || len(b) < punchAskSize || b[5] < wireVersion {
-		return punchAsk{}, errBadPacket
-	}
-	return punchAsk{Nonce: binary.LittleEndian.Uint32(b[6:]), Code: strings.ToUpper(string(b[10:16])), Cookie: [8]byte(b[16:24]),
-		LAN: parseLAN(b[24:], punchAskLAN)}, nil
-}
-
-// encodeAddr4 is an IPv4 address and a port as the game reads them: the address's 4 bytes, the port little-endian.
-func encodeAddr4(b []byte, a netip.AddrPort) []byte {
-	ip := a.Addr().As4()
-	b = append(b, ip[:]...)
-	return binary.LittleEndian.AppendUint16(b, a.Port())
-}
-
-func encodePunchReply(nonce uint32, status byte, host netip.AddrPort, lan []netip.AddrPort) []byte {
-	b := append(magic[:], msgPunchReply)
-	b = binary.LittleEndian.AppendUint32(b, nonce)
-	b = append(b, status)
-	if status != punchOK {
-		return append(b, make([]byte, 6)...)
-	}
-	b = append(encodeAddr4(b, host), byte(len(lan)))
-	for _, a := range lan {
-		b = encodeAddr4(b, a)
-	}
-	return b
-}
-
-// encodePunchTo ends with a sequence number and a MAC keyed by the listing's token, so the server takes it only from
-// the coordinator, once.
-func encodePunchTo(joiner netip.AddrPort, lan []netip.AddrPort, seq uint32, token [8]byte) []byte {
-	b := append(encodeAddr4(append(magic[:], msgPunchTo), joiner), byte(len(lan)))
-	for _, a := range lan {
-		b = encodeAddr4(b, a)
-	}
-	b = binary.LittleEndian.AppendUint32(b, seq)
-	m := hmac.New(sha512.New, token[:])
-	m.Write(b)
-	return m.Sum(b)[:len(b)+8]
 }

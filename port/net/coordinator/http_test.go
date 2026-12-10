@@ -5,15 +5,12 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"net/http"
 	"net/http/httptest"
 	"net/netip"
 	"strings"
 	"syscall"
 	"testing"
 	"time"
-
-	"golang.org/x/time/rate"
 )
 
 func startTest(t *testing.T, cfg config) *coordinator {
@@ -25,15 +22,6 @@ func startTest(t *testing.T, cfg config) *coordinator {
 	t.Cleanup(cancel)
 	go c.run(ctx)
 	return c
-}
-
-func newTestAPI(t *testing.T) (*registry, string) {
-	reg := newRegistry(testCfg)
-	api := &httpAPI{reg: reg, lim: newIPLimiter(1000, 1000, 100), misses: &missBudget{perIP: newStrictLimiter(0.001, 3, 100, 64),
-		per48: newStrictLimiter(0.001, 5, 100, 48), global: rate.NewLimiter(0.001, 7)}, realIPHeader: "X-Real-IP", trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}}
-	srv := httptest.NewServer(api.handler())
-	t.Cleanup(srv.Close)
-	return reg, srv.URL
 }
 
 func TestRealIPHeader(t *testing.T) {
@@ -69,7 +57,8 @@ func TestSlowReader(t *testing.T) {
 	name := strings.Repeat("n", maxName)
 	for i := 0; i < 30000; i++ {
 		addr := netip.AddrPortFrom(netip.AddrFrom4([4]byte{10, 0, byte(i >> 8), byte(i)}), uint16(i))
-		c.udp.reg.heartbeat(addr, heartbeat{Name: name, Map: strings.Repeat("m", maxMap), Build: strings.Repeat("b", maxBuild)}, time.Now())
+		_, p, _ := c.udp.reg.heartbeat(addr, heartbeat{Name: name, Map: strings.Repeat("m", maxMap), Build: strings.Repeat("b", maxBuild)}, time.Now())
+		c.udp.reg.probeReply(p.Addr, p.Token, time.Now())
 	}
 	d := net.Dialer{Control: func(_, _ string, rc syscall.RawConn) error {
 		return rc.Control(func(fd uintptr) { syscall.SetsockoptInt(int(fd), syscall.SOL_SOCKET, syscall.SO_RCVBUF, 4096) })
@@ -141,59 +130,12 @@ func TestListCache(t *testing.T) {
 	if string(a.listJSON(now)) != "[]\n" {
 		t.Fatal("empty list")
 	}
-	reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6}, now)
+	_, p, _ := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6}, now)
+	reachableNow(t, reg, p, now)
 	if string(a.listJSON(now.Add(500*time.Millisecond))) != "[]\n" {
 		t.Fatal("list made again within the second")
 	}
 	if !strings.Contains(string(a.listJSON(now.Add(time.Second))), `"name":"g"`) {
 		t.Fatal("list not made again after a second")
-	}
-}
-
-// Unknown codes spend a budget per IP: past it, that IP waits for known codes too, and other IPs don't. Past the
-// global ceiling, unknown codes wait and known ones are still answered.
-func TestCodeGuessing(t *testing.T) {
-	reg, base := newTestAPI(t)
-	a, _, _ := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:1"), heartbeat{Name: "g", Max: 6, Flags: flagUnlisted}, time.Now())
-	status := func(ip, code string) int {
-		req, _ := http.NewRequest("GET", base+"/code/"+code, nil)
-		req.Header.Set("X-Real-IP", ip)
-		resp, err := http.DefaultClient.Do(req)
-		if err != nil {
-			t.Fatal(err)
-		}
-		resp.Body.Close()
-		return resp.StatusCode
-	}
-	if status("198.51.100.1", a.Code) != http.StatusOK {
-		t.Fatal("known code not found")
-	}
-	for i := 0; i < 3; i++ {
-		if s := status("2001:db8::1", "YYYYY"+string(codeAlphabet[i])); s != http.StatusNotFound {
-			t.Fatalf("unknown code: %d", s)
-		}
-	}
-	if status("2001:db8::2", "YYYYY9") != http.StatusTooManyRequests || status("2001:db8::3", a.Code) != http.StatusTooManyRequests {
-		t.Fatal("lookups answered to a /64 past its budget")
-	}
-	// Another /64 of the same /48: the /48's budget (5) is what is left
-	if status("2001:db8:0:1::1", "YYYYYX") != http.StatusNotFound || status("2001:db8:0:1::1", "YYYYYW") != http.StatusNotFound {
-		t.Fatal("a fresh /64 refused before its /48's budget is spent")
-	}
-	if status("2001:db8:0:1::1", "YYYYYT") != http.StatusTooManyRequests || status("2001:db8:0:2::1", a.Code) != http.StatusTooManyRequests {
-		t.Fatal("lookups answered to a /48 past its budget")
-	}
-	if status("198.51.100.1", a.Code) != http.StatusOK || status("198.51.100.1", "YYYYY9") != http.StatusNotFound {
-		t.Fatal("another IP held up by one past its budget")
-	}
-	if status("198.51.100.2", "YYYYYY") != http.StatusNotFound {
-		t.Fatal("the global ceiling's last unknown code refused")
-	}
-	// The global ceiling spent: every lookup waits, or a known code would still stand out
-	if status("198.51.100.3", "YYYYYU") != http.StatusTooManyRequests || status("198.51.100.3", a.Code) != http.StatusTooManyRequests {
-		t.Fatal("lookups answered past the global ceiling")
-	}
-	if status("198.51.100.4", "bad") != http.StatusNotFound {
-		t.Fatal("malformed code not refused")
 	}
 }

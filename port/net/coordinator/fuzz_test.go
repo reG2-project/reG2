@@ -45,7 +45,6 @@ func addGoldenSeeds(f *testing.F) {
 	f.Add(gHB.encode())
 	f.Add(encodeGoodbye(gToken))
 	f.Add(encodeProbe(msgProbeReply, gToken))
-	f.Add(append(append(magic[:], msgPunchDone), "K7Q2MX\x01"...))
 }
 
 func printableASCII(s string) bool {
@@ -71,49 +70,9 @@ func FuzzParseHeartbeat(f *testing.F) {
 		if hb.Max > maxPlayers || hb.Players > hb.Max || hb.Players < 0 {
 			t.Fatalf("players %d/%d", hb.Players, hb.Max)
 		}
-		if len(hb.LAN) > maxLAN {
-			t.Fatalf("%d LAN addresses", len(hb.LAN))
-		}
-		for _, a := range hb.LAN {
-			if !a.Addr().Is4() || !privateLAN(a.Addr()) {
-				t.Fatalf("LAN address %v", a)
-			}
-		}
-		if hb.Code != "" && !validCode(hb.Code) {
-			t.Fatalf("code %q", hb.Code)
-		}
 		again, err := parseHeartbeat(hb.encode())
-		if err != nil || !reflect.DeepEqual(again, hb) {
+		if err != nil || again != hb {
 			t.Fatalf("round trip: %v\n%+v\n%+v", err, hb, again)
-		}
-	})
-}
-
-func FuzzParsePunchAsk(f *testing.F) {
-	addGoldenSeeds(f)
-	f.Fuzz(func(t *testing.T, b []byte) {
-		ask, err := parsePunchAsk(b)
-		if err != nil {
-			return
-		}
-		if len(ask.LAN) > punchAskLAN {
-			t.Fatalf("%d LAN addresses", len(ask.LAN))
-		}
-		for _, a := range ask.LAN {
-			if !a.Addr().Is4() || !privateLAN(a.Addr()) {
-				t.Fatalf("LAN address %v", a)
-			}
-		}
-		// Bytes past ASCII may grow in ToUpper, never past 3 each
-		if len(ask.Code) > 3*codeLen {
-			t.Fatalf("code of %d bytes", len(ask.Code))
-		}
-		if !validCode(ask.Code) {
-			return
-		}
-		again, err := parsePunchAsk(ask.encode())
-		if err != nil || !reflect.DeepEqual(again, ask) {
-			t.Fatalf("round trip: %v\n%+v\n%+v", err, ask, again)
 		}
 	})
 }
@@ -128,7 +87,7 @@ func FuzzParseSmall(f *testing.F) {
 			t.Fatalf("probe reply %x", b)
 		}
 		// What the coordinator sends, read back as the game reads it
-		if a, err := parseAck(b); err == nil && validCode(a.Code) && b[15]&^flagReachable == 0 {
+		if a, err := parseAck(b); err == nil && b[9]&^(ackReachable|ackListed) == 0 {
 			if got := a.encode(); string(got) != string(b[:ackSize]) {
 				t.Fatalf("ack %x, again %x", b, got)
 			}
@@ -143,13 +102,13 @@ func FuzzParseSmall(f *testing.F) {
 func checkRegistry(t *testing.T, r *registry) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if len(r.byAddr) != len(r.byCode) || len(r.byProbe) != len(r.byAddr) || len(r.byAddr) > r.cfg.MaxListings {
-		t.Fatalf("%d by address, %d by code, %d by probe, cap %d", len(r.byAddr), len(r.byCode), len(r.byProbe), r.cfg.MaxListings)
+	if len(r.byProbe) != len(r.byAddr) || len(r.byAddr) > r.cfg.MaxListings {
+		t.Fatalf("%d by address, %d by probe, cap %d", len(r.byAddr), len(r.byProbe), r.cfg.MaxListings)
 	}
 	perIP := map[netip.Addr]int{}
 	for a, l := range r.byAddr {
-		if l.Addr != a || r.byCode[l.Code] != l || r.byProbe[l.ProbeToken] != l || !validCode(l.Code) {
-			t.Fatalf("listing %s at %v: indexes disagree", l.Code, a)
+		if l.Addr != a || r.byProbe[l.ProbeToken] != l {
+			t.Fatalf("listing at %v: indexes disagree", a)
 		}
 		perIP[a.Addr()]++
 	}
@@ -197,8 +156,7 @@ func newFuzzUDP(f *testing.F) *fuzzUDP {
 
 func (u *fuzzUDP) server() *udpServer {
 	return &udpServer{reg: newRegistry(registryConfig{TTL: time.Minute, ProbeInterval: time.Minute, MaxPerIP: 2, MaxListings: 3}),
-		lim: newIPLimiter(1e6, 1e6, 4), proven: newStrictLimiter(1e6, 1e6, 4, 64), lastPunch: map[punchKey]time.Time{},
-		punchEvery: 2 * time.Second, misses: newMissBudget(), cookies: newCookieJar(), conn: u.conn, probe: u.probe,
+		lim: newIPLimiter(1e6, 1e6, 4), proven: newStrictLimiter(1e6, 1e6, 4, 64), cookies: newCookieJar(), conn: u.conn, probe: u.probe,
 		interval: 10 * time.Second}
 }
 
@@ -218,7 +176,7 @@ func cookieAt(b []byte) int {
 }
 
 // FuzzHandle feeds the UDP server a sequence of packets: a selector byte (bits 0-1 the source, bit 2 a valid cookie
-// put in, bit 3 a listed code, its proof or its token put in, bits 4-5 a minute later), a length byte, the packet.
+// put in, bit 3 a listing's token put in, bits 4-5 a minute later), a length byte, the packet.
 func FuzzHandle(f *testing.F) {
 	u := newFuzzUDP(f)
 	g := goldenSeeds(f)
@@ -227,8 +185,8 @@ func FuzzHandle(f *testing.F) {
 	for _, m := range []struct {
 		sel byte
 		b   []byte
-	}{{4, g["heartbeat"]}, {4, g["heartbeat"]}, {12 | 1, g["heartbeat"]}, {12 | 2, g["punchask"]}, {2, g["punchask"]},
-		{8 | 2, append(append(magic[:], msgPunchDone), "K7Q2MX\x01"...)}, {8 | 1, encodeGoodbye(gToken)}, {8, encodeGoodbye(gToken)}} {
+	}{{4, g["heartbeat"]}, {4, g["heartbeat"]}, {12 | 1, g["heartbeat"]}, {4 | 2, g["heartbeat"]}, {8 | 1, encodeGoodbye(gToken)},
+		{8, encodeGoodbye(gToken)}} {
 		seq = append(append(seq, m.sel, byte(len(m.b))), m.b...)
 	}
 	f.Add(seq)
@@ -246,39 +204,16 @@ func FuzzHandle(f *testing.F) {
 			s.reg.mu.Lock()
 			var l *listing
 			for _, x := range s.reg.byAddr {
-				if l == nil || x.Code < l.Code {
+				if l == nil || x.Addr.Compare(l.Addr) < 0 {
 					l = x
 				}
 			}
 			s.reg.mu.Unlock()
 			switch packetType(b) {
 			case msgHeartbeat:
-				if at := cookieAt(b); at >= 0 {
-					if sel&4 != 0 {
-						c := s.cookies.cookie(from, now)
-						copy(b[at:], c[:])
-					}
-					if rest := b[at+8:]; sel&8 != 0 && l != nil && len(rest) > 0 {
-						if code := 1 + 6*int(rest[0]); len(rest) >= code+codeLen+8 {
-							p := s.reg.codeProof(l.Code)
-							copy(rest[code:], l.Code)
-							copy(rest[code+codeLen:], p[:])
-						}
-					}
-				}
-			case msgPunchAsk:
-				if len(b) >= punchAskSize {
-					if sel&4 != 0 {
-						c := s.cookies.cookie(from, now)
-						copy(b[16:], c[:])
-					}
-					if sel&8 != 0 && l != nil {
-						copy(b[10:], l.Code)
-					}
-				}
-			case msgPunchDone:
-				if len(b) >= punchDoneSize && sel&8 != 0 && l != nil {
-					copy(b[5:], l.Code)
+				if at := cookieAt(b); at >= 0 && sel&4 != 0 {
+					c := s.cookies.cookie(from, now)
+					copy(b[at:], c[:])
 				}
 			case msgGoodbye:
 				if len(b) >= goodbyeSize && sel&8 != 0 && l != nil {
@@ -290,19 +225,15 @@ func FuzzHandle(f *testing.F) {
 				s.reg.tick(now.Add(later))
 			}
 			checkRegistry(t, s.reg)
-			if len(s.lastPunch) > maxPunchKeys || len(s.awaitDone) > maxPunchKeys {
-				t.Fatalf("%d punch keys", len(s.lastPunch))
-			}
 		}
 	})
 }
 
-// FuzzHTTP sends a request line and an X-Real-IP header from a trusted proxy. The only code listed is K7Q2MX.
+// FuzzHTTP sends a request line and an X-Real-IP header from a trusted proxy. One game is listed.
 func FuzzHTTP(f *testing.F) {
 	log.SetOutput(io.Discard)
 	f.Cleanup(func() { log.SetOutput(os.Stderr) })
-	for _, p := range []string{"/servers", "/code/K7Q2MX", "/code/k7q2mx", "/code/K7Q2MY", "/code/", "/code/%4B7Q2MX",
-		"/code/../servers", "//code/K7Q2MX", "/code/K7Q2MX/x", "/code/K7Q2Mÿ"} {
+	for _, p := range []string{"/servers", "/Servers", "/servers/", "/servers/x", "/%73ervers", "/x/../servers", "//servers", "/code/K7Q2MX"} {
 		f.Add(p, "198.51.100.7")
 	}
 	f.Add("/servers", "::ffff:198.51.100.7")
@@ -315,11 +246,11 @@ func FuzzHTTP(f *testing.F) {
 		}
 		req.RemoteAddr = "127.0.0.1:4000"
 		reg := newRegistry(registryConfig{TTL: time.Minute, ProbeInterval: time.Minute, MaxPerIP: 4, MaxListings: 10})
-		hb := heartbeat{Name: "Sunday game", Max: 6, Code: "K7Q2MX", Proof: reg.codeProof("K7Q2MX")}
-		if a, _, err := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:27920"), hb, time.Now()); err != nil || a.Code != "K7Q2MX" {
-			t.Fatal(err, a.Code)
+		_, p, err := reg.heartbeat(netip.MustParseAddrPort("203.0.113.5:27920"), heartbeat{Name: "Sunday game", Max: 6}, time.Now())
+		if err != nil || !reg.probeReply(p.Addr, p.Token, time.Now()) {
+			t.Fatal(err)
 		}
-		api := &httpAPI{reg: reg, lim: newIPLimiter(1e6, 1e6, 16), misses: newMissBudget(), realIPHeader: "X-Real-IP",
+		api := &httpAPI{reg: reg, lim: newIPLimiter(1e6, 1e6, 16), realIPHeader: "X-Real-IP",
 			trusted: []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}}
 		if ip := api.clientIP(req); !ip.IsValid() || ip.Is4In6() {
 			t.Fatalf("client IP %v from %q", ip, realIP)
@@ -328,13 +259,8 @@ func FuzzHTTP(f *testing.F) {
 		api.handler().ServeHTTP(w, req)
 		switch w.Code {
 		case http.StatusOK:
-			var e Entry
 			var list []Entry
-			if json.Unmarshal(w.Body.Bytes(), &list) == nil {
-				if len(list) != 1 || list[0].Code != "K7Q2MX" {
-					t.Fatalf("%q: list %s", path, w.Body.Bytes())
-				}
-			} else if err := json.Unmarshal(w.Body.Bytes(), &e); err != nil || e.Code != "K7Q2MX" {
+			if err := json.Unmarshal(w.Body.Bytes(), &list); err != nil || len(list) != 1 || list[0].Address != "203.0.113.5:27920" {
 				t.Fatalf("%q: %v %s", path, err, w.Body.Bytes())
 			}
 		case http.StatusNotFound, http.StatusMovedPermanently, http.StatusTemporaryRedirect, http.StatusPermanentRedirect,

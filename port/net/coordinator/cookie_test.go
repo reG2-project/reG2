@@ -42,8 +42,7 @@ func testUDP(t *testing.T) (*udpServer, *net.UDPConn) {
 	}
 	t.Cleanup(func() { conn.Close(); probe.Close(); victim.Close() })
 	s := &udpServer{reg: newRegistry(registryConfig{TTL: time.Minute, ProbeInterval: time.Minute, MaxPerIP: 4, MaxListings: 5000}),
-		lim: newIPLimiter(10, 20, 1<<16), proven: newIPLimiter(10, 20, 1<<16), lastPunch: map[punchKey]time.Time{}, punchEvery: 2 * time.Second,
-		misses: newMissBudget(), cookies: newCookieJar(), conn: conn, probe: probe, interval: 10 * time.Second}
+		lim: newIPLimiter(10, 20, 1<<16), proven: newIPLimiter(10, 20, 1<<16), cookies: newCookieJar(), conn: conn, probe: probe, interval: 10 * time.Second}
 	return s, victim
 }
 

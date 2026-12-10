@@ -83,46 +83,6 @@ func (l *ipLimiter) evict(now time.Time) bool {
 	return true
 }
 
-// tokens is what ip has left, without spending any.
-func (l *ipLimiter) tokens(ip netip.Addr, now time.Time) float64 {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if lim := l.m[prefixKey(ip, l.v6Bits)]; lim != nil {
-		return lim.TokensAt(now)
-	}
-	if len(l.m) >= l.max && l.strict {
-		return 0
-	}
-	return float64(l.burst)
-}
-
-// missBudget is what lookups of unknown codes spend, so codes can't be guessed: a budget per IP, per IPv6 /48 (one
-// customer's whole prefix), and from all IPs together. While any is spent, every lookup waits, known codes too, or
-// the answers would still tell them apart.
-type missBudget struct {
-	perIP, per48 *ipLimiter
-	global       *rate.Limiter
-}
-
-func newMissBudget() *missBudget {
-	return &missBudget{perIP: newStrictLimiter(1.0/20, 30, 1<<16, 64), per48: newStrictLimiter(1.0/5, 120, 1<<16, 48),
-		global: rate.NewLimiter(200, 2000)}
-}
-
-// open tells whether ip may look a code up now.
-func (b *missBudget) open(ip netip.Addr, now time.Time) bool {
-	return b.global.TokensAt(now) >= 1 && b.perIP.tokens(ip, now) >= 1 && (!ip.Unmap().Is6() || b.per48.tokens(ip, now) >= 1)
-}
-
-// miss spends what an unknown code costs.
-func (b *missBudget) miss(ip netip.Addr, now time.Time) {
-	b.global.AllowN(now, 1)
-	b.perIP.allow(ip, now)
-	if ip.Unmap().Is6() {
-		b.per48.allow(ip, now)
-	}
-}
-
 // sweep forgets the IPs whose bucket is full again: they would start afresh anyway.
 func (l *ipLimiter) sweep(now time.Time) {
 	l.mu.Lock()
