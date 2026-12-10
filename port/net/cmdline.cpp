@@ -194,6 +194,11 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         else if (a == "--gametype" && more)
         {
             sc.game.gameType = atoi(args[++i].c_str());
+            if (sc.game.gameType < 1 || sc.game.gameType > 3)
+            {
+                fprintf(stderr, "net: --gametype %s: 1-3\n", args[i].c_str());
+                return false;
+            }
         }
         else if (a == "--fraglimit" && more)
         {
@@ -207,6 +212,11 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         else if (a == "--tickms" && more)
         {
             sc.game.tickMs = atoi(args[++i].c_str());
+            if (sc.game.tickMs < kMinTickMs || sc.game.tickMs > kMaxTickMs)
+            {
+                fprintf(stderr, "net: --tickms %s: %d-%d\n", args[i].c_str(), kMinTickMs, kMaxTickMs);
+                return false;
+            }
         }
         else if (a == "--interest" && more)
         {

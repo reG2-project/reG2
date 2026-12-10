@@ -270,7 +270,8 @@ bool net::ReadWelcome(BitReader& r, Welcome& m)
     }
     m.token = r.Bits(32);
     m.game = (uint16_t)r.Bits(16);
-    return ok && !r.Overflow() && m.slot < m.players && m.players <= kMaxPlayers && m.zoom <= 5;
+    return ok && !r.Overflow() && m.slot < m.players && m.players <= kMaxPlayers && m.zoom <= 5 && m.gameType >= 1 && m.gameType <= 3 &&
+           m.tickMs >= kMinTickMs && m.tickMs <= kMaxTickMs;
 }
 
 void net::WriteReject(BitWriter& w, const Reject& m)

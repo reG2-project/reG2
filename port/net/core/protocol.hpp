@@ -62,6 +62,8 @@ struct Hello
     std::string password; // the server's --password, if it has one
 };
 
+const int kMinTickMs = 10, kMaxTickMs = 100; // Welcome::tickMs, --tickms
+
 // What a client needs to start the same network game as the server
 struct Welcome
 {

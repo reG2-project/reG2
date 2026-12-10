@@ -315,6 +315,18 @@ void TestMessages()
         CHECK(mr.Bits(8) == net::kMsgWelcome);
         CHECK(net::ReadWelcome(mr, got) == (players <= net::kMaxPlayers));
     }
+    // A game type or a step out of range is refused: the game assumes 1-3, and a 1 ms step would run it at 1000 Hz
+    w.players = 6;
+    for (int k = 0; k < 4; k++)
+    {
+        net::Welcome bad = w;
+        bad.gameType = k == 0 ? 0 : k == 1 ? 4 : 1;
+        bad.tickMs = (uint16_t)(k == 2 ? net::kMinTickMs - 1 : k == 3 ? net::kMaxTickMs + 1 : 33);
+        net::BitWriter bw2;
+        net::WriteWelcome(bw2, bad);
+        net::BitReader br2(bw2.Data().data(), bw2.ByteCount());
+        CHECK(br2.Bits(8) == net::kMsgWelcome && !net::ReadWelcome(br2, got));
+    }
 
     net::Hello hello;
     hello.build = "0.1.0-dev 1a2b3c4d5e";
