@@ -36,19 +36,21 @@ namespace
 {
 const uint32_t kLoopback = ENET_HOST_TO_NET_32(0x7F000001);
 
-// A plain UDP socket on the loopback, standing for the coordinator or a relay
+// A plain UDP socket on the loopback (127.0.0.1, or another 127.x address: <host>), standing for the coordinator, a
+// relay or a stranger
 struct Udp
 {
     ENetSocket s;
     uint16_t port;
+    bool bound;
 
-    Udp()
+    explicit Udp(uint32_t host = kLoopback)
     {
         s = enet_socket_create(ENET_SOCKET_TYPE_DATAGRAM);
         ENetAddress a;
-        a.host = kLoopback;
+        a.host = host;
         a.port = 0;
-        enet_socket_bind(s, &a);
+        bound = enet_socket_bind(s, &a) == 0;
         enet_socket_set_option(s, ENET_SOCKOPT_NONBLOCK, 1);
         enet_socket_get_address(s, &a);
         port = a.port;
@@ -241,6 +243,61 @@ void TestGoodbye()
     CHECK(said);
 }
 
+// Probes are answered a few a second per source IP, so a stranger's flood doesn't crowd out the others', and always
+// from the coordinator's IP, at any port
+void TestProbes()
+{
+    std::string error;
+    net::Transport* t = NULL;
+    uint16_t port = 27960;
+    for (; port < 27990 && !t; port++)
+    {
+        t = net::CreateServerTransport(port, 8, &error);
+    }
+    port--;
+    CHECK(t);
+    Udp coord, prober, stranger(ENET_HOST_TO_NET_32(0x7F000002)), other(ENET_HOST_TO_NET_32(0x7F000003));
+    if (!stranger.bound || !other.bound)
+    {
+        printf("test_coordinator: no 127.0.0.2 and .3 here, probes not tested\n");
+        delete t;
+        return;
+    }
+    net::Listing listing;
+    listing.Start(t, "127.0.0.1:" + std::to_string(coord.port));
+    std::vector<uint8_t> probe;
+    Header(probe, kProbe);
+    probe.resize(kProbeSize, 7);
+    for (int i = 0; i < 10; i++)
+    {
+        stranger.Send(port, probe);
+    }
+    other.Send(port, probe);
+    for (int i = 0; i < 10; i++)
+    {
+        prober.Send(port, probe);
+    }
+    const auto end = std::chrono::steady_clock::now() + std::chrono::milliseconds(200);
+    while (std::chrono::steady_clock::now() < end)
+    {
+        net::TransportEvent e;
+        while (t->Poll(e))
+        {
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+    auto replies = [](Udp& u) {
+        int n = 0;
+        for (auto& d : u.Receive())
+        {
+            n += Type(d.first.data(), d.first.size()) == kProbeReply;
+        }
+        return n;
+    };
+    CHECK(replies(stranger) == 4 && replies(other) == 1 && replies(prober) == 10);
+    delete t;
+}
+
 // A third party connecting to a client's socket gets no connection, and nothing it sends reaches the client. The
 // client joins through a relay, so its port is known
 void TestForeignPeers()
@@ -371,6 +428,7 @@ int main()
     TestReachability();
     TestGoodbye();
     TestForeignPeers();
+    TestProbes();
     printf("test_coordinator: ok\n");
     return 0;
 }

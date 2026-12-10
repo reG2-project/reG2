@@ -177,31 +177,20 @@ void net::Listing::SendHeartbeat(Clock::time_point now)
     mNextHeartbeat = now + std::chrono::seconds(mAcks == 0 && mUnanswered == 1 ? kNoAnswerS : mInterval);
 }
 
-bool net::Listing::Allow(int& count, Clock::time_point& second, int max, Clock::time_point now)
+// A few a second per source (a list asks a second apart), and the sources tracked each second bounded
+bool net::Listing::Allow(Budget& budget, uint64_t source, int max, Clock::time_point now)
 {
-    if (now - second >= std::chrono::seconds(1))
+    if (now - budget.second >= std::chrono::seconds(1))
     {
-        second = now;
-        count = 0;
+        budget.second = now;
+        budget.sources.clear();
     }
-    return count++ < max;
-}
-
-// A few a second per address (a list asks a second apart), and the sources tracked each second bounded
-bool net::Listing::AllowInfo(const RawAddress& from, Clock::time_point now)
-{
-    if (now - mInfoSecond >= std::chrono::seconds(1))
+    const auto it = budget.sources.find(source);
+    if (it == budget.sources.end())
     {
-        mInfoSecond = now;
-        mInfoSources.clear();
+        return budget.sources.size() < 256 && budget.sources.emplace(source, 1).second;
     }
-    const uint64_t key = (uint64_t)from.host << 16 | from.port;
-    const auto it = mInfoSources.find(key);
-    if (it == mInfoSources.end())
-    {
-        return mInfoSources.size() < 256 && mInfoSources.emplace(key, 1).second;
-    }
-    return it->second++ < 5;
+    return it->second++ < max;
 }
 
 void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& from)
@@ -257,7 +246,8 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
             mNextHeartbeat = now;
         }
     }
-    else if (type == kProbe && size >= kProbeSize && Allow(mProbes, mProbeSecond, 4, now))
+    else if (type == kProbe && size >= kProbeSize &&
+             ((mOn && from.host == mCoordinator.host) || Allow(mProbes, from.host, 4, now))) // its IP at any port (--probe)
     {
         uint8_t reply[kProbeSize];
         memcpy(reply, data, kProbeSize);
@@ -267,7 +257,7 @@ void net::Listing::OnRaw(const uint8_t* data, size_t size, const RawAddress& fro
     else if (type == kInfoRequest && size >= 9)
     {
         const std::vector<uint8_t> b = InfoMessage(Get32(data + 5), mInfo);
-        if (b.size() <= size && AllowInfo(from, now))
+        if (b.size() <= size && Allow(mInfos, (uint64_t)from.host << 16 | from.port, 5, now))
         {
             mTransport->SendRaw(from, b.data(), b.size());
         }

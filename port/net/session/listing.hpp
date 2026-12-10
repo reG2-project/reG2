@@ -51,8 +51,12 @@ class Listing
     using Clock = std::chrono::steady_clock;
     void OnRaw(const uint8_t* data, size_t size, const RawAddress& from);
     void SendHeartbeat(Clock::time_point now);
-    bool Allow(int& count, Clock::time_point& second, int max, Clock::time_point now);
-    bool AllowInfo(const RawAddress& from, Clock::time_point now);
+    struct Budget
+    {
+        std::unordered_map<uint64_t, int> sources; // answers this second by source
+        Clock::time_point second;
+    };
+    static bool Allow(Budget& budget, uint64_t source, int max, Clock::time_point now);
     void Found(uint32_t host);
     void LookUp(Clock::time_point now);
 
@@ -76,11 +80,8 @@ class Listing
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
     int mAddressAcks = 0; // since <mAddress> changed, which the coordinator probes at once
-    // Probes answered this second, from anyone: a probe may come from another IP than the coordinator's (-probe)
-    int mProbes = 0;
-    Clock::time_point mProbeSecond;
-    std::unordered_map<uint64_t, int> mInfoSources; // info answers this second by address
-    Clock::time_point mInfoSecond;
+    Budget mProbes; // by IP, the coordinator's own outside it
+    Budget mInfos; // by address
 };
 
 // A heartbeat (the coordinator's README)
