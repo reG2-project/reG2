@@ -95,7 +95,7 @@ table ip nat {
 }
 table inet filter {
   chain input { type filter hook input priority 0; policy accept; iifname "wan" ct state != { established, related } drop; }
-  chain forward { type filter hook forward priority 0; policy accept; $loss iifname "wan" ct state != { established, related } ct status != dnat drop; }
+  chain forward { type filter hook forward priority 0; policy accept; $loss iifname "wan" ct status dnat accept; iifname "wan" ct state != { established, related } drop; }
 }
 EOF
 }
