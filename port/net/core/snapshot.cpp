@@ -442,7 +442,7 @@ bool net::ReadDelta(BitReader& r, const Schema& schema, const Snapshot& from, Sn
         to.entities.push_back(from.entities[i++]);
         how.push_back(DeltaCheck::kCarried);
     }
-    if (r.Overflow())
+    if (r.Overflow() || to.entities.size() > kMaxEntities)
     {
         return false;
     }

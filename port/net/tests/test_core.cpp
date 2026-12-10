@@ -253,6 +253,21 @@ void TestDelta()
     net::BitReader wr(wrap.Data().data(), wrap.ByteCount());
     net::Snapshot wrapped;
     CHECK(!net::ReadDelta(wr, s, empty, wrapped));
+
+    // A baseline at the entity cap takes no more: a hostile server can't grow the client's snapshots without end
+    net::Snapshot full, more;
+    for (uint32_t id = 1; id <= net::kMaxEntities; id++)
+    {
+        full.entities.push_back(Entity(id, 0, s));
+    }
+    RoundTrip(s, empty, full);
+    more = full;
+    more.entities.push_back(Entity((uint32_t)net::kMaxEntities + 1, 0, s));
+    net::BitWriter mw;
+    net::WriteDelta(mw, s, full, more);
+    net::BitReader mr(mw.Data().data(), mw.ByteCount());
+    net::Snapshot got;
+    CHECK(!net::ReadDelta(mr, s, full, got));
 }
 
 void TestMessages()
