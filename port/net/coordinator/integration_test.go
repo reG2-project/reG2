@@ -79,14 +79,17 @@ func TestIntegration(t *testing.T) {
 	if e.Address != game.LocalAddr().String() || e.Name != "Test game" || e.Map != "downtown-6p" || e.Password {
 		t.Fatalf("listing %+v", e)
 	}
+	// An ack from before the probe's reply may still be queued (a cookie at a minute's turn has another heartbeat sent)
 	game.WriteToUDP(hb.encode(), coord)
-	select {
-	case a = <-acks:
-	case <-time.After(2 * time.Second):
-		t.Fatal("no second ack")
+	for deadline := time.After(2 * time.Second); !a.Listed; {
+		select {
+		case a = <-acks:
+		case <-deadline:
+			t.Fatalf("no ack telling it is listed, last %+v", a)
+		}
 	}
-	if !a.Reachable || !a.Listed {
-		t.Fatalf("second ack %+v", a)
+	if !a.Reachable {
+		t.Fatalf("listed, not reachable: %+v", a)
 	}
 
 	gone := false
