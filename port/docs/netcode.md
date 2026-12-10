@@ -106,16 +106,86 @@ of its 10 restart zones in 10 looks, a few weapon generators. Its script is ours
 
 ### The 1999 CD's Residential
 
-A client joins only with the server's map files: their CRC-32s must be the same (`SameMap`, `session/client.cpp`).
-The unpatched 1999 CD and the 2004 freeware have the same data but for the Residential scripts, `res-2p.SCR` to
+A client plays only the server's map files: their SHA-256s must be the same ("Map downloads"). The unpatched 1999 CD and the 2004 freeware have the same data but for the Residential scripts, `res-2p.SCR` to
 `res-6p.SCR`: of their ~2250 different bytes, all but 5 are the compiler's junk the game never reads (the string table
 past its size, the declarations' pointer slots, which the game sets before reading, and the unused fields of plain
 `SOUND` and `SET_SHADING_LEV` commands). The 5 are two weapon generators near (192, 110): the CD's two rocket
 launchers of 5 shots are powerups 237 and 235 (of 1 ammo) in the freeware.
 
 So the port makes the CD's scripts the freeware's, in single player too: `ScriptManager::Load` fixes the two
-generators of a script file whose CRC-32 is a CD one, and `DataFileCrc` (`engine/rounds.cpp`) counts it as the
-freeware's (`port/src/cd_scripts.cpp`, one table of the five files).
+generators of a script file whose CRC-32 is a CD one (`port/src/cd_scripts.cpp`, one table of the five files). A map's
+identity is its files' bytes, so a CD player on a freeware server (or the other way) downloads the server's script,
+a few KB, once.
+
+### Map downloads
+
+A player who joins a server whose map they lack, or whose copy differs (another build's `downtown`, a mod with the
+same name), gets the server's files and plays. Nobody waits for them: they join once they have the map. The model is
+Quake 3's and Source's in-band download (`sv_allowDownload`, `sv_allowdownload`): the files come over the game's own
+connection, on a channel of their own, rate-limited by the server. No HTTP mirror (Source's `sv_downloadurl`,
+FastDL): maps are a few MB, and a second server to run is what a host shouldn't need.
+
+**Identity by content.** A map is its three files, the `.gmp`, `.sty` and `.scr` its `.mmp` names: the game loads
+nothing else per map (the language's `.gxt`, `nyc.gci` and `fstyle.sty` are every map's; the sound bank,
+`data/audio/<sty name>.sdt`, is the player's own, none for a style they lack: the game plays without its sounds). A
+**manifest** (`core/map_files.hpp`) lists the map's name, its title and players (from the server's `.mmp`, which a
+client never reads for a server's map), and per file its name, size and SHA-256. Its **id** is the SHA-256 of the
+three files' SHA-256s. The welcome, a map change and every entry of the vote list carry manifests. A server hashes
+the files of the maps it can play at its start (each file once: the 6.5 MB styles are shared; about 0.2 s).
+
+**Where a client finds a file**: in `data/` under the manifest's name if its size and SHA-256 are the manifest's, else
+in the cache, `cache/maps/<sha256>/file` in the game folder (`<sha256>`: 64 hex digits, the file's), else nowhere.
+Downloaded files go only there, under a fixed name: nothing from the network names a path, and `data/` is never
+written. While a network game runs on a cached file, the game's opening of `data\<name>` goes to that file instead
+(`port_redirect_data`, `port/compat/src/crt.cpp`), and only for that game: the player's own file of that name is
+untouched and plays again in single player. Each file is cached once, whatever maps share it. The cache holds 256 MB
+at most: past that, after a download, the least recently used files go (each use touches its directory). The game
+folder is where the cache is on every platform: Android's app storage, the browser's file system on the web (lost
+when the tab closes, as everything the web build writes).
+
+**Joining.** The hello carries the id of the map the client has ready for this server (none at a first join). A
+hello that passes every check but whose id isn't the server's map gets `kMsgMapInfo` (the map's manifest and whether
+the server sends files) instead of a welcome, and no slot: the client isn't in the game, nobody sees it join. The
+client looks for the files; with all of them it says hello again at once, with the id (one round trip more than
+before); else it downloads what it lacks, showing the map and its progress on the joining page, then says hello
+again. A server that sends no files (`--downloads off`) gets a clear refusal: "this game's map X isn't on this
+machine, and the server doesn't send maps". A connection that said a hello but isn't in the game is dropped after
+60 s without a request.
+
+**The transfer** (`kChannelDownload`, a third ENet channel, reliable, so a chunk never holds up the game's reliable
+messages): the client asks for a file by its SHA-256 and an offset (`kMsgFileRequest`), the server answers with up to
+16 KB from there (`kMsgFileChunk`), and the client keeps four requests in flight. The client writes
+`cache/maps/<sha256>/part` as chunks come, in order; a download that stops (a lost connection, a map change, the
+game closed) goes on from the part's size the next time. Once complete, the file's SHA-256 is checked, then the map
+check below, and only then is `part` renamed `file`; a file that fails either is deleted, and the join fails with why.
+A server serves only the files of its own maps, by hash: an unknown hash is answered with an empty chunk, and the
+client gives up on that server.
+
+**Not stalling the others.** The downloading player is not in the game. The server serves chunks from a budget
+filled every tick (`--download-rate`, 512 KB/s for all downloads together, 4 Mbit/s: under a home connection's
+upload; Quake 3's default was 42 KB/s) to at most 4 clients at once, round robin, the others waiting their turn
+(their requests are kept, 8 per client at most). Its work a tick is reading that budget's bytes from files.
+
+**A map change** carries the next map's manifest. A client with the files changes map as before. A client without
+them prefetches when it can: in the results, the round state names the map the server would change to now (the
+votes' leader, else the rotation's next), and a client lacking it starts downloading it at once over its own
+connection, in the same budget (the world stands still in the results, so the snapshots need little). A client that
+still lacks the files at the change says so (`kMsgLeave`), drops its connection and reconnects as after a drop: its
+hello has the old map's id, so it gets the map info, finishes the download, says hello again with the new id and is
+back in its slot (kept for 40 s at a map change) with its score, joining the new game late. The status line shows the
+download meanwhile, and the reconnect's 30 s limit waits for it.
+
+**A server's checks on what it sends**: nothing beyond its own maps' files; requests from a connection that passed the
+hello's checks only (build, password, ban); the per-IP peer limits apply to downloaders too ("Security").
+
+**A client's checks on what it gets** (the server is untrusted): a manifest's names are bare names (`BareFileName`),
+each file at most 16 MB and a map 32 MB, a chunk only at the offset asked and within the size announced, the
+file's SHA-256 before use, and the map check: `CheckMapFiles` (`core/map_check.cpp`) reads the three files as the
+game's loaders do and refuses one whose sizes, counts or offsets would take a loader out of its buffers. A cached
+file is checked again at each use (a few ms). A local `data/` file isn't: it is the player's own.
+
+**Recordings and replays** keep the welcome's manifest; a replay finds the files in `data/` or the cache, and says
+which it lacks otherwise.
 
 ## Hosting a game
 
