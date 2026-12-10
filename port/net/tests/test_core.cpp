@@ -6,6 +6,7 @@
 #include "../core/list_json.hpp"
 #include "../core/map_players.hpp"
 #include "../core/protocol.hpp"
+#include "../core/rate_limit.hpp"
 #include "../core/snapshot.hpp"
 #include "../core/spawn_spots.hpp"
 #include "../../src/cd_scripts.hpp"
@@ -449,6 +450,29 @@ void TestMessages()
 }
 
 // zlib's CRC-32, in one go or in pieces
+// Five wrong passwords lock an IP until a minute after the first, by the clock; a full table drops its oldest entry
+void TestPasswordTries()
+{
+    net::PasswordTries tries;
+    for (int i = 0; i < net::PasswordTries::kTries; i++)
+    {
+        CHECK(!tries.Locked(1, 1000 + i));
+        tries.Wrong(1, 1000 + i);
+    }
+    CHECK(tries.Locked(1, 1000 + net::PasswordTries::kMinuteMs - 1) && !tries.Locked(2, 2000));
+    CHECK(!tries.Locked(1, 1000 + net::PasswordTries::kMinuteMs));
+    for (int i = 0; i < net::PasswordTries::kTries; i++)
+    {
+        tries.Wrong(7, 5000);
+    }
+    for (uint32_t ip = 100; ip < 100 + net::PasswordTries::kMaxIPs; ip++)
+    {
+        CHECK(!tries.Locked(ip, 6000));
+        tries.Wrong(ip, 6000);
+    }
+    CHECK(!tries.Locked(7, 6000) && !tries.Locked(99999, 6000)); // 7, the oldest, made room
+}
+
 void TestCrc()
 {
     CHECK(net::Crc32("123456789", 9) == 0xCBF43926u);
@@ -945,6 +969,7 @@ int main()
     printf("snapshot parts ok\n");
     fflush(stdout);
     TestMessages();
+    TestPasswordTries();
     TestCrc();
     TestNames();
     TestFileNames();

@@ -2,6 +2,7 @@
 // client snapshots of what is around it; it runs the round flow (round_flow.hpp).
 #pragma once
 #include "../core/protocol.hpp"
+#include "../core/rate_limit.hpp"
 #include "../engine/engine.hpp"
 #include "../transport/transport.hpp"
 #include "../dev/arena.hpp"
@@ -162,12 +163,7 @@ class Server
     RoundFlow mRounds;
     std::vector<RoundPlayer> mRoundPlayers; // as of the last frame, for commands between frames
     std::map<std::string, uint32_t> mBanned; // kicked names, until this tick
-    struct WrongPasswords
-    {
-        int count = 0;
-        uint32_t sinceTick = 0;
-    };
-    std::unordered_map<uint32_t, WrongPasswords> mWrongPasswords; // by IP, for a minute
+    PasswordTries mWrongPasswords;
     Reject::Kind CheckPassword(uint32_t peer, const Hello& hello, std::string* refusal);
     size_t mMap = 0; // in mConfig.voteMaps
     uint32_t mSession = 0; // this run's (the welcome's)

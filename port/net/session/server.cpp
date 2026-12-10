@@ -284,27 +284,15 @@ std::string net::Server::Refusal(const Hello& hello, bool read) const
     return "";
 }
 
-// --password, any case: none given, a wrong one, or too many wrong ones from the peer's IP in a minute, which then waits
+// --password, any case: none given, a wrong one, or too many wrong ones from the peer's IP (PasswordTries)
 net::Reject::Kind net::Server::CheckPassword(uint32_t peer, const Hello& hello, std::string* refusal)
 {
-    const int kTries = 5, kMaxIPs = 1024;
-    const uint32_t minute = 60 * 1000 / (mConfig.game.tickMs > 0 ? mConfig.game.tickMs : 33);
     if (mConfig.password.empty())
     {
         return Reject::kOther;
     }
-    for (auto it = mWrongPasswords.begin(); mWrongPasswords.size() >= kMaxIPs && it != mWrongPasswords.end();)
-    {
-        it = mTick - it->second.sinceTick >= minute ? mWrongPasswords.erase(it) : std::next(it);
-    }
     const uint32_t ip = mTransport->PeerHost(peer);
-    auto known = mWrongPasswords.find(ip);
-    if (known != mWrongPasswords.end() && mTick - known->second.sinceTick >= minute)
-    {
-        mWrongPasswords.erase(known);
-        known = mWrongPasswords.end();
-    }
-    if ((known != mWrongPasswords.end() && known->second.count >= kTries) || (known == mWrongPasswords.end() && mWrongPasswords.size() >= kMaxIPs))
+    if (mWrongPasswords.Locked(ip, NowMs()))
     {
         *refusal = "too many wrong passwords, try again in a minute";
         return Reject::kWrongPassword;
@@ -320,8 +308,7 @@ net::Reject::Kind net::Server::CheckPassword(uint32_t peer, const Hello& hello, 
         *refusal = "this game needs a password";
         return Reject::kPasswordNeeded;
     }
-    WrongPasswords& wrong = mWrongPasswords[ip];
-    wrong.sinceTick = wrong.count++ ? wrong.sinceTick : mTick;
+    mWrongPasswords.Wrong(ip, NowMs());
     *refusal = "wrong password";
     return Reject::kWrongPassword;
 }
