@@ -94,6 +94,10 @@ It passes only `GET /servers` to `127.0.0.1:27900` and caps each IP at 16 connec
 (bursts of 20). Until the domain exists, the same site can serve plain HTTP on port 80 by IP, and the games read the
 list there.
 
+The games know the coordinator by its URL (`kCoordinatorUrl` in `../session/listing.hpp`, or `GTA2_COORDINATOR`): they
+read the list at `<url>/servers` and send heartbeats over UDP to the same host, at the URL's port if it names one, else
+27900. With `https://<domain>` that is nginx for the list and UDP 27900 for the heartbeats.
+
 ## UDP wire format (v2)
 
 Little-endian, append-only: a later wire version only adds fields at the end of a message, so the version field is a

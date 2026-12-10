@@ -136,7 +136,7 @@ coordinator=$!
 pids+=($coordinator)
 mkdir -p "$OUT/home" "$OUT/xdg"
 export HOME="$OUT/home" XDG_DATA_HOME="$OUT/xdg" GTA2_NET_RECORD=off GTA2_HEADLESS=1 GTA2_GAMEPAD=none SDL_AUDIODRIVER=dummy
-export GTA2_NO_MESSAGEBOX=1 GTA2_COORDINATOR=100.64.0.1 WINEDEBUG=-all
+export GTA2_NO_MESSAGEBOX=1 GTA2_COORDINATOR=http://100.64.0.1:27900 WINEDEBUG=-all
 run() { # run <ns> <bin> args... &: a .exe under wine; exec, so that $! is the game's process
   local ns=$1 bin=$2 prefix
   shift 2
