@@ -52,6 +52,7 @@ export class Registry {
     this.#log = log;
   }
 
+  // The number of listings, private ones included.
   get size(): number {
     return this.#byAddress.size;
   }
@@ -115,6 +116,7 @@ export class Registry {
     return true;
   }
 
+  // Forgets a listing and its pending probe; reason goes to the log.
   #remove(listing: Listing, reason: string): void {
     this.#log?.info({ ip: listing.ip, port: listing.port, name: listing.heartbeat.name }, `listing dropped (${reason})`);
     this.#byAddress.delete(`${listing.ip}:${listing.port}`);

@@ -134,6 +134,7 @@ export class Writer {
     return this.u8(value.length).bytes(Buffer.from(value, 'latin1'));
   }
 
+  // The packet, all fields joined.
   done(): Buffer {
     return Buffer.concat(this.#parts);
   }
@@ -175,6 +176,8 @@ export function parseHeartbeat(packet: Buffer): Heartbeat | undefined {
   }
 }
 
+// The answer to a proven heartbeat: whether the server is reachable and listed, when to send the next heartbeat, the
+// token its goodbye must carry, and its public address as seen from here.
 export function encodeAck(ack: Ack): Buffer {
   return new Writer(MSG_ACK)
     .u32(ack.nonce)
@@ -201,6 +204,7 @@ export function parseToken(packet: Buffer, type: number): Buffer | undefined {
   }
 }
 
+// The only answer to an unproven heartbeat: the cookie its next heartbeat must carry, with its nonce.
 export function encodeCookie(nonce: number, cookie: Buffer): Buffer {
   return new Writer(MSG_COOKIE).u32(nonce).bytes(cookie).done();
 }

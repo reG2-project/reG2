@@ -77,6 +77,7 @@ export class UdpServer {
     if (token) this.reg.probeReply(ip, token, this.#now());
   }
 
+  // Sends a probe from the probe socket.
   sendProbe(probe: Probe): void {
     this.#options.sendProbe(encodeToken(MSG_PROBE, probe.token), probe.ip, probe.port);
   }

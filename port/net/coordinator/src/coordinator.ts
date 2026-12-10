@@ -16,6 +16,7 @@ export interface Coordinator {
   close(): Promise<void>;
 }
 
+// An IPv4 UDP socket bound to host:port ('' for every address).
 async function bindUdp(host: string, port: number): Promise<Socket> {
   const socket = createSocket('udp4');
   socket.bind(port, host || undefined);

@@ -29,12 +29,14 @@ export function parseHostPort(text: string): HostPort {
   return { host: text.startsWith(':') ? '' : url.hostname.replace(/^\[(.*)\]$/, '$1'), port: Number(url.port) };
 }
 
+// "10s", "1m"... in milliseconds.
 function duration(text: string): number {
   const milliseconds = ms(text as ms.StringValue);
   if (!Number.isFinite(milliseconds) || milliseconds <= 0) throw new InvalidArgumentError('not a duration such as 10s');
   return milliseconds;
 }
 
+// A count of 1 or more.
 function positiveInteger(text: string): number {
   const value = Number(text);
   if (!Number.isInteger(value) || value < 1) throw new InvalidArgumentError('not a positive whole number');
