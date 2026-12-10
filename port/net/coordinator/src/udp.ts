@@ -15,7 +15,7 @@ import {
   parseToken,
 } from './wire.ts';
 
-export type Send = (b: Buffer, ip: string, port: number) => void;
+export type Send = (packet: Buffer, ip: string, port: number) => void;
 
 export interface UdpOptions {
   reg: Registry;
@@ -32,55 +32,58 @@ export class UdpServer {
   readonly cookies = new CookieJar();
   readonly unproven: IpRateLimit; // what has no valid cookie: its source may be spoofed
   readonly proven: IpRateLimit; // heartbeats with a valid cookie, which a spoofed flood can't spend
-  readonly #o: UdpOptions;
+  readonly #options: UdpOptions;
   readonly #now: () => number;
 
-  constructor(o: UdpOptions) {
-    this.#o = o;
-    this.reg = o.reg;
-    this.#now = o.now ?? Date.now;
+  constructor(options: UdpOptions) {
+    this.#options = options;
+    this.reg = options.reg;
+    this.#now = options.now ?? Date.now;
+    // 20 packets per IP every 2 s.
     this.unproven = new IpRateLimit(20, 2000, 65536, this.#now);
     this.proven = new IpRateLimit(20, 2000, 65536, this.#now);
   }
 
-  handle(b: Buffer, ip: string, port: number): void {
+  // A packet on the heartbeat socket: a heartbeat or a goodbye, anything else is ignored.
+  handle(packet: Buffer, ip: string, port: number): void {
     const now = this.#now();
-    const type = packetType(b);
+    const type = packetType(packet);
     if (type === MSG_GOODBYE) {
-      const token = parseToken(b, MSG_GOODBYE);
+      const token = parseToken(packet, MSG_GOODBYE);
       if (token && this.unproven.allow(ip)) this.reg.goodbye(ip, port, token);
       return;
     }
     if (type !== MSG_HEARTBEAT || !isIPv4(ip)) return;
-    const hb = parseHeartbeat(b);
-    if (!hb) return;
-    if (!this.cookies.valid(ip, port, hb.cookie, now)) {
-      if (this.unproven.allow(ip)) this.#o.send(encodeCookie(hb.nonce, this.cookies.cookie(ip, port, now)), ip, port);
+    const heartbeat = parseHeartbeat(packet);
+    if (!heartbeat) return;
+    // An unproven source only gets a cookie, which its next heartbeat must carry.
+    if (!this.cookies.valid(ip, port, heartbeat.cookie, now)) {
+      if (this.unproven.allow(ip)) this.#options.send(encodeCookie(heartbeat.nonce, this.cookies.cookie(ip, port, now)), ip, port);
       return;
     }
     if (!this.proven.allow(ip)) return;
-    const r = this.reg.heartbeat(ip, port, hb, now);
-    if (!r) return;
-    this.#o.send(encodeAck({ ...r.ack, interval: this.#o.intervalS }), ip, port);
+    const result = this.reg.heartbeat(ip, port, heartbeat, now);
+    if (!result) return;
+    this.#options.send(encodeAck({ ...result.ack, interval: this.#options.intervalS }), ip, port);
     // The next cookie before this one runs out, so a server never needs the unproven budget a flood can spend.
-    if (!this.cookies.current(ip, port, hb.cookie, now)) {
-      this.#o.send(encodeCookie(hb.nonce, this.cookies.cookie(ip, port, now)), ip, port);
+    if (!this.cookies.current(ip, port, heartbeat.cookie, now)) {
+      this.#options.send(encodeCookie(heartbeat.nonce, this.cookies.cookie(ip, port, now)), ip, port);
     }
-    if (r.probe) this.sendProbe(r.probe);
+    if (result.probe) this.sendProbe(result.probe);
   }
 
   // A reply to the probe socket. No rate limit: nothing is sent back, and a reply counts only with its random token.
-  handleProbeReply(b: Buffer, ip: string): void {
-    const token = parseToken(b, MSG_PROBE_REPLY);
+  handleProbeReply(packet: Buffer, ip: string): void {
+    const token = parseToken(packet, MSG_PROBE_REPLY);
     if (token) this.reg.probeReply(ip, token, this.#now());
   }
 
-  sendProbe(p: Probe): void {
-    this.#o.sendProbe(encodeToken(MSG_PROBE, p.token), p.ip, p.port);
+  sendProbe(probe: Probe): void {
+    this.#options.sendProbe(encodeToken(MSG_PROBE, probe.token), probe.ip, probe.port);
   }
 
   // Expires listings and sends the probes due; called every second.
   tick(): void {
-    for (const p of this.reg.tick(this.#now())) this.sendProbe(p);
+    for (const probe of this.reg.tick(this.#now())) this.sendProbe(probe);
   }
 }
