@@ -848,8 +848,9 @@ What a network game trusts, and what it doesn't:
   multiplayer map whose script makes some).
 - **Text** a peer sent goes to the terminal and the log as printable ASCII, anything else a `?` (`Printable`).
 - **The transport**: 64 KB packets at most (ENet's `maximumPacketSize`, 32 MB by default), and a connection that
-  says no hello within 10 s is dropped. One IP gets six of a server's peers, and a server has at least 14, so three
-  IPs are needed to fill it. A joiner's transport takes packets only from the addresses it connects to, and once
+  says no hello within 4 s is dropped. One IP gets six of a server's peers, at most two of them not heard from yet
+  (connecting, or connected without a hello), and a connect never completed is freed after 3 s. A server has 64 peers
+  more than its players need, so filling them takes many IPs, again every few seconds. A joiner's transport takes packets only from the addresses it connects to, and once
   connected only from its server.
 - **The coordinator** (its README, `port/net/coordinator/README.md`): heartbeats count only with a cookie proving their
   source address, and have a rate limit of their own that spoofed packets can't spend; to an unproven source no answer

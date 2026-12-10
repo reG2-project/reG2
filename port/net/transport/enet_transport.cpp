@@ -14,6 +14,8 @@ namespace
 {
 bool gInitialised;
 const enet_uint32 kJoinTimeoutMs = 12000; // past Client's welcome wait, so that its message is the one given
+const enet_uint32 kHalfOpenMs = 3000; // a server's peer whose connect isn't completed: freed after this
+const size_t kPendingPerIP = 2; // a server's peers per IP not heard from yet (a client's hello follows its connect)
 class EnetTransport;
 std::unordered_map<ENetHost*, EnetTransport*> gTransports; // the intercept's way back to its host's transport
 
@@ -56,6 +58,13 @@ class EnetTransport : public net::Transport
 
     bool Wait(net::TransportEvent& event, int ms) override
     {
+        for (ENetPeer* p = mHost->peers; p < mHost->peers + mHost->peerCount; p++)
+        {
+            if (p->state == ENET_PEER_STATE_ACKNOWLEDGING_CONNECT && p->timeoutMaximum != kHalfOpenMs)
+            {
+                enet_peer_timeout(p, 0, kHalfOpenMs, kHalfOpenMs);
+            }
+        }
         ENetEvent e;
         for (int wait = ms; enet_host_service(mHost, &e, (enet_uint32)wait) > 0; wait = 0)
         {
@@ -101,6 +110,10 @@ class EnetTransport : public net::Transport
                     }
                     event.type = net::TransportEvent::kReceive;
                     event.peer = (uint32_t)(uintptr_t)e.peer->data - 1;
+                    if (event.peer < mHeard.size())
+                    {
+                        mHeard[event.peer] = true;
+                    }
                     event.channel = e.channelID;
                     event.data.assign(e.packet->data, e.packet->data + e.packet->dataLength);
                     enet_packet_destroy(e.packet);
@@ -191,6 +204,19 @@ class EnetTransport : public net::Transport
         return true;
     }
 
+    // A server's peers from <host> that it hasn't heard from yet: connecting, or connected without a message
+    size_t Unheard(enet_uint32 host) const
+    {
+        size_t n = 0;
+        for (const ENetPeer* p = mHost->peers; p < mHost->peers + mHost->peerCount; p++)
+        {
+            const uint32_t id = (uint32_t)(uintptr_t)p->data - 1;
+            n += p->state != ENET_PEER_STATE_DISCONNECTED && p->state != ENET_PEER_STATE_ZOMBIE && p->address.host == host &&
+                 !(p->data && id < mHeard.size() && mHeard[id]);
+        }
+        return n;
+    }
+
     // A client's connection attempt: its peer becomes 0 once connected
     void Connecting(ENetPeer* peer)
     {
@@ -222,6 +248,8 @@ class EnetTransport : public net::Transport
             mPeers.push_back(NULL);
         }
         mPeers[id] = peer;
+        mHeard.resize(mPeers.size());
+        mHeard[id] = false;
         peer->data = (void*)(uintptr_t)(id + 1);
         return id;
     }
@@ -242,6 +270,7 @@ class EnetTransport : public net::Transport
     bool mClient = false; // one server: CreateClientTransport's
     ENetPeer* mPending = NULL; // a client's server
     std::vector<ENetPeer*> mPeers;
+    std::vector<bool> mHeard; // by id: a message came
     bool mJoining = false; // a client's: connected, no reliable message received yet
 };
 } // namespace
@@ -257,11 +286,12 @@ void Limit(ENetHost* host)
 }
 
 // One IP's peers on a server: a household of six behind one router (the original game's most players), or half the
-// players and one; a server has at least two such shares and two more peers, so it takes three IPs to fill
+// players and one
 const size_t kPeersPerIP = std::max(6, net::kMaxPlayers / 2 + 1);
+const size_t kSparePeers = 64; // past the server's own: many IPs to hold them all, each for a few seconds
 
-// Before ENet reads a packet: a raw one is the transport's (SetRawHandler); one IP gets kPeersPerIP, the loopback any
-// number
+// Before ENet reads a packet: a raw one is the transport's (SetRawHandler); one IP gets kPeersPerIP, kPendingPerIP of
+// them not heard from yet, the loopback any number
 int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
 {
     auto t = gTransports.find(host);
@@ -269,8 +299,15 @@ int ENET_CALLBACK PeersPerAddress(ENetHost* host, ENetEvent*)
     {
         return 1; // intercepted: ENet drops it
     }
-    const bool loopback = ENET_NET_TO_HOST_32(host->receivedAddress.host) >> 24 == 127;
-    host->duplicatePeers = loopback ? ENET_PROTOCOL_MAXIMUM_PEER_ID : kPeersPerIP;
+    if (ENET_NET_TO_HOST_32(host->receivedAddress.host) >> 24 == 127)
+    {
+        host->duplicatePeers = ENET_PROTOCOL_MAXIMUM_PEER_ID;
+    }
+    else
+    {
+        const bool unheard = t != gTransports.end() && t->second->Unheard(host->receivedAddress.host) >= kPendingPerIP;
+        host->duplicatePeers = unheard ? 0 : kPeersPerIP; // 0: no new peer
+    }
     return 0; // not intercepted: ENet goes on with the packet
 }
 } // namespace
@@ -303,7 +340,7 @@ net::Transport* net::CreateServerTransport(uint16_t port, uint32_t maxPeers, std
     ENetAddress address;
     address.host = ENET_HOST_ANY;
     address.port = port;
-    ENetHost* host = enet_host_create(&address, std::max<size_t>(maxPeers, 2 * kPeersPerIP + 2), kChannelCount, 0, 0);
+    ENetHost* host = enet_host_create(&address, maxPeers + kSparePeers, kChannelCount, 0, 0);
     if (!host)
     {
         *error = "can't listen on port " + std::to_string(port);

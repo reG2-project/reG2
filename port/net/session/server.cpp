@@ -19,7 +19,7 @@
 namespace
 {
 const uint32_t kArenaPeer = ~0u; // an arena bot's slot (no transport peer has it)
-const int kHelloWaitMs = 10000;
+const int kHelloWaitMs = 4000;
 const int kDesertedWaitMs = 100;
 const int kComeBackSec = 40; // a client tries to reconnect for 30 s (client.cpp, kGiveUpMs) after its own timeout
 
@@ -978,7 +978,7 @@ void net::Server::PollTransport()
     {
         OnEvent(e);
     }
-    // A connection holds a slot of the host's: one that says no hello in 10 s is dropped (a client says it at once)
+    // A connection holds a slot of the host's: one that says no hello in 4 s is dropped (a client says it at once)
     const long long now = NowMs();
     for (auto it = mHelloWait.begin(); it != mHelloWait.end();)
     {

@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <set>
 #include <thread>
 #include <vector>
 
@@ -115,6 +116,122 @@ int ENET_CALLBACK DropVerifyAcks(ENetHost* host, ENetEvent*)
         }
     }
     return 0;
+}
+// A host that never completes its connects: drops all it gets, noting the peers the server verified
+std::set<int> gVerified;
+int ENET_CALLBACK NeverComplete(ENetHost* host, ENetEvent*)
+{
+    if (host->receivedDataLength >= 2)
+    {
+        gVerified.insert(ENET_NET_TO_HOST_16(*(const enet_uint16*)host->receivedData) & ENET_PROTOCOL_MAXIMUM_PEER_ID);
+    }
+    return 1;
+}
+
+ENetHost* HostAt(uint32_t ip)
+{
+    ENetAddress a;
+    a.host = ip;
+    a.port = 0;
+    ENetHost* h = enet_host_create(&a, 4, net::kChannelCount, 0, 0);
+    CHECK(h);
+    return h;
+}
+
+// One peer from <ip> connects to the server at <to> and says a word, for up to <ms>: true once the server got it
+bool JoinFrom(uint32_t ip, const ENetAddress& to, net::Transport* server, int ms, ENetHost** pHost)
+{
+    ENetHost* h = HostAt(ip);
+    ENetPeer* peer = enet_host_connect(h, &to, net::kChannelCount, 0);
+    *pHost = h;
+    for (int i = 0; i < ms; i++)
+    {
+        ENetEvent ev;
+        while (enet_host_service(h, &ev, 0) > 0)
+        {
+            if (ev.type == ENET_EVENT_TYPE_CONNECT)
+            {
+                enet_peer_send(peer, net::kChannelReliable, enet_packet_create("hi", 2, ENET_PACKET_FLAG_RELIABLE));
+                enet_host_flush(h);
+            }
+        }
+        net::TransportEvent e;
+        while (server->Poll(e))
+        {
+            if (e.type == net::TransportEvent::kReceive)
+            {
+                return true;
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    return false;
+}
+
+// A server's peers from one IP (not the loopback's, which has no limit): six heard from, at most two not heard from
+// yet, and a connect never completed freed after a few seconds
+void TestPeersPerIP(uint16_t port)
+{
+    const uint32_t lan = net::LocalAddressToward(net::RawAddress{ENET_HOST_TO_NET_32(0xC0000201), 9}); // TEST-NET-1
+    if (!lan)
+    {
+        printf("no address but the loopback: peers per IP not tested\n");
+        return;
+    }
+    std::string error;
+    net::Transport* server = net::CreateServerTransport(port, 4, &error);
+    CHECK(server);
+    ENetAddress to;
+    to.host = lan;
+    to.port = port;
+    std::vector<ENetHost*> hosts(7);
+    for (int i = 0; i < 6; i++)
+    {
+        CHECK(JoinFrom(lan, to, server, 2000, &hosts[i]));
+    }
+    CHECK(!JoinFrom(lan, to, server, 1000, &hosts[6]));
+    for (ENetHost* h : hosts)
+    {
+        for (ENetPeer* p = h->peers; p < h->peers + h->peerCount; p++)
+        {
+            if (p->state != ENET_PEER_STATE_DISCONNECTED)
+            {
+                enet_peer_disconnect_now(p, 0);
+            }
+        }
+        enet_host_destroy(h);
+    }
+    net::TransportEvent e;
+    for (int i = 0; i < 200; i++)
+    {
+        while (server->Poll(e))
+        {
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    ENetHost* half = HostAt(lan);
+    half->intercept = NeverComplete;
+    for (int i = 0; i < 3; i++)
+    {
+        enet_host_connect(half, &to, net::kChannelCount, 0);
+    }
+    for (int i = 0; i < 300; i++)
+    {
+        ENetEvent ev;
+        enet_host_service(half, &ev, 0);
+        while (server->Poll(e))
+        {
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    enet_host_destroy(half);
+    CHECK(gVerified.size() == 2);
+    const auto start = std::chrono::steady_clock::now();
+    ENetHost* joiner = NULL;
+    CHECK(JoinFrom(lan, to, server, 8000, &joiner) && std::chrono::steady_clock::now() - start > std::chrono::milliseconds(2000));
+    enet_host_destroy(joiner);
+    delete server;
 }
 } // namespace
 
@@ -245,6 +362,7 @@ int main()
         delete joiner;
         enet_host_destroy(raw);
     }
+    TestPeersPerIP(port + 3);
     // The conditioner: independent losses come one at a time, bursts at the same mean rate in runs of about N
     double rate = 0, burst = 0;
     Losses(10, 0, &rate, &burst);
