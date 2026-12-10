@@ -427,7 +427,7 @@ Screen Build(const MenuPage& page)
             s.hint = selected == kJoinAddress ? "A game's IP address, from your friend or on your network."
                      : selected == kBrowse   ? "Every public game, with its map, mode and ping."
                      : selected == kHost     ? "Starts a game on this computer, public or private."
-                     : selected == kName     ? (gEditing == kName ? "Enter keeps it. Esc cancels." : "Your name in the game. Enter changes it.")
+                     : selected == kName     ? (gEditing == kName ? "Press Enter to keep it, Esc to cancel." : "Your name in the game. Press Enter to change it.")
                      : selected == kDiscord  ? "Opens our Discord, where players meet and report bugs."
                                              : "Jumps into the public game with the most players and room left.";
             break;
@@ -441,7 +441,7 @@ Screen Build(const MenuPage& page)
             s.title = "Joining " + Title(gTarget);
             s.text = gWrongPassword ? "Wrong password. Check it with the host." : "This game needs a password.";
             s.options = {{kPasswordField, "", ""}, {kJoinPassword, "Join", ""}, {kBack, "Cancel", ""}};
-            s.hint = "Not case sensitive. Enter joins.";
+            s.hint = "Not case sensitive. Press Enter to join.";
             break;
         case kListPage:
         {
@@ -461,7 +461,7 @@ Screen Build(const MenuPage& page)
 #if defined(SDL_PLATFORM_ANDROID)
                 s.hint = "Tap a game, then again to join.";
 #else
-                s.hint = PortMenu::PadMode() ? "A joins." : "Enter joins.";
+                s.hint = PortMenu::PadMode() ? "Press A to join." : "Press Enter to join.";
 #endif
                 s.hint += below ? " " + std::to_string(below) + " more below." : "";
                 const size_t row = selected >= kRow ? gFirst + (selected - kRow) : games.size();
@@ -510,10 +510,10 @@ Screen Build(const MenuPage& page)
                          {kStart, "Start", ""}};
             s.hint = selected == kVisibility && gPublic ? "On the game list, once players can reach it from the internet."
                      : selected == kVisibility          ? "Not listed. Players join by address, or on your network."
-                     : selected == kHostPassword        ? (gEditing == kHostPassword ? "Enter keeps it. Esc cancels."
-                                                                                     : "Players need it to join. Enter changes it. Not kept for the next game.")
+                     : selected == kHostPassword        ? (gEditing == kHostPassword ? "Press Enter to keep it, Esc to cancel."
+                                                                                     : "Players need it to join. Press Enter to change it. Not kept for the next game.")
                      : selected == kMode                ? "Frags, points or tag, with their usual limits."
-                     : selected == kGameName            ? "Enter changes it."
+                     : selected == kGameName            ? "Press Enter to change it."
                      : selected == kStart           ? "Starts the game, then takes you in."
                                                     : "Left and right change it.";
             break;
