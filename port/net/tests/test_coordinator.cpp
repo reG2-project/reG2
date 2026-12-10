@@ -102,7 +102,7 @@ struct Server
         std::string error;
         t = net::CreateServerTransport(0, 8, &error);
         CHECK(t);
-        listing.Start(t, "127.0.0.1:" + std::to_string(coord.port));
+        listing.Start(t, "http://127.0.0.1:" + std::to_string(coord.port));
         info.name = "test";
         info.max = 6;
     }
@@ -264,7 +264,7 @@ void TestProbes()
         return;
     }
     net::Listing listing;
-    listing.Start(t, "127.0.0.1:" + std::to_string(coord.port));
+    listing.Start(t, "http://127.0.0.1:" + std::to_string(coord.port));
     std::vector<uint8_t> probe;
     Header(probe, kProbe);
     probe.resize(kProbeSize, 7);
@@ -421,9 +421,45 @@ void TestGolden()
 
 } // namespace
 
+// GTA2_COORDINATOR: a URL, a bare host[:port], off or unset; the heartbeats' port is the URL's, else 27900
+void SetCoordinator(const char* value)
+{
+#if defined(_WIN32)
+    _putenv_s("GTA2_COORDINATOR", value ? value : "");
+#else
+    value ? setenv("GTA2_COORDINATOR", value, 1) : unsetenv("GTA2_COORDINATOR");
+#endif
+}
+
+void CheckUrl(const char* env, const char* url, const char* host, uint16_t port)
+{
+    SetCoordinator(env);
+    CHECK(net::CoordinatorUrl() == url);
+    std::string h;
+    uint16_t p = 0;
+    net::ParseCoordinatorUrl(url, &h, &p);
+    CHECK(h == host && p == port);
+}
+
+void TestCoordinatorUrl()
+{
+    CheckUrl(NULL, "http://37.120.165.27:27900", "37.120.165.27", 27900);
+    CheckUrl("", "http://37.120.165.27:27900", "37.120.165.27", 27900);
+    CheckUrl("https://coordinator.example.org", "https://coordinator.example.org", "coordinator.example.org", 27900);
+    CheckUrl("https://coordinator.example.org/", "https://coordinator.example.org/", "coordinator.example.org", 27900);
+    CheckUrl("http://127.0.0.1:5000", "http://127.0.0.1:5000", "127.0.0.1", 5000);
+    CheckUrl("http://host:8080/list/", "http://host:8080/list/", "host", 8080);
+    CheckUrl("100.64.0.1", "http://100.64.0.1", "100.64.0.1", 27900);
+    CheckUrl("localhost:1234", "http://localhost:1234", "localhost", 1234);
+    SetCoordinator("off");
+    CHECK(net::CoordinatorUrl().empty());
+    SetCoordinator(NULL);
+}
+
 int main()
 {
     CHECK(enet_initialize() == 0);
+    TestCoordinatorUrl();
     TestGolden();
     TestReachability();
     TestGoodbye();
