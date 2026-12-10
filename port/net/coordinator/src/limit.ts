@@ -18,7 +18,7 @@ export class IpRateLimit {
 
   constructor(points: number, windowMs: number, maxIps = 65536, now: () => number = performance.now.bind(performance)) {
     this.#points = points;
-    this.#hits = new LRUCache({ max: maxIps, ttl: windowMs, perf: { now } });
+    this.#hits = new LRUCache({ max: maxIps, ttl: windowMs, ttlResolution: 0, perf: { now } });
   }
 
   allow(ip: string): boolean {

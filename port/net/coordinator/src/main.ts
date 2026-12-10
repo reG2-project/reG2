@@ -1,7 +1,7 @@
 // reG2 coordinator: lists public games and checks players can reach them. See README.md.
-import pino from 'pino';
 import { parseConfig, USAGE } from './config.ts';
 import { startCoordinator } from './coordinator.ts';
+import { makeLogger } from './log.ts';
 
 let cfg;
 try {
@@ -15,8 +15,7 @@ if (!cfg) {
   process.exit(0);
 }
 
-// Asynchronous with a bounded buffer: a stuck journald drops lines instead of stopping the coordinator.
-const log = pino({ base: undefined }, pino.destination({ dest: 1, sync: false, maxLength: 1 << 20 }));
+const log = makeLogger();
 
 const c = await startCoordinator(cfg, log);
 log.info(`coordinator: UDP ${c.udpPort}, probes from ${c.probePort}, HTTP ${c.httpUrl}`);
