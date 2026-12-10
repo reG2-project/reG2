@@ -28,15 +28,13 @@ export async function startCoordinator(cfg: Config, log?: Logger): Promise<Coord
   const heartbeatSocket = await bindUdp(cfg.udp.host, cfg.udp.port);
   const probeSocket = await bindUdp(cfg.probe.host, cfg.probe.port);
   const reg = new Registry(cfg, log);
-  // Send errors also reach the 'error' handlers below.
-  const ignoreSendError = () => {};
   const udp = new UdpServer({
     reg,
     intervalS: cfg.heartbeatS,
-    send: (packet, ip, port) => heartbeatSocket.send(packet, port, ip, ignoreSendError),
-    sendProbe: (packet, ip, port) => probeSocket.send(packet, port, ip, ignoreSendError),
+    send: (packet, ip, port) => heartbeatSocket.send(packet, port, ip),
+    sendProbe: (packet, ip, port) => probeSocket.send(packet, port, ip),
   });
-  // A UDP socket's errors (an ICMP unreachable seen on a send, say) concern one packet only.
+  // A UDP socket's errors, send errors included (an ICMP unreachable, say), concern one packet only.
   heartbeatSocket.on('error', (error) => log?.warn(error, 'udp'));
   probeSocket.on('error', (error) => log?.warn(error, 'probe'));
   heartbeatSocket.on('message', (packet, remote) => udp.handle(packet, remote.address, remote.port));
@@ -44,7 +42,7 @@ export async function startCoordinator(cfg: Config, log?: Logger): Promise<Coord
 
   let http: Awaited<ReturnType<typeof buildHttp>>;
   try {
-    http = await buildHttp({ reg });
+    http = await buildHttp(reg);
     await http.listen({ host: cfg.http.host || '::', port: cfg.http.port });
   } catch (error) {
     heartbeatSocket.close();

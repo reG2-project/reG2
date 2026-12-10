@@ -46,7 +46,6 @@ export class Registry {
   readonly #log: Logger | undefined;
   readonly #byAddress = new Map<string, Listing>(); // key "ip:port"
   readonly #byProbe = new Map<string, Listing>(); // key: the pending probe's token in hex
-  readonly #countPerIp = new Map<string, number>();
 
   constructor(cfg: RegistryConfig, log?: Logger) {
     this.cfg = cfg;
@@ -70,11 +69,9 @@ export class Registry {
     let probe: Probe | undefined;
     const publicPort = heartbeat.publicPort || port;
     if (!listing) {
-      const countForIp = this.#countPerIp.get(ip) ?? 0;
-      if (countForIp >= this.cfg.maxPerIp || this.#byAddress.size >= this.cfg.maxListings) return undefined;
+      if (this.#countForIp(ip) >= this.cfg.maxPerIp || this.#byAddress.size >= this.cfg.maxListings) return undefined;
       listing = { ip, port, publicPort, token: randomBytes(8), heartbeat, lastSeen: now, probeSent: 0, probeToken: '', lastReply: 0 };
       this.#byAddress.set(key, listing);
-      this.#countPerIp.set(ip, countForIp + 1);
       probe = this.#startProbe(listing, now);
       this.#log?.info({ ip, port, name: heartbeat.name, private: (heartbeat.flags & FLAG_PRIVATE) !== 0 }, 'listing added');
     } else if (publicPort !== listing.publicPort) {
@@ -122,9 +119,13 @@ export class Registry {
     this.#log?.info({ ip: listing.ip, port: listing.port, name: listing.heartbeat.name }, `listing dropped (${reason})`);
     this.#byAddress.delete(`${listing.ip}:${listing.port}`);
     this.#byProbe.delete(listing.probeToken);
-    const remaining = (this.#countPerIp.get(listing.ip) ?? 1) - 1;
-    if (remaining > 0) this.#countPerIp.set(listing.ip, remaining);
-    else this.#countPerIp.delete(listing.ip);
+  }
+
+  // A scan is cheap: there are 500 listings at most.
+  #countForIp(ip: string): number {
+    let count = 0;
+    for (const listing of this.#byAddress.values()) if (listing.ip === ip) count++;
+    return count;
   }
 
   // Drops the listings whose heartbeats stopped and returns the probes now due.
@@ -158,14 +159,12 @@ export class Registry {
   }
 
   // Internal state, for the tests' invariant checks.
-  counts(): { byAddr: number; byProbe: number; perIp: number; perIpTotal: number; maxPerIp: number } {
-    const counts = [...this.#countPerIp.values()];
+  counts(): { byAddress: number; byProbe: number; maxPerIp: number } {
+    const ips = [...this.#byAddress.values()].map((listing) => listing.ip);
     return {
-      byAddr: this.#byAddress.size,
+      byAddress: this.#byAddress.size,
       byProbe: this.#byProbe.size,
-      perIp: this.#countPerIp.size,
-      perIpTotal: counts.reduce((total, count) => total + count, 0),
-      maxPerIp: Math.max(0, ...counts),
+      maxPerIp: Math.max(0, ...ips.map((ip) => this.#countForIp(ip))),
     };
   }
 }

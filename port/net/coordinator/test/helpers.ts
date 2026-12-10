@@ -59,8 +59,8 @@ export function parseCookie(packet: Buffer): { nonce: number; cookie: Buffer } |
 export function readGolden(): Record<string, Buffer> {
   const out: Record<string, Buffer> = {};
   for (const line of readFileSync(new URL('../../testdata/coordinator_wire.txt', import.meta.url), 'utf8').split('\n')) {
-    const f = line.trim().split(/\s+/);
-    if (f.length === 2 && !line.startsWith('#')) out[f[0]] = Buffer.from(f[1], 'hex');
+    const fields = line.trim().split(/\s+/);
+    if (fields.length === 2 && !line.startsWith('#')) out[fields[0]] = Buffer.from(fields[1], 'hex');
   }
   return out;
 }
@@ -68,23 +68,23 @@ export function readGolden(): Record<string, Buffer> {
 export const testCfg: RegistryConfig = { ttlMs: 35_000, probeIntervalMs: 30_000, maxPerIp: 2, maxListings: 3 };
 
 export interface Sent {
-  b: Buffer;
+  packet: Buffer;
   ip: string;
   port: number;
   probe: boolean;
 }
 
 // A UdpServer whose answers are recorded, on a clock the test moves.
-export function testUdp(cfg: Partial<RegistryConfig> = {}) {
-  const clock = { t: 1_000_000_000 };
+export function testUdp(config: Partial<RegistryConfig> = {}) {
+  const clock = { time: 1_000_000_000 };
   const sent: Sent[] = [];
-  const reg = new Registry({ ttlMs: 60_000, probeIntervalMs: 60_000, maxPerIp: 4, maxListings: 500, ...cfg });
+  const registry = new Registry({ ttlMs: 60_000, probeIntervalMs: 60_000, maxPerIp: 4, maxListings: 500, ...config });
   const udp = new UdpServer({
-    reg,
+    reg: registry,
     intervalS: 10,
-    now: () => clock.t,
-    send: (b, ip, port) => sent.push({ b, ip, port, probe: false }),
-    sendProbe: (b, ip, port) => sent.push({ b, ip, port, probe: true }),
+    now: () => clock.time,
+    send: (packet, ip, port) => sent.push({ packet, ip, port, probe: false }),
+    sendProbe: (packet, ip, port) => sent.push({ packet, ip, port, probe: true }),
   });
-  return { udp, reg, sent, clock };
+  return { udp, registry, sent, clock };
 }

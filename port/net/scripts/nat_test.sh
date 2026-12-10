@@ -131,7 +131,7 @@ EOF
   done
 fi
 
-"$OUT/coordinator" -udp 100.64.0.1:27900 -http 100.64.0.1:27900 -probe 100.64.0.1:0 -heartbeat 5s > "$OUT/coordinator.log" 2>&1 &
+"$OUT/coordinator" --udp 100.64.0.1:27900 --http 100.64.0.1:27900 --probe 100.64.0.1:0 --heartbeat 5s > "$OUT/coordinator.log" 2>&1 &
 coordinator=$!
 pids+=($coordinator)
 mkdir -p "$OUT/home" "$OUT/xdg"

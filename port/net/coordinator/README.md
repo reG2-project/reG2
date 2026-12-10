@@ -11,10 +11,8 @@ TypeScript run directly by Node (26 or later, which strips the types itself: no 
 | Dependency | Why |
 |---|---|
 | `fastify` | HTTP server: routing, timeouts, `inject` for tests |
-| `@fastify/cors` | `Access-Control-Allow-Origin: *`, so web pages can read the list |
 | `pino` | JSON logs, written asynchronously with a bounded buffer |
 | `lru-cache` | The UDP per-IP limits: a hard cap on the IPs tracked, whatever a spoofed flood sends |
-| `ipaddr.js` | IPv4-mapped addresses and IPv6 /64 keys |
 | `ms` | Durations in flags (`10s`, `1m`) |
 | dev: `typescript`, `@types/node` | `npm run typecheck` (`tsc --noEmit`) |
 | dev: `fast-check` | Property-based fuzz tests |
@@ -23,7 +21,7 @@ TypeScript run directly by Node (26 or later, which strips the types itself: no 
 
 ```sh
 npm ci
-npm start                                 # or ./src/main.ts -udp :27900 ...
+npm start                                 # or ./src/main.ts --udp :27900 ...
 npm test                                  # FUZZ_RUNS=20000 npm test for a longer fuzz
 npm run typecheck
 ```
@@ -102,7 +100,7 @@ minimum and the bytes past the known fields are ignored. Every message starts wi
 (`\xFFRG2`) and a type byte. ENet would read peer id 0xF52 from those bytes, beyond any peer count the game uses, so
 the game's ENet `intercept` callback can claim every packet that starts with them. Strings are a length byte and that
 many bytes, printable ASCII (anything else becomes `?`). The byte vectors are in
-[`test/wire_v2.txt`](test/wire_v2.txt).
+[`../testdata/coordinator_wire.txt`](../testdata/coordinator_wire.txt), which the game's tests check too.
 
 | Type | Name | Direction | Body after the type byte |
 |---|---|---|---|
@@ -146,7 +144,7 @@ Types 7 to 11 (hole punching in v1) are gone and never reused.
 ## HTTP API
 
 `GET /servers`, with `Access-Control-Allow-Origin: *`: a JSON array of the public and reachable servers, the fullest
-first, made again once a second at most. Anything else is a 404.
+first. Anything else is a 404.
 
 ```json
 [{"name": "Sunday game", "map": "downtown-6p", "players": 3, "max": 6, "version": "v0.9.0-abc1234",
@@ -160,5 +158,4 @@ first, made again once a second at most. Anything else is a 404.
 - UDP: per IP, 20 packets every 2 s without a valid cookie (cookie answers, goodbyes) and 20 every 2 s with one
   (acks). Each limiter tracks 65536 IPs at most (an LRU), so spoofed sources can't grow it; past that the least
   recently seen IP is forgotten, which at worst gives that IP a fresh window. 4 servers per IP, 500 in all.
-- HTTP: 20 requests every 4 s per IP (an IPv6 /64), 65536 IPs tracked at most; 10 s to read and answer a request.
-  Connection caps, slow clients and TLS are nginx's (above).
+- HTTP: 10 s to read and answer a request. Per-IP limits, connection caps, slow clients and TLS are nginx's (above).

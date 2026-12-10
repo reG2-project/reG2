@@ -1,4 +1,3 @@
-import { isIPv4 } from 'node:net';
 import { CookieJar } from './cookie.ts';
 import { IpRateLimit } from './limit.ts';
 import type { Probe, Registry } from './registry.ts';
@@ -53,7 +52,7 @@ export class UdpServer {
       if (token && this.unproven.allow(ip)) this.reg.goodbye(ip, port, token);
       return;
     }
-    if (type !== MSG_HEARTBEAT || !isIPv4(ip)) return;
+    if (type !== MSG_HEARTBEAT) return;
     const heartbeat = parseHeartbeat(packet);
     if (!heartbeat) return;
     // An unproven source only gets a cookie, which its next heartbeat must carry.

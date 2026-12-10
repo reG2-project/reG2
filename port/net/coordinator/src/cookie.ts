@@ -9,13 +9,13 @@ export class CookieJar {
   readonly #key = randomBytes(32);
 
   // The cookie of ip:port for one time slice (a minute number).
-  at(ip: string, port: number, slice: number): Buffer {
+  #at(ip: string, port: number, slice: number): Buffer {
     return createHmac('sha256', this.#key).update(`${ip} ${port} ${slice}`).digest().subarray(0, 8);
   }
 
   // The cookie of ip:port for the current minute.
   cookie(ip: string, port: number, now: number): Buffer {
-    return this.at(ip, port, Math.floor(now / COOKIE_SLICE_MS));
+    return this.#at(ip, port, Math.floor(now / COOKIE_SLICE_MS));
   }
 
   // True when cookie is this minute's, so the server needs no new one yet.
