@@ -70,7 +70,8 @@ export class Registry {
     let probe: Probe | undefined;
     const publicPort = heartbeat.publicPort || port;
     if (!listing) {
-      if (this.#countForIp(ip) >= this.cfg.maxPerIp || this.#byAddress.size >= this.cfg.maxListings) return undefined;
+      if (this.#countForIp(ip) >= this.cfg.maxPerIp) return undefined;
+      if (this.#byAddress.size >= this.cfg.maxListings && !this.#evictUnlisted(now)) return undefined;
       listing = { ip, port, publicPort, token: randomBytes(8), heartbeat, lastSeen: now, probeSent: 0, probeToken: '', lastReply: 0 };
       this.#byAddress.set(key, listing);
       probe = this.#startProbe(listing, now);
@@ -121,6 +122,18 @@ export class Registry {
     this.#log?.info({ ip: listing.ip, port: listing.port, name: listing.heartbeat.name }, `listing dropped (${reason})`);
     this.#byAddress.delete(`${listing.ip}:${listing.port}`);
     this.#byProbe.delete(listing.probeToken);
+  }
+
+  // Makes room by dropping the oldest listing that GET /servers doesn't show (private or unreachable), so listings
+  // nobody can join can't keep new servers out. False when every listing is shown.
+  #evictUnlisted(now: number): boolean {
+    for (const listing of this.#byAddress.values()) {
+      if ((listing.heartbeat.flags & FLAG_PRIVATE) !== 0 || !this.#reachable(listing, now)) {
+        this.#remove(listing, 'registry full');
+        return true;
+      }
+    }
+    return false;
   }
 
   // A scan is cheap: there are 500 listings at most.

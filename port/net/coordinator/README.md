@@ -158,5 +158,7 @@ first. Anything else is a 404.
 
 - UDP: per IP, 20 packets every 2 s without a valid cookie (cookie answers, goodbyes) and 20 every 2 s with one
   (acks). Each limiter tracks 65536 IPs at most (an LRU), so spoofed sources can't grow it; past that the least
-  recently seen IP is forgotten, which at worst gives that IP a fresh window. 4 servers per IP, 500 in all.
+  recently seen IP is forgotten, which at worst gives that IP a fresh window. 4 servers per IP, 500 in all. When
+  full, a new server replaces the oldest one that isn't listed (private or unreachable), so only listed servers can
+  keep new ones out.
 - HTTP: 10 s to read and answer a request. Per-IP limits, connection caps, slow clients and TLS are nginx's (above).
