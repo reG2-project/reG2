@@ -46,8 +46,8 @@ test('spoofed flood from many sources lists nothing', () => {
   assert.equal(registry.size, 0);
 });
 
-// Junk "from" a server's IP spends that IP's unproven budget only: heartbeats with a valid cookie keep their own, and
-// get the next cookie while theirs is still valid, so the flood never stops them.
+// Junk "from" a server's IP can't spend its heartbeats' budget, and they get the next cookie while theirs is still
+// valid, so the flood never stops them.
 test('a flood from a server IP does not starve its heartbeats', () => {
   const { udp, sent, clock } = testUdp();
   for (let i = 0; i < 1000; i++) {
@@ -60,14 +60,33 @@ test('a flood from a server IP does not starve its heartbeats', () => {
   assert.ok(udp.cookies.current(IP, 27920, parseCookie(sent.find((message) => packetType(message.packet) === MSG_COOKIE)!.packet)!.cookie, clock.time));
 });
 
-test('per-IP limits: unproven and proven budgets', () => {
-  const { udp, sent, clock } = testUdp();
-  for (let i = 0; i < 100; i++) udp.handle(encodeHeartbeat(heartbeat()), IP, 1000 + i);
-  assert.equal(sent.length, 20, 'cookies to one IP per window');
-  clock.time += 2000;
+// Heartbeats spoofed from a server's IP, even from its own port, can't keep it from getting its first cookie.
+test('unproven heartbeats always get a cookie', () => {
+  const { udp, registry, sent } = testUdp();
+  for (let i = 0; i < 100; i++) udp.handle(encodeHeartbeat(heartbeat({ name: 'spoofed' })), IP, 27920);
   sent.length = 0;
+  udp.handle(encodeHeartbeat(heartbeat({ nonce: 7 })), IP, 27920);
+  const cookie = parseCookie(sent[0].packet)!;
+  assert.equal(cookie.nonce, 7);
+  udp.handle(encodeHeartbeat(heartbeat({ cookie: cookie.cookie })), IP, 27920);
+  assert.equal(registry.size, 1);
+});
+
+test('limits: acks per IP, goodbyes per ip:port', () => {
+  const { udp, registry, sent, clock } = testUdp();
   for (let i = 0; i < 100; i++) udp.handle(encodeHeartbeat(heartbeat({ cookie: udp.cookies.cookie(IP, 27920, clock.time) })), IP, 27920);
   assert.equal(sent.filter((message) => packetType(message.packet) === MSG_ACK).length, 20, 'acks to one IP per window');
+  const token = parseAck(sent.find((message) => packetType(message.packet) === MSG_ACK)!.packet)!.token;
+  for (let i = 0; i < 100; i++) udp.handle(encodeToken(MSG_GOODBYE, Buffer.alloc(8)), IP, 1000 + i);
+  udp.handle(encodeToken(MSG_GOODBYE, token), IP, 27920);
+  assert.equal(registry.size, 0, 'goodbyes from other ports of the IP spend nothing');
+  clock.time += 2500;
+  sent.length = 0;
+  udp.handle(encodeHeartbeat(heartbeat({ cookie: udp.cookies.cookie(IP, 27920, clock.time) })), IP, 27920);
+  const newToken = parseAck(sent.find((message) => packetType(message.packet) === MSG_ACK)!.packet)!.token;
+  for (let i = 0; i < 20; i++) udp.handle(encodeToken(MSG_GOODBYE, Buffer.alloc(8)), IP, 27920);
+  udp.handle(encodeToken(MSG_GOODBYE, newToken), IP, 27920);
+  assert.equal(registry.size, 1, 'goodbyes to one ip:port per window');
 });
 
 // The ack carries the public address the coordinator sees and the listing state; the first probe goes with it, from

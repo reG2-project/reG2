@@ -12,7 +12,7 @@ TypeScript run directly by Node (26 or later, which strips the types itself: no 
 |---|---|
 | `fastify` | HTTP server: routing, timeouts, `inject` for tests |
 | `pino` | JSON logs, written asynchronously with a bounded buffer |
-| `lru-cache` | The UDP per-IP limits: a hard cap on the IPs tracked, whatever a spoofed flood sends |
+| `lru-cache` | The UDP rate limits: a hard cap on the sources tracked, whatever a spoofed flood sends |
 | `commander` | Command line options, `--help` |
 | `ms` | Durations in flags (`10s`, `1m`) |
 | dev: `typescript`, `@types/node` | `npm run typecheck` (`tsc --noEmit`) |
@@ -156,9 +156,11 @@ first. Anything else is a 404.
 
 ## Limits
 
-- UDP: per IP, 20 packets every 2 s without a valid cookie (cookie answers, goodbyes) and 20 every 2 s with one
-  (acks). Each limiter tracks 65536 IPs at most (an LRU), so spoofed sources can't grow it; past that the least
-  recently seen IP is forgotten, which at worst gives that IP a fresh window. 4 servers per IP, 500 in all. When
+- UDP: 20 heartbeats every 2 s per IP with a valid cookie (acks), and 20 goodbyes every 2 s per source address.
+  Heartbeats without a valid cookie are not limited: their cookie answer is smaller than they are, and a limit would
+  let heartbeats spoofed from a server's IP keep it from its first cookie. Each limiter tracks 65536 keys at most (an
+  LRU), so spoofed sources can't grow it; past that the least recently seen key is forgotten, which at worst gives it
+  a fresh window. 4 servers per IP, 500 in all. When
   full, a new server replaces the oldest one that isn't listed (private or unreachable), so only listed servers can
   keep new ones out.
 - HTTP: 10 s to read and answer a request. Per-IP limits, connection caps, slow clients and TLS are nginx's (above).

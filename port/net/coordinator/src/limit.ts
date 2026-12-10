@@ -1,9 +1,9 @@
 import { LRUCache } from 'lru-cache';
 
-// A fixed window of `points` packets per IP. The LRU caps the IPs tracked, so a flood of spoofed sources can't grow
-// it: past the cap the least recently seen IP goes, which at worst gives that IP a fresh window.
+// A fixed window of `points` packets per key (an IP, or ip:port). The LRU caps the keys tracked, so a flood of spoofed
+// sources can't grow it: past the cap the least recently seen key goes, which at worst gives it a fresh window.
 export class IpRateLimit {
-  // Packets seen per IP. An entry expires windowMs after its first packet, which starts a new window.
+  // Packets seen per key. An entry expires windowMs after its first packet, which starts a new window.
   readonly #hits: LRUCache<string, { count: number }>;
   readonly #points: number;
 
@@ -12,11 +12,11 @@ export class IpRateLimit {
     this.#hits = new LRUCache({ max: maxIps, ttl: windowMs, ttlResolution: 0, perf: { now } });
   }
 
-  // Counts one packet from ip and tells whether it is within the limit.
-  allow(ip: string): boolean {
-    const hit = this.#hits.get(ip);
+  // Counts one packet from key (an IP, or ip:port) and tells whether it is within the limit.
+  allow(key: string): boolean {
+    const hit = this.#hits.get(key);
     if (!hit) {
-      this.#hits.set(ip, { count: 1 });
+      this.#hits.set(key, { count: 1 });
       return true;
     }
     return ++hit.count <= this.#points;
