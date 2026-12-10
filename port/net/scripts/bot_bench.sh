@@ -7,6 +7,7 @@
 #   blocked by a car or a wall, deaths in a car and seconds in a burning car; then the cars dodged, those never
 #   noticed and the deaths run over on foot; then the search cells per tick.
 set -u
+export GTA2_COORDINATOR=${GTA2_COORDINATOR:-off} # test servers stay off the public list
 BIN=$(realpath "${BIN:-build_linux/reg2}")
 DATA=${DATA:?the game data folder}
 OUT=$(realpath -m "${1:-bot_bench}")

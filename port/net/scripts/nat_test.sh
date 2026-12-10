@@ -1,15 +1,17 @@
 #!/bin/bash
-# port/net (port/net/coordinator/README.md, "Hole punching"): a host and a player behind two emulated home routers,
-# the coordinator on the "internet" between them. Linux network namespaces inside a user namespace (no sudo), each
-# router an nftables masquerade that drops what it didn't ask for, as home routers do.
+# port/net (port/docs/netcode.md, "Hosting a game"): a host and a player behind two emulated home routers, the
+# coordinator on the "internet" between them. Linux network namespaces inside a user namespace (no sudo), each router
+# an nftables masquerade that drops what it didn't ask for, as home routers do. The host's server says whether the
+# coordinator's probe reaches it, and a bot joins it at its public address.
 # usage: BIN=build64/reg2 DATA=<game data> port/net/scripts/nat_test.sh <out dir> [host NAT] [player NAT]
-#   NAT: cone (the port kept: one mapping per socket, endpoint-independent) or symmetric (a random port per
-#   destination); host NAT public: the host on the internet, no router. Without COMFORT, one bot joins by code and
-#   the run says whether it got in; COMFORT=1 runs comfort.sh's game (MINUTES, LINK...) through the punched path.
+#   NAT: cone (one mapping per socket) or symmetric (a random port per destination); host NAT public: the host on the
+#   internet, no router. FORWARD=1: the host's router forwards UDP 27920 to it, as a port opened by hand. Without
+#   COMFORT, one bot joins and the run says whether it got in; COMFORT=1 runs comfort.sh's game (MINUTES, LINK...).
 #   CLIENT_BIN: the player's binary (a .exe runs under wine, in WINE_HOST / WINE_PLAYER: two prefixes, as wineserver
-#   makes the sockets in its own namespace), HOST_BIN the host's. TARGET: what the bot joins instead of the code (100.64.0.11:27920, the host directly). REPEAT=N: N
-#   joins one after the other, and how many got in. LOSS=N: each router drops N% of the UDP it forwards, either way.
-#   Player NAT "same": the player behind the host's router, which doesn't loop back to its public address.
+#   makes the sockets in its own namespace), HOST_BIN the host's. TARGET: what the bot joins (the host's public address
+#   100.64.0.11:27920; its LAN address 10.1.0.2:27920 for player NAT "same"). REPEAT=N: N joins one after the other,
+#   and how many got in. LOSS=N: each router drops N% of the UDP it forwards, either way.
+#   Player NAT "same": the player behind the host's router.
 #   FIREWALL=1: a stateful firewall on the host and player machines too (ufw's default: only replies come in).
 set -u
 OUT=$(realpath -m "${1:?out dir}")
@@ -82,16 +84,18 @@ router() {
     eval "$var=$m"
     i=$((i + 1))
   done
-  local masq=masquerade loss=
+  local masq=masquerade loss= dnat=
   [ "$nat" = symmetric ] && masq="masquerade random"
   [ "${LOSS:-0}" -gt 0 ] && loss="meta l4proto udp numgen random mod 100 < $LOSS drop;"
+  [ -n "${FORWARD:-}" ] && [ "$name" = r1 ] && dnat="iifname \"wan\" udp dport 27920 dnat to $lan.2;"
   in_ns "$r" nft -f - <<EOF
 table ip nat {
+  chain pre { type nat hook prerouting priority -100; $dnat }
   chain post { type nat hook postrouting priority 100; oifname "wan" $masq; }
 }
 table inet filter {
   chain input { type filter hook input priority 0; policy accept; iifname "wan" ct state != { established, related } drop; }
-  chain forward { type filter hook forward priority 0; policy accept; $loss iifname "wan" ct state != { established, related } drop; }
+  chain forward { type filter hook forward priority 0; policy accept; $loss iifname "wan" ct state != { established, related } ct status != dnat drop; }
 }
 EOF
 }
@@ -150,21 +154,22 @@ run "$HOST" "$HOST_BIN" --data "$DATA" --server --port $port --map "${MAP:-mp1-6
   --arena "${ARENA:-$([ "${REPEAT:-1}" -gt 1 ] && echo simple || echo hunter,soldier,rammer,simple)}" ${SEED:+--seed $SEED} --public > "$OUT/server.log" 2>&1 &
 pids+=($!)
 unset GTA2_NET_TESTARM
-code=
+reach=
 for _ in $(seq 60); do
-  code=$(sed -n 's/.*coordinator: code \([A-Z0-9]\{6\}\),.*/\1/p' "$OUT/server.log" | tail -1)
-  [ -n "$code" ] && break
+  reach=$(grep -E "net: coordinator: (reachable|not reachable)" "$OUT/server.log" | tail -1)
+  [ -n "$reach" ] && break
   sleep 1
 done
-[ -z "$code" ] && { echo "no join code from the host"; exit 1; }
-echo "code $code"
+[ -z "$reach" ] && { echo "no reachability from the host"; exit 1; }
+echo "${reach#net: coordinator: }"
+target=${TARGET:-$([ "$PLAYER_NAT" = same ] && echo 10.1.0.2:$port || echo 100.64.0.11:$port)}
 
 if [ -z "${COMFORT:-}" ]; then
   joined=0
   repeat=${REPEAT:-1}
   for i in $(seq "$repeat"); do
     log="$OUT/client_$i.log"
-    run "$PLAYER" "$CLIENT_BIN" --data "$DATA" --connect "${TARGET:-$code}" --name "punch$i" --bot simple > "$log" 2>&1 &
+    run "$PLAYER" "$CLIENT_BIN" --data "$DATA" --connect "$target" --name "join$i" --bot simple > "$log" 2>&1 &
     client=$!
     pids+=($client)
     result="no outcome"
@@ -178,26 +183,23 @@ if [ -z "${COMFORT:-}" ]; then
     kill "$client" 2>/dev/null
     wait "$client" 2>/dev/null
     for _ in $(seq 15); do # its slot free again, as ENet takes few peers from one IP
-      [ "$result" != joined ] || grep -q "(punch$i) left" "$OUT/server.log" && break
+      [ "$result" != joined ] || grep -q "(join$i) left" "$OUT/server.log" && break
       sleep 1
     done
   done
   sleep 1
   echo "joined $joined of $repeat"
-  kill "$coordinator" && wait "$coordinator" # its punch totals at its end
-  grep punches "$OUT/coordinator.log" | tail -1
   exit 0
 fi
 
 n=0
 for b in ${CLIENTS:-hunter soldier}; do
   n=$((n + 1))
-  run "$PLAYER" "$CLIENT_BIN" --data "$DATA" --connect "$code" --name "c${n}_$b" --bot "$b" ${LINK:---lag 100 --jitter 10} \
+  run "$PLAYER" "$CLIENT_BIN" --data "$DATA" --connect "$target" --name "c${n}_$b" --bot "$b" ${LINK:---lag 100 --jitter 10} \
     > "$OUT/client_${n}_$b.log" 2>&1 &
   pids+=($!)
 done
 sleep $((${MINUTES:-3} * 60))
 cleanup
 pids=()
-grep punches "$OUT/coordinator.log" | tail -1
 python3 "$HERE/comfort.py" "$OUT"
