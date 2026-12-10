@@ -3,7 +3,6 @@
 #include "cmdline.hpp"
 #include "maps.hpp"
 #include "port/src/build_id.hpp"
-#include "session/coordinator_wire.hpp"
 #include "session/listing.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -52,7 +51,7 @@ int WriteBody(const void* data, int bytes, void* user)
     return bytes;
 }
 
-// <job>'s state and body: the coordinator answered that it has no such thing (404: kNotFound) or not
+// <job>'s state and body
 void HttpGet(Job& job)
 {
     Body* b = new Body();
@@ -66,7 +65,7 @@ void HttpGet(Job& job)
     }
     const int status = response && naettComplete(response) ? naettGetStatus(response) : 0;
     SDL_LockMutex(job.lock);
-    job.state = status == 200 ? net::kFetched : status == 404 ? net::kNotFound : net::kUnreachable;
+    job.state = status == 200 ? net::kFetched : net::kUnreachable;
     job.body = job.state == net::kFetched ? b->text : std::string();
     SDL_UnlockMutex(job.lock);
     // naett closes only a complete response: one past the deadline ends on naett's own timeouts, else is left
@@ -109,7 +108,7 @@ std::shared_ptr<Job> Start(const std::string& path)
 #if defined(SDL_PLATFORM_EMSCRIPTEN)
     job->state = net::kUnreachable; // no sockets nor threads: the web's page offers no list (menu.cpp)
 #else
-    SDL_Thread* thread = port_HttpInit() ? SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job)) : NULL;
+    SDL_Thread* thread = port_HttpInit() && !host.empty() ? SDL_CreateThread(Run, "http get", new std::shared_ptr<Job>(job)) : NULL;
     if (thread)
     {
         SDL_DetachThread(thread);
@@ -145,7 +144,7 @@ void Finish(net::ListedGame& g)
     g.map = net::MapTitle(g.map); // the name players know it by, if this game has the map
 }
 
-std::shared_ptr<Job> gListJob, gCodeJob;
+std::shared_ptr<Job> gListJob;
 std::vector<net::ListedGame> gGames;
 net::FetchState gListState = net::kFetched;
 
@@ -264,7 +263,7 @@ void StartPings()
         uint16_t port = 0;
         net::ParseAddress(gGames[i].address, &host, &port);
         ENetAddress& a = gPings->to[i];
-        a.port = gGames[i].reachable && port && enet_address_set_host_ip(&a, host.c_str()) == 0 && Pingable(a.host) ? port : 0;
+        a.port = port && enet_address_set_host_ip(&a, host.c_str()) == 0 && Pingable(a.host) ? port : 0;
     }
 #if !defined(SDL_PLATFORM_EMSCRIPTEN)
     if (enet_initialize() != 0)
@@ -303,6 +302,7 @@ void TakePings()
             g.max = info.max;
             g.version = info.build;
             g.map = info.map;
+            g.password = info.password;
             Finish(g);
         }
     }
@@ -338,42 +338,12 @@ void net::PollServerList()
         {
             Finish(g);
         }
-        // What can't be joined last: another version, a full game
-        std::stable_partition(gGames.begin(), gGames.end(), [](const ListedGame& g) { return g.sameBuild && g.players < g.max; });
+        // Another build's games can't be joined: not shown. Full ones last
+        gGames.erase(std::remove_if(gGames.begin(), gGames.end(), [](const ListedGame& g) { return !g.sameBuild || g.address.empty(); }), gGames.end());
+        std::stable_partition(gGames.begin(), gGames.end(), [](const ListedGame& g) { return g.players < g.max; });
         gGames.resize(std::min<size_t>(gGames.size(), 256)); // a query's nonce has a byte for the index
         SDL_Log("Network page: %s, %d games", ok ? "server list fetched" : "couldn't fetch the server list", (int)gGames.size());
         StartPings();
     }
     TakePings();
-}
-
-bool net::IsJoinCode(const std::string& text)
-{
-    std::string upper = text;
-    for (char& c : upper)
-    {
-        c = (char)SDL_toupper((unsigned char)c);
-    }
-    return upper.size() == 6 && upper.find_first_not_of(wire::kCodeAlphabet) == std::string::npos;
-}
-
-void net::LookUpCode(const std::string& code)
-{
-    gCodeJob = Start("/code/" + code);
-}
-
-net::FetchState net::CodeState(ListedGame* game)
-{
-    std::string body;
-    const FetchState state = State(gCodeJob, &body);
-    if (state != kFetched)
-    {
-        return state;
-    }
-    if (!ParseListedGame(body, game))
-    {
-        return kUnreachable;
-    }
-    Finish(*game);
-    return kFetched;
 }

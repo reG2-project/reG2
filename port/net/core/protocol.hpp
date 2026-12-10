@@ -10,7 +10,7 @@
 
 namespace net
 {
-const uint32_t kProtocolVersion = 52;
+const uint32_t kProtocolVersion = 53;
 const uint16_t kDefaultPort = 27920;
 const size_t kMaxPayload = 1372; // the largest unreliable ENet packet at any link MTU (1428: ENet's mtu 1400)
 // The link's MTU, IP packets (--mtu, 576 to 1428): 1280 by default, the smallest of the VPNs people play LAN games over
@@ -59,6 +59,7 @@ struct Hello
     uint32_t carInfo = 0; // data/nyc.gci's CRC-32 (the cars' physics, every map's)
     uint32_t session = 0, token = 0; // a reconnect: the welcome's, so the server gives the slot back as it was (0: a join)
     bool bot = false; // a bot client (--bot): it plays but doesn't vote
+    std::string password; // the server's --password, if it has one
 };
 
 // What a client needs to start the same network game as the server
@@ -93,7 +94,14 @@ inline float ViewScale(int zoom)
 
 struct Reject
 {
+    enum Kind
+    {
+        kOther,
+        kPasswordNeeded, // the hello had none
+        kWrongPassword, // or too many wrong ones from this IP lately
+    };
     std::string reason;
+    uint8_t kind = kOther;
 };
 
 struct MapChange

@@ -127,40 +127,25 @@ bool net::Client::BeginConnect(const ClientConfig& config, std::string* error)
         return false;
     }
     mHelloSent = false;
+    mRejectKind = Reject::kOther;
     mJoinWaitMs = NowMs();
     return true;
 }
 
 net::Transport* net::Client::NewTransport(std::string* error) const
 {
-    Transport* t;
-    if (mConfig.code.empty())
-    {
-        t = CreateClientTransport(mConfig.host.c_str(), mConfig.port, error);
-    }
-    else
-    {
-        std::string host;
-        uint16_t port = kCoordinatorPort;
-        ParseAddress(mConfig.coordinator, &host, &port);
-        t = CreatePunchTransport(host.c_str(), port, mConfig.code, error);
-    }
+    Transport* t = CreateClientTransport(mConfig.host.c_str(), mConfig.port, error);
     return t && mConfig.link.Any() ? CreateConditioner(t, mConfig.link) : t;
 }
 
 std::string net::Client::Where() const
 {
-    return mConfig.code.empty() ? mConfig.host + ":" + std::to_string(mConfig.port) : "game " + mConfig.code;
+    return mConfig.host + ":" + std::to_string(mConfig.port);
 }
 
 // With what to check: the port is written out, as a forgotten ":port" is a common cause
 std::string net::Client::NoAnswer() const
 {
-    const std::string why = mTransport ? mTransport->FailReason() : "";
-    if (!mConfig.code.empty())
-    {
-        return why.empty() ? "no answer from game " + mConfig.code : why;
-    }
     const std::string port = std::to_string(mConfig.port);
     return "no answer from " + mConfig.host + ":" + port + ": is the server running, is UDP " + port + " open?";
 }
@@ -183,6 +168,7 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
             hello.name = mConfig.name;
             hello.carInfo = engine::DataFileCrc("nyc.gci");
             hello.bot = !mConfig.bot.empty() && !Env().botVoteMap2;
+            hello.password = mConfig.password;
             BitWriter w;
             WriteHello(w, hello);
             mTransport->Send(0, kChannelReliable, w.Data().data(), w.ByteCount(), true);
@@ -195,8 +181,7 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
             return OnWelcome(e, pGame, error) ? 1 : -1;
         }
     }
-    // A code's connection gives up by itself, at the punch transport's deadlines
-    if ((mConfig.code.empty() || mHelloSent) && NowMs() - mJoinWaitMs > (mHelloSent ? 10000 : 6000))
+    if (NowMs() - mJoinWaitMs > (mHelloSent ? 10000 : 6000))
     {
         *error = mHelloSent ? "the server didn't welcome us" : NoAnswer();
         return -1;
@@ -256,6 +241,7 @@ bool net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame,
         Reject reject;
         ReadReject(r, reject);
         *error = Printable(reject.reason);
+        mRejectKind = reject.kind;
         return false;
     }
     Welcome welcome;
@@ -1081,6 +1067,7 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
             hello.name = mConfig.name;
             hello.carInfo = engine::DataFileCrc("nyc.gci");
             hello.bot = !mConfig.bot.empty() && !Env().botVoteMap2;
+            hello.password = mConfig.password;
             hello.session = mSession; // the server gives us our slot back by them, with its score
             hello.token = mToken;
             BitWriter w;
@@ -1914,7 +1901,7 @@ void net::Client::ShowRound()
     }
     engine::SetNetBanner(banner);
     const bool warmup = r.phase == kPhaseWarmup && !hidden;
-    engine::SetInviteCard(warmup ? mInvite : "", warmup ? mRouter : "");
+    engine::SetHostLines(warmup ? mHostLines : "");
     std::vector<std::string> lines;
     if (hidden)
     {
@@ -2003,7 +1990,7 @@ void net::Client::ShowRound()
     {
         const bool ready = mSlot < kRoundSlots && (r.ready >> mSlot & 1);
         engine::OfferMenu(r.phase == kPhaseWarmup && r.minPlayers ? (ready ? 2 : 1) : 0,
-                          r.voteKind != kVoteNone && !mine ? "Vote to " + what : std::string(), mInvite);
+                          r.voteKind != kVoteNone && !mine ? "Vote to " + what : std::string());
     }
     // Held, or the pause menu's PLAYERS
     const bool fromMenu = mConnected && !mLeft && engine::MenuOnPlayers();
@@ -2062,8 +2049,7 @@ void net::Client::ShowScoreboard(const std::vector<engine::PlayerRow>& players, 
         }
     }
     board.lines[0] = game + "   " + round;
-    // The server's address until servers have a name. Our own server's loopback is no use to others: its code says
-    // how to join, else this machine's LAN address does
+    // The server's address. Our own server's loopback is no use to others: this machine's LAN address is
     std::string where = mConfig.host + ":" + std::to_string(mConfig.port);
     if (!mConfig.host.compare(0, 4, "127."))
     {
@@ -2071,10 +2057,9 @@ void net::Client::ShowScoreboard(const std::vector<engine::PlayerRow>& players, 
         const uint8_t* lan = (const uint8_t*)&sLan;
         char text[32];
         snprintf(text, sizeof(text), "%u.%u.%u.%u:%u", lan[0], lan[1], lan[2], lan[3], (unsigned)mConfig.port);
-        where = !mInvite.empty() || !sLan ? "" : text;
+        where = !sLan ? "" : text;
     }
     board.lines[1] = std::to_string(players.size()) + " of " + std::to_string(engine::PlayerCount()) + " players" + (where.empty() ? "" : "   " + where);
-    board.lines[2] = mInvite.empty() ? "" : "Invite code " + mInvite;
     // What the round panel it hides would have asked of this player
     const bool pad = engine::PadMode();
     const bool unready = r.phase == kPhaseWarmup && r.minPlayers && !(mSlot < kRoundSlots && (r.ready >> mSlot & 1));

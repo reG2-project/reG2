@@ -8,6 +8,7 @@
 #include "../maps.hpp"
 #include <algorithm>
 #include <chrono>
+#include <ctype.h>
 #include <math.h>
 #include <random>
 #include <stdio.h>
@@ -253,7 +254,6 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     {
         mListing.Start(mTransport.get(), mConfig.coordinator);
     }
-    mListing.SetLanPort(mConfig.port);
     UpdateListing();
     return true;
 }
@@ -282,6 +282,48 @@ std::string net::Server::Refusal(const Hello& hello, bool read) const
         return "your data/nyc.gci differs from the server's";
     }
     return "";
+}
+
+// --password, any case: none given, a wrong one, or too many wrong ones from the peer's IP in a minute, which then waits
+net::Reject::Kind net::Server::CheckPassword(uint32_t peer, const Hello& hello, std::string* refusal)
+{
+    const int kTries = 5, kMaxIPs = 1024;
+    const uint32_t minute = 60 * 1000 / (mConfig.game.tickMs > 0 ? mConfig.game.tickMs : 33);
+    if (mConfig.password.empty())
+    {
+        return Reject::kOther;
+    }
+    for (auto it = mWrongPasswords.begin(); mWrongPasswords.size() >= kMaxIPs && it != mWrongPasswords.end();)
+    {
+        it = mTick - it->second.sinceTick >= minute ? mWrongPasswords.erase(it) : std::next(it);
+    }
+    const uint32_t ip = mTransport->PeerHost(peer);
+    auto known = mWrongPasswords.find(ip);
+    if (known != mWrongPasswords.end() && mTick - known->second.sinceTick >= minute)
+    {
+        mWrongPasswords.erase(known);
+        known = mWrongPasswords.end();
+    }
+    if ((known != mWrongPasswords.end() && known->second.count >= kTries) || (known == mWrongPasswords.end() && mWrongPasswords.size() >= kMaxIPs))
+    {
+        *refusal = "too many wrong passwords, try again in a minute";
+        return Reject::kWrongPassword;
+    }
+    if (hello.password.size() == mConfig.password.size() &&
+        std::equal(hello.password.begin(), hello.password.end(), mConfig.password.begin(),
+                   [](char a, char b) { return toupper((unsigned char)a) == toupper((unsigned char)b); }))
+    {
+        return Reject::kOther;
+    }
+    if (hello.password.empty())
+    {
+        *refusal = "this game needs a password";
+        return Reject::kPasswordNeeded;
+    }
+    WrongPasswords& wrong = mWrongPasswords[ip];
+    wrong.sinceTick = wrong.count++ ? wrong.sinceTick : mTick;
+    *refusal = "wrong password";
+    return Reject::kWrongPassword;
 }
 
 // A slot whose person dropped lately: kept for a reconnect
@@ -398,12 +440,14 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
     Hello hello;
     BitWriter w;
     const bool read = ReadHello(r, hello);
-    const std::string refusal = Refusal(hello, read);
+    std::string refusal = Refusal(hello, read);
+    const Reject::Kind kind = refusal.empty() ? CheckPassword(peer, hello, &refusal) : Reject::kOther;
     bool refused = true;
     if (!refusal.empty())
     {
         Reject reject;
         reject.reason = refusal;
+        reject.kind = kind;
         WriteReject(w, reject);
         printf("net: turned away a client: %s\n", Printable(refusal).c_str());
     }
@@ -1003,11 +1047,12 @@ void net::Server::UpdateStatus()
 {
     mListing.SetPublicPort(mConfig.publicPort ? mConfig.publicPort : UpnpPort());
     // One line whenever it changes, for the game that started this server (port/net/host.cpp) to read
-    std::string publicAddress;
-    const char* upnp = UpnpState(&publicAddress);
+    std::string upnpAddress;
+    const char* upnp = UpnpState(&upnpAddress);
+    const std::string publicAddress = mListing.PublicAddress();
     char status[192];
-    snprintf(status, sizeof(status), "status: port=%u upnp=%s public=%s code=%s reachable=%d", mConfig.port, *upnp ? upnp : "off",
-             publicAddress.empty() ? "-" : publicAddress.c_str(), mListing.Code().c_str(), mListing.Reachable() ? 1 : 0);
+    snprintf(status, sizeof(status), "status: port=%u upnp=%s public=%s coordinator=%s", mConfig.port, *upnp ? upnp : "off",
+             publicAddress.empty() ? "-" : publicAddress.c_str(), mListing.State());
     if (mStatusLine != status)
     {
         mStatusLine = status;
@@ -1024,7 +1069,8 @@ void net::Server::UpdateListing()
     info.build = mConfig.build;
     info.max = (int)mSlots.size();
     info.gameType = mConfig.game.gameType;
-    info.unlisted = mConfig.unlisted;
+    info.hidden = !mConfig.listed;
+    info.password = !mConfig.password.empty();
     info.players = 0;
     for (const Slot& s : mSlots)
     {

@@ -1,6 +1,6 @@
 // port/net (port/docs/netcode.md, "Hosting a game"): a server's side of the server list. Every server answers the
-// list's info query on its game socket; a public one (--public) also sends heartbeats to the coordinator from it and
-// answers its probes (port/net/coordinator/README.md), and prints its join code and whether players can reach it.
+// list's info query on its game socket, sends heartbeats to the coordinator from it and answers its probes
+// (port/net/coordinator/README.md), and prints whether players can reach it; a public one (--public) is listed.
 #pragma once
 #include "../transport/transport.hpp"
 #include <chrono>
@@ -21,10 +21,11 @@ struct ListingInfo
     std::string name, map, build;
     int players = 0, max = 0;
     int gameType = 0; // 1 frags, 2 points, 3 tag
-    bool unlisted = false; // a join code, but not on the list
+    bool hidden = false; // private: not on the list
+    bool password = false;
 };
 
-// The coordinator's "host[:port]": GTA2_COORDINATOR, else the official one
+// The coordinator's "host[:port]": GTA2_COORDINATOR, else the official one; empty for GTA2_COORDINATOR=off
 std::string CoordinatorAddress();
 
 class Listing
@@ -36,16 +37,15 @@ class Listing
     // The port players join at when it isn't the one the heartbeats leave from (a router's mapping), 0 if it is:
     // heartbeated at once when it changes
     void SetPublicPort(uint16_t port);
-    // The port players on our LAN join at (the server's), told the coordinator with our LAN address
-    void SetLanPort(uint16_t port);
     // The game's state for the next heartbeat and info answers, and the heartbeat when it is due
     void Update(const ListingInfo& info);
     // The server ends: off the list at once rather than when its heartbeats stop
     void Goodbye();
-    // For the status line: the join code, "pending" until the coordinator answers, "none" if it doesn't, "off" when
-    // not listed; and whether its probe got through
-    std::string Code() const;
-    bool Reachable() const { return mReachable > 0; }
+    // For the status line: "off" without a coordinator, "pending" until it answers, "none" if it doesn't, then
+    // "checking", "reachable" or "unreachable" by its probe
+    const char* State() const;
+    // Our address as the coordinator sees it ("ip:port", the port players join at), empty until it answers
+    std::string PublicAddress() const;
 
   private:
     using Clock = std::chrono::steady_clock;
@@ -59,7 +59,7 @@ class Listing
     Transport* mTransport = nullptr;
     ListingInfo mInfo;
     uint16_t mPublicPort = 0;
-    bool mPublic = false;
+    bool mOn = false; // a coordinator to heartbeat to
     RawAddress mCoordinator; // host 0 until its name is found
     std::string mCoordinatorText, mCoordinatorHost;
     std::shared_ptr<struct CoordinatorLookup> mLookup; // the one running, shared with its thread
@@ -71,33 +71,20 @@ class Listing
     int mInterval = 10; // seconds, the ack's
     int mUnanswered = 0; // heartbeats since the last ack
     bool mNoAnswer = false; // said so, no ack since
-    std::string mCode; // sent back in the heartbeats with its proof: kept across a coordinator restart or a new address
-    uint8_t mProof[8] = {}; // the acks', for <mCode>
-    uint8_t mToken[8] = {}; // the acks', proves a goodbye is ours and keys the punch-tos' MAC
-    uint32_t mPunchSeq = 0; // the last punch-to's: one is taken once
+    uint8_t mToken[8] = {}; // the acks', proves a goodbye is ours
+    RawAddress mAddress; // the last ack's
     int mReachable = -1; // the last ack's, -1 before the probe could tell
     int mAcks = 0;
-    int mCodeAcks = 0; // since <mCode> was given
+    int mAddressAcks = 0; // since <mAddress> changed, which the coordinator probes at once
     // Probes answered this second, from anyone: a probe may come from another IP than the coordinator's (-probe)
     int mProbes = 0;
     Clock::time_point mProbeSecond;
     std::unordered_map<uint64_t, int> mInfoSources; // info answers this second by address
     Clock::time_point mInfoSecond;
-    struct PunchTarget
-    {
-        RawAddress to;
-        Clock::time_point next, until, since;
-    };
-    std::vector<PunchTarget> mPunchTargets;
-    uint32_t mLanHost = 0; // network order, 0: unknown
-    uint16_t mLanPort = 0;
-    int mPunches = 0; // punch-to messages taken this second
-    Clock::time_point mPunchSecond;
 };
 
-// A heartbeat (the coordinator's README): <lan> host 0 for none, <code> empty for none
-std::vector<uint8_t> HeartbeatMessage(uint32_t nonce, uint16_t publicPort, const ListingInfo& info, const uint8_t cookie[8],
-                                      const RawAddress& lan, const std::string& code, const uint8_t proof[8]);
+// A heartbeat (the coordinator's README)
+std::vector<uint8_t> HeartbeatMessage(uint32_t nonce, uint16_t publicPort, const ListingInfo& info, const uint8_t cookie[8]);
 // The server list's info query and its answer: the request is padded, so the answer is never larger
 std::vector<uint8_t> InfoRequest(uint32_t nonce);
 std::vector<uint8_t> InfoMessage(uint32_t nonce, const ListingInfo& info);

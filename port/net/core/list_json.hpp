@@ -8,15 +8,13 @@ namespace net
 {
 struct ListedGame
 {
-    std::string name, map, version, code, address, mode; // mode: frags, points, tag or empty
+    std::string name, map, version, address, mode; // mode: frags, points, tag or empty
     int players = 0, max = 0;
-    bool reachable = false; // the coordinator's probe got through: <address> is joined directly
+    bool password = false; // it asks for one
     bool sameBuild = false; // its version is this build's
     int pingMs = -1; // the info query's round trip, -1 until it is answered
 };
 
-// GET /code/<code>'s object; false if it isn't one
-bool ParseListedGame(const std::string& body, ListedGame* game);
-// GET /servers' array of them; false if it isn't one
+// GET /servers' array of games; false if it isn't one
 bool ParseListedGames(const std::string& body, std::vector<ListedGame>* games);
 } // namespace net

@@ -32,8 +32,9 @@ struct ServerConfig
     int portTries = 10; // <port> taken: the next ones, this many ports in all (--port: that one only)
     std::string title; // --title: the game's name
     uint16_t publicPort = 0; // --public-port: the port a router forwards to <port>, listed instead of the heartbeats' source port
-    std::string coordinator; // --public: the coordinator it lists the game with ("host[:port]"), else empty
-    bool unlisted = false; // --unlisted: a join code from the coordinator, off the list
+    std::string coordinator; // heartbeated to ("host[:port]"), so it knows whether players can reach it; empty: none
+    bool listed = false; // --public: on the coordinator's list
+    std::string password; // --password: asked of every client
     engine::NetworkGame game; // game.players: <slots>
     int slots = 10; // the players on every map (--players, else NET_MAX_PLAYERS)
     float interestRadius = 24.0f; // at zoom 0 (ParseOptions scales it), blocks around a client's player and its view that its snapshots cover (players: always)
@@ -161,6 +162,13 @@ class Server
     RoundFlow mRounds;
     std::vector<RoundPlayer> mRoundPlayers; // as of the last frame, for commands between frames
     std::map<std::string, uint32_t> mBanned; // kicked names, until this tick
+    struct WrongPasswords
+    {
+        int count = 0;
+        uint32_t sinceTick = 0;
+    };
+    std::unordered_map<uint32_t, WrongPasswords> mWrongPasswords; // by IP, for a minute
+    Reject::Kind CheckPassword(uint32_t peer, const Hello& hello, std::string* refusal);
     size_t mMap = 0; // in mConfig.voteMaps
     uint32_t mSession = 0; // this run's (the welcome's)
     uint32_t mCarInfo = 0; // data/nyc.gci's CRC-32

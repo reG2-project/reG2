@@ -146,10 +146,6 @@ Transport* CreateClientTransport(const char* host, uint16_t port, std::string* e
 {
     return FuzzTransport();
 }
-Transport* CreatePunchTransport(const char* coordinatorHost, uint16_t coordinatorPort, const std::string& code, std::string* error)
-{
-    return FuzzTransport();
-}
 Transport* CreateConditioner(Transport* inner, const LinkShape& shape)
 {
     return inner;
@@ -261,7 +257,7 @@ int NetworkWaitMs() { return {}; }
 void NeverInGame(int slot) {}
 void NewRound() {}
 void NoteShownDead() {}
-void OfferMenu(int ready, const std::string& vote, const std::string& invite) {}
+void OfferMenu(int ready, const std::string& vote) {}
 bool PadMode() { return {}; }
 void PedLog(const char* end) {}
 int PickupModel(const EntityState& e) { return {}; }
@@ -306,7 +302,7 @@ bool ScoresHeld() { return {}; }
 void SeedRandom(uint32_t seed) {}
 bool SetDrawnOffset(uint32_t id, int32_t dx, int32_t dy, int32_t drot, float ease) { return {}; }
 void SetFireGuessed(int player, bool guessed) {}
-void SetInviteCard(const std::string& code, const std::string& router) {}
+void SetHostLines(const std::string& lines) {}
 void SetNetBanner(const std::string& text) {}
 void SetNetPanel(const std::vector<std::string>& lines) {}
 void SetNetStatus(const std::string& corner, const std::string& centre) {}

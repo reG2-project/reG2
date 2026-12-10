@@ -32,16 +32,15 @@ void Lock()
 void Line(const std::string& line)
 {
     SDL_Log("server: %s", line.c_str());
-    int port = 0, reachable = 0;
-    char upnp[16], address[64], code[16];
+    int port = 0;
+    char upnp[16], address[64], coordinator[16];
     Lock();
-    if (sscanf(line.c_str(), "status: port=%d upnp=%15s public=%63s code=%15s reachable=%d", &port, upnp, address, code, &reachable) == 5)
+    if (sscanf(line.c_str(), "status: port=%d upnp=%15s public=%63s coordinator=%15s", &port, upnp, address, coordinator) == 4)
     {
         gStatus.port = port;
         gStatus.upnp = upnp;
         gStatus.publicAddress = address;
-        gStatus.code = code;
-        gStatus.reachable = reachable != 0;
+        gStatus.coordinator = coordinator;
     }
     else if (!line.compare(0, 5, "net: "))
     {
@@ -135,9 +134,16 @@ bool net::StartHost(const HostSettings& settings, std::string* error)
     }
     char* folder = SDL_GetCurrentDirectory();
     std::vector<std::string> args = {Program(), "--server", "--exit-on-eof", "--upnp", "--data", folder ? folder : ".",
-                                     "--players", std::to_string(settings.players), "--gametype", std::to_string(settings.gameType),
-                                     settings.listed ? "--public" : "--unlisted"};
+                                     "--players", std::to_string(settings.players), "--gametype", std::to_string(settings.gameType)};
     SDL_free(folder);
+    if (settings.listed)
+    {
+        args.push_back("--public");
+    }
+    if (!settings.password.empty())
+    {
+        args.insert(args.end(), {"--password", settings.password});
+    }
     if (!settings.map.empty())
     {
         args.insert(args.end(), {"--map", settings.map});
@@ -152,10 +158,10 @@ bool net::StartHost(const HostSettings& settings, std::string* error)
     }
     std::vector<const char*> argv;
     std::string line;
-    for (const std::string& a : args)
+    for (size_t i = 0; i < args.size(); i++)
     {
-        argv.push_back(a.c_str());
-        line += (line.empty() ? "" : " ") + a;
+        argv.push_back(args[i].c_str());
+        line += (line.empty() ? "" : " ") + (i > 0 && args[i - 1] == "--password" ? std::string("*") : args[i]);
     }
     argv.push_back(NULL);
     // The server's log comes through its stdout, into the game's
@@ -184,6 +190,8 @@ bool net::StartHost(const HostSettings& settings, std::string* error)
     gProcess = process;
     gStatus = HostStatus();
     gStatus.running = true;
+    gStatus.lan = LanAddress();
+    gStatus.listed = settings.listed;
     gStopMs = 0;
     SDL_UnlockMutex(gLock);
     gReader = SDL_CreateThread(Read, "host server", NULL);
@@ -238,4 +246,39 @@ std::string net::LanAddress()
     }
     enet_deinitialize();
     return text;
+}
+
+bool net::HostStatus::Checked() const
+{
+    return coordinator != "pending" && coordinator != "checking" && (upnp != "pending" || coordinator == "reachable");
+}
+
+net::HostReach net::GetHostReach(const HostStatus& s, bool brief)
+{
+    HostReach r;
+    // The fonts have no ':', an address's port is written out
+    const std::string port = s.port && s.port != 27920 ? " port " + std::to_string(s.port) : "";
+    r.lan = s.lan.empty() ? "No network found. Only this computer can join" : "On your network at " + s.lan + port;
+    const size_t colon = s.publicAddress.rfind(':');
+    const std::string internet = colon == std::string::npos ? "" : s.publicAddress.substr(0, colon) + " port " + s.publicAddress.substr(colon + 1);
+    const std::string open = colon == std::string::npos ? std::to_string(s.port) : s.publicAddress.substr(colon + 1);
+    if (s.coordinator == "reachable")
+    {
+        r.internet = "From the internet at " + internet;
+    }
+    else if (!s.Checked())
+    {
+        r.internet = s.upnp == "pending" ? "Opening your router..." : "Checking access from the internet...";
+    }
+    else if (s.coordinator == "unreachable" && s.upnp == "private")
+    {
+        r.internet = brief ? "No public address, CGNAT or mobile. Another player must host" : "No public address (CGNAT or mobile). Another player must host.";
+    }
+    else if (s.coordinator == "unreachable")
+    {
+        r.unreachable = true;
+        r.internet = brief ? "Not reachable from the internet. Open UDP port " + open + " on your router"
+                           : "Not reachable from the internet. Open UDP port " + open + " on your router and allow reG2 in your firewall.";
+    }
+    return r;
 }

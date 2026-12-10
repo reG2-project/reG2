@@ -97,9 +97,9 @@ class Conditioner : public net::Transport
         mInner->SendRaw(to, data, size);
     }
 
-    std::string FailReason() const override
+    uint32_t PeerHost(uint32_t peer) const override
     {
-        return mInner->FailReason();
+        return mInner->PeerHost(peer);
     }
 
   private:

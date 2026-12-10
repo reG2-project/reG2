@@ -44,9 +44,10 @@ const char kUsage[] =
     "  --title <name>        the game's name\n"
     "  --upnp                open the port on the router (UPnP), for as long as the server runs\n"
     "  --exit-on-eof         end, as on SIGINT, when the standard input closes (the game's host page)\n"
-    "  --public              list the game on the server list, with a join code (the coordinator, 37.120.165.27,\n"
-    "                        or GTA2_COORDINATOR=host[:port], its UDP and HTTP port 27900)\n"
-    "  --unlisted            a join code as --public gives, but not on the server list\n"
+    "  --public              list the game on the server list. Every server tells the coordinator (37.120.165.27, or\n"
+    "                        GTA2_COORDINATOR=host[:port], its UDP and HTTP port 27900; off for none) it runs, which\n"
+    "                        checks whether players can reach it; without --public it isn't listed\n"
+    "  --password <text>     players need it to join (32 characters at most; a client's: the one it joins with)\n"
     "  --public-port N       the router's port forwarded to this one, if another: the one listed (UPnP's otherwise)\n"
     "  The round flow: --minplayers N (people in for a round to start: 2, 1 with bots; bots never start one alone),\n"
     "  --warmup s (60), --results s (15), --votes start,map,kick,\n"
@@ -56,10 +57,7 @@ const char kUsage[] =
     "  SIGINT or SIGTERM ends it, telling its players, with exit code 0.\n"
     "\n"
     "A client:\n"
-    "  --connect host[:port] [--name <name>] [--bot [brain]]\n"
-    "  --connect <code>      a game's join code (six of 23456789ACDEFGHJKMNPQRTUWXY, any case; anything else is\n"
-    "                        an address): through the coordinator (GTA2_COORDINATOR), which opens a path through\n"
-    "                        the host's router\n"
+    "  --connect host[:port] [--name <name>] [--password <text>] [--bot [brain]]\n"
     "  --replay <file>       a recorded session (recordings/session-<n>.rec), or a server's (server-<n>.rec):\n"
     "                        that server again, headless, its world checked against the recording's\n"
     "\n"
@@ -84,9 +82,9 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     static const char* const kServerOnly[] = {"--window", "--port", "--map", "--maps", "--minplayers", "--warmup", "--results",
                                               "--votes", "--rounds", "--players", "--gametype", "--fraglimit", "--timelimit",
                                               "--tickms", "--interest", "--traffic", "--police", "--kit", "--zoom", "--packets", "--arena", "--bots", "--seed",
-                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--unlisted", "--public-port"};
+                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--public-port"};
     std::string serverOption;
-    bool fragLimitGiven = false, interestGiven = false, listed = false;
+    bool fragLimitGiven = false, interestGiven = false;
     for (size_t i = 0; i < args.size(); i++)
     {
         const std::string& a = args[i];
@@ -107,10 +105,18 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         {
             o.exitOnEof = true;
         }
-        else if (a == "--public" || a == "--unlisted")
+        else if (a == "--public")
         {
-            listed = true;
-            sc.unlisted = sc.unlisted || a == "--unlisted";
+            sc.listed = true;
+        }
+        else if (a == "--password" && more)
+        {
+            sc.password = cc.password = args[++i];
+            if (sc.password.size() > 32)
+            {
+                fprintf(stderr, "net: --password: 32 characters at most\n");
+                return false;
+            }
         }
         else if (a == "--public-port" && more)
         {
@@ -330,7 +336,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     {
         sc.interestRadius *= ViewScale(sc.game.zoom); // the same margin around a wider view
     }
-    sc.coordinator = listed ? CoordinatorAddress() : "";
+    sc.coordinator = CoordinatorAddress();
     args = rest;
     return true;
 }

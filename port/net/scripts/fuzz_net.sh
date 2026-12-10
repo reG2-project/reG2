@@ -15,7 +15,7 @@ CC=${CC:-clang}
 SAN="-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
 CXXFLAGS="-g -O1 $SAN -fsanitize=fuzzer-no-link -std=gnu++20 -fms-extensions -fshort-wchar -fsigned-char -fno-strict-aliasing -w
   -include $ROOT/port/compat/prelude.hpp -DGTA2_NET_PLAY -DGTA2_PORT -DGTA2_PORT_SDL -D__NT__ -DNET_TESTDATA=\"$NET/testdata\"
-  -I$ROOT/port/compat/include -I$ROOT/port/include -I$ROOT/Source -I$ROOT -I$NET -I$NET/../3rdParty/enet/include"
+  -I$ROOT/port/compat/include -I$ROOT/port/include -I$ROOT/Source -I$ROOT -I$NET -I$NET/../3rdParty/enet/include -I$NET/../3rdParty/cjson"
 CFLAGS="-g -O1 $SAN -fsanitize=fuzzer-no-link -w -I$NET/../3rdParty/enet/include -DHAS_OFFSETOF=1 -DHAS_SOCKLEN_T=1 -DHAS_POLL=1 -DHAS_FCNTL=1
   -DHAS_MSGHDR_FLAGS=1 -DHAS_GETADDRINFO=1 -DHAS_GETNAMEINFO=1 -DHAS_INET_PTON=1 -DHAS_INET_NTOP=1"
 mkdir -p "$OUT/obj"
@@ -32,7 +32,7 @@ obj() {
   echo "$o"
 }
 
-core=$(for f in "$NET"/core/*.cpp; do obj "$f"; done)
+core="$(for f in "$NET"/core/*.cpp; do obj "$f"; done) $(obj "$NET/../3rdParty/cjson/cJSON.c")"
 enet=$(for f in "$NET"/../3rdParty/enet/*.c; do obj "$f"; done)
 session=$(for f in session/server session/client session/round_flow session/listing session/recording session/pacing session/link_warning \
   session/env session/bot session/bot_human session/bot_nav session/bot_nn dev/arena dev/client_probe dev/server_probe cmdline engine/schema engine/sanitize \
@@ -43,7 +43,7 @@ echo "$OUT/fuzz_net"
 
 # fuzz_enet: ENet's socket reads, sends and waits, its clock and its random numbers are the target's
 wrap=$(for f in enet_socket_bind enet_socket_get_address enet_socket_destroy enet_socket_send enet_socket_receive \
-  enet_socket_wait enet_time_get enet_host_random_seed enet_host_create _ZNSt13random_device9_M_getvalEv; do printf -- "-Wl,--wrap=%s " $f; done)
+  enet_socket_wait enet_time_get enet_host_random_seed enet_host_create; do printf -- "-Wl,--wrap=%s " $f; done)
 nice -n 19 $CXX $CXXFLAGS -fsanitize=fuzzer $wrap "$(obj "$NET/tests/fuzz_enet.cpp")" $(for f in "$NET"/transport/enet_transport.cpp; do obj "$f"; done) \
   $core $enet -o "$OUT/fuzz_enet"
 echo "$OUT/fuzz_enet"

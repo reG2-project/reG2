@@ -38,9 +38,8 @@ namespace
 net::Server* gServer;
 net::Client* gClient;
 int gTickMs = 33;
-std::string gInvite; // NetMenu_SetInvite's
-bool gInviteHost;
-std::string gLan; // RouterLine's
+bool gHostGame; // NetMenu_SetHost's
+int gRejectKind; // the last join's (NetMenu_RejectKind)
 
 void StopIfRequested();
 
@@ -168,33 +167,6 @@ void WatchExits()
     SDL_DetachThread(SDL_CreateThread(Watchdog, "reg2 watchdog", NULL));
 }
 
-// The host's router as its players see it in the warmup: open, or how friends get in without it. <lan>: this
-// machine's address, looked up once per hosted game
-std::string RouterLine(const net::HostStatus& host, const std::string& code, std::string& lan)
-{
-    if (!host.running || !host.port || host.upnp == "off")
-    {
-        return "";
-    }
-    if (host.upnp == "pending")
-    {
-        return "Opening your router...";
-    }
-    if (host.upnp == "open")
-    {
-        return "Your router opened port " + host.publicAddress.substr(host.publicAddress.rfind(':') + 1);
-    }
-    if (host.upnp == "private")
-    {
-        return "No public address, a friend may need to host";
-    }
-    if (code.empty() && lan.empty())
-    {
-        lan = net::LanAddress();
-    }
-    return !code.empty() ? "Friends join with the code" : "Your network joins at " + lan;
-}
-
 void OnFrame(void*)
 {
     Phase("net frame");
@@ -211,20 +183,15 @@ void OnFrame(void*)
     {
         gClient->Frame();
     }
-    if (gClient)
+    if (gClient && gHostGame)
     {
-        std::string code = gInvite, router;
-        if (gInviteHost)
+        const net::HostStatus host = net::GetHostStatus();
+        const net::HostReach reach = net::GetHostReach(host, true);
+        gClient->SetHostLines(reach.lan + (reach.internet.empty() ? "" : "\n" + reach.internet));
+        if (!host.running)
         {
-            const net::HostStatus host = net::GetHostStatus();
-            code = host.code.size() == 6 ? host.code : "";
-            router = RouterLine(host, code, gLan);
-            if (!host.running)
-            {
-                gClient->HostEnded(host.ended);
-            }
+            gClient->HostEnded(host.ended);
         }
-        gClient->SetInvite(code, router);
     }
     Phase("game frame");
 }
@@ -394,8 +361,7 @@ int LeaveNetworkGame()
     }
     NetMenu_SetStatus(gClient ? gClient->LeftWhy() : "");
     net::StopHost();
-    gInvite.clear();
-    gInviteHost = false;
+    gHostGame = false;
     delete gClient; // it left the server already
     gClient = NULL;
     gPortIdleHook = NULL;
@@ -413,48 +379,21 @@ int LeaveNetworkGame()
     return NetMenu_Page();
 }
 
-namespace
-{
-// A join code goes through the coordinator (hole punching), anything else is "host[:port]"
-void JoinTarget(net::ClientConfig& cc, const std::string& address, bool code)
-{
-    cc.code = code ? address : "";
-    for (char& c : cc.code)
-    {
-        c = (char)toupper((unsigned char)c); // the coordinator's codes are capitals
-    }
-    cc.coordinator = code ? net::CoordinatorAddress() : "";
-    if (!code)
-    {
-        net::ParseAddress(address, &cc.host, &cc.port);
-    }
-}
-
-bool BeginJoin(const std::string& address, bool code, const std::string& name, std::string* error)
+bool NetMenu_Join(const std::string& address, const std::string& password, const std::string& name, std::string* error)
 {
     NetMenu_Cancel();
     net::ClientConfig cc = gMenuConfig;
-    JoinTarget(cc, address, code);
+    net::ParseAddress(address, &cc.host, &cc.port);
     cc.name = name;
+    cc.password = password;
     gClient = new net::Client();
     if (!gClient->BeginConnect(cc, error))
     {
         NetMenu_Cancel();
         return false;
     }
-    printf("net: joining %s as %s\n", code ? ("game " + address).c_str() : address.c_str(), name.c_str());
+    printf("net: joining %s as %s\n", address.c_str(), name.c_str());
     return true;
-}
-} // namespace
-
-bool NetMenu_Join(const std::string& address, const std::string& name, std::string* error)
-{
-    return BeginJoin(address, false, name, error);
-}
-
-bool NetMenu_JoinCode(const std::string& code, const std::string& name, std::string* error)
-{
-    return BeginJoin(code, true, name, error);
 }
 
 int NetMenu_Poll(std::string* error)
@@ -464,6 +403,7 @@ int NetMenu_Poll(std::string* error)
         return -1;
     }
     const int result = gClient->PollConnect(&gMenuGame, error);
+    gRejectKind = gClient->RejectKind();
     if (result < 0)
     {
         printf("net: %s\n", error->c_str());
@@ -483,16 +423,19 @@ void NetMenu_Cancel()
     gClient = NULL;
 }
 
-void NetMenu_SetInvite(const std::string& code, bool host)
+void NetMenu_SetHost(bool host)
 {
-    gInvite = code;
-    gInviteHost = host;
-    gLan.clear();
+    gHostGame = host;
 }
 
 int NetMenu_JoinStep()
 {
     return gClient && gClient->HelloSent() ? 1 : 0;
+}
+
+int NetMenu_RejectKind()
+{
+    return gRejectKind;
 }
 
 const std::string& NetMenu_DefaultName()
@@ -635,13 +578,13 @@ int NetMain_Init(const char* program, std::vector<std::string>& args)
     }
     else
     {
-        JoinTarget(cc, o.connect, net::IsJoinCode(o.connect));
+        net::ParseAddress(o.connect, &cc.host, &cc.port);
         gClient = new net::Client();
         net::engine::NetworkGame game;
         if (!gClient->Connect(cc, &game, &error))
         {
             fprintf(stderr, "net: %s\n", error.c_str());
-            NetMenu_Cancel(); // a punch's outcome goes to the coordinator
+            NetMenu_Cancel();
             return -1;
         }
         StartClientGame(game);

@@ -1,9 +1,9 @@
 // libFuzzer target for the datagrams anyone can send to a server's or a client's UDP socket: ENet's protocol (port/3rdParty/enet,
-// with reG2's changes) under the transport (transport/enet_transport.cpp: its intercept, the raw datagrams, the punch
-// replies, the peers per address). The sockets are real but ENet's reads, sends, waits and clock are the input's
+// with reG2's changes) under the transport (transport/enet_transport.cpp: its intercept, the raw datagrams, the peers
+// per address). The sockets are real but ENet's reads, sends, waits and clock are the input's
 // (-Wl,--wrap, port/net/scripts/fuzz_net.sh), and its random numbers fixed, so a run is the same every time.
-// The first byte picks the host: 0 a server (CreateServerTransport), 1 a client connecting (CreateClientTransport), 2 a
-// client joining by code (CreatePunchTransport, the coordinator at 127.0.0.1:27952). Then datagrams, each a header
+// The first byte picks the host: 0 a server (CreateServerTransport), 1 a client connecting (CreateClientTransport). Then
+// datagrams, each a header
 // byte (its sender in the low 3 bits: 0 127.0.0.1:27920, the server a client connects to, 1 the coordinator, 2..7
 // others, 5..7 off the loopback; bits 3..4 what the host does then: 1 a reliable send to its newest peer, 2 an unreliable
 // one, 3 that peer disconnected; bits 5..7 the time that passes, in 40 ms), its length (2 bytes, little-endian) and that
@@ -190,12 +190,6 @@ ENetHost* __wrap_enet_host_create(const ENetAddress* address, size_t peerCount, 
 }
 }
 
-// std::random_device (the punch's nonce): fixed, so that a reply can match it (bytes 1 2 3 4, as in coordinator_wire.txt)
-extern "C" unsigned int __wrap__ZNSt13random_device9_M_getvalEv(void*)
-{
-    return 0x04030201;
-}
-
 namespace
 {
 // The transport's events: each one sane; the host's reactions as the header byte asks
@@ -244,9 +238,7 @@ void Drain(Transport& t, uint8_t action, uint32_t* pNewest, std::map<uint32_t, b
 Transport* NewHost(int kind, int* pSocket)
 {
     std::string error;
-    Transport* t = kind == 0   ? CreateServerTransport(27920, 8, &error)
-                   : kind == 1 ? CreateClientTransport("127.0.0.1", 27920, &error)
-                               : CreatePunchTransport("127.0.0.1", 27952, "KX7Q2M", &error);
+    Transport* t = kind == 0 ? CreateServerTransport(27920, 8, &error) : CreateClientTransport("127.0.0.1", 27920, &error);
     Check(t != NULL, error.c_str());
     *pSocket = gNewest;
     PortOf(gNewest);
@@ -341,20 +333,6 @@ void WriteSeeds(const char* dir)
         fclose(f);
         printf("fuzz: %s, %zu datagrams\n", path.c_str(), (side ? toClient : toServer).size());
     }
-    // A punch: the coordinator's cookie, then its reply naming the host (coordinator_wire.txt's vectors)
-    const uint8_t cookie[] = {0xFF, 'R', 'G', '2', 0x0C, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18};
-    const uint8_t reply[] = {0xFF, 'R', 'G', '2', 0x08, 1, 2, 3, 4, 0, 127, 0, 0, 1, 0x6D, 0x10, 1, 192, 168, 1, 20, 0x6D, 0x10};
-    std::vector<uint8_t> seed(1, 2);
-    for (const auto& m : {std::vector<uint8_t>(cookie, cookie + sizeof(cookie)), std::vector<uint8_t>(reply, reply + sizeof(reply))})
-    {
-        seed.push_back(1 | 1 << 5);
-        seed.push_back((uint8_t)m.size());
-        seed.push_back(0);
-        seed.insert(seed.end(), m.begin(), m.end());
-    }
-    FILE* f = fopen((std::string(dir) + "/punch").c_str(), "wb");
-    Check(f && fwrite(seed.data(), 1, seed.size(), f) == seed.size(), "writing a seed");
-    fclose(f);
     gLoopback = false;
 }
 } // namespace
@@ -372,7 +350,7 @@ extern "C" int LLVMFuzzerInitialize(int* argc, char*** argv)
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)
 {
-    if (size < 1 || data[0] > 2)
+    if (size < 1 || data[0] > 1)
     {
         return 0;
     }

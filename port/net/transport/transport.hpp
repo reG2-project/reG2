@@ -62,10 +62,10 @@ class Transport
     virtual void SendRaw(const RawAddress& to, const void* data, size_t size)
     {
     }
-    // After a kDisconnect while connecting: why, when the transport knows better than "no answer" (empty)
-    virtual std::string FailReason() const
+    // A peer's IPv4 address, in network order; 0 if unknown
+    virtual uint32_t PeerHost(uint32_t peer) const
     {
-        return std::string();
+        return 0;
     }
 };
 
@@ -92,9 +92,4 @@ struct LinkShape
 Transport* CreateConditioner(Transport* inner, const LinkShape& shape);
 // Starts connecting to host:port (a kConnect event follows, or kDisconnect on failure); its peer is 0
 Transport* CreateClientTransport(const char* host, uint16_t port, std::string* error);
-// Joins the server of a join code its router keeps closed, through the coordinator at coordinatorHost:coordinatorPort
-// (port/net/coordinator/README.md, "Hole punching"): asks it from this host's socket, which the server is told to
-// send to, then connects as CreateClientTransport to the server's address it answers. kDisconnect and FailReason if
-// the coordinator doesn't know the code or doesn't answer, or no path opens
-Transport* CreatePunchTransport(const char* coordinatorHost, uint16_t coordinatorPort, const std::string& code, std::string* error);
 } // namespace net

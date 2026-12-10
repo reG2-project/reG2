@@ -84,7 +84,6 @@ enum Kind
     kReady,
     kVoteYes,
     kVoteNo,
-    kInvite,
 };
 
 struct Item
@@ -184,8 +183,6 @@ const wchar_t* sQuitBlocked;
 bool sNetwork;
 s32 sReady;
 wchar_t sVote[kTextLength];
-wchar_t sInvite[kTextLength]; // the game's join code, "" for none
-bool sInviteCopied; // INVITE entered: its help says so until the selection leaves it
 s32 sColumn; // a Column
 s32 sCapturing = -1; // control waiting for a key or pad input
 bool sDragging; // a slider's knob, with the left button held
@@ -234,10 +231,6 @@ s32 Items(Page page, Item* pItems)
             if (inGame)
             {
                 pItems[n++] = Item{kResume, 0, sRetry != PortSaves::kNoCheckpoint};
-            }
-            if (inGame && sNetwork && sInvite[0])
-            {
-                pItems[n++] = Item{kInvite, 0, false};
             }
             if (inGame && sNetwork && sReady)
             {
@@ -383,8 +376,6 @@ const wchar_t* EnglishName(const Item& item)
             return L"VOTE YES";
         case kVoteNo:
             return L"VOTE NO";
-        case kInvite:
-            return L"INVITE";
         default:
             return item.mArg ? L"CANCEL" : L"BACK";
     }
@@ -1025,11 +1016,6 @@ void ItemValues(const Item& item, wchar_t (*pTexts)[kTextLength])
         wcsncpy(pTexts[0], sRadio, kTextLength - 1);
         pTexts[0][kTextLength - 1] = 0;
     }
-    else if (item.mKind == kInvite)
-    {
-        wcscpy(pTexts[0], L"CODE ");
-        wcscat(pTexts[0], sInvite);
-    }
     else if (item.mKind == kBinding)
     {
         KeyName(GetKey(item.mArg), pTexts[kKeyColumn]);
@@ -1193,7 +1179,7 @@ void GetLayout(Layout* pLayout)
     for (s32 i = 0; i < (saves ? sNumSaves : count); i++)
     {
         const Item item = saves ? Item{kSave, i, false} : pItems[i];
-        if (item.mKind == kSetting || item.mKind == kBinding || item.mKind == kSave || item.mKind == kRadio || item.mKind == kInvite)
+        if (item.mKind == kSetting || item.mKind == kBinding || item.mKind == kSave || item.mKind == kRadio)
         {
             ItemValues(item, texts);
             nameWidth = Max(nameWidth, Width(ItemName(item), normal));
@@ -1242,7 +1228,7 @@ void GetLayout(Layout* pLayout)
     for (s32 i = 0; i < count; i++)
     {
         const PortSettings::Id id = static_cast<PortSettings::Id>(pItems[i].mArg);
-        help = help || pItems[i].mKind == kInvite || (pItems[i].mKind == kSetting && (PortSettings::Help(id) || PortSettings::Requirement(id) != PortSettings::kCount));
+        help = help || (pItems[i].mKind == kSetting && (PortSettings::Help(id) || PortSettings::Requirement(id) != PortSettings::kCount));
     }
     const f32 lowest = port_GameRunning() ? kHintsY - kLineStep : kHintsY;
     // The controls page closer, its last line above the frontend's left logo.
@@ -1684,23 +1670,7 @@ void OpenSaves(const PortSaves::Entry* pEntries, s32 count, const bool* pCities)
     GoTo(kSavesPage);
 }
 
-// INVITE: its code to the system's clipboard
-void CopyInvite()
-{
-#if defined(GTA2_PORT_SDL)
-    char text[kTextLength];
-    size_t n = 0;
-    for (; sInvite[n] && n < kTextLength - 1; n++)
-    {
-        text[n] = (char)sInvite[n];
-    }
-    text[n] = 0;
-    SDL_SetClipboardText(text);
-#endif
-    sInviteCopied = true;
-}
-
-void OfferNetwork(s32 ready, const wchar_t* pVote, const wchar_t* pInvite)
+void OfferNetwork(s32 ready, const wchar_t* pVote)
 {
     Item items[kMaxItems];
     s32 n = Items(kMainPage, items);
@@ -1710,8 +1680,6 @@ void OfferNetwork(s32 ready, const wchar_t* pVote, const wchar_t* pInvite)
     sReady = ready;
     wcsncpy(sVote, pVote ? pVote : L"", kTextLength - 1);
     sVote[kTextLength - 1] = 0;
-    wcsncpy(sInvite, pInvite ? pInvite : L"", kTextLength - 1);
-    sInvite[kTextLength - 1] = 0;
     n = Items(kMainPage, items);
     s32 i = 0;
     while (i < n && !(items[i].mKind == was.mKind && items[i].mArg == was.mArg))
@@ -1842,9 +1810,6 @@ Result HandleInput(Input input)
                     return kVotedYes;
                 case kVoteNo:
                     return kVotedNo;
-                case kInvite:
-                    CopyInvite();
-                    return kEntered;
                 case kSave:
                     return kLoadSave;
                 case kRetry:
@@ -2090,8 +2055,6 @@ void Draw(f32 scale, f32 left, f32 top, bool panel)
         // QUIT GAME's choices: why SAVE AND QUIT is greyed, what QUIT loses.
         const wchar_t* pLost = L"PROGRESS SINCE YOUR LAST SAVE WILL BE LOST";
         pHelp = item.mKind == kSaveAndQuit ? sQuitBlocked : (item.mKind == kQuit && item.mArg && !sNetwork ? pLost : pHelp);
-        sInviteCopied = sInviteCopied && (item.mKind != kInvite || selected);
-        pHelp = item.mKind == kInvite ? (sInviteCopied ? L"COPIED. PASTE IT IN YOUR CHAT." : L"SELECT COPIES THE CODE. SHARE IT IN YOUR CHAT.") : pHelp;
         if (selected && (!dim || item.mKind != kSetting) && pHelp)
         {
             DrawHelp(Translate(pHelp), Max(layout.mX, helpLeft), underPage, helpLeft, helpRight);

@@ -185,6 +185,7 @@ void net::WriteHello(BitWriter& w, const Hello& m)
     w.Bits(m.session, 32);
     w.Bits(m.token, 32);
     w.Bits(m.bot, 1);
+    WriteString(w, m.password);
 }
 
 bool net::ReadHello(BitReader& r, Hello& m)
@@ -198,7 +199,8 @@ bool net::ReadHello(BitReader& r, Hello& m)
         m.token = r.Bits(32);
     }
     m.bot = r.BitsLeft() >= 1 && r.Bits(1);
-    return ok && !r.Overflow();
+    const bool password = r.BitsLeft() < 8 || ReadString(r, m.password);
+    return ok && password && !r.Overflow();
 }
 
 static void WritePrint(net::BitWriter& w, const net::MapPrint& p)
@@ -275,11 +277,14 @@ void net::WriteReject(BitWriter& w, const Reject& m)
 {
     w.Bits(kMsgReject, 8);
     WriteString(w, m.reason);
+    w.Bits(m.kind, 8);
 }
 
 bool net::ReadReject(BitReader& r, Reject& m)
 {
-    return ReadString(r, m.reason) && !r.Overflow();
+    const bool ok = ReadString(r, m.reason);
+    m.kind = r.BitsLeft() >= 8 ? (uint8_t)r.Bits(8) : (uint8_t)Reject::kOther;
+    return ok && !r.Overflow();
 }
 
 void net::WriteText(BitWriter& w, MsgType type, const std::string& text)

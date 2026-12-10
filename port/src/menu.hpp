@@ -73,9 +73,9 @@ void OfferRadio(const wchar_t* pStation);
 // A key (DIK code) in game: 1 if NEXT STATION's, 0 if PREVIOUS STATION's, else -1.
 s32 StationKey(s32 dik);
 // After Open in a network game, again as they change: no GAME page, PLAYERS, READY (1) or NOT READY (2) giving
-// kReadyChosen (0: no line), the open vote's title with VOTE YES and NO (NULL: none), INVITE with the join code, which
-// Enter copies (NULL: no line), LEAVE GAME with a question giving kQuitGame, and the settings a network game turns off greyed.
-void OfferNetwork(s32 ready, const wchar_t* pVote, const wchar_t* pInvite);
+// kReadyChosen (0: no line), the open vote's title with VOTE YES and NO (NULL: none), LEAVE GAME with a question giving
+// kQuitGame, and the settings a network game turns off greyed.
+void OfferNetwork(s32 ready, const wchar_t* pVote);
 // On PLAYERS: a page with nothing of its own but BACK, which the netcode's scoreboard covers.
 bool OnPlayers();
 // On LEAVE GAME's question.

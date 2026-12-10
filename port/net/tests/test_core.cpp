@@ -317,6 +317,19 @@ void TestMessages()
     net::WriteHello(hw3, hello);
     net::BitReader hr3(hw3.Data().data(), hw3.ByteCount());
     CHECK(hr3.Bits(8) == net::kMsgHello && net::ReadHello(hr3, hgot) && hgot.bot && hgot.token == hello.token);
+    CHECK(hgot.password.empty());
+    hello.password = "SECRET";
+    net::BitWriter hw4;
+    net::WriteHello(hw4, hello);
+    net::BitReader hr4(hw4.Data().data(), hw4.ByteCount());
+    CHECK(hr4.Bits(8) == net::kMsgHello && net::ReadHello(hr4, hgot) && hgot.bot && hgot.password == "SECRET");
+    net::Reject reject, rgot;
+    reject.reason = "wrong password";
+    reject.kind = net::Reject::kWrongPassword;
+    net::BitWriter rw;
+    net::WriteReject(rw, reject);
+    net::BitReader rr(rw.Data().data(), rw.ByteCount());
+    CHECK(rr.Bits(8) == net::kMsgReject && net::ReadReject(rr, rgot) && rgot.reason == reject.reason && rgot.kind == reject.kind);
 
     // A command and a notice: a line of text each, cut at 120 characters
     for (net::MsgType type : {net::kMsgCommand, net::kMsgNotice})
@@ -845,36 +858,34 @@ void TestCdScripts()
 void TestListJson()
 {
     const std::string list = "[{\"name\": \"Sunday \\\"game\\\"\", \"map\": \"downtown-6p\", \"players\": 3, \"max\": 6, "
-                             "\"version\": \"v0.9.0-abc1234\", \"code\": \"K7Q2MX\", \"address\": \"203.0.113.5:27920\", "
-                             "\"region\": \"\", \"reachable\": true, \"password\": false, \"mode\": \"tag\"},\n {\"name\":\"B\",\"reachable\":false}]";
+                             "\"version\": \"v0.9.0-abc1234\", \"address\": \"203.0.113.5:27920\", "
+                             "\"region\": \"\", \"password\": true, \"mode\": \"tag\"},\n {\"name\":\"B\",\"password\":false}]";
     std::vector<net::ListedGame> games;
     CHECK(net::ParseListedGames(list, &games) && games.size() == 2);
     CHECK(games[0].name == "Sunday \"game\"" && games[0].map == "downtown-6p" && games[0].players == 3 && games[0].max == 6);
-    CHECK(games[0].code == "K7Q2MX" && games[0].address == "203.0.113.5:27920" && games[0].reachable && !games[1].reachable);
+    CHECK(games[0].address == "203.0.113.5:27920" && games[0].password && !games[1].password);
     CHECK(games[0].mode == "tag" && games[1].mode.empty());
     CHECK(net::ParseListedGames("[]", &games) && games.empty());
     CHECK(net::ParseListedGames(" [ ] ", &games) && games.empty());
-    net::ListedGame g;
-    CHECK(net::ParseListedGame(list.substr(1, list.find('}')), &g) && g.version == "v0.9.0-abc1234");
+    CHECK(games[0].version == "v0.9.0-abc1234");
     // A value of another type is tolerated: a number or a literal kept as text, an object or an array as nothing
-    CHECK(net::ParseListedGame("{\"map\": 1e300, \"name\": true, \"code\": null, \"version\": [1], \"mode\": {}, \"players\": \"3\", "
-                               "\"max\": 6.9, \"reachable\": \"true\"}",
-                               &g));
-    CHECK(g.map == "1e+300" && g.name == "true" && g.code == "null" && g.version.empty() && g.mode.empty() && g.players == 3 && g.max == 6 &&
-          g.reachable);
+    CHECK(net::ParseListedGames("[{\"map\": 1e300, \"name\": true, \"address\": null, \"version\": [1], \"mode\": {}, \"players\": \"3\", "
+                                "\"max\": 6.9, \"password\": \"true\"}]",
+                                &games));
+    const net::ListedGame& g = games[0];
+    CHECK(g.map == "1e+300" && g.name == "true" && g.address == "null" && g.version.empty() && g.mode.empty() && g.players == 3 && g.max == 6 &&
+          g.password);
     for (size_t n = 0; n < list.size(); n++)
     {
         // Each truncation in a buffer of its own size, so reading past its end is caught
         const std::string cut = list.substr(0, n);
         CHECK(!net::ParseListedGames(cut, &games));
-        net::ParseListedGame(cut.empty() ? cut : cut.substr(1), &g);
     }
     const char* bad[] = {"", "[", "[{", "[{\"", "[{\"a\"", "[{\"a\":", "[{\"a\":\"", "[{\"a\":1", "[{\"a\":1,", "{", "<html>",
                          "[1]", "[{\"a\\", "[{\"a\":\"\\u12"};
     for (const char* b : bad)
     {
         CHECK(!net::ParseListedGames(b, &games));
-        CHECK(!net::ParseListedGame(b, &g));
     }
     // A hostile list: 4 MB of games, a long name, control and high bytes. 256 games and 64 printable bytes are kept
     std::string flood = "[";
@@ -891,7 +902,7 @@ void TestListJson()
         deep += "1,";
     }
     deep += "1]}]";
-    CHECK(!net::ParseListedGames(deep, &games) && !net::ParseListedGame(deep.substr(1, deep.size() - 2), &g));
+    CHECK(!net::ParseListedGames(deep, &games));
     CHECK(net::ParseListedGames("[{\"name\":\"" + std::string(100000, 'W') + "\",\"map\":\"a\x01\x1b\xff\\u0007b\"}]", &games));
     CHECK(games.size() == 1 && games[0].name == std::string(64, 'W') && games[0].map == "a????b");
     // Fields a later coordinator may add, objects and arrays, are skipped
@@ -904,7 +915,6 @@ void TestListJson()
         noisy[Rand() % noisy.size()] = (char)(Rand() % 128);
         noisy.resize(Rand() % (noisy.size() + 1));
         net::ParseListedGames(noisy, &games);
-        net::ParseListedGame(noisy, &g);
     }
 }
 

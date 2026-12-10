@@ -10,7 +10,6 @@
 #include "Source/TagGame.hpp"
 #include "Source/enums.hpp"
 #include "Source/gbh_graphics.hpp"
-#include "port/net/session/coordinator_wire.hpp"
 #include "port/src/player_looks.hpp"
 #include <algorithm>
 #include <memory>
@@ -262,14 +261,13 @@ bool net::engine::DrawScoreboard()
     }
     const Scoreboard& b = *gBoard;
     PortUiCentred centred;
-    const s32 headingsY = kTop + (b.lines[2].empty() ? 60 : 76), rowsY = headingsY + kRowStep;
+    const s32 headingsY = kTop + 60, rowsY = headingsY + kRowStep;
     const s32 hintY = rowsY + (s32)b.rows.size() * kRowStep + 4;
     const s32 bottom = b.hint.empty() ? hintY + 2 : hintY + kRowStep + 2;
     Fill(kLeft, kTop, kRight, bottom, kPanelColour);
     CentredText(b.title, kTop + 6);
     CentredText(b.lines[0], kTop + 24);
     CentredText(b.lines[1], kTop + 40);
-    CentredText(b.lines[2], kTop + 56);
     // Without a money column, the score is the money (a points game: client.cpp)
     std::vector<Column> columns(1, Column{b.scoreHeading, !b.money, {}, 0});
     if (b.money)
@@ -371,36 +369,4 @@ bool net::engine::DrawStandings()
     // Short: a kill's notice shows in the middle of the same line. A points game's score is the game's money top right
     Text(gStandingsType == 2 ? line : line + "  " + Score(gStandings[you].score, gStandingsType), kStandingsX, kStandingsY);
     return true;
-}
-
-void net::engine::DrawInviteCard(const std::string& code)
-{
-    const std::string kTitle = "INVITE CODE", kWhere = "MULTIPLAYER / JOIN A FRIEND";
-    wchar_t big[16], text[40];
-    Widen(code, big, sizeof(big) / sizeof(big[0]));
-    const s32 kBig = 2; // the code in the text font at twice its size, placed as the other lines are
-    // Each character centred in a cell of the widest one's width, as the menu draws a code
-    s32 cell = 0;
-    for (const char* c = net::wire::kCodeAlphabet; *c; c++)
-    {
-        cell = std::max(cell, Width(std::string(1, *c)) + 3);
-    }
-    const s32 bigWidth = cell * (s32)code.size() * kBig;
-    const s32 width = std::max(bigWidth, std::max(Width(kTitle), Width(kWhere))) + 16;
-    const s32 left = 632 - width, anchor = 632, top = 112; // under the HUD's corner and the round's panel
-    const s32 line = GetLineSpacingFromFontType_5D7700_inlined(gStyleTextFont); // the font's real height: 2x as tall
-    const s32 bigY = top + 2 + line + 2, whereY = bigY + line * kBig + 2;
-    Fill(left, top, left + width, whereY + line + 2, kPanelColour);
-    Widen(kTitle, text, sizeof(text) / sizeof(text[0]));
-    Draw(text, anchor, left + (width - Width(text)) / 2, top + 2, 7);
-    const Fix16 scale = gViewCamera->mUiScale;
-    const Fix16 x = PortUiX(Fix16(anchor)) + Fix16(left + (width - bigWidth) / 2 - anchor) * scale;
-    for (size_t i = 0; big[i]; i++)
-    {
-        const wchar_t c[2] = {big[i], 0};
-        const s32 at = (s32)i * cell * kBig + (cell - Width(c)) * kBig / 2;
-        DrawString(c, x + Fix16(at) * scale, PortUiY(Fix16(bigY)), gStyleTextFont, scale * kBig, palette_types_enum::sprites_2, 0, 0, 0);
-    }
-    Widen(kWhere, text, sizeof(text) / sizeof(text[0]));
-    Draw(text, anchor, left + (width - Width(text)) / 2, whereY);
 }

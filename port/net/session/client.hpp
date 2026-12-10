@@ -22,8 +22,7 @@ struct ClientConfig
     std::string build; // port_BuildId: the server takes only its own
     std::string host = "127.0.0.1";
     uint16_t port = kDefaultPort;
-    std::string code; // a join code: the server of it joined through the coordinator (CreatePunchTransport), not host:port
-    std::string coordinator; // "host[:port]", for <code>
+    std::string password; // the server's, if it asks for one
     std::string name; // empty: the server gives one (PlayerName)
     std::string bot; // a bot brain plays instead of the controls ("simple"); empty: a person
     LinkShape link; // the link conditioner (tests)
@@ -77,12 +76,11 @@ class Client
     void Leave(); // tells the server at once (a quit, a signal), not by its timeout seconds later
     const std::string& LeftWhy() const { return mLeftWhy; } // why we went back to the menu ("": the player left)
     bool HelloSent() const { return mHelloSent; } // connected, the server's welcome awaited
-    // The game's join code to show (the pause menu, the scoreboard, the warmup's card), "" for none, and the host's
-    // router's state under the warmup
-    void SetInvite(const std::string& code, const std::string& router)
+    uint8_t RejectKind() const { return mRejectKind; } // PollConnect's -1 by the server's refusal: why (Reject::Kind)
+    // Our hosted game's lines under the warmup: how players reach it ("" for none)
+    void SetHostLines(const std::string& lines)
     {
-        mInvite = code;
-        mRouter = router;
+        mHostLines = lines;
     }
     // Our own hosted server's process ended (<why>, its last words): back to the menu once its goodbye, if it sent one,
     // had a second to arrive, instead of reconnecting for 30 s to nothing
@@ -277,7 +275,8 @@ class Client
     uint32_t mRoundKeyFrame = 0, mBotSentFrame = 0;
     uint32_t mMapCursor = 0; // the results' map under the cursor (0-based): Enter, or a gamepad's A, chooses it
     std::string mLeftWhy;
-    std::string mInvite, mRouter;
+    std::string mHostLines;
+    uint8_t mRejectKind = 0;
     uint32_t mMenuKeyFrame = 0, mMenuKey = 0; // the pause menu's last key and its frame (held: once)
     std::vector<bool> mWasWasted; // the test log: deaths this game carried out per player
     std::vector<int> mLocalDeaths;

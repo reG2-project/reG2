@@ -12,20 +12,32 @@ struct HostSettings
     int bots = 0;
     std::string title;
     int gameType = 1; // --gametype: 1 frags, 2 points, 3 tag
-    bool listed = true; // --public: on the server list, else --unlisted; both get a join code
+    bool listed = true; // --public: on the server list, else private (joined by address)
+    std::string password; // --password, empty for none
 };
 
 struct HostStatus
 {
     bool running = false; // started and not ended yet
     // From its last "status:" line (session/server.cpp): its port (0 until it says), the router's state ("pending",
-    // "open", "private", "closed", "off"), the router's public address ("-" for none), the join code (or "pending",
-    // "none" when the coordinator doesn't answer, "off") and whether the coordinator's probe reached it
+    // "open", "private", "closed", "off"), its public address as the coordinator sees it ("-" until it answers) and the
+    // coordinator's word (Listing::State: "pending", "none", "checking", "reachable", "unreachable", "off")
     int port = 0;
-    std::string upnp, publicAddress, code;
-    bool reachable = false;
+    std::string upnp, publicAddress, coordinator;
+    std::string lan; // this machine's address on its network when the server started, empty if none
+    bool listed = false; // its settings'
     std::string ended; // why it ended, once it did
+    bool Checked() const; // whether players can reach it from the internet is known, or can't be
 };
+
+// How players reach a hosted game, for its host (the progress page, the warmup's bottom lines): on this network, then
+// from the internet by the coordinator's probe. <brief>: in the game, short of the help sentence
+struct HostReach
+{
+    std::string lan, internet;
+    bool unreachable = false; // the probe didn't get through: the port needs opening
+};
+HostReach GetHostReach(const HostStatus& status, bool brief);
 
 void SetHostProgram(const char* argv0); // main()'s argv[0]: the program a host starts
 // The server started; false and <error> if it couldn't be (or the last one hasn't ended yet)

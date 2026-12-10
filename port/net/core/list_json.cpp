@@ -72,17 +72,17 @@ bool Read(const cJSON* object, net::ListedGame* g)
     {
         return false;
     }
-    std::string* text[] = {&g->name, &g->map, &g->version, &g->code, &g->address, &g->mode};
-    const char* keys[] = {"name", "map", "version", "code", "address", "mode"};
+    std::string* text[] = {&g->name, &g->map, &g->version, &g->address, &g->mode};
+    const char* keys[] = {"name", "map", "version", "address", "mode"};
     for (const cJSON* field = object->child; field; field = field->next)
     {
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 5; i++)
         {
             *text[i] = strcmp(field->string, keys[i]) == 0 ? Text(field) : *text[i];
         }
         g->players = strcmp(field->string, "players") == 0 ? Number(field) : g->players;
         g->max = strcmp(field->string, "max") == 0 ? Number(field) : g->max;
-        g->reachable = strcmp(field->string, "reachable") == 0 ? cJSON_IsTrue(field) || Text(field) == "true" : g->reachable;
+        g->password = strcmp(field->string, "password") == 0 ? cJSON_IsTrue(field) || Text(field) == "true" : g->password;
     }
     return true;
 }
@@ -96,15 +96,6 @@ const char* Space(const char* p, const char* end)
     return p;
 }
 } // namespace
-
-bool net::ParseListedGame(const std::string& body, ListedGame* game)
-{
-    *game = ListedGame();
-    cJSON* object = Parse(body.data(), body.size(), NULL);
-    const bool ok = Read(object, game);
-    cJSON_Delete(object);
-    return ok;
-}
 
 // The array's games one at a time, so what follows the first 256 is never parsed
 bool net::ParseListedGames(const std::string& body, std::vector<ListedGame>* games)
