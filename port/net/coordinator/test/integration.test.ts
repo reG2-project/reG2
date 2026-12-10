@@ -20,7 +20,7 @@ async function until<T>(what: string, check: () => Promise<T | undefined> | T | 
 
 // A scripted game server: heartbeat, cookie, heartbeat, ack with the first probe, probe reply, listed, goodbye, gone.
 test('integration: a server lists, is probed, says goodbye', async () => {
-  const config = parseConfig(['--udp', '127.0.0.1:0', '--probe', '127.0.0.1:0', '--http', '127.0.0.1:0', '--heartbeat', '1s', '--ttl', '3s', '--probe-interval', '1s'])!;
+  const config = parseConfig(['--udp', '127.0.0.1:0', '--probe', '127.0.0.1:0', '--http', '127.0.0.1:0', '--heartbeat', '1s', '--ttl', '3s', '--probe-interval', '1s'], { silent: true });
   const coordinator = await startCoordinator(config);
   const game = createSocket('udp4');
   try {

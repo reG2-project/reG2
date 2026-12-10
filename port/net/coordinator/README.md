@@ -13,6 +13,7 @@ TypeScript run directly by Node (26 or later, which strips the types itself: no 
 | `fastify` | HTTP server: routing, timeouts, `inject` for tests |
 | `pino` | JSON logs, written asynchronously with a bounded buffer |
 | `lru-cache` | The UDP per-IP limits: a hard cap on the IPs tracked, whatever a spoofed flood sends |
+| `commander` | Command line options, `--help` |
 | `ms` | Durations in flags (`10s`, `1m`) |
 | dev: `typescript`, `@types/node` | `npm run typecheck` (`tsc --noEmit`) |
 | dev: `fast-check` | Property-based fuzz tests |

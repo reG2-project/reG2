@@ -1,22 +1,10 @@
 #!/usr/bin/env node
 // reG2 coordinator: lists public games and checks players can reach them. See README.md.
-import { parseConfig, USAGE } from './config.ts';
+import { parseConfig } from './config.ts';
 import { startCoordinator } from './coordinator.ts';
 import { makeLogger } from './log.ts';
 
-let cfg;
-try {
-  cfg = parseConfig(process.argv.slice(2));
-} catch (error) {
-  console.error(`${(error as Error).message}\n${USAGE}`);
-  process.exit(2);
-}
-// undefined: --help.
-if (!cfg) {
-  console.log(USAGE);
-  process.exit(0);
-}
-
+const cfg = parseConfig(process.argv.slice(2));
 const log = makeLogger();
 
 const coordinator = await startCoordinator(cfg, log);

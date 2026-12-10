@@ -15,14 +15,14 @@ test('rate limit: window, refill, bounded table', () => {
 });
 
 test('flags and defaults', () => {
-  const config = parseConfig(['--udp', ':27950', '--http', '127.0.0.1:27951', '--heartbeat', '3s', '--probe-interval', '5s', '--max-per-ip', '20'])!;
+  const config = parseConfig(['--udp', ':27950', '--http', '127.0.0.1:27951', '--heartbeat', '3s', '--probe-interval', '5s', '--max-per-ip', '20'], { silent: true });
   assert.deepEqual([config.udp, config.http, config.heartbeatS, config.probeIntervalMs, config.maxPerIp, config.maxListings, config.ttlMs],
     [{ host: '', port: 27950 }, { host: '127.0.0.1', port: 27951 }, 3, 5000, 20, 500, 35_000]);
-  assert.deepEqual(parseConfig(['--probe', '[::1]:0'])?.http, { host: '127.0.0.1', port: 27900 });
-  assert.equal(parseConfig(['-h']), undefined);
+  assert.deepEqual(parseConfig(['--probe', '[::1]:0'], { silent: true }).probe, { host: '::1', port: 0 });
+  assert.throws(() => parseConfig(['--help'], { silent: true }), { code: 'commander.helpDisplayed' });
   for (const bad of [['--heartbeat', '0s'], ['--heartbeat', '1500ms'], ['--heartbeat', '121s'], ['--heartbeat', '40s'], ['--ttl', 'x'],
-    ['--max-per-ip', '0'], ['--udp', '27950'], ['--unknown', 'x'], ['extra']]) {
-    assert.throws(() => parseConfig(bad), Error, bad.join(' '));
+    ['--max-per-ip', '0'], ['--max-per-ip', '2.5'], ['--udp', '27950'], ['--udp', 'host:99999'], ['--udp', 'a:1/x'], ['--unknown', 'x'], ['extra']]) {
+    assert.throws(() => parseConfig(bad, { silent: true }), Error, bad.join(' '));
   }
   assert.deepEqual(parseHostPort('[2001:db8::1]:80'), { host: '2001:db8::1', port: 80 });
 });

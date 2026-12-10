@@ -1,4 +1,4 @@
-import { parseArgs } from 'node:util';
+import { Command, InvalidArgumentError, Option } from 'commander';
 import ms from 'ms';
 
 export interface Config {
@@ -17,64 +17,58 @@ export interface HostPort {
   port: number;
 }
 
-export const USAGE = `reg2-coordinator [options]
-  --udp ADDR             heartbeats                          (:27900)
-  --probe ADDR           probes are sent from here, another port or better another IP of the host   (:0)
-  --http ADDR            GET /servers, for nginx in front    (127.0.0.1:27900)
-  --heartbeat DUR        heartbeat interval asked of servers, whole seconds from 1s to 120s   (10s)
-  --ttl DUR              a listing without a heartbeat for this long goes   (35s)
-  --probe-interval DUR   time between probes of a listing    (30s)
-  --max-per-ip N         listings per IP                     (4)
-  --max-listings N       listings in all                     (500)`;
-
-const options = {
-  udp: { type: 'string', default: ':27900' },
-  probe: { type: 'string', default: ':0' },
-  http: { type: 'string', default: '127.0.0.1:27900' },
-  heartbeat: { type: 'string', default: '10s' },
-  ttl: { type: 'string', default: '35s' },
-  'probe-interval': { type: 'string', default: '30s' },
-  'max-per-ip': { type: 'string', default: '4' },
-  'max-listings': { type: 'string', default: '500' },
-  help: { type: 'boolean', short: 'h' },
-} as const;
-
-// "host:port", "[ipv6]:port" or ":port" (every address).
+// "host:port", "[ipv6]:port" or ":port" (every address), checked by the URL parser.
 export function parseHostPort(text: string): HostPort {
-  const match = /^(?:\[([^\]]+)\]|([^:]*)):(\d+)$/.exec(text);
-  const port = Number(match?.[3]);
-  if (!match || port > 65535) throw new Error(`${text}: not host:port`);
-  return { host: match[1] ?? match[2], port };
+  let url: URL;
+  try {
+    url = new URL(`udp://${text.startsWith(':') ? `0.0.0.0${text}` : text}`);
+  } catch {
+    throw new InvalidArgumentError('not host:port');
+  }
+  if (!url.port || url.pathname || url.search || url.username) throw new InvalidArgumentError('not host:port');
+  return { host: text.startsWith(':') ? '' : url.hostname.replace(/^\[(.*)\]$/, '$1'), port: Number(url.port) };
 }
 
-function duration(name: string, text: string): number {
+function duration(text: string): number {
   const milliseconds = ms(text as ms.StringValue);
-  if (!Number.isFinite(milliseconds) || milliseconds <= 0) throw new Error(`--${name} ${text}: not a duration such as 10s`);
+  if (!Number.isFinite(milliseconds) || milliseconds <= 0) throw new InvalidArgumentError('not a duration such as 10s');
   return milliseconds;
 }
 
-function count(name: string, text: string): number {
-  if (!/^\d+$/.test(text) || Number(text) < 1) throw new Error(`--${name} ${text}: not a positive number`);
-  return Number(text);
+function positiveInteger(text: string): number {
+  const value = Number(text);
+  if (!Number.isInteger(value) || value < 1) throw new InvalidArgumentError('not a positive whole number');
+  return value;
 }
 
-// Throws on a bad option; undefined for --help.
-export function parseConfig(argv: string[]): Config | undefined {
-  const { values } = parseArgs({ args: argv, options, strict: true, allowPositionals: false });
-  if (values.help) return undefined;
-  const heartbeat = duration('heartbeat', values.heartbeat);
+// Prints the help or an error and exits, as command line tools do; silent: throws instead, for the tests.
+export function parseConfig(argv: string[], { silent = false } = {}): Config {
+  // The default is shown in the help as typed, and parsed like a typed value.
+  const option = <T>(flags: string, description: string, parse: (text: string) => T, typed: string) =>
+    new Option(flags, description).argParser(parse).default(parse(typed), typed);
+  const program = new Command('reg2-coordinator')
+    .addOption(option('--udp <address>', 'heartbeats', parseHostPort, ':27900'))
+    .addOption(option('--probe <address>', 'probes are sent from here, another port or better another IP of the host', parseHostPort, ':0'))
+    .addOption(option('--http <address>', 'GET /servers, for nginx in front', parseHostPort, '127.0.0.1:27900'))
+    .addOption(option('--heartbeat <duration>', 'heartbeat interval asked of servers, whole seconds from 1s to 120s', duration, '10s'))
+    .addOption(option('--ttl <duration>', 'a listing without a heartbeat for this long goes', duration, '35s'))
+    .addOption(option('--probe-interval <duration>', 'time between probes of a listing', duration, '30s'))
+    .addOption(option('--max-per-ip <count>', 'listings per IP', positiveInteger, '4'))
+    .addOption(option('--max-listings <count>', 'listings in all', positiveInteger, '500'));
+  if (silent) program.exitOverride().configureOutput({ writeOut: () => {}, writeErr: () => {} });
+  program.parse(argv, { from: 'user' });
+  const options = program.opts();
   // The ack gives the interval in whole seconds in one byte, and servers take 1 to 120.
-  if (heartbeat % 1000 !== 0 || heartbeat > 120_000) throw new Error(`--heartbeat ${values.heartbeat}: whole seconds from 1s to 120s`);
-  const ttlMs = duration('ttl', values.ttl);
-  if (ttlMs <= heartbeat) throw new Error(`--ttl ${values.ttl}: longer than the heartbeat interval`);
+  if (options.heartbeat % 1000 !== 0 || options.heartbeat > 120_000) program.error('--heartbeat: whole seconds from 1s to 120s');
+  if (options.ttl <= options.heartbeat) program.error('--ttl: longer than the heartbeat interval');
   return {
-    udp: parseHostPort(values.udp),
-    probe: parseHostPort(values.probe),
-    http: parseHostPort(values.http),
-    heartbeatS: heartbeat / 1000,
-    ttlMs,
-    probeIntervalMs: duration('probe-interval', values['probe-interval']),
-    maxPerIp: count('max-per-ip', values['max-per-ip']),
-    maxListings: count('max-listings', values['max-listings']),
+    udp: options.udp,
+    probe: options.probe,
+    http: options.http,
+    heartbeatS: options.heartbeat / 1000,
+    ttlMs: options.ttl,
+    probeIntervalMs: options.probeInterval,
+    maxPerIp: options.maxPerIp,
+    maxListings: options.maxListings,
   };
 }

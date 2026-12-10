@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "commander": "15.1.0",
     "fastify": "5.12.8",
     "lru-cache": "11.6.0",
     "ms": "2.1.3",
