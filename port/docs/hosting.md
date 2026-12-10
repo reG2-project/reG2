@@ -7,7 +7,8 @@ When you host from **Multiplayer > Host a game**, the page tells you how other p
 - **From the internet at <IP> port <port>**: everyone can join. A public game shows in the game list, a private one is
   joined with this address.
 - **Not reachable from the internet**: your router or your firewall blocks the game's port. Players on your network
-  can still join. Read on to open it.
+  can still join. Read on to open it. When the page says your router opened its port, only the firewall is left
+  (step 3).
 - **No public address (CGNAT or mobile)**: your internet provider shares one address between many customers, so
   nobody can reach a game you host. Another player must host, or play on a dedicated server.
 

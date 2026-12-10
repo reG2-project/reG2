@@ -261,7 +261,6 @@ net::HostReach net::GetHostReach(const HostStatus& s, bool brief)
     r.lan = s.lan.empty() ? "No network found. Only this computer can join" : "On your network at " + s.lan + port;
     const size_t colon = s.publicAddress.rfind(':');
     const std::string internet = colon == std::string::npos ? "" : s.publicAddress.substr(0, colon) + " port " + s.publicAddress.substr(colon + 1);
-    const std::string open = colon == std::string::npos ? std::to_string(s.port) : s.publicAddress.substr(colon + 1);
     if (s.coordinator == "reachable")
     {
         r.internet = "From the internet at " + internet;
@@ -277,8 +276,12 @@ net::HostReach net::GetHostReach(const HostStatus& s, bool brief)
     else if (s.coordinator == "unreachable")
     {
         r.unreachable = true;
-        r.internet = brief ? "Not reachable from the internet. Open UDP port " + open + " on your router"
-                           : "Not reachable from the internet. Open UDP port " + open + " on your router and allow the game in your firewall.";
+        // A router that opened its port by UPnP leaves the firewall as the likely block
+        const std::string open = "Open UDP port " + std::to_string(s.port) + " on your router";
+        r.internet = s.upnp == "open" ? (brief ? "Not reachable from the internet. Allow the game in your firewall"
+                                               : "Not reachable from the internet. Your router opened its port: allow the game in your firewall.")
+                     : brief          ? "Not reachable from the internet. " + open
+                                      : "Not reachable from the internet. " + open + " and allow the game in your firewall.";
     }
     return r;
 }

@@ -533,7 +533,6 @@ Screen Build(const MenuPage& page)
                     s.text = reach.lan + "\n" + (reach.internet.empty() ? "" : reach.internet + "\n");
                     s.text += host.listed && host.coordinator == "reachable" ? "Your public IP shows in the game list.\n"
                               : host.listed && host.coordinator == "none"    ? "The game list didn't answer: the game isn't listed.\n"
-                              : host.listed && reach.unreachable             ? "Not on the game list until players can reach it.\n"
                                                                              : "";
                 }
                 if (gStarting && checked && host.coordinator == "unreachable")
@@ -546,7 +545,7 @@ Screen Build(const MenuPage& page)
                     s.options.push_back({kCancel, "Cancel", ""});
                     s.hint = selected == kHostingHelp ? "Opens the hosting help in your browser."
                              : selected == kCancel    ? "Ends your game."
-                                                      : "Players on your network can join already.";
+                                                      : "";
                     break;
                 }
                 s.hint = checked ? "Taking you in..." : "This can take a few seconds.";
