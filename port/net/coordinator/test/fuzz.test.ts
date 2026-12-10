@@ -91,7 +91,7 @@ test('fuzz: HTTP never fails on odd requests', async () => {
   const reg = new Registry(testCfg);
   const r = reg.heartbeat('203.0.113.5', 1, heartbeat({ name: 'x' }), Date.now())!;
   reg.probeReply('203.0.113.5', r.probe!.token, Date.now());
-  const app = await buildHttp({ reg, trustProxy: ['127.0.0.1'], rateMax: 1e9 });
+  const app = await buildHttp({ reg });
   await fc.assert(
     fc.asyncProperty(
       fc.constantFrom('GET', 'HEAD', 'POST', 'OPTIONS', 'DELETE'),

@@ -20,7 +20,6 @@ const log = makeLogger();
 
 const c = await startCoordinator(cfg, log);
 log.info(`coordinator: UDP ${c.udpPort}, probes from ${c.probePort}, HTTP ${c.httpUrl}`);
-process.on('SIGHUP', () => c.reloadDeny());
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {
   process.once(sig, async () => {
     await c.close();

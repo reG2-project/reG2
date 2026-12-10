@@ -7,7 +7,6 @@ StartLimitIntervalSec=0
 [Service]
 WorkingDirectory=/opt/reg2-coordinator
 ExecStart=/usr/bin/node /opt/reg2-coordinator/src/main.ts -udp :27900 -http 127.0.0.1:27900
-ExecReload=/bin/kill -HUP $MAINPID
 Restart=always
 RestartSec=5
 Environment=NODE_ENV=production

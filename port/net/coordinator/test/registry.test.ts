@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DenyList } from '../src/deny.ts';
 import { Registry } from '../src/registry.ts';
 import { FLAG_PASSWORD, FLAG_PRIVATE, MODE_SHIFT } from '../src/wire.ts';
 import { heartbeat, testCfg } from './helpers.ts';
@@ -90,17 +89,4 @@ test('list: fields, fullest first', () => {
     { name: 'big', map: 'downtown', players: 5, max: 6, version: 'b', mode: 'frags', password: true, address: '203.0.113.6:2' },
     { name: 'small', map: 'm', players: 1, max: 4, version: 'v1', mode: 'points', password: false, address: '203.0.113.5:1' },
   ]);
-});
-
-test('deny list', () => {
-  const d = new DenyList('# comment\n\n198.51.100.0/24\n203.0.113.9\nBadWord\n1.2.3.4/99\n::1\n');
-  assert.deepEqual([d.prefixes, d.words], [3, ['badword', '1.2.3.4/99']]);
-  assert.ok(d.denied('198.51.100.77', 'x') && d.denied('203.0.113.9', 'x') && d.denied('192.0.2.1', 'a BADWORD game'));
-  assert.ok(!d.denied('203.0.113.10', 'fine'));
-  const r = new Registry(testCfg);
-  r.heartbeat('192.0.2.1', 1, heartbeat({ name: 'my badword' }), T);
-  assert.equal(r.size, 1);
-  r.setDeny(d);
-  assert.equal(r.size, 0, 'dropped when the list comes');
-  assert.equal(r.heartbeat('198.51.100.1', 1, heartbeat(), T), undefined);
 });

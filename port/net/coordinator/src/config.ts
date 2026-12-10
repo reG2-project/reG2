@@ -5,13 +5,11 @@ export interface Config {
   udp: HostPort;
   probe: HostPort;
   http: HostPort;
-  trustProxy: string[];
   heartbeatS: number;
   ttlMs: number;
   probeIntervalMs: number;
   maxPerIp: number;
   maxListings: number;
-  deny?: string;
 }
 
 export interface HostPort {
@@ -22,26 +20,22 @@ export interface HostPort {
 export const USAGE = `reg2-coordinator [options]   (-name and --name both work)
   --udp ADDR             heartbeats                          (:27900)
   --probe ADDR           probes are sent from here, another port or better another IP of the host   (:0)
-  --http ADDR            GET /servers                        (:27900)
-  --trusted-proxy LIST   comma separated addresses or prefixes whose X-Forwarded-For is believed   (127.0.0.1,::1)
+  --http ADDR            GET /servers, for nginx in front    (127.0.0.1:27900)
   --heartbeat DUR        heartbeat interval asked of servers, whole seconds from 1s to 120s   (10s)
   --ttl DUR              a listing without a heartbeat for this long goes   (35s)
   --probe-interval DUR   time between probes of a listing    (30s)
   --max-per-ip N         listings per IP                     (4)
-  --max-listings N       listings in all                     (500)
-  --deny FILE            IPv4 prefixes and name words refused, one per line, read again on SIGHUP`;
+  --max-listings N       listings in all                     (500)`;
 
 const options = {
   udp: { type: 'string', default: ':27900' },
   probe: { type: 'string', default: ':0' },
-  http: { type: 'string', default: ':27900' },
-  'trusted-proxy': { type: 'string', default: '127.0.0.1,::1' },
+  http: { type: 'string', default: '127.0.0.1:27900' },
   heartbeat: { type: 'string', default: '10s' },
   ttl: { type: 'string', default: '35s' },
   'probe-interval': { type: 'string', default: '30s' },
   'max-per-ip': { type: 'string', default: '4' },
   'max-listings': { type: 'string', default: '500' },
-  deny: { type: 'string' },
   help: { type: 'boolean', short: 'h' },
 } as const;
 
@@ -78,12 +72,10 @@ export function parseConfig(argv: string[]): Config | undefined {
     udp: parseHostPort(v.udp),
     probe: parseHostPort(v.probe),
     http: parseHostPort(v.http),
-    trustProxy: v['trusted-proxy'].split(',').map((s) => s.trim()).filter(Boolean),
     heartbeatS: heartbeat / 1000,
     ttlMs,
     probeIntervalMs: duration('probe-interval', v['probe-interval']),
     maxPerIp: count('max-per-ip', v['max-per-ip']),
     maxListings: count('max-listings', v['max-listings']),
-    deny: v.deny,
   };
 }

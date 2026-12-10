@@ -3,7 +3,6 @@ import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import type { Logger } from 'pino';
 import type { Config } from './config.ts';
-import { DenyList } from './deny.ts';
 import { buildHttp } from './http.ts';
 import { Registry } from './registry.ts';
 import { UdpServer } from './udp.ts';
@@ -13,7 +12,6 @@ export interface Coordinator {
   udpPort: number;
   probePort: number;
   httpUrl: string;
-  reloadDeny(): void;
   close(): Promise<void>;
 }
 
@@ -41,21 +39,9 @@ export async function startCoordinator(cfg: Config, log?: Logger): Promise<Coord
   main.on('message', (b, r) => udp.handle(b, r.address, r.port));
   probe.on('message', (b, r) => udp.handleProbeReply(b, r.address));
 
-  const reloadDeny = () => {
-    if (!cfg.deny) return;
-    try {
-      const d = DenyList.load(cfg.deny);
-      reg.setDeny(d);
-      log?.info(`deny: ${d.prefixes} prefixes, ${d.words.length} words`);
-    } catch (e) {
-      log?.error(e, 'deny: the last list kept');
-    }
-  };
-  if (cfg.deny) reg.setDeny(DenyList.load(cfg.deny));
-
   let http: Awaited<ReturnType<typeof buildHttp>>;
   try {
-    http = await buildHttp({ reg, trustProxy: cfg.trustProxy });
+    http = await buildHttp({ reg });
     await http.listen({ host: cfg.http.host || '::', port: cfg.http.port });
   } catch (e) {
     main.close();
@@ -69,7 +55,6 @@ export async function startCoordinator(cfg: Config, log?: Logger): Promise<Coord
     udpPort: main.address().port,
     probePort: probe.address().port,
     httpUrl: `http://${addr.family === 'IPv6' ? `[${addr.address}]` : addr.address}:${addr.port}`,
-    reloadDeny,
     async close() {
       clearInterval(timer);
       main.close();

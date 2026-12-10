@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
 import type { Logger } from 'pino';
-import type { DenyList } from './deny.ts';
 import { FLAG_PASSWORD, FLAG_PRIVATE, MODE_SHIFT, MODES, type Ack, type Heartbeat } from './wire.ts';
 
 export interface RegistryConfig {
@@ -47,7 +46,6 @@ export class Registry {
   readonly #byAddr = new Map<string, Listing>();
   readonly #byProbe = new Map<string, Listing>();
   readonly #perIp = new Map<string, number>();
-  #deny: DenyList | undefined;
 
   constructor(cfg: RegistryConfig, log?: Logger) {
     this.cfg = cfg;
@@ -68,10 +66,6 @@ export class Registry {
   heartbeat(ip: string, port: number, hb: Heartbeat, now: number): { ack: Omit<Ack, 'interval'>; probe?: Probe } | undefined {
     const key = `${ip}:${port}`;
     let l = this.#byAddr.get(key);
-    if (this.#deny?.denied(ip, hb.name)) {
-      if (l) this.#remove(l, 'denied');
-      return undefined;
-    }
     let probe: Probe | undefined;
     const publicPort = hb.publicPort || port;
     if (!l) {
@@ -126,11 +120,6 @@ export class Registry {
     const n = (this.#perIp.get(l.ip) ?? 1) - 1;
     if (n > 0) this.#perIp.set(l.ip, n);
     else this.#perIp.delete(l.ip);
-  }
-
-  setDeny(d: DenyList | undefined): void {
-    this.#deny = d;
-    for (const l of this.#byAddr.values()) if (d?.denied(l.ip, l.hb.name)) this.#remove(l, 'denied');
   }
 
   // Drops the listings whose heartbeats stopped and returns the probes now due.

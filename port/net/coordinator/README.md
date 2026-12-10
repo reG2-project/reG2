@@ -10,8 +10,7 @@ TypeScript run directly by Node (24 or later, which strips the types itself: no 
 
 | Dependency | Why |
 |---|---|
-| `fastify` | HTTP server: routing, timeouts, `trustProxy` for the client IP behind nginx, `inject` for tests |
-| `@fastify/rate-limit` | Per-IP request limit (an IPv6 /64 as one IP) |
+| `fastify` | HTTP server: routing, timeouts, `inject` for tests |
 | `@fastify/cors` | `Access-Control-Allow-Origin: *`, so web pages can read the list |
 | `pino` | JSON logs, written asynchronously with a bounded buffer |
 | `lru-cache` | The UDP per-IP limits: a hard cap on the IPs tracked, whatever a spoofed flood sends |
@@ -24,7 +23,7 @@ TypeScript run directly by Node (24 or later, which strips the types itself: no 
 
 ```sh
 npm ci
-npm start -- -udp :27900 -http :27900     # or ./src/main.ts -udp :27900 ...
+npm start                                 # or ./src/main.ts -udp :27900 ...
 npm test                                  # FUZZ_RUNS=20000 npm test for a longer fuzz
 npm run typecheck
 ```
@@ -33,13 +32,11 @@ npm run typecheck
 |---|---|---|
 | `-udp` | `:27900` | UDP: heartbeats and goodbyes (IPv4) |
 | `-probe` | `:0` | UDP address probes are sent from; a second IP of the host if it has one (see the probe) |
-| `-http` | `:27900` | TCP: `GET /servers` |
-| `-trusted-proxy` | `127.0.0.1,::1` | The proxies whose `X-Forwarded-For` is believed; from any other address it is ignored |
+| `-http` | `127.0.0.1:27900` | TCP: `GET /servers`, for nginx in front (loopback only, so nginx's limits can't be bypassed) |
 | `-heartbeat` | `10s` | The heartbeat interval asked of servers, whole seconds from 1 s to 120 s |
 | `-ttl` | `35s` | A listing without a heartbeat for this long goes |
 | `-probe-interval` | `30s` | Time between probes of a listing |
 | `-max-per-ip`, `-max-listings` | 4, 500 | Servers per public IP, and in all (public and private) |
-| `-deny` | none | A file of IPv4 addresses or prefixes and name words (any case), one per line, `#` for comments: their servers are refused, and dropped when the file is read again on SIGHUP (`systemctl reload`) |
 
 Flags take one dash or two (`-udp :27900`, `--udp=:27900`). An address is `host:port`, `:port` for every address,
 `[v6]:port`.
@@ -61,10 +58,8 @@ stateful firewall lets in. UDP 27900 always stays direct: a reverse proxy can't 
 each server's own address and port.
 
 The log (`journalctl -u reg2-coordinator`) has a JSON line per server added or dropped (name, IP, port, why).
-journald bounds it (`SystemMaxUse=` or `MaxRetentionSec=` in `/etc/systemd/journald.conf`). To refuse a host or a
-name, add `-deny /etc/reg2-coordinator/deny` to `ExecStart` with a drop-in (`systemctl edit reg2-coordinator`), then
-`systemctl reload reg2-coordinator` after each change of the file. For an abusive IP the firewall is better still (it
-drops everything from it, not only its heartbeats), for example an nftables set:
+journald bounds it (`SystemMaxUse=` or `MaxRetentionSec=` in `/etc/systemd/journald.conf`). To ban an abusive host,
+use the firewall, which drops everything from it, for example an nftables set:
 
 ```
 nft add set inet filter reg2_ban '{ type ipv4_addr; flags interval; }'
@@ -96,11 +91,9 @@ sudo certbot --nginx -d coordinator.example.org
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-It passes only `GET /servers` to `127.0.0.1:27900`, sets `X-Forwarded-For` (and `X-Real-IP`) to the client's address,
-overwriting what the client sent, and caps each IP at 16 connections and 5 requests a second (bursts of 20). The
-coordinator believes `X-Forwarded-For` from `-trusted-proxy` only (loopback by default), so its own rate limit counts
-each client behind nginx, and a client reaching the port directly can't pick its IP. The unit listens on
-`127.0.0.1:27900` for that; use `-http :27900` instead while games still read the list over plain HTTP on that port.
+It passes only `GET /servers` to `127.0.0.1:27900` and caps each IP at 16 connections and 5 requests a second
+(bursts of 20). Until the domain exists, the same site can serve plain HTTP on port 80 by IP, and the games read the
+list there.
 
 ## UDP wire format (v2)
 

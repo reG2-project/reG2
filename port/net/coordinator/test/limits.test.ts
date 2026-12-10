@@ -35,10 +35,10 @@ test('flags: Go style and defaults', () => {
   const c = parseConfig(['-udp', ':27950', '-http', '127.0.0.1:27951', '-heartbeat', '3s', '-probe-interval', '5s', '-max-per-ip', '20'])!;
   assert.deepEqual([c.udp, c.http, c.heartbeatS, c.probeIntervalMs, c.maxPerIp, c.maxListings, c.ttlMs],
     [{ host: '', port: 27950 }, { host: '127.0.0.1', port: 27951 }, 3, 5000, 20, 500, 35_000]);
-  assert.deepEqual(parseConfig(['--trusted-proxy=10.0.0.1, ::1', '--probe', '[::1]:0'])?.trustProxy, ['10.0.0.1', '::1']);
+  assert.deepEqual(parseConfig(['--probe', '[::1]:0'])?.http, { host: '127.0.0.1', port: 27900 });
   assert.equal(parseConfig(['-h']), undefined);
   for (const bad of [['-heartbeat', '0s'], ['-heartbeat', '1500ms'], ['-heartbeat', '121s'], ['-heartbeat', '40s'], ['-ttl', 'x'],
-    ['-max-per-ip', '0'], ['-udp', '27950'], ['-key-file', 'k'], ['extra']]) {
+    ['-max-per-ip', '0'], ['-udp', '27950'], ['-key-file', 'k'], ['-deny', 'f'], ['-trusted-proxy', 'x'], ['extra']]) {
     assert.throws(() => parseConfig(bad), Error, bad.join(' '));
   }
   assert.deepEqual(parseHostPort('[2001:db8::1]:80'), { host: '2001:db8::1', port: 80 });
