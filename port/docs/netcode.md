@@ -148,8 +148,9 @@ hello that passes every check but whose id isn't the server's map gets `kMsgMapI
 the server sends files) instead of a welcome, and no slot: the client isn't in the game, nobody sees it join. The
 client looks for the files; with all of them it says hello again at once, with the id (one round trip more than
 before); else it downloads what it lacks on the download screen, then says hello again. **The download screen**
-is the joining page, full screen as in Source and Quake 3: "Downloading map <title>", a bar, the percent, the MB
-done and in all, CANCEL; "Checking map <title>" while the map check runs. A server that sends no files (`--downloads off`) gets a clear refusal: "this game's map X isn't on this
+is the joining page, full screen as in Source and Quake 3, with PLAY's picture (`frontend/1_Play.tga`): "Downloading
+map <title>", a bar, the percent, the MB done and in all, CANCEL; "Checking map <title>" while the map check runs.
+Nothing of the map is drawn: its bytes are unchecked until the hash and the map check pass. A server that sends no files (`--downloads off`) gets a clear refusal: "this game's map X isn't on this
 machine, and the server doesn't send maps". A connection that said a hello but isn't in the game is dropped after
 60 s without a request.
 
@@ -162,19 +163,18 @@ check below, and only then is `part` renamed `file`; a file that fails either is
 A server serves only the files of its own maps, by hash: an unknown hash is answered with an empty chunk, and the
 client gives up on that server.
 
-**Not stalling the others.** The downloading player is not in the game. The server serves chunks from a budget
+**Not stalling the others.** The downloading player is not in the game, and a server sends files only to a
+connection without a slot. The server serves chunks from a budget
 filled every tick (`--download-rate`, 512 KB/s for all downloads together, 4 Mbit/s: under a home connection's
 upload; Quake 3's default was 42 KB/s) to at most 4 clients at once, round robin, the others waiting their turn
 (their requests are kept, 8 per client at most). Its work a tick is reading that budget's bytes from files.
 
 **A map change** carries the next map's manifest. A client with the files changes map as before. A client without
-them prefetches when it can: in the results, the round state names the map the server would change to now (the
-votes' leader, else the rotation's next), and a client lacking it starts downloading it at once over its own
-connection, in the same budget (the world stands still in the results, so the snapshots need little). The results show
-"Downloading next map 40%" meanwhile. A client that still lacks the files at the change, or that reconnects to a map
-it lacks, takes the first join's path (`Client::RejoinForMap`): it says why (`kMsgLeave`) and leaves for the
-download screen, whose join carries its session and token, so once the map is here it is back in its slot (kept for
-40 s at a map change) with its score, joining the new game late.
+them, or one that reconnects to a map it lacks, takes the first join's path (`Client::RejoinForMap`): it says why
+(`kMsgLeave`) and leaves for the download screen, whose join carries its session and token, so once the map is here
+it is back in its slot (kept for 40 s at a map change) with its score, joining the new game late. There is no
+prefetch during the results: it would be a second download path, beside the snapshots and with the vote's leader
+changing under it, for a case the screen already covers.
 
 **A server's checks on what it sends**: nothing beyond its own maps' files; requests from a connection that passed the
 hello's checks only (build, password, ban); the per-IP peer limits apply to downloaders too ("Security").
