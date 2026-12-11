@@ -112,6 +112,13 @@ class CarThreadTriggers
     // 9.6f 0x4768C0
     inline void SetTriggerEnableState(u8 idx, s32 state)
     {
+#if defined(GTA2_PORT)
+        // Port: the index is a script's number, or AddThreadTrigger's -1 when all are taken
+        if (idx >= GTA2_COUNTOF(mTriggers))
+        {
+            return;
+        }
+#endif
         mTriggers[idx].mEnableState = state;
     }
 

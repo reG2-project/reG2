@@ -292,6 +292,10 @@ Gang* GangPool::AllocGang()
 MATCH_FUNC(0x4BF1C0);
 Gang* GangPool::GangByIdx(u8 gang_idx)
 {
+#if defined(GTA2_PORT)
+    // Port: a script's SET_GANG_INFO commands count the index past the 10 gangs
+    gang_idx = gang_idx < GTA2_COUNTOF(mGangList) ? gang_idx : 0;
+#endif
     return &mGangList[gang_idx];
 }
 

@@ -34,6 +34,10 @@ class Weapon
     // 9.6f 0x4CCA00
     inline void set_idx(s32 v)
     {
+#if defined(GTA2_PORT)
+        // Port: a gang's weapons are a script's numbers; max_ammo_capacity holds 28
+        v = static_cast<u32>(v) < 28 ? v : 0;
+#endif
         mWeaponType = v;
     }
 

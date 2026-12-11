@@ -1770,6 +1770,15 @@ void ScriptThread::Handle_STOP_THREAD()
     s16 threadId;
 
     s32 opcode_idx = pThread->mType;
+#if defined(GTA2_PORT)
+    // Port: a script's STOP_THREAD of a variable that isn't a thread, or one stopped already
+    if ((opcode_idx != SCRCMD_THREAD_ID && (opcode_idx <= SCRCMD_THREAD_DECLARE1 || opcode_idx > SCRCMD_THREAD_DECLARE5)) ||
+        !static_cast<ScriptThread*>(pThread->mScriptThread))
+    {
+        ScriptThread::Next(gBasePtr);
+        return;
+    }
+#endif
     if (opcode_idx != SCRCMD_THREAD_ID)
     {
         if (opcode_idx > SCRCMD_THREAD_DECLARE1 && opcode_idx <= SCRCMD_THREAD_DECLARE5)
@@ -7762,6 +7771,15 @@ void ScriptThread::launch_mission(SCR_CMD_HEADER* pCmd, const char_type* pMissio
     // Port: jobs share one script area: one loaded over a running one resets its variables (its cars NULL, a
     // crash). The original's scripts never launch two at once.
     if (!PortRetry::CanLaunchJob())
+    {
+        ScriptThread::Next(pCmd);
+        return;
+    }
+    // Port: a name that isn't one of the script's missions launches nothing; LoadMissionScript indexes its 31
+    // missions' arrays by the string's mZoneIdx, a zone's index or -1 on other strings.
+    const str_table_entry* pMission = gScriptManager->StrEntryByString(pMissionName);
+    if (!pMission || static_cast<u8>(pMission->mType) != 21 ||
+        static_cast<u16>(pMission->mZoneIdx) >= GTA2_COUNTOF(gScriptManager->mMissionBasePtrIdx))
     {
         ScriptThread::Next(pCmd);
         return;
