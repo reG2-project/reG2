@@ -206,10 +206,23 @@ What only shows at run time, or in another file's tables, is bounded in the game
 past the 6000, an object slot read as a type it wasn't stored as (null, `port/src/ptr_slot.hpp`), bonus, pager,
 trigger, door, gang, weapon and zone indices, mission names that aren't missions, map edits off the map or past the
 spare columns and blocks, a sixth door kind, a 33rd car or 21st phone thread, tile remaps, object kinds without a
-definition, routes past 256 junctions. Not covered: null dereferences and pools running out (a script's variable of
-another kind, a car model or string a file lacks, a full thread, frame or light pool) and scripts that loop forever.
-A hostile map can still crash or freeze the game; the audit found no other way through these files to memory outside
-their tables, and anything it missed stays open.
+definition, routes past 256 junctions; and a script thread running over 1000 commands in a tick without yielding
+(the original scripts' most is 175, on Industrial). Not covered: null dereferences and pools running out (a script's
+variable of another kind, a car model or string a file lacks, a full thread, frame or light pool). A hostile map can
+still crash the game; the audit found no other way through these files to memory outside their tables, and anything
+it missed stays open.
+
+**A map data error** is one of those bounds firing (`port_MapDataError`, `port/src/map_error.hpp`). None fires on
+the original files: the 3 cities, 67 of their missions started, the 9 bonus levels and the 30 multiplayer maps in
+the 3 game types, each run headless for minutes, fired none. In single player one log line a kind, and the game goes
+on as before. In a network game it ends that map: a client goes back to the multiplayer page with "This server's map
+has an error: <map>" (the details in its log); a server sends its players that reason, as when a host ends the game,
+leaves the map out of its rotation and votes as an unplayable one, and goes on with the next.
+
+**A crash in a network game** (a client's) writes its report as before, then starts the game again with `--data
+<game folder> --crashed`, at the multiplayer page that says so (`port_RelaunchOnCrash`: `execv` in the POSIX signal
+handler, `CreateProcess` in the Windows exception filter; none on Android and the web). Single player keeps its
+crash report as it was.
 
 **Recordings and replays** keep the welcome's manifest; a replay finds the files in `data/` or the cache, and says
 which it lacks otherwise.
