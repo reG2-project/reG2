@@ -14,6 +14,7 @@
 #include <map>
 #include <memory>
 #include <random>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -174,6 +175,7 @@ class Server
     uint32_t mSession = 0; // this run's (the welcome's)
     uint32_t mCarInfo = 0; // data/nyc.gci's CRC-32
     std::vector<MapManifest> mManifests; // voteMaps' (the welcome's, a map change's)
+    std::set<size_t> mBadMaps; // voteMaps' maps a map data error left out (port_MapDataError)
     std::map<Sha256, MapFile> mServable; // the files of those, by hash: what downloads may get
     ChunkTurns mChunks;
     std::unordered_map<uint32_t, long long> mFetchers; // peers that had a map info and no slot: their last request (ms)

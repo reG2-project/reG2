@@ -1973,6 +1973,15 @@ void NetMenu_SetStatus(const std::string& why)
     {
         Fail(title, "The host ended the game.", {kBrowse, kBackToMain});
     }
+    else if (why.compare(0, 11, "map error: ") == 0)
+    {
+        SDL_Log("Network page: left the game: %s", why.c_str());
+        Fail(title, "This server's map has an error: " + why.substr(11) + ".", {kBrowse, kBackToMain});
+    }
+    else if (why == "the game crashed")
+    {
+        Fail("Multiplayer", "The game crashed. The details are in its log.", {kBackToMain});
+    }
     else if (why == "your game stopped")
     {
         Fail(title, "Your game stopped.", {kRetryHost, kBackToMain});

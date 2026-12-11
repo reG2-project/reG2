@@ -235,6 +235,23 @@ void net::PruneMapCache(const std::set<std::string>& keep)
     }
 }
 
+namespace
+{
+std::string gMapError;
+}
+
+void net::NoteMapError(const char* what)
+{
+    gMapError = gMapError.empty() ? what : gMapError;
+}
+
+std::string net::TakeMapError()
+{
+    std::string e;
+    e.swap(gMapError);
+    return e;
+}
+
 void net::UseMapFiles(const MapManifest* m, const std::string paths[kMapFileKinds])
 {
     port_clear_redirects();

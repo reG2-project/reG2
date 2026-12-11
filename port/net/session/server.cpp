@@ -6,6 +6,7 @@
 #include "env.hpp"
 #include "../core/crc32.hpp"
 #include "../maps.hpp"
+#include "map_store.hpp"
 #include <algorithm>
 #include <chrono>
 #include <ctype.h>
@@ -1455,7 +1456,7 @@ void net::Server::ChangeToMap(int map)
     // Its files may have changed since the start: one without a restart zone would end the game here and on the clients
     const size_t n = mConfig.voteMaps.size();
     size_t pick = (size_t)map;
-    while (!Playable(mConfig.voteMaps[pick].name, mConfig.voteMaps[pick].gmp, "the next playable map instead"))
+    while (mBadMaps.count(pick) || !Playable(mConfig.voteMaps[pick].name, mConfig.voteMaps[pick].gmp, "the next playable map instead"))
     {
         pick = (pick + 1) % n;
         if (pick == (size_t)map)
@@ -1608,6 +1609,28 @@ void net::Server::Frame()
         StartOver();
     }
     engine::GuardPeds();
+    const std::string mapError = TakeMapError();
+    if (!mapError.empty() && !engine::MapChangePending() && !mReplay)
+    {
+        // Its data beyond what the game handles: the game ends for its players as when a host ends it, and the map is
+        // left out of the rotation and the votes, as an unplayable one
+        const std::string name = mConfig.voteMaps[mMap].name;
+        printf("net: tick %u, map data error on %s: %s; the map is left out\n", mTick, name.c_str(), Printable(mapError).c_str());
+        mBadMaps.insert(mMap);
+        Reject reject;
+        reject.reason = "map error: " + mManifests[mMap].title;
+        BitWriter w;
+        WriteReject(w, reject);
+        for (const Slot& s : mSlots)
+        {
+            if (s.used && s.peer != kArenaPeer)
+            {
+                mTransport->Send(s.peer, kChannelReliable, w.Data().data(), w.ByteCount(), true);
+                mTransport->Disconnect(s.peer); // once the reject is through
+            }
+        }
+        ChangeToMap((int)((mMap + 1) % mConfig.voteMaps.size()));
+    }
     StartGameOnce();
     PollTransport();
     RecallArenaBots();

@@ -1153,8 +1153,9 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
             else if (type == kMsgReject && mConnected && ReadReject(r, reject))
             {
                 printf("net: frame %u, the server put us out: %s\n", mFrame, Printable(reject.reason).c_str());
-                const bool shown = reject.reason == "kicked by vote" || reject.reason == "the server closed" || reject.reason == "a player took your slot";
-                LeaveToMenu(shown ? reject.reason.c_str() : "the server put us out");
+                const bool shown = reject.reason == "kicked by vote" || reject.reason == "the server closed" || reject.reason == "a player took your slot" ||
+                                   reject.reason.compare(0, 11, "map error: ") == 0;
+                LeaveToMenu(shown ? Printable(reject.reason).c_str() : "the server put us out");
             }
             else if (type == kMsgReject && !mConnected && ReadReject(r, reject))
             {
@@ -1791,6 +1792,14 @@ void net::Client::Step()
         KeepChatLines();
         mProbe.Say(mFrame, mConnected, [this](const std::string& command) { SendCommand(command); });
         BotRound();
+    }
+    const std::string mapError = TakeMapError();
+    if (!mapError.empty() && !mLeft)
+    {
+        printf("net: frame %u, map data error: %s\n", mFrame, Printable(mapError).c_str());
+        SendLeave("this server's map has an error: " + mapError);
+        LeaveToMenu(("map error: " + mMapTitle).c_str());
+        return;
     }
     if (!mConnected)
     {

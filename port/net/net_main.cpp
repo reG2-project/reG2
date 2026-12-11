@@ -7,6 +7,7 @@
 #include "server_list.hpp"
 #include "port/src/build_id.hpp"
 #include "port/src/net_hooks.hpp"
+#include "port/src/map_error.hpp"
 #include "engine/dev/dev.hpp"
 #include "session/client.hpp"
 #include "session/server.hpp"
@@ -315,6 +316,7 @@ void NetworkSetup(bool server)
     PortRand::SetSoundSeparate(true); // sound draws its own random numbers: a resimulation without sound draws the same
     PortRand::SetParticleSeparate(true); // and particles: a resimulation makes the flames it made before
     net::engine::SetRandOwners(!server); // and each entity and server service its own: the same wherever it runs
+    gPortMapErrorHook = net::NoteMapError; // a map data error ends that map (port/docs/netcode.md, "Map check")
     if (!server)
     {
         gPortDrawOverlay = net::engine::DrawOverlay; // the ping, an outage, and (GTA2_NET_MARKER) where the newest snapshot has us
@@ -381,6 +383,9 @@ int LeaveNetworkGame()
     PortRand::SetParticleSeparate(false);
     net::engine::StopNetworkGame();
     net::UseMapFiles(NULL, NULL); // the player's own data/ again
+    gPortMapErrorHook = NULL;
+    net::TakeMapError();
+    port_RelaunchOnCrash(false);
     printf("net: back to the frontend\n");
     if (rejoin)
     {
