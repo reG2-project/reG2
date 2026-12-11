@@ -1448,7 +1448,11 @@ void Type(Frontend* pFrontend, const bool* pressed)
 void Picture(Frontend* pFrontend)
 {
     const u16 option = pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx;
-    if (pFrontend->mCurrentPageIdx == kPage || (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU && option == 2))
+    if (pFrontend->mCurrentPageIdx == kPage && gPage == kProgressPage && gJoining && NetMenu_JoinStep() == 2)
+    {
+        pFrontend->mMenuScreen = Play_1; // the download screen: PLAY's taxi in the crosshair (frontend/1_Play.tga)
+    }
+    else if (pFrontend->mCurrentPageIdx == kPage || (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU && option == 2))
     {
         pFrontend->mMenuScreen = Options_0;
     }
