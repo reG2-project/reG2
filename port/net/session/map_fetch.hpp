@@ -23,8 +23,15 @@ class MapFetch
     void Pump(Transport* transport);
     // A kMsgFileChunk (its type read): written to the cache; the map Ready once its last file is checked
     void OnChunk(BitReader& r);
-    // "Downloading <title>: 1.2 of 8.0 MB" while active; "" otherwise
-    std::string Progress() const;
+    // What the download screen shows: the map, the bytes, and the map check once they are all here
+    struct State
+    {
+        bool active = false, checking = false;
+        std::string title;
+        uint64_t have = 0, total = 0;
+        int Percent() const { return total ? (int)(have * 100 / total) : 0; }
+    };
+    State Progress() const;
 
   private:
     void Fail(const std::string& why);
@@ -34,6 +41,8 @@ class MapFetch
     std::string mPaths[kMapFileKinds];
     std::string mError;
     bool mActive = false, mReady = false;
+    bool mChecking = false; // all bytes here: the checks run at a later Pump, once a frame showed it
+    int mCheckWait = 0;
     long long mLastProgressMs = 0;
 };
 } // namespace net

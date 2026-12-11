@@ -45,11 +45,12 @@ bool net::MapFetch::Start(const MapManifest& m)
     }
     mFetch.Start(lacking);
     mActive = true;
+    mChecking = false;
     mLastProgressMs = NowMs();
     printf("net: downloading %s (%s): %s of %s MB to fetch\n", Printable(m.name).c_str(), m.Id().Hex().substr(0, 12).c_str(),
            Mb(mFetch.Total() - mFetch.Have()).c_str(), Mb(mFetch.Total()).c_str());
-    // A file whose part is already whole only needs its checks
-    OnChunkDone();
+    mChecking = mFetch.Done(); // parts already whole: only their checks
+    mCheckWait = 1;
     return true;
 }
 
@@ -67,6 +68,16 @@ void net::MapFetch::Fail(const std::string& why)
 
 void net::MapFetch::Pump(Transport* transport)
 {
+    if (mActive && mChecking && mCheckWait-- <= 0)
+    {
+        mChecking = false;
+        OnChunkDone();
+        return;
+    }
+    if (mChecking)
+    {
+        return;
+    }
     if (!mActive || !transport)
     {
         return;
@@ -107,7 +118,8 @@ void net::MapFetch::OnChunk(BitReader& r)
         return;
     }
     mLastProgressMs = NowMs();
-    OnChunkDone();
+    mChecking = mFetch.Done();
+    mCheckWait = 1;
 }
 
 void net::MapFetch::OnChunkDone()
@@ -146,12 +158,13 @@ void net::MapFetch::OnChunkDone()
     }
 }
 
-std::string net::MapFetch::Progress() const
+net::MapFetch::State net::MapFetch::Progress() const
 {
-    if (!mActive)
-    {
-        return "";
-    }
-    const std::string title = Printable(mMap.title.empty() ? mMap.name : mMap.title);
-    return "Downloading " + title + ": " + Mb(mFetch.Have()) + " of " + Mb(mFetch.Total()) + " MB";
+    State s;
+    s.active = mActive;
+    s.checking = mChecking;
+    s.title = Printable(mMap.title.empty() ? mMap.name : mMap.title);
+    s.have = mFetch.Have();
+    s.total = mFetch.Total();
+    return s;
 }
