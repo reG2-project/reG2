@@ -226,7 +226,7 @@ else()
         file(GLOB naett_src ${CMAKE_CURRENT_LIST_DIR}/3rdParty/naett/src/*.c)
         add_library(naett STATIC ${naett_src})
         set_target_properties(naett PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
-        target_compile_options(naett PRIVATE -w)
+        target_compile_options(naett PRIVATE -w -U_CRT_NON_CONFORMING_SWPRINTFS) # its swprintf takes a count, as the standard's
         target_include_directories(naett PUBLIC ${CMAKE_CURRENT_LIST_DIR}/3rdParty/naett)
         if(WIN32)
             target_link_libraries(naett PRIVATE winhttp)
