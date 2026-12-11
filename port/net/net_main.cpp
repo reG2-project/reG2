@@ -375,6 +375,7 @@ int LeaveNetworkGame()
     PortRand::SetSoundSeparate(false);
     PortRand::SetParticleSeparate(false);
     net::engine::StopNetworkGame();
+    net::UseMapFiles(NULL, NULL); // the player's own data/ again
     printf("net: back to the frontend\n");
     return NetMenu_Page();
 }
@@ -430,7 +431,12 @@ void NetMenu_SetHost(bool host)
 
 int NetMenu_JoinStep()
 {
-    return gClient && gClient->HelloSent() ? 1 : 0;
+    return !gClient ? 0 : !gClient->Download().empty() ? 2 : gClient->HelloSent() ? 1 : 0;
+}
+
+std::string NetMenu_JoinDownload()
+{
+    return gClient ? gClient->Download() : "";
 }
 
 int NetMenu_RejectKind()

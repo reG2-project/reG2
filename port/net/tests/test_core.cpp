@@ -4,6 +4,7 @@
 #include "../core/car_order.hpp"
 #include "../core/crc32.hpp"
 #include "../core/list_json.hpp"
+#include "../core/map_files.hpp"
 #include "../core/map_players.hpp"
 #include "../core/protocol.hpp"
 #include "../core/rate_limit.hpp"
@@ -13,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <set>
 #include <vector>
 
 
@@ -271,6 +273,22 @@ void TestDelta()
     CHECK(!net::ReadDelta(mr, s, full, got));
 }
 
+net::MapManifest TestManifest(const char* name, const char* gmp, const char* sty, const char* scr)
+{
+    net::MapManifest m;
+    m.name = name;
+    m.title = std::string(name) + " title";
+    m.players = 6;
+    const char* files[] = {gmp, sty, scr};
+    for (int k = 0; k < net::kMapFileKinds; k++)
+    {
+        m.files[k].name = files[k];
+        m.files[k].size = 1000u + (uint32_t)k;
+        m.files[k].hash = net::HashBytes(files[k], strlen(files[k]));
+    }
+    return m;
+}
+
 void TestMessages()
 {
     net::Welcome w;
@@ -279,17 +297,11 @@ void TestMessages()
     w.gameType = 3;
     w.fragLimit = 25;
     w.tickMs = 33;
-    w.gmp = "wil-multi.gmp";
-    w.sty = "wil.sty";
-    w.scr = "downtown-6P.scr";
     w.session = 0xDEADBEEF;
     w.name = "PLAYER 2";
-    w.map = "downtown-6p";
-    w.print.gmp = 0x80000001;
-    w.print.sty = 7;
-    w.print.scr = 9;
+    w.map = TestManifest("downtown-6p", "wil-multi.gmp", "wil.sty", "downtown-6P.scr");
     w.serverTick = 123456;
-    w.maps = {"mp1-6p", "mp2-6p", "downtown-6p"};
+    w.maps = {TestManifest("mp1-6p", "MP1-comp.gmp", "wil.sty", "MP1-6P.scr"), TestManifest("mp2-6p", "MP2-comp.gmp", "wil.sty", "MP2-6P.scr"), w.map};
     w.token = 0xC0FFEE11;
     w.game = 513;
     w.zoom = -5;
@@ -299,10 +311,9 @@ void TestMessages()
     CHECK(br.Bits(8) == net::kMsgWelcome);
     net::Welcome got;
     CHECK(net::ReadWelcome(br, got));
-    CHECK(got.slot == 2 && got.players == 6 && got.gameType == 3 && got.fragLimit == 25 && got.gmp == w.gmp &&
-          got.scr == w.scr && got.serverTick == 123456 && got.maps == w.maps && got.session == w.session && got.name == w.name &&
-          got.map == w.map && got.print.gmp == w.print.gmp && got.print.sty == 7 && got.print.scr == 9 && got.token == w.token &&
-          got.game == 513 && got.zoom == -5);
+    CHECK(got.slot == 2 && got.players == 6 && got.gameType == 3 && got.fragLimit == 25 && got.serverTick == 123456 && got.maps == w.maps &&
+          got.session == w.session && got.name == w.name && got.map == w.map && got.token == w.token && got.game == 513 && got.zoom == -5);
+    CHECK(net::BadMapName(got).empty());
 
     // The most player slots, the last one this client's; one more is refused
     for (int players : {net::kMaxPlayers, net::kMaxPlayers + 1})
@@ -394,11 +405,7 @@ void TestMessages()
     CHECK(net::PongFor(std::vector<uint8_t>(1, net::kMsgPing)).size() == 1 && net::PongFor(std::vector<uint8_t>()).empty());
 
     net::MapChange mc;
-    mc.gmp = "MP1-comp.gmp";
-    mc.sty = "wil.sty";
-    mc.scr = "MP1-6P.scr";
-    mc.map = "mp1-6p";
-    mc.print.sty = 12345;
+    mc.map = TestManifest("mp1-6p", "MP1-comp.gmp", "wil.sty", "MP1-6P.scr");
     mc.game = 513;
     mc.players = (uint8_t)net::kMaxPlayers;
     mc.slot = (uint8_t)(net::kMaxPlayers - 1);
@@ -408,8 +415,7 @@ void TestMessages()
     net::BitReader mr(mw.Data().data(), mw.ByteCount());
     CHECK(mr.Bits(8) == net::kMsgMapChange);
     net::MapChange mgot;
-    CHECK(net::ReadMapChange(mr, mgot) && mgot.gmp == mc.gmp && mgot.sty == mc.sty && mgot.scr == mc.scr && mgot.game == 513 && mgot.map == mc.map &&
-          mgot.print.sty == 12345 && mgot.print.gmp == 0 && mgot.players == net::kMaxPlayers &&
+    CHECK(net::ReadMapChange(mr, mgot) && mgot.game == 513 && mgot.map == mc.map && mgot.players == net::kMaxPlayers &&
           mgot.slot == net::kMaxPlayers - 1 && mgot.endTick == 123456789);
 
     // The last two have a key press: what it typed follows each (0xE9: an AZERTY's é)
@@ -554,18 +560,146 @@ void TestFileNames()
     // In a welcome as it comes off the wire, the vote's maps too
     net::Welcome w;
     w.players = 2;
-    w.map = "mp1-6p";
-    w.gmp = "MP1-comp.gmp";
-    w.sty = "wil.sty";
-    w.scr = "MP1-6P.scr";
-    w.maps = {"mp1-6p", "res-6p"};
+    w.map = TestManifest("mp1-6p", "MP1-comp.gmp", "wil.sty", "MP1-6P.scr");
+    w.maps = {w.map, TestManifest("res-6p", "bil.gmp", "bil.sty", "res-6P.scr")};
     net::BitWriter bw;
     net::WriteWelcome(bw, w);
     net::BitReader br(bw.Data().data(), bw.ByteCount());
     net::Welcome got;
     CHECK(br.Bits(8) == net::kMsgWelcome && net::ReadWelcome(br, got) && net::BadMapName(got).empty());
-    w.maps.push_back("../../../../home/x/.ssh/id_ed25519");
-    CHECK(net::BadMapName(w) == "vote map");
+    w.maps.push_back(TestManifest("../../../../home/x/.ssh/id_ed25519", "a.gmp", "a.sty", "a.scr"));
+    CHECK(net::BadMapName(w).compare(0, 11, "vote map 3:") == 0);
+    w.maps.pop_back();
+    w.map.files[net::kMapScr].name = "../MP1-6P.scr";
+    CHECK(!net::BadMapName(w).empty());
+}
+
+// Map downloads (core/map_files.cpp): the hash, the manifest's caps, a client's requests and a server's turns
+void TestMapDownloads()
+{
+    CHECK(net::HashBytes("abc", 3).Hex() == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    CHECK(net::HashBytes("", 0).Hex() == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    std::string million(1000000, 'a');
+    net::Sha256Hasher h;
+    for (size_t i = 0; i < million.size(); i += 777) // pieces across the 64-byte blocks
+    {
+        h.Update(million.data() + i, std::min<size_t>(777, million.size() - i));
+    }
+    CHECK(h.Final().Hex() == "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0");
+
+    net::MapManifest m = TestManifest("tiny-10p", "MP1-comp.gmp", "bil.sty", "tiny-10p.scr");
+    CHECK(net::BadManifest(m).empty());
+    const net::Sha256 id = m.Id();
+    net::MapManifest other = m;
+    other.files[net::kMapScr].hash.b[31] ^= 1; // same names, another script: another map
+    CHECK(other.Id() != id && m.Id() == id);
+    other = m;
+    other.files[net::kMapSty].size = net::kMaxMapFileBytes + 1;
+    CHECK(!net::BadManifest(other).empty());
+    other = m;
+    for (net::MapFile& f : other.files)
+    {
+        f.size = net::kMaxMapFileBytes; // each within its cap, too much together
+    }
+    CHECK(!net::BadManifest(other).empty());
+    for (const char* bad : {"../x.gmp", "x.sty", "a/b.gmp", ""})
+    {
+        other = m;
+        other.files[net::kMapGmp].name = bad;
+        CHECK(!net::BadManifest(other).empty());
+    }
+
+    // The messages: a hello's map, a map info, a request, a chunk (one past kChunkBytes refused)
+    net::Hello hello;
+    hello.name = "me";
+    hello.map = id;
+    net::BitWriter hw;
+    net::WriteHello(hw, hello);
+    net::BitReader hr(hw.Data().data(), hw.ByteCount());
+    net::Hello hgot;
+    CHECK(hr.Bits(8) == net::kMsgHello && net::ReadHello(hr, hgot) && hgot.map == id);
+    net::MapInfo info;
+    info.map = m;
+    info.downloads = false;
+    net::BitWriter iw;
+    net::WriteMapInfo(iw, info);
+    net::BitReader ir(iw.Data().data(), iw.ByteCount());
+    net::MapInfo igot;
+    CHECK(ir.Bits(8) == net::kMsgMapInfo && net::ReadMapInfo(ir, igot) && igot.map == m && !igot.downloads);
+    net::BitWriter rw;
+    net::WriteFileRequest(rw, id, 123456);
+    net::BitReader rr(rw.Data().data(), rw.ByteCount());
+    net::Sha256 rhash;
+    uint32_t roffset = 0;
+    CHECK(rr.Bits(8) == net::kMsgFileRequest && net::ReadFileRequest(rr, rhash, roffset) && rhash == id && roffset == 123456);
+    for (uint32_t size : {0u, 1u, net::kChunkBytes, net::kChunkBytes + 1})
+    {
+        std::vector<uint8_t> data(size, 0x5A);
+        net::BitWriter cw;
+        net::WriteFileChunk(cw, id, 32768, data.data(), size);
+        net::BitReader cr(cw.Data().data(), cw.ByteCount());
+        net::FileChunk c;
+        CHECK(cr.Bits(8) == net::kMsgFileChunk);
+        CHECK(net::ReadFileChunk(cr, c) == (size <= net::kChunkBytes));
+        CHECK(size > net::kChunkBytes || (c.hash == id && c.offset == 32768 && c.data == data));
+    }
+
+    // A client: two files, one half there already; four requests in flight, the chunks in order
+    net::FileFetch fetch;
+    net::FileFetch::Want a, b;
+    a.hash = net::HashBytes("a", 1);
+    a.size = 40000;
+    a.have = 20000;
+    b.hash = net::HashBytes("b", 1);
+    b.size = 100;
+    fetch.Start({a, b});
+    std::vector<std::pair<net::Sha256, uint32_t>> asked = fetch.NextRequests();
+    CHECK(asked.size() == 3 && asked[0].second == 20000 && asked[1].second == 20000 + net::kChunkBytes && asked[2].first == b.hash);
+    CHECK(fetch.NextRequests().empty());
+    CHECK(fetch.OnChunk(a.hash, 20000 + net::kChunkBytes, net::kChunkBytes) == 0); // out of order
+    CHECK(fetch.OnChunk(a.hash, 20000, net::kChunkBytes - 1) == 0); // not the size asked
+    CHECK(fetch.OnChunk(a.hash, 20000, net::kChunkBytes) == 1);
+    CHECK(fetch.OnChunk(a.hash, 20000 + net::kChunkBytes, 40000 - 20000 - net::kChunkBytes) == 1);
+    CHECK(fetch.FileDone(a.hash) && !fetch.FileDone(b.hash) && !fetch.Done());
+    CHECK(fetch.OnChunk(b.hash, 0, 0) == -1); // the server doesn't send it
+    CHECK(fetch.OnChunk(b.hash, 0, 100) == 1 && fetch.Done() && fetch.Have() == fetch.Total() && fetch.Total() == 40100);
+
+    // A server: a budget of 20 KB a tick for 5 clients, 4 served at once in turn
+    net::ChunkTurns turns;
+    turns.Configure(20000, 4);
+    const auto sizeOf = [&](const net::Sha256& hash) { return hash == a.hash ? 1000000u : 0u; };
+    for (uint32_t peer = 1; peer <= 5; peer++)
+    {
+        for (uint32_t k = 0; k < 9; k++)
+        {
+            CHECK(turns.Request(peer, a.hash, k * net::kChunkBytes) == (k < net::kMaxQueuedRequests));
+        }
+    }
+    uint64_t sent = 0;
+    std::set<uint32_t> served;
+    for (int tick = 0; tick < 20; tick++) // 24 chunks of the first four's 32
+    {
+        for (const net::ChunkTurns::Send& c : turns.Tick(sizeOf))
+        {
+            sent += c.length;
+            served.insert(c.peer);
+            CHECK(c.length == net::kChunkBytes && c.peer != 5);
+        }
+    }
+    CHECK(sent <= 20 * 20000 + 4 * net::kChunkBytes && sent >= 20 * 20000 - net::kChunkBytes && served.size() == 4);
+    turns.Forget(1);
+    turns.Request(6, b.hash, 0); // unknown to the server: an empty chunk, at no cost
+    bool five = false, six = false;
+    for (int tick = 0; tick < 200; tick++)
+    {
+        for (const net::ChunkTurns::Send& c : turns.Tick(sizeOf))
+        {
+            five = five || c.peer == 5;
+            six = six || (c.peer == 6 && c.length == 0);
+            CHECK(c.peer != 1);
+        }
+    }
+    CHECK(five && six && turns.Waiting() == 0);
 }
 
 // Network text to print: printable ASCII kept, anything else (escape sequences, controls, high bytes) a '?'
@@ -1000,6 +1134,7 @@ int main()
     TestNames();
     TestFileNames();
     TestPrintable();
+    TestMapDownloads();
     TestMapPlayers();
     TestOneOfEachMap();
     TestSpawnSpots();

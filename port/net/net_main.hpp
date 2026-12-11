@@ -21,4 +21,5 @@ bool NetMenu_Typing(); // a field typed into
 void NetMenu_SetStatus(const std::string& status); // the line under its options
 // The game joined is our host page's server: the warmup shows how players reach it, as it changes
 void NetMenu_SetHost(bool host);
-int NetMenu_JoinStep(); // while joining: 0 reaching the server, 1 connected and waiting for its welcome
+int NetMenu_JoinStep(); // while joining: 0 reaching the server, 1 connected and waiting for its welcome, 2 downloading its map
+std::string NetMenu_JoinDownload(); // while downloading: "Downloading <map>: 1.2 of 8.0 MB"

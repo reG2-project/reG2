@@ -559,8 +559,9 @@ Screen Build(const MenuPage& page)
             else
             {
                 s.title = "Joining " + Title(gTarget);
-                s.text = Step(joining == 0 ? 0 : 1, "Reaching the host") + Step(joining == 1 ? 0 : -1, "Joining");
-                s.hint = "This can take up to 10 seconds.";
+                s.text = Step(joining == 0 ? 0 : 1, "Reaching the host") +
+                         (joining == 2 ? Step(0, NetMenu_JoinDownload()) : "") + Step(joining == 1 ? 0 : -1, "Joining");
+                s.hint = joining == 2 ? "The game's map, once: it stays for the next time." : "This can take up to 10 seconds.";
             }
             s.options = {{kCancel, "Cancel", ""}};
             break;

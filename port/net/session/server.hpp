@@ -50,6 +50,8 @@ struct ServerConfig
     int currentMap = 0; // the first map's number in voteMaps
     std::vector<std::string> args; // the command line, for the recording
     std::string replay; // a server recording played instead of the network (--replay)
+    bool downloads = true; // --downloads: clients get the maps' files they lack
+    uint32_t downloadRate = 512; // --download-rate: KB/s for all downloads together
 };
 
 class Server
@@ -117,6 +119,8 @@ class Server
     void AnswerPing(const TransportEvent& e); // the pong at once, and the ping it reports kept for the others
     void SendPings();
     void OnHello(uint32_t peer, BitReader& r);
+    void OnFileRequest(uint32_t peer, BitReader& r);
+    void SendChunks(); // this tick's share of the downloads (ChunkTurns)
     std::string Refusal(const Hello& hello, bool read) const; // why a hello's client can't play here ("": it can)
     bool KeptForReturn(const Slot& s) const;
     int FreeSlot(const std::string& name, bool bot, bool kept) const; // the slot a joining <name> gets (mSlots.size(): none)
@@ -169,7 +173,10 @@ class Server
     size_t mMap = 0; // in mConfig.voteMaps
     uint32_t mSession = 0; // this run's (the welcome's)
     uint32_t mCarInfo = 0; // data/nyc.gci's CRC-32
-    MapPrint mPrint; // the map being played's files
+    std::vector<MapManifest> mManifests; // voteMaps' (the welcome's, a map change's)
+    std::map<Sha256, MapFile> mServable; // the files of those, by hash: what downloads may get
+    ChunkTurns mChunks;
+    std::unordered_map<uint32_t, long long> mFetchers; // peers that had a map info and no slot: their last request (ms)
     int mGeneration = 0; // engine::GameGeneration's, of the game running
     std::mt19937 mRandom; // the session number and the tokens, from the recording's secret
     Listing mListing;
