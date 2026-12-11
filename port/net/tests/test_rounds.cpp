@@ -176,13 +176,6 @@ int main()
         f.Command(tick, 1, "/map downtown", players, a);
         f.Command(tick, 2, "/map MP2-6P", players, a);
         CHECK(f.State().mapChoice[0] == 3 && f.State().mapChoice[1] == 3 && f.State().mapChoice[2] == 2);
-        f.Tick(++tick, players);
-        CHECK(f.State().nextMap == 3); // the votes' leader, for the clients to download early
-        net::RoundActions tie;
-        f.Command(tick, 0, "/map 1", players, tie);
-        f.Tick(++tick, players);
-        CHECK(f.State().nextMap == 0); // a tie: unknown until the draw
-        f.Command(tick, 0, "/map 3", players, tie);
         net::RoundActions change;
         for (int i = 0; i < 16 * kTps && change.changeMap < 0; i++)
         {

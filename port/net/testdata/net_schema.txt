@@ -408,7 +408,6 @@ lead6 5 0
 lead7 5 0
 lead8 5 0
 lead9 5 0
-next_map 5 0
 type object
 x 22 0
 y 22 0

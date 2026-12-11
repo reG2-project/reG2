@@ -105,7 +105,6 @@ class RoundFlow
     // After the results: the most chosen (a tie: one of the tied, at random), else the rotation's next, else the same
     int NextMap() const;
     int RotationNext() const; // the next in turn, else the same
-    int LikelyNext() const; // NextMap without its draw: -1 for a tie
     int FindMap(const std::string& arg) const; // a number (1-based) or a name; -1 none
     int Seconds(uint32_t ticks) const;
     std::string Title(int map) const;

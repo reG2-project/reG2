@@ -41,7 +41,6 @@ struct RoundState
     SlotMask voteYes = 0, voteNo = 0; // bit per slot
     uint8_t voteLeft = 0; // seconds
     uint8_t mapChoice[kRoundSlots] = {}; // in the results: each slot's choice for the next map, 0 none, else its number + 1
-    uint8_t nextMap = 0; // in the results: the map it would change to now (number + 1; 0 unknown, a tie), for a download
 };
 
 // The results: the world stands still (the last frame stays, the chat goes on). The countdown: a fresh game runs (its
