@@ -101,6 +101,10 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         {
             o.server = true;
         }
+        else if (a == "--crashed")
+        {
+            o.crashed = true;
+        }
         else if (a == "--window")
         {
             o.window = true;

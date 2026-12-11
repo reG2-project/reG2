@@ -12,6 +12,7 @@ struct NetOptions
 {
     bool server = false; // --server
     bool window = false; // --window: a server shown in a window (else headless)
+    bool crashed = false; // --crashed: a network game's crash started the game again (port_RelaunchOnCrash)
     bool exitOnEof = false; // --exit-on-eof: a server that ends when its stdin closes (the game's host page)
     bool upnp = false; // --upnp: a server that opens its port on the router (upnp.cpp)
     std::string connect; // --connect host[:port]

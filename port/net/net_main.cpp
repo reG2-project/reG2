@@ -344,6 +344,7 @@ void StartClientGame(const net::engine::NetworkGame& game)
     net::engine::SetFrameHook(OnFrame, NULL);
     gPortNetAfterTickHook = AfterTick;
     gPortNetFrameLoop = true; // frames at the display's rate, interpolated between the ticks
+    port_RelaunchOnCrash(true);
 }
 
 net::ClientConfig gMenuConfig; // the command line's client options (--name, --lag...), for a join from the frontend
@@ -527,6 +528,11 @@ int NetMain_Init(const char* program, std::vector<std::string>& args)
     {
         gMenuConfig = cc; // the frontend's network page may join a server later (port/net/menu.cpp)
         NetMenu_Install();
+        if (o.crashed)
+        {
+            NetMenu_SetStatus("the game crashed");
+            gPortFirstFrontendPage = NetMenu_Page();
+        }
         return 0;
     }
     NetworkSetup(o.server);

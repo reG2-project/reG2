@@ -1,8 +1,13 @@
 // Every hook's definition and default, in net_hooks.hpp's order (port/docs/netcode.md, "The game's code"). port/net/
 // sets them; the game's code only reads or calls them.
 #include "net_hooks.hpp"
+#include "map_error.hpp"
+#include <SDL3/SDL.h>
+#include <set>
+#include <string>
 
 void (*gPortCrashHook)();
+s32 gPortFirstFrontendPage = -1;
 void (*gPortSpriteMovedHook)(Sprite*);
 void (*gPortSpriteFreedHook)(Sprite*);
 void (*gPortIdleHook)();

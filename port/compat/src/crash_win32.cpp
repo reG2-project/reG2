@@ -17,6 +17,7 @@ namespace
 {
 LONG sCrashing;
 DWORD sCrashCode;
+wchar_t sRelaunch[3 * MAX_PATH]; // port_RelaunchOnCrash's command line, empty: none
 HANDLE sReportStarted, sReportWritten;
 
 // The report can hang (a lock the crash left held, a fault inside it waiting for the first): ended after 5 s
@@ -211,6 +212,14 @@ void Report(const char* summary, const CONTEXT* pContext, const EXCEPTION_RECORD
         SetEvent(sReportWritten);
     }
 
+    STARTUPINFOW startup = {};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION process = {};
+    if (*sRelaunch && CreateProcessW(NULL, sRelaunch, NULL, NULL, FALSE, 0, NULL, NULL, &startup, &process))
+    {
+        Out("Starting again at the multiplayer page");
+        return;
+    }
     char text[2048];
     if (*path)
     {
@@ -259,6 +268,16 @@ void OnAbort(int)
     Report("abort() called", &context, NULL);
 }
 } // namespace
+
+void port_RelaunchOnCrash(bool on)
+{
+    sRelaunch[0] = 0;
+    wchar_t program[MAX_PATH], folder[MAX_PATH];
+    if (on && GetModuleFileNameW(NULL, program, MAX_PATH) < MAX_PATH && GetCurrentDirectoryW(MAX_PATH, folder) < MAX_PATH)
+    {
+        _snwprintf(sRelaunch, sizeof(sRelaunch) / sizeof(sRelaunch[0]) - 1, L"\"%ls\" --data \"%ls\" --crashed", program, folder);
+    }
+}
 
 void port_InstallCrashHandler()
 {
