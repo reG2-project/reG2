@@ -213,6 +213,10 @@ void Door::InitSingleNoCheck(u8 door_group, u8 gr_id, u8 x, u8 y, u8 z, s32 faci
     Fix16 trigger_x;
     Fix16 trigger_y;
 
+#if defined(GTA2_PORT)
+    // Port: the script's door kind indexes gDoorAnimInfo[5]
+    gr_id = gr_id < GTA2_COUNTOF(gDoorAnimInfo) ? gr_id : 0;
+#endif
     AddDoorData(gr_id, x, y, z, facing);
 
     Fix16 door_x = Fix16(x) + kFpHalf_67BA20;

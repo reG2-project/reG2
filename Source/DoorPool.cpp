@@ -32,6 +32,10 @@ void DoorData::Init(u8 id, u8 x, u8 y, u8 z, u32 face, u8 bDoFlip)
     this->mZ = z;
 
     this->mFace = face;
+#if defined(GTA2_PORT)
+    // Port: the script's door kind indexes gDoorAnimInfo[5]
+    id = id < GTA2_COUNTOF(gDoorAnimInfo) ? id : 0;
+#endif
     this->mGrId = id;
     this->mState = door_state::closed_1;
 
@@ -287,6 +291,13 @@ void DoorPool::RegisterDoorInfo(s16 start_frame, s16 end_frame, char_type speed)
         pAnimInfo++;
         idx++;
     } while (idx < 5);
+#if defined(GTA2_PORT)
+    // Port: a script's sixth door kind; gDoorAnimInfo holds 5
+    if (idx == 5)
+    {
+        return;
+    }
+#endif
 
     pAnimInfo->mStartFrame = start_frame;
     pAnimInfo->mEndFrame = end_frame;

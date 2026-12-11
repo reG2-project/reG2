@@ -321,6 +321,13 @@ object_info* gtx_0x106C::get_map_object_info(u16 idx) const
 MATCH_FUNC(0x5AA930)
 void gtx_0x106C::SetTileRemap(u16 tile_idx, s16 tile_val)
 {
+#if defined(GTA2_PORT)
+    // Port: a script's door frames: the 1024 map tiles, shown as one of the style's 992
+    if (tile_idx >= GTA2_COUNTOF(mTile->mTileMapping) || static_cast<u16>(tile_val) >= 992)
+    {
+        return;
+    }
+#endif
     mTile->mTileMapping[tile_idx] = tile_val;
 }
 

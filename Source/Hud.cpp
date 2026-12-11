@@ -2069,6 +2069,13 @@ s32 Hud_Pager_C_Array::AddOnScreenCounter(s32* pCounter)
         }
     }
 
+#if defined(GTA2_PORT)
+    // Port: none free, no counter; the original sets the one before the array.
+    if (targetIdx == -1)
+    {
+        return -1;
+    }
+#endif
     mPagersArray[targetIdx].SetCounter(pCounter);
 
     return targetIdx;
@@ -2077,6 +2084,13 @@ s32 Hud_Pager_C_Array::AddOnScreenCounter(s32* pCounter)
 MATCH_FUNC(0x5d3280)
 void Hud_Pager_C_Array::ClearPager(s32 idx)
 {
+#if defined(GTA2_PORT)
+    // Port: the index is a script's number (port/docs/netcode.md, "Security")
+    if (static_cast<u32>(idx) >= GTA2_COUNTOF(mPagersArray))
+    {
+        return;
+    }
+#endif
     SoundObject* pSound = mPagersArray[idx].mSound;
     Hud_Pager* pPager = &mPagersArray[idx];
     pPager->mTimer = -1;
@@ -2094,12 +2108,26 @@ void Hud_Pager_C_Array::ClearPager(s32 idx)
 MATCH_FUNC(0x5d32d0)
 void Hud_Pager_C_Array::ClearClockOnly(s32 pager_idx)
 {
+#if defined(GTA2_PORT)
+    // Port: the index is a script's number (port/docs/netcode.md, "Security")
+    if (static_cast<u32>(pager_idx) >= GTA2_COUNTOF(mPagersArray))
+    {
+        return;
+    }
+#endif
     mPagersArray[pager_idx].mTimer = -1;
 }
 
 MATCH_FUNC(0x5d32f0)
 void Hud_Pager_C_Array::AddTime(s32 pager_idx, s32 time_to_add)
 {
+#if defined(GTA2_PORT)
+    // Port: the index is a script's number (port/docs/netcode.md, "Security")
+    if (static_cast<u32>(pager_idx) >= GTA2_COUNTOF(mPagersArray))
+    {
+        return;
+    }
+#endif
     Hud_Pager* pPager = &mPagersArray[pager_idx];
     pPager->mTimer += time_to_add;
 }
@@ -2107,6 +2135,13 @@ void Hud_Pager_C_Array::AddTime(s32 pager_idx, s32 time_to_add)
 MATCH_FUNC(0x5d3310)
 void Hud_Pager_C_Array::ClearCounterOnly(s32 pager_idx)
 {
+#if defined(GTA2_PORT)
+    // Port: the index is a script's number (port/docs/netcode.md, "Security")
+    if (static_cast<u32>(pager_idx) >= GTA2_COUNTOF(mPagersArray))
+    {
+        return;
+    }
+#endif
     mPagersArray[pager_idx].mPtrCounter = NULL;
 }
 

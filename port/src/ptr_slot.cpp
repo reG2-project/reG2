@@ -5,12 +5,18 @@
 
 namespace
 {
+struct Slot
+{
+    void* mPointer;
+    uint32_t mTypes; // a bit by PtrSlot_Type
+};
+
 // Handles are indices plus one, never released: the objects live in the game's pools, so the table
 // stays small.
-std::vector<void*>& Pointers()
+std::vector<Slot>& Slots()
 {
-    static std::vector<void*> sPointers;
-    return sPointers;
+    static std::vector<Slot> sSlots;
+    return sSlots;
 }
 
 std::unordered_map<const void*, uint32_t>& Handles()
@@ -20,7 +26,13 @@ std::unordered_map<const void*, uint32_t>& Handles()
 }
 } // namespace
 
-uint32_t PtrSlot_Handle(const void* p)
+uint32_t PtrSlot_NewType()
+{
+    static uint32_t sTypes = 0;
+    return sTypes++ % 32;
+}
+
+uint32_t PtrSlot_Handle(const void* p, uint32_t type)
 {
     if (!p)
     {
@@ -29,24 +41,20 @@ uint32_t PtrSlot_Handle(const void* p)
     auto it = Handles().find(p);
     if (it != Handles().end())
     {
+        Slots()[it->second - 1].mTypes |= 1u << type;
         return it->second;
     }
-    Pointers().push_back(const_cast<void*>(p));
-    const uint32_t handle = static_cast<uint32_t>(Pointers().size());
+    Slots().push_back({const_cast<void*>(p), 1u << type});
+    const uint32_t handle = static_cast<uint32_t>(Slots().size());
     Handles().emplace(p, handle);
     return handle;
 }
 
-void* PtrSlot_Pointer(uint32_t handle)
+void* PtrSlot_Pointer(uint32_t handle, uint32_t type)
 {
-    if (handle == 0)
+    if (handle == 0 || handle > Slots().size() || !(Slots()[handle - 1].mTypes & 1u << type))
     {
         return nullptr;
     }
-    // A value the game never stored, as the file's own: the pointer it would be on a 32-bit target.
-    if (handle > Pointers().size())
-    {
-        return reinterpret_cast<void*>(static_cast<uintptr_t>(handle));
-    }
-    return Pointers()[handle - 1];
+    return Slots()[handle - 1].mPointer;
 }

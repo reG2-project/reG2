@@ -561,6 +561,13 @@ void Map_0x370::SetZoneInfo(s32 zone_idx,
                                             s16 gangchar_ratio,
                                             s16 policeped_ratio)
 {
+#if defined(GTA2_PORT)
+    // Port: the index is a script string's zone, -1 when the map has none of its name
+    if (static_cast<u32>(zone_idx) >= mpZones->mNumZones)
+    {
+        return;
+    }
+#endif
     GetZone(zone_idx);
     gmp_zone_info* pZoneInfo = &mpZoneInfo[mpZoneArray[zone_idx]];
     if (car_density != -1)
@@ -622,6 +629,13 @@ void Map_0x370::SetZoneInfo(s32 zone_idx,
 MATCH_FUNC(0x4DF9A0)
 gmp_zone_info* Map_0x370::GetZoneInfo(u16 zone_idx) const
 {
+#if defined(GTA2_PORT)
+    // Port: the index is a script string's zone, -1 when the map has none of its name: the default info
+    if (zone_idx >= mpZones->mNumZones)
+    {
+        return mpZoneInfo;
+    }
+#endif
     return &mpZoneInfo[mpZoneArray[zone_idx]];
 }
 
@@ -4321,9 +4335,42 @@ s32 Map_0x370::CloneColumnWithoutBlock(u32 column_idx, s32 z, char_type bDropAbo
     return column_idx;
 }
 
+#if defined(GTA2_PORT)
+// Port: a map edit a script asks for (or a door it places): on the map, with room for what it adds to the spare columns
+// and blocks load_dmap allocates and to DmapInfoList's 100 (port/docs/netcode.md, "Security").
+static bool PortCanEdit(const Map_0x370* pMap, s32 x, s32 y, s32 z, bool bExtend)
+{
+    if (x < 0 || x > 255 || y < 0 || y > 255 || z < 0 || z > 7)
+    {
+        return false;
+    }
+    const u32 column_idx = *pMap->mpDmap->get_base(y, x);
+    const gmp_col_info* pColumn = reinterpret_cast<const gmp_col_info*>(&pMap->mpDmap->mpColumn[column_idx]);
+    const bool bInColumn = z >= pColumn->mOffset && z < pColumn->mHeight;
+    const bool bNewColumn = column_idx < static_cast<u32>(pMap->mColumnWords358) || (bExtend && !bInColumn);
+    const bool bNewBlock =
+        !bInColumn || static_cast<u32>(pColumn->mBlockd[z - pColumn->mOffset]) < static_cast<u32>(pMap->mNumBlocks34C);
+    bool bListed = false;
+    for (s32 i = 0; i < pMap->mObj.mMaxIdx; i++)
+    {
+        bListed |= pMap->mObj.mDmapInfos[i].mX == x && pMap->mObj.mDmapInfos[i].mY == y;
+    }
+    return (!bNewColumn || pMap->mColumnWords360 + 10 <= static_cast<u32>(pMap->mColumnWordExtra)) &&
+           (!bNewBlock || pMap->mNumBlocks354 + 1 <= static_cast<u32>(pMap->mNumBlocksExtra)) &&
+           (bListed || pMap->mObj.mMaxIdx < GTA2_COUNTOF_S(pMap->mObj.mDmapInfos));
+}
+#endif
+
 MATCH_FUNC(0x4E8620)
 void Map_0x370::ChangeBlock(s32 x, s32 y, s32 z, s32 info_type_to_set, u16 info_value)
 {
+#if defined(GTA2_PORT)
+    // Port: a block the column has: the column's blocks are indexed by the script's z
+    if (!PortCanEdit(this, x, y, z, false) || !GetBlock(x, y, z))
+    {
+        return;
+    }
+#endif
     s32 column_idx = Map_0x370::CloneOriginalColumn(*mpDmap->get_base(y, x));
     *mpDmap->get_base(y, x) = column_idx;
     mObj.AddOrUpdateDmapInfo(x, y, column_idx);
@@ -4366,6 +4413,12 @@ void Map_0x370::ChangeBlock(s32 x, s32 y, s32 z, s32 info_type_to_set, u16 info_
 MATCH_FUNC(0x4E87C0)
 void Map_0x370::AddNewBlock(s32 x, s32 y, s32 z, gmp_block_info* pBlockData)
 {
+#if defined(GTA2_PORT)
+    if (!PortCanEdit(this, x, y, z, true))
+    {
+        return;
+    }
+#endif
     s32 column_idx = Map_0x370::CloneColumnExtendedToZ(*mpDmap->get_base(y, x), z);
     *mpDmap->get_base(y, x) = column_idx;
     mObj.AddOrUpdateDmapInfo(x, y, column_idx);
@@ -4385,6 +4438,12 @@ void Map_0x370::AddNewBlock(s32 x, s32 y, s32 z, gmp_block_info* pBlockData)
 MATCH_FUNC(0x4E8940)
 void Map_0x370::RemoveBlock(s32 x_pos, s32 y_pos, s32 offset, char_type do_drop)
 {
+#if defined(GTA2_PORT)
+    if (!PortCanEdit(this, x_pos, y_pos, offset, false))
+    {
+        return;
+    }
+#endif
     const s32 column_idx = CloneColumnWithoutBlock(*mpDmap->get_base(y_pos, x_pos), offset, do_drop);
     if (column_idx != -1)
     {
@@ -4396,6 +4455,12 @@ void Map_0x370::RemoveBlock(s32 x_pos, s32 y_pos, s32 offset, char_type do_drop)
 MATCH_FUNC(0x4E8A10)
 void Map_0x370::LowerColumn(s32 x_pos, s32 y_pos)
 {
+#if defined(GTA2_PORT)
+    if (!PortCanEdit(this, x_pos, y_pos, 0, false))
+    {
+        return;
+    }
+#endif
     u32 column_idx = *mpDmap->get_base(y_pos, x_pos);
     gmp_col_info* pColumn = reinterpret_cast<gmp_col_info*>(&mpDmap->mpColumn[column_idx]);
     if (pColumn->mOffset == pColumn->mHeight - 1 && pColumn->mOffset)
@@ -4424,6 +4489,13 @@ void Map_0x370::LowerColumn(s32 x_pos, s32 y_pos)
 MATCH_FUNC(0x4E8B70)
 void Map_0x370::LowerLevel(s32 x_min, s32 x_max, s32 y_min, s32 y_max)
 {
+#if defined(GTA2_PORT)
+    // Port: a script's area, as far as the map goes
+    x_min = x_min < 0 ? 0 : x_min;
+    y_min = y_min < 0 ? 0 : y_min;
+    x_max = x_max > 255 ? 255 : x_max;
+    y_max = y_max > 255 ? 255 : y_max;
+#endif
     for (s32 column_y = y_min; column_y <= y_max; ++column_y)
     {
         for (s32 column_x = x_min; column_x <= x_max; ++column_x)

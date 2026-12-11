@@ -1129,6 +1129,13 @@ void ObjectDefinitions::InitDefinitions()
 MATCH_FUNC(0x534360)
 ObjectDefinition* ObjectDefinitions::GetObjectDefinition(s32 idx) const
 {
+#if defined(GTA2_PORT)
+    // Port: the object kind is a map's or a script's number
+    if (static_cast<u32>(idx) >= GTA2_COUNTOF(mDefinitionByIdx))
+    {
+        return NULL;
+    }
+#endif
     return mDefinitionByIdx[idx];
 }
 

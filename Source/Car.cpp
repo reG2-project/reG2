@@ -328,6 +328,13 @@ struct CarThreadTriggerCmd : SCR_CMD_HEADER
 MATCH_FUNC(0x5c8780)
 void CarThreadTriggers::CheckThreadTrigger(u8 idx, Sprite* pSprite)
 {
+#if defined(GTA2_PORT)
+    // Port: the index is a script's number, or AddThreadTrigger's -1 when all are taken
+    if (idx >= GTA2_COUNTOF(mTriggers))
+    {
+        return;
+    }
+#endif
     CarThreadTrigger* pEntry = &mTriggers[idx];
     if (pEntry->mEnableState != car_thread_trigger_state::armed_1 || !pEntry->mO2C)
     {

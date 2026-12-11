@@ -1,4 +1,7 @@
-// port/net core (port/docs/netcode.md, "Map downloads"): a downloaded map file checked before the game loads it
+// port/net core (port/docs/netcode.md, "Map downloads"): the check a downloaded map file passes before the game loads
+// it. The 1999 loaders (Map_0x370::LoadMap, gtx_0x106C::LoadSty, ScriptManager::Load) and what reads their tables
+// trust every size, count, offset and index in these files; these functions refuse the values that would take them
+// outside a buffer or table. Each file is checked alone: what one file indexes in another is bounded in the game.
 #pragma once
 #include <stddef.h>
 #include <stdint.h>

@@ -46,12 +46,26 @@ class BonusTracker
     // 9.6f 0x476660
     inline u8 GetProgressCount(u16 idx) const
     {
+#if defined(GTA2_PORT)
+        // Port: the index is a script's number (port/docs/netcode.md, "Security")
+        if (idx >= k_max_rules)
+        {
+            return 0;
+        }
+#endif
         return mBonuses[idx].mProgressCount;
     }
 
     // 9.6f 0x476680
     inline void DeactivateBonus(u16 idx)
     {
+#if defined(GTA2_PORT)
+        // Port: the index is a script's number (port/docs/netcode.md, "Security")
+        if (idx >= k_max_rules)
+        {
+            return;
+        }
+#endif
         mBonuses[idx].Deactivate();
     }
 

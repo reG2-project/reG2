@@ -2315,6 +2315,13 @@ bool Ped::HandlePedHitByObject(Object* pObj)
 MATCH_FUNC(0x45dd30)
 bool Ped::AddWeaponWithAmmo(s32 weapon_kind, char_type ammo)
 {
+#if defined(GTA2_PORT)
+    // Port: the weapon is a script's number; Player::mWeapons and the ammo tables hold 28
+    if (static_cast<u32>(weapon_kind) >= 28)
+    {
+        return false;
+    }
+#endif
     if (ammo == 100) // max is 99, 100 means get default count
     {
         ammo = gWeapon_8->get_defalt_ammo(weapon_kind);

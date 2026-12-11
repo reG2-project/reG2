@@ -252,6 +252,13 @@ void Player::RemoveCarFromHistory(Car* pCar)
 MATCH_FUNC(0x564710)
 void Player::SetKFCarWeapon(Car* pCar, s32 weapon_kind)
 {
+#if defined(GTA2_PORT)
+    // Port: the weapon is a script's number; Player::mWeapons and the ammo tables hold 28
+    if (static_cast<u32>(weapon_kind) >= 28)
+    {
+        return;
+    }
+#endif
     this->mPreKfWeaponKind = this->mCurrWeaponIdx;
 
     Weapon* pWeapon = gWeapon_8->find(pCar, weapon_kind);
@@ -291,6 +298,13 @@ void Player::SetKFCarWeapon(Car* pCar, s32 weapon_kind)
 MATCH_FUNC(0x564790)
 void Player::SetKFWeapon(s32 weapon_idx)
 {
+#if defined(GTA2_PORT)
+    // Port: the weapon is a script's number; Player::mWeapons and the ammo tables hold 28
+    if (static_cast<u32>(weapon_idx) >= 28)
+    {
+        return;
+    }
+#endif
     this->mPreKfWeaponKind = this->mCurrWeaponIdx;
     this->mKfWeaponKind = weapon_idx;
     this->mPreKfAmmo = this->mWeapons[weapon_idx]->get_ammo();
