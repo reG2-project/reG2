@@ -39,6 +39,7 @@ int port_FullscreenModeCount();
 int port_FullscreenModeIndex();
 void port_FullscreenModeSize(int index, int* pW, int* pH, int* pCentiHz);
 void port_SetFullscreenModeIndex(int index);
+void port_UpdateGameResolution();
 #endif
 #if defined(GTA2_PORT_SDL)
 #include <SDL3/SDL.h>
@@ -62,20 +63,20 @@ const Id kGameSettings[] = {kLanguage, kTextSpeed, kExplodingScores, kBlood,
 const s32 kNumGameSettings = sizeof(kGameSettings) / sizeof(kGameSettings[0]);
 #if defined(GTA2_PORT_SDL)
 const Id kGraphicsSettings[] = {kPreset,
-                                kLightingGroup, kPerPixelLighting, kShadows, kAmbientOcclusion, kFireEffects, kHeadlights,
+                                kLightingGroup, kPerPixelLighting, kShadows, kAmbientOcclusion, kFireEffects, kGunEffects, kHeadlights,
                                 kLightEffects, kBloom, kImageGroup, kTrueColour, kTextureFilter, kAntiAliasing};
 // On the web the page owns full screen, there are no display modes, the frames follow the browser's and
 // there is no OpenAL for 3D sound.
 #if defined(__EMSCRIPTEN__)
-const Id kDisplaySettings[] = {kScreenGroup, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
                                kMinimap, kMinimapSkin, kMinimapOnly};
 #elif defined(__ANDROID__)
 // Android: always full screen at the display's mode, and no OpenAL for 3D sound.
-const Id kDisplaySettings[] = {kScreenGroup, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
                                kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly,
                                kTouchGroup, kTouchControls, kTouchSize, kTouchOpacity};
 #else
-const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kVsync, kFrameLimit, kShowFps,
+const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kAspectRatio, kVsync, kFrameLimit, kShowFps,
                                kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin,
                                kMinimapOnly};
 #endif
@@ -98,7 +99,7 @@ namespace
 const wchar_t* const kNames[kCount] = {L"SOUND EFFECTS", L"MUSIC", L"3D SOUND", L"TEXT SPEED", L"LANGUAGE",
                                        L"FULL SCREEN", L"BRIGHTNESS", L"LIGHTING", L"EXPLODING SCORES", L"FRAME LIMIT",
                                        L"TRUE COLOUR", L"BLOOM", L"PIXEL LIGHTING", L"CAR HEADLIGHTS",
-                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY"};
+                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS"};
 const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN"};
 
 struct Language
@@ -124,6 +125,9 @@ const s32 kNumMinimapSkins = sizeof(kMinimapSkins) / sizeof(kMinimapSkins[0]);
 // In the order of PortCarCameraMode.
 const wchar_t* const kCarCameras[] = {L"ORIGINAL", L"CENTRED", L"LOCKED"};
 const s32 kNumCarCameras = sizeof(kCarCameras) / sizeof(kCarCameras[0]);
+// In the order of port_aspect_ratio's values (video_port.cpp's FitAspect).
+const wchar_t* const kAspectRatios[] = {L"AUTO", L"4:3", L"16:10", L"16:9", L"21:9"};
+const s32 kNumAspectRatios = sizeof(kAspectRatios) / sizeof(kAspectRatios[0]);
 const s32 kMsaaValues[] = {0, 2, 4, 8};
 const s32 kNumMsaaValues = sizeof(kMsaaValues) / sizeof(kMsaaValues[0]);
 
@@ -253,12 +257,15 @@ const Translation kTranslations[] = {
     {L"THE PAD SHAKES WHEN YOU ARE HIT, IN EXPLOSIONS AND IN CRASHES", NULL, "r2_082",
      {L"LA MANETTE VIBRE AUX COUPS RECUS, EXPLOSIONS ET ACCIDENTS", L"DAS GAMEPAD VIBRIERT BEI TREFFERN, EXPLOSIONEN UND UNFÄLLEN",
       L"IL GAMEPAD VIBRA SE SEI COLPITO, IN ESPLOSIONI E SCONTRI", L"EL MANDO VIBRA AL RECIBIR GOLPES, EN EXPLOSIONES Y CHOQUES"}},
-    {L"BEAMS OF LIGHT AHEAD OF CARS AFTER DARK", NULL, "r2_084",
-     {L"FAISCEAUX DEVANT LES VOITURES A LA NUIT TOMBEE", L"LICHTKEGEL VOR DEN AUTOS, WENN ES DUNKEL IST",
-      L"FASCI DI LUCE DAVANTI ALLE AUTO CON IL BUIO", L"HACES DE LUZ DELANTE DE LOS COCHES AL ANOCHECER"}},
-    {L"LIGHT FROM FIRES, EXPLOSIONS, GUNFIRE AND BRAKE LIGHTS", NULL, "r2_086",
-     {L"LUMIERE DES FEUX, EXPLOSIONS, TIRS ET FEUX STOP", L"LICHT VON FEUER, EXPLOSIONEN, SCHÜSSEN UND BREMSLICHTERN",
-      L"LUCE DI FUOCHI, ESPLOSIONI, SPARI E LUCI DEI FRENI", L"LUZ DE FUEGOS, EXPLOSIONES, DISPAROS Y LUCES DE FRENO"}},
+    {L"HEADLIGHT BEAMS AND BRAKE LIGHTS ON CARS AFTER DARK", NULL, "r2_084",
+     {L"PHARES ET FEUX STOP DES VOITURES A LA NUIT TOMBEE", L"SCHEINWERFER UND BREMSLICHTER DER AUTOS, WENN ES DUNKEL IST",
+      L"FARI E LUCI DEI FRENI DELLE AUTO CON IL BUIO", L"FAROS Y LUCES DE FRENO DE LOS COCHES AL ANOCHECER"}},
+    {L"LIGHT FROM FIRES, EXPLOSIONS AND GUNFIRE", NULL, "r2_086",
+     {L"LUMIERE DES FEUX, EXPLOSIONS ET TIRS", L"LICHT VON FEUER, EXPLOSIONEN UND SCHÜSSEN",
+      L"LUCE DI FUOCHI, ESPLOSIONI E SPARI", L"LUZ DE FUEGOS, EXPLOSIONES Y DISPAROS"}},
+    {L"SPENT CASINGS, AND SMOKE FROM A GUN AFTER A LONG BURST", NULL, NULL,
+     {L"DOUILLES EJECTEES, ET FUMEE DU CANON APRES UNE LONGUE RAFALE", L"HÜLSEN, UND RAUCH AUS DER WAFFE NACH LANGEM DAUERFEUER",
+      L"BOSSOLI ESPULSI, E FUMO DALL'ARMA DOPO UNA LUNGA RAFFICA", L"CASQUILLOS, Y HUMO DEL ARMA TRAS UNA RÁFAGA LARGA"}},
     {L"HEAT HAZE, SMOKE AND EMBERS AROUND FIRES", NULL, "r2_088",
      {L"AIR CHAUD, FUMEE ET BRAISES AUTOUR DES FEUX", L"HITZEFLIMMERN, RAUCH UND GLUT UM FEUER",
       L"ARIA CALDA, FUMO E BRACI INTORNO AI FUOCHI", L"AIRE CALIENTE, HUMO Y BRASAS EN LOS FUEGOS"}},
@@ -356,6 +363,7 @@ const Translation kTranslations[] = {
       L"OPACITÀ DEI COMANDI TATTILI, IN PERCENTUALE", L"OPACIDAD DE LOS CONTROLES TÁCTILES, EN PORCENTAJE"}},
     {L"DISPLAY MODE", NULL, "r2_166", {L"MODE VIDEO", L"BILDSCHIRMMODUS", L"MODALITÀ VIDEO", L"MODO DE VÍDEO"}},
     {L"DESKTOP", NULL, "r2_167", {L"BUREAU", L"DESKTOP", L"DESKTOP", L"ESCRITORIO"}},
+    {L"ASPECT RATIO", NULL, NULL, {L"FORMAT D'IMAGE", L"SEITENVERHÄLTNIS", L"PROPORZIONI", L"RELACIÓN DE ASPECTO"}},
     {L"BLOOM", NULL, "r2_168", {L"FLOU LUMINEUX", L"BLOOM", L"BLOOM", L"RESPLANDOR"}},
     {L"TRUE COLOUR", NULL, "r2_169", {L"VRAIES COULEURS", L"ECHTFARBEN", L"COLORI REALI", L"COLOR REAL"}},
     {L"PIXEL LIGHTING", NULL, "r2_170", {L"ECLAIRAGE PIXEL", L"PIXEL-LICHT", L"LUCE PER PIXEL", L"LUZ POR PÍXEL"}},
@@ -389,6 +397,7 @@ const Translation kTranslations[] = {
     {L"SHADOWS", NULL, "r2_192", {L"OMBRES", L"SCHATTEN", L"OMBRE", L"SOMBRAS"}},
     {L"AMBIENT OCCLUSION", NULL, "r2_193", {L"OCCLUSION AMBIANTE", L"UMGEBUNGSVERDECKUNG", L"OCCLUSIONE AMBIENTALE", L"OCLUSIÓN AMBIENTAL"}},
     {L"FIRE EFFECTS", NULL, "r2_194", {L"EFFETS DE FEU", L"FEUEREFFEKTE", L"EFFETTI DEL FUOCO", L"EFECTOS DE FUEGO"}},
+    {L"GUN EFFECTS", NULL, NULL, {L"EFFETS DES ARMES", L"WAFFENEFFEKTE", L"EFFETTI DELLE ARMI", L"EFECTOS DE ARMAS"}},
     {L"SOFT", NULL, "r2_195", {L"DOUCES", L"WEICH", L"MORBIDE", L"SUAVES"}},
     {L"PRESET", NULL, "r2_196", {L"PRESET", L"VOREINSTELLUNG", L"PRESET", L"PREAJUSTE"}},
     {L"CLASSIC", NULL, "r2_197", {L"CLASSIQUE", L"KLASSISCH", L"CLASSICO", L"CLÁSICO"}},
@@ -691,6 +700,8 @@ const char* ScreenName(Id id)
             return "gl_ambient_occlusion";
         case kFireEffects:
             return "gl_fire_effects";
+        case kGunEffects:
+            return "port_gun_effects";
         case kMinimap:
             return "port_minimap";
         case kMinimapOnly:
@@ -701,6 +712,8 @@ const char* ScreenName(Id id)
             return "port_car_camera";
         case kCarZoom:
             return "port_car_zoom";
+        case kAspectRatio:
+            return "port_aspect_ratio";
         default:
             return "car_headlights";
     }
@@ -762,7 +775,7 @@ s32 Screen(Id id)
 #if defined(__EMSCRIPTEN__)
     // The page's ?nofx (web/site/app.js): the ENHANCED rendering passes off for this session, to compare frame rates.
     static const bool sNoFx = getenv("GTA2_NOFX") != NULL;
-    if (sNoFx && (id == kPerPixelLighting || id == kShadows || id == kAmbientOcclusion || id == kFireEffects ||
+    if (sNoFx && (id == kPerPixelLighting || id == kShadows || id == kAmbientOcclusion || id == kFireEffects || id == kGunEffects ||
                   id == kBloom || id == kAntiAliasing))
     {
         return 0;
@@ -834,6 +847,11 @@ s32 CarZoom()
 s32 CarCamera()
 {
     return Clamp(Screen(kCarCamera), 0, kNumCarCameras - 1);
+}
+
+s32 AspectRatio()
+{
+    return Clamp(Screen(kAspectRatio), 0, kNumAspectRatios - 1);
 }
 
 // HUD SCALE in percent, by steps of 10; SAFE AREA in percent. Cached: each HUD element reads them.
@@ -960,7 +978,7 @@ const s32 kEnhancedMsaa = 4;
 const PresetValue kPresetValues[] = {{kTrueColour, {0, 1}},   {kBloom, {0, 2}},        {kPerPixelLighting, {0, 1}},
                                      {kTextureFilter, {0, 2}}, {kAntiAliasing, {0, kEnhancedMsaa}}, {kShadows, {0, 1}},
                                      {kHeadlights, {0, 1}},    {kLightEffects, {0, 1}}, {kAmbientOcclusion, {0, 1}},
-                                     {kFireEffects, {0, 1}}};
+                                     {kFireEffects, {0, 1}}, {kGunEffects, {0, 1}}};
 const s32 kNumPresetValues = sizeof(kPresetValues) / sizeof(kPresetValues[0]);
 
 // As the menu shows them: anti-aliasing at what the renderer can do, the others as their lines read them.
@@ -989,7 +1007,7 @@ bool OtherPresetValuesEnhanced()
 {
     for (s32 i = 0; i < kNumPresetValues; i++)
     {
-        if (kPresetValues[i].mId != kAmbientOcclusion && kPresetValues[i].mId != kFireEffects && kPresetValues[i].mId != kBloom && kPresetValues[i].mId != kAntiAliasing && PresetSetting(kPresetValues[i].mId) != PresetTarget(kPresetValues[i], kEnhanced))
+        if (kPresetValues[i].mId != kAmbientOcclusion && kPresetValues[i].mId != kFireEffects && kPresetValues[i].mId != kGunEffects && kPresetValues[i].mId != kBloom && kPresetValues[i].mId != kAntiAliasing && PresetSetting(kPresetValues[i].mId) != PresetTarget(kPresetValues[i], kEnhanced))
         {
             return false;
         }
@@ -1503,13 +1521,15 @@ const wchar_t* Help(Id id)
         case kVibration:
             return L"THE PAD SHAKES WHEN YOU ARE HIT, IN EXPLOSIONS AND IN CRASHES";
         case kHeadlights:
-            return L"BEAMS OF LIGHT AHEAD OF CARS AFTER DARK";
+            return L"HEADLIGHT BEAMS AND BRAKE LIGHTS ON CARS AFTER DARK";
         case kLightEffects:
-            return L"LIGHT FROM FIRES, EXPLOSIONS, GUNFIRE AND BRAKE LIGHTS";
+            return L"LIGHT FROM FIRES, EXPLOSIONS AND GUNFIRE";
         case kAmbientOcclusion:
             return L"SOFT SHADE IN CORNERS AND AT THE FOOT OF WALLS";
         case kFireEffects:
             return L"HEAT HAZE, SMOKE AND EMBERS AROUND FIRES";
+        case kGunEffects:
+            return L"SPENT CASINGS, AND SMOKE FROM A GUN AFTER A LONG BURST";
         case kMinimap:
             return L"A MAP OF THE STREETS AROUND YOU, WITH JOBS AND TARGETS";
         case kMinimapOnly:
@@ -1588,6 +1608,11 @@ bool AmbientOcclusion()
 bool FireEffects()
 {
     return Screen(kFireEffects) != 0;
+}
+
+bool GunEffects()
+{
+    return Screen(kGunEffects) != 0;
 }
 
 // The original's max_frame_rate is not read: off, it ran the game as fast as the machine.
@@ -1768,6 +1793,9 @@ void Value(Id id, wchar_t* pOut)
             break;
         case kCarCamera:
             Format(pOut, kValueLength, L"%ls", Translate(kCarCameras[CarCamera()]));
+            break;
+        case kAspectRatio:
+            Format(pOut, kValueLength, L"%ls", Translate(kAspectRatios[AspectRatio()]));
             break;
         case kHudScale:
             swprintf(pOut, L"%d", HudScalePercent());
@@ -1969,6 +1997,7 @@ void Change(Id id, s32 delta)
         case kKfRespawn:
         case kAmbientOcclusion:
         case kFireEffects:
+        case kGunEffects:
         case kMinimap:
         case kMinimapOnly:
             gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);
@@ -2026,6 +2055,12 @@ void Change(Id id, s32 delta)
             ApplyRenderOptions();
             break;
         }
+        case kAspectRatio:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(AspectRatio() + delta, kNumAspectRatios));
+            port_UpdateGameResolution();
+            SetVideoModeFromSettings();
+            OnVideoModeChanged();
+            break;
         case kDisplayMode:
             port_SetFullscreenModeIndex(Wrap(port_FullscreenModeIndex() + delta, port_FullscreenModeCount()));
             if (gRegistry.Get_Screen_Setting("start_mode", 1))
