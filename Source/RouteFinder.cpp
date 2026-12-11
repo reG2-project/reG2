@@ -1018,6 +1018,18 @@ s16 RouteFinder::StoreRoute()
         return -1;
     }
 
+#if defined(GTA2_PORT)
+    // Port: a route of more junctions than JunctionRoute holds is none (a map's RGEN can make one)
+    u16 depth = 0;
+    for (RouteSearchNode* p = &mNodes[m545Count - 1]; p; p = p->mpParent)
+    {
+        depth++;
+    }
+    if (depth >= GTA2_COUNTOF(mRoutes[0].mJunctions))
+    {
+        return -1;
+    }
+#endif
     RouteSearchNode* pNode = &mNodes[m545Count - 1];
     s16 route_idx = GetFreeRouteIdx();
     if (route_idx == -1)
@@ -1057,6 +1069,18 @@ s16 RouteFinder::StoreRouteReversed()
         return -1;
     }
 
+#if defined(GTA2_PORT)
+    // Port: a route of more junctions than JunctionRoute holds is none (a map's RGEN can make one)
+    u16 depth = 0;
+    for (RouteSearchNode* p = &mNodes[m545Count - 1]; p; p = p->mpParent)
+    {
+        depth++;
+    }
+    if (depth >= GTA2_COUNTOF(mRoutes[0].mJunctions))
+    {
+        return -1;
+    }
+#endif
     RouteSearchNode* pNode = &mNodes[m545Count - 1];
     s16 route_idx = GetFreeRouteIdx();
     if (route_idx == -1)
