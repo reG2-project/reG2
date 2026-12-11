@@ -139,7 +139,6 @@ cat "$B/xz-5.8.4/COPYING" "$B/xz-5.8.4/COPYING.0BSD" > "$P/licenses/xz.txt"
 cp "$PORT/3rdParty/libbink/LICENSE" "$P/licenses/libbink.txt"
 cp "$PORT/LICENSE" "$P/licenses/reG2.txt"
 cp "$PORT/NOTICE" "$P/licenses/reG2-NOTICE.txt"
-cp "$PORT/resources/fonts/OFL.txt" "$P/licenses/reG2-CJK-font-OFL.txt"
 cp "$B/SDL3-3.4.18/LICENSE.txt" "$P/licenses/SDL3.txt"
 # ANGLE (upstream ANGLE built weekly by mmozeiko/build-angle, commit b81797b0): OpenGL ES 3.0 on Direct3D 11, for the
 # drivers without OpenGL 3.3 (renderer/sdl_gl_context.cpp). Its static C runtime needs no other DLL.

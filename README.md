@@ -131,7 +131,7 @@ them, and the streets you have yet to visit stay dark. Zoom in, look around and 
 ![The map of Residential, partly explored](docs/images/pc_city_map.png)
 
 **More languages.** On top of GTA2's English, French, German, Italian, Spanish and Japanese, reG2 is translated
-into Polish, Portuguese (Brazil and Portugal), Dutch, Russian, Ukrainian, Turkish and Simplified Chinese (简体中文).
+into Polish, Portuguese (Brazil and Portugal), Dutch, Russian, Ukrainian and Turkish.
 
 **And also** 3D sound, camera zoom, HUD scale, a frame rate counter. The new menus follow the game's language, as far as your
 copy of the game has it.
