@@ -565,7 +565,14 @@ Screen Build(const MenuPage& page)
                 NetMenu_JoinDownload(&title, &have, &total, &checking);
                 const int percent = total ? (int)(have * 100 / total) : 0;
                 char mb[64];
-                snprintf(mb, sizeof(mb), "%d%%   %.1f of %.1f MB", percent, have / 1048576.0, total / 1048576.0);
+                if (total < 1048576) // under a MB: KB, else a small map shows 0.0 of 0.1
+                {
+                    snprintf(mb, sizeof(mb), "%d%%   %d KB of %d KB", percent, (int)((have + 512) / 1024), (int)((total + 512) / 1024));
+                }
+                else
+                {
+                    snprintf(mb, sizeof(mb), "%d%%   %.1f of %.1f MB", percent, have / 1048576.0, total / 1048576.0);
+                }
                 s.title = (checking ? "Checking map " : "Downloading map ") + title;
                 s.text = "=" + std::to_string(percent) + "\n" + mb + "\n";
                 static std::string sLogged;
