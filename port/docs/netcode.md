@@ -184,6 +184,33 @@ file's SHA-256 before use, and the map check: `CheckMapFiles` (`core/map_check.c
 game's loaders do and refuses one whose sizes, counts or offsets would take a loader out of its buffers. A cached
 file is checked again at each use (a few ms). A local `data/` file isn't: it is the player's own.
 
+**Map check** (`net::CheckGmp`, `CheckSty`, `CheckScr` in `core/map_check.cpp`, from an audit of the loaders and of
+the code that reads what they load; `tests/test_map_check.cpp`, with the game's files when `GTA2_TEST_DATA` names a
+data folder). Each file is checked alone:
+- `.gmp`: chunks inside the file, each known one once, RGEN at the size its reader reads; DMAP's counts within the
+  loader's limits and its size exact, every column inside the column data with offset <= height <= 8 and its block
+  indices within the blocks, a railway slope with a block above; zone records filling their chunk, at most 100
+  traffic lights, 100 platforms and bus stops and 10 gangs, train platforms numbered from 0 with their entry, exit and
+  stop zones, names as long as the game compares; animations' tiles within the map's 1024 and the style's 992, at
+  least one frame; route segments' junctions within the 545; light and object chunk sizes.
+- `.sty`: every chunk the game reads without a null test; palette, sprite and glyph counts at least the 1999 styles'
+  (the code indexes them with constants) and within PALX and SPRX, 7 fonts; PALX's palettes within PPAL; 992 to 1024
+  tiles; each sprite inside its page and SPRG, car sprites within the 64x128 damage masks; each delta's runs inside its
+  sprite, plain and mirrored; car infos (models 0 to 86 once, their remaps and sprites, at most 4 doors); object infos
+  within ObjectDefinitions' room; RECY's end; SPEC's 9 lists.
+- `.scr`: the size `ScriptManager::Load` reads; room after every command for the largest; string entries filling the
+  table, each name ending inside it; mission names (type 21) as bare file names, at most 31; at most 300 saved
+  counters.
+
+What only shows at run time, or in another file's tables, is bounded in the game's code (port builds): a command index
+past the 6000, an object slot read as a type it wasn't stored as (null, `port/src/ptr_slot.hpp`), bonus, pager,
+trigger, door, gang, weapon and zone indices, mission names that aren't missions, map edits off the map or past the
+spare columns and blocks, a sixth door kind, a 33rd car or 21st phone thread, tile remaps, object kinds without a
+definition, routes past 256 junctions. Not covered: null dereferences and pools running out (a script's variable of
+another kind, a car model or string a file lacks, a full thread, frame or light pool) and scripts that loop forever.
+A hostile map can still crash or freeze the game; the audit found no other way through these files to memory outside
+their tables, and anything it missed stays open.
+
 **Recordings and replays** keep the welcome's manifest; a replay finds the files in `data/` or the cache, and says
 which it lacks otherwise.
 
@@ -898,9 +925,10 @@ What a network game trusts, and what it doesn't:
 
 - **Not encrypted, not authenticated**: ENet sends everything in the clear, and anyone on the path (the same Wi-Fi, a
   LAN party, a VPN) can read the chat and answer as the server. Play with people and networks you trust.
-- **A map pack is like an executable mod**: the game's loaders (GMP, STY, SCR) are the 1999 originals and trust every
-  size, count and offset in their files, so a crafted map can run code on the machine that loads it. Install only map
-  packs from people you trust. A server sends no files: it only names files the player has in `data/`.
+- **Maps**: the game's loaders (GMP, STY, SCR) are the 1999 originals and trust every size, count and offset in their
+  files. A downloaded map passes the map check first, and port builds bound what it can't see ("Map downloads"): a
+  hostile map can still crash or freeze the game. A map pack installed in `data/` is not checked: it is like an
+  executable mod, install only those from people you trust.
 - **The name rule**: a file name from the network (the welcome's and a map change's map, gmp, sty and scr, the vote's
   maps, a recording's) is taken only as a bare name, `[A-Za-z0-9_-]{1,20}` and its extension (`.gmp`, `.sty`, `.scr`;
   none for a map's `.mmp` name), any case; otherwise the join, map change or replay is refused with which name is
@@ -1081,7 +1109,7 @@ port/net/
   host.cpp        the host page's server, a child process, and what it prints
   server_list.cpp the coordinator's list (HTTP, the browser's fetch on the web), the listed servers' pings
   core/           no game, unit-tested: the bitstream, the protocol, entity states and their delta coding, the
-                  round's state, a map's players, the extra players' looks and start blocks
+                  round's state, a map's players, the extra players' looks and start blocks, the downloaded maps' check
   transport/      the network: an interface, its ENet implementation, a link conditioner for tests
   session/        server.cpp, client.cpp, round_flow.cpp (no game: tested on its own), the bots (bot*.cpp),
                   recording.cpp, env.cpp (the GTA2_NET_* switches), listing.cpp (the coordinator's heartbeats and
