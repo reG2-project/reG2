@@ -147,8 +147,9 @@ when the tab closes, as everything the web build writes).
 hello that passes every check but whose id isn't the server's map gets `kMsgMapInfo` (the map's manifest and whether
 the server sends files) instead of a welcome, and no slot: the client isn't in the game, nobody sees it join. The
 client looks for the files; with all of them it says hello again at once, with the id (one round trip more than
-before); else it downloads what it lacks, showing the map and its progress on the joining page, then says hello
-again. A server that sends no files (`--downloads off`) gets a clear refusal: "this game's map X isn't on this
+before); else it downloads what it lacks on the download screen, then says hello again. **The download screen**
+is the joining page, full screen as in Source and Quake 3: "Downloading map <title>", a bar, the percent, the MB
+done and in all, CANCEL; "Checking map <title>" while the map check runs. A server that sends no files (`--downloads off`) gets a clear refusal: "this game's map X isn't on this
 machine, and the server doesn't send maps". A connection that said a hello but isn't in the game is dropped after
 60 s without a request.
 
@@ -169,11 +170,11 @@ upload; Quake 3's default was 42 KB/s) to at most 4 clients at once, round robin
 **A map change** carries the next map's manifest. A client with the files changes map as before. A client without
 them prefetches when it can: in the results, the round state names the map the server would change to now (the
 votes' leader, else the rotation's next), and a client lacking it starts downloading it at once over its own
-connection, in the same budget (the world stands still in the results, so the snapshots need little). A client that
-still lacks the files at the change says so (`kMsgLeave`), drops its connection and reconnects as after a drop: its
-hello has the old map's id, so it gets the map info, finishes the download, says hello again with the new id and is
-back in its slot (kept for 40 s at a map change) with its score, joining the new game late. The status line shows the
-download meanwhile, and the reconnect's 30 s limit waits for it.
+connection, in the same budget (the world stands still in the results, so the snapshots need little). The results show
+"Downloading next map 40%" meanwhile. A client that still lacks the files at the change, or that reconnects to a map
+it lacks, takes the first join's path (`Client::RejoinForMap`): it says why (`kMsgLeave`) and leaves for the
+download screen, whose join carries its session and token, so once the map is here it is back in its slot (kept for
+40 s at a map change) with its score, joining the new game late.
 
 **A server's checks on what it sends**: nothing beyond its own maps' files; requests from a connection that passed the
 hello's checks only (build, password, ban); the per-IP peer limits apply to downloaders too ("Security").
