@@ -48,48 +48,6 @@ static bool IsPortDeathCry(const sound_0x68& sample)
 {
     return sample.mSampleIndex == kDeathCrySampleIndex && sample.mSampIdx >= 228 && sample.mSampIdx <= 232;
 }
-
-// An object's endless loop (conveyor, fire, rocket), not the fade-out copy of one that stopped
-static bool IsPortObjectLoop(const sound_0x68& sample)
-{
-    return sample.mType == 20 && sample.mLoopCount == 0 && !sample.mbIs2D && !sample.mpReleaseSource;
-}
-
-// Only the loudest of the objects looping the same sample is requested: true when the request is dropped, or
-// when it took the place of a quieter one
-static bool PortKeepLoudestObjectLoop(u8* pOrder, u8 count, sound_0x68* pSamples, const sound_0x68& request, u32 volume)
-{
-    if (!IsPortObjectLoop(request))
-    {
-        return false;
-    }
-    for (u8 k = 0; k < count; k++)
-    {
-        const u8 slot = pOrder[k];
-        sound_0x68& other = pSamples[slot];
-        if (!IsPortObjectLoop(other) || other.mSampIdx != request.mSampIdx || other.mEntityIndex == request.mEntityIndex)
-        {
-            continue;
-        }
-        if (other.mnCalculatedVolume <= volume)
-        {
-            return true;
-        }
-        memmove(&pOrder[k], &pOrder[k + 1], count - k - 1);
-        other = request;
-        other.mnCalculatedVolume = volume;
-        other.mbIsPlayingFinished = false;
-        u8 i = 0;
-        while (i < count - 1 && pSamples[pOrder[i]].mnCalculatedVolume <= volume)
-        {
-            i++;
-        }
-        memmove(&pOrder[i + 1], &pOrder[i], count - 1 - i);
-        pOrder[i] = slot;
-        return true;
-    }
-    return false;
-}
 #endif
 
 // Forward declarations: the functions below are in address order
@@ -4245,16 +4203,6 @@ void sound_obj::AddSampleToRequestedQueue()
     }
 #endif
 
-#if defined(GTA2_PORT)
-    // Port: of several objects looping one sample, only the loudest plays: copies started at different times echo,
-    // worst with 3D sound, where every conveyor within 10 blocks is at full volume (issue #111)
-    if (PortKeepLoudestObjectLoop(mabSampleQueueIndexTable[mnActiveSampleQueue], mSampleRequestQueuesStatus[mnActiveSampleQueue],
-                                  masSamples[mnActiveSampleQueue], msQueueSample, newVol))
-    {
-        return;
-    }
-#endif
-
     u8 new_requested_count;
     if (mSampleRequestQueuesStatus[mnActiveSampleQueue] < mnActiveSamples)
     {
@@ -4276,6 +4224,14 @@ void sound_obj::AddSampleToRequestedQueue()
 
     msQueueSample.mnCalculatedVolume = newVol;
     msQueueSample.mbIsPlayingFinished = false;
+#if defined(GTA2_PORT)
+    // Port: 3D sound plays the 2D path's volume, which falls with distance, and only adds the direction: the
+    // original's emitting volume is full up to a quarter of the maximum distance, 32 blocks for a train (issue #111)
+    if (mB3dSound && !msQueueSample.mbIs2D && !msQueueSample.mpReleaseSource)
+    {
+        msQueueSample.mnEmittingVolume = msQueueSample.mnVolume;
+    }
+#endif
 
     memcpy(&masSamples[mnActiveSampleQueue][new_requested_count], &msQueueSample, sizeof(sound_0x68));
 
