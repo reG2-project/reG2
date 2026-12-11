@@ -817,6 +817,12 @@ void Fail(const std::string& title, const std::string& text, const std::vector<i
     SDL_Log("Network page: %s: %s", title.c_str(), text.c_str());
 }
 
+// Another build's game: the version it needs, without the commit ("0.2.0 1a2b3c4d5e" needs 0.2.0)
+std::string NeedsVersion(const net::ListedGame& g)
+{
+    return "Needs " + net::Printable(g.version.substr(0, g.version.find(' ')));
+}
+
 void OtherVersion(const std::string& title)
 {
     Fail("Joining " + title, "This game runs a different build: both players need the same one.", {kBack});
@@ -885,7 +891,7 @@ void JoinListed(const net::ListedGame& g)
     gTarget = t;
     if (!g.sameBuild)
     {
-        OtherVersion(Title(t));
+        Fail("Joining " + Title(t), NeedsVersion(g) + ".", {kBrowse, kBack});
     }
     else if (g.max > 0 && g.players >= g.max)
     {
@@ -1693,7 +1699,7 @@ void DrawList(Frontend* pFrontend)
         }
         Normal(name + (name.size() < whole.size() ? ".." : ""), nameLeft, y, font);
         const bool full = g.max > 0 && g.players >= g.max;
-        const std::string state = !g.sameBuild ? "Other version" : full ? "Full" : g.pingMs < 0 ? "?" : std::to_string(g.pingMs) + " ms";
+        const std::string state = !g.sameBuild ? NeedsVersion(g) : full ? "Full" : g.pingMs < 0 ? "?" : std::to_string(g.pingMs) + " ms";
         const s32 stateLeft = right - Width(state, gFrontendFont7) - (below ? Width(players, gFrontendFont7) + 10 : 0);
         if (below)
         {

@@ -339,9 +339,10 @@ void net::PollServerList()
         {
             Finish(g);
         }
-        // Another build's games can't be joined: not shown. Full ones last
-        gGames.erase(std::remove_if(gGames.begin(), gGames.end(), [](const ListedGame& g) { return !g.sameBuild || g.address.empty(); }), gGames.end());
+        // This build's games with room, then the full ones, then other builds' (shown, never joined)
+        gGames.erase(std::remove_if(gGames.begin(), gGames.end(), [](const ListedGame& g) { return g.address.empty(); }), gGames.end());
         std::stable_partition(gGames.begin(), gGames.end(), [](const ListedGame& g) { return g.players < g.max; });
+        std::stable_partition(gGames.begin(), gGames.end(), [](const ListedGame& g) { return g.sameBuild; });
         gGames.resize(std::min<size_t>(gGames.size(), 256)); // a query's nonce has a byte for the index
         SDL_Log("Network page: %s, %d games", ok ? "server list fetched" : "couldn't fetch the server list", (int)gGames.size());
         StartPings();

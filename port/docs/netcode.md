@@ -317,8 +317,10 @@ the connection lost (RECONNECT) or the host ending the game. The web build's pag
 Android version for now.
 
 **The server list.** BROWSE GAMES fetches the coordinator's `GET /servers` (`server_list.cpp`, in the background through
-the system's HTTP client with naett), as Counter-Strike: Source's Internet tab: only games players can reach, and only
-this build's (another build's can't be joined; a join by address still says so). It shows six at a time, scrolled
+the system's HTTP client with naett), as Counter-Strike: Source's Internet tab: only games players can reach. Another
+build's games are listed after this build's, dimmed, with "Needs <its version>" (the version without the commit) in
+the ping's place; selecting one says the same and joins nothing, and QUICK PLAY leaves them out (a join by address
+still says the builds differ). It shows six at a time, scrolled
 with up and down or the wheel: a lock for a password, the name and players, then the map, the mode and the ping of an
 info query to it (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second
 apart), coloured green, yellow or red; "?" when it can't be measured. FULL takes the ping's place, dims the row and
