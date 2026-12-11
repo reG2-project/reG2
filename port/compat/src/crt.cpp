@@ -5,6 +5,52 @@ static bool IsDrivePath(const char* path)
     return ((path[0] | 0x20) >= 'a' && (path[0] | 0x20) <= 'z') && path[1] == ':' && (path[2] == '\\' || path[2] == '/');
 }
 
+#include <limits.h>
+#include <map>
+#include <string>
+
+// data\<name> (any case, either separator) to a host path, while a network game plays a downloaded map
+static std::map<std::string, std::string>& DataRedirects()
+{
+    static std::map<std::string, std::string> sRedirects;
+    return sRedirects;
+}
+
+static std::string LowerSlashes(const char* path)
+{
+    std::string s(path);
+    for (char& c : s)
+    {
+        c = c == '\\' ? '/' : (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+    }
+    return s;
+}
+
+void port_redirect_data(const char* name, const char* hostPath)
+{
+    DataRedirects()[LowerSlashes((std::string("data/") + name).c_str())] = hostPath;
+}
+
+void port_clear_redirects()
+{
+    DataRedirects().clear();
+}
+
+static bool Redirected(const char* path, char* out)
+{
+    if (DataRedirects().empty())
+    {
+        return false;
+    }
+    const std::map<std::string, std::string>::const_iterator it = DataRedirects().find(LowerSlashes(path));
+    if (it == DataRedirects().end())
+    {
+        return false;
+    }
+    snprintf(out, PATH_MAX, "%s", it->second.c_str());
+    return true;
+}
+
 #if defined(_WIN32)
 #include <io.h>
 #include <limits.h>
@@ -16,6 +62,10 @@ static bool IsDrivePath(const char* path)
 // Windows paths are the host's: the file system ignores case.
 const char* port_resolve_path(const char* path, char* out)
 {
+    if (Redirected(path, out))
+    {
+        return out;
+    }
     if (IsDrivePath(path) && GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES)
     {
         snprintf(out, PATH_MAX, "data\\%s", path + 3);
@@ -53,6 +103,7 @@ intptr_t port_findfirst(const char* pattern, struct _finddata_t* pData)
 #include <string.h>
 #include <strings.h>
 #include <unistd.h>
+#include <limits.h>
 #include <map>
 #include <string>
 #include <vector>
@@ -179,6 +230,10 @@ static const char* ResolveHostPath(const char* path, char* out)
 
 const char* port_resolve_path(const char* path, char* out)
 {
+    if (Redirected(path, out))
+    {
+        return out;
+    }
     ResolveHostPath(path, out);
     if (IsDrivePath(path) && access(out, F_OK) != 0)
     {

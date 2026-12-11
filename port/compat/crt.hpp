@@ -11,6 +11,9 @@
 const char* port_resolve_path(const char* path, char* out);
 
 FILE* port_fopen(const char* path, const char* mode);
+// While a network game plays a downloaded map, its data\<name> opens <hostPath> (port/docs/netcode.md, "Map downloads")
+void port_redirect_data(const char* name, const char* hostPath);
+void port_clear_redirects();
 int port_remove(const char* path);
 
 struct _finddata_t
