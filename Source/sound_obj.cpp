@@ -32,6 +32,8 @@
 #if defined(GTA2_PORT)
 #include "../port/src/rand/sound.hpp" // VC6's rand, on a stream of its own in a network game (port/docs/netcode.md)
 #include "../port/src/net_hooks.hpp" // the network game's hooks (port/docs/netcode.md)
+#include "../port/src/taunt_reactions.hpp" // TAUNT REACTIONS' answers (HandlePedVoiceEvent)
+#include "ped_voice_event.hpp"
 #include <stdio.h>
 #include "Char_Pool.hpp"
 
@@ -6102,6 +6104,12 @@ void sound_obj::HandlePedVoiceEvent(Sound_Params* pParams)
             case 25:
                 samp = 59;
                 break;
+#if defined(GTA2_PORT)
+            // Port: TAUNT REACTIONS, an answer to the player's burp or fart
+            case ped_voice_event::port_taunt_reaction_40:
+                samp = PortTauntReactions::Sample(bTank, manRandomTable[static_cast<u32>(msQueueSample.mEntityIndex) % 5]);
+                break;
+#endif
         }
 
         s32 occupation = pPed->get_occupation();
