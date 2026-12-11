@@ -897,6 +897,11 @@ void Hud_Arrow::UpdateScreenPos()
     // multiply by 64
     Fix16& radius = mRadiusPos;
     Fix16 projected_radius = ((radius * 64) / (pCamera->mScreenScale.x * factor)) * pCamera->mUiScale;
+#if defined(GTA2_PORT)
+    // Port: CAMERA ZOOM and CAR ZOOM scale mScreenScale but not these 64 pixels a block: taken back out, the arrow
+    // keeps the original's place in the world.
+    projected_radius = projected_radius * PortCameraZoom(pPlayer->mPlayerPed->get_car() ? PortCarCameraZoom(kFpOne_7064C4) : kFpOne_7064C4);
+#endif
 
     Fix16 zpos_2;
     if (distance != kFpZero_7064C0 && !mTargets.mCurrTarget->mbIsTargetVisible)
