@@ -21,6 +21,7 @@
         android:banner="@drawable/banner"
         android:allowBackup="false"
         android:appCategory="game"
+        android:isGame="true"
         android:hardwareAccelerated="true"
         android:enableOnBackInvokedCallback="false">
 
