@@ -510,14 +510,14 @@ void MenuScreen(Frontend* pFrontend)
     }
 }
 
-// The warning in lines; where CONTINUE goes under it.
+// The warning in lines (pLines: 320 characters, the text's 160 and the breaks it may add); where CONTINUE goes under it.
 s32 DialogQuestion(Frontend* pFrontend, wchar_t* pLines)
 {
     static const wchar_t* const kCities[PortSaves::kNumCities] = {L"DOWNTOWN", L"RESIDENTIAL", L"INDUSTRIAL"};
     const u8 city = static_cast<u8>(gGameSession.GetMainStageIdx());
-    wchar_t text[128];
-    swprintf(text, PortSettings::Translate(L"YOUR %ls AUTOSAVE WILL BE REPLACED"),
-             PortSettings::Translate(kCities[city < PortSaves::kNumCities ? city : 0]));
+    wchar_t text[160];
+    PortSettings::Format(text, GTA2_COUNTOF(text), PortSettings::Translate(L"YOUR %ls AUTOSAVE WILL BE REPLACED"),
+                         PortSettings::Translate(kCities[city < PortSaves::kNumCities ? city : 0]));
     const s32 count = TextTable::InsertLineBreaksAndGetNumLines(pLines, text, kQuestionWidth, pFrontend->mNormalFont);
     return kQuestionTop + count * GetLineSpacingFromFontType(pFrontend->mNormalFont) + 10;
 }
@@ -553,7 +553,7 @@ bool UpdateDialog(Frontend* pFrontend)
     int wheel;
     const bool moved = port_TakeMouse(&x, &y, &left, &right, &wheel);
     pFrontend->mEscapePressed = pFrontend->mEscapePressed || right;
-    wchar_t lines[160];
+    wchar_t lines[320];
     const s32 continueTop = DialogQuestion(pFrontend, lines);
     const u16 choices[2] = {kContinueY, kCancelY};
     const wchar_t* const names[2] = {PortSettings::Translate(L"CONTINUE"), PortSettings::Translate(L"CANCEL")};
@@ -602,7 +602,7 @@ bool DrawDialog(Frontend* pFrontend)
     // In the title bar as the original dialog's DELETE PLAYER, then the question and its choices.
     DrawStringDefaultPalette(PortSettings::Translate(L"AUTOSAVE"), Fix16(275), Fix16(gText_0x14->LangIsJapanese() ? 16 : 12),
                              pFrontend->mHeadingFont, Fix16(1));
-    wchar_t lines[160];
+    wchar_t lines[320];
     const s32 continueTop = DialogQuestion(pFrontend, lines);
     DrawStringDefaultPalette(lines, Fix16(kQuestionLeft), Fix16(kQuestionTop), static_cast<s16>(pFrontend->mNormalFont), Fix16(1));
     const u16 cursor = pFrontend->mDialogCursorYpos;

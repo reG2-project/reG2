@@ -238,9 +238,9 @@ void DrawLogo(f32 y, f32 size)
 // The texts' widths at a scale of 1.
 f32 Width(const wchar_t* pText, s16 font)
 {
-    wchar_t text[96];
-    wcsncpy(text, pText, 95);
-    text[95] = 0;
+    wchar_t text[PortSettings::kMaxText + 1];
+    wcsncpy(text, pText, PortSettings::kMaxText);
+    text[PortSettings::kMaxText] = 0;
     return static_cast<f32>(Frontend::GetMaxTextWidth(text, font));
 }
 

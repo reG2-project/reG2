@@ -8,6 +8,8 @@
 #include "Hud.hpp"
 #include "Player.hpp"
 #include "Ped.hpp"
+#include "TextTable.hpp"
+#include "hud_message_priority.hpp"
 #include "interpolation.hpp"
 #include "net_hooks.hpp"
 #include "rng.hpp"
@@ -423,6 +425,63 @@ void AfterStep()
             gExplodingScorePool->PushScore(pPed->mCam.x, pPed->mCam.y, pPed->mCam.z, 1000);
         }
     }
+    // GTA2_TEST_TEXT=<step>:<kind>:<key>,...: the text table's key at those steps (the languages' test), as a brief (b),
+    // the big centred message (m), a car name (c), a zone name (z), a pickup's (p, key cNN) or the kill feed (k, key
+    // mpkill1 to mpkill5, with sample names)
+    static const char* sTestText = getenv("GTA2_TEST_TEXT");
+    for (const char* p = sTestText; p && *p; p = strchr(p, ',') ? strchr(p, ',') + 1 : "")
+    {
+        char kind = 0, key[16] = "";
+        if (!gHud_2B00 || !gText_0x14 || sscanf(p, "%*u:%c:%15[^,]", &kind, key) != 2 || static_cast<u32>(atoi(p)) != sStepCount)
+        {
+            continue;
+        }
+        static wchar_t sText[256];
+        const wchar_t* pText = gText_0x14->Find(key);
+        switch (kind)
+        {
+            case 'b':
+                gHud_2B00->mBrief.SetHudBrief(1, key);
+                break;
+            case 'c':
+                gHud_2B00->ShowCarName(pText);
+                break;
+            case 'z':
+                wcsncpy(gHud_2B00->mZoneName.mWstr, pText, 64);
+                gText_0x14->StrToUpper(gHud_2B00->mZoneName.mWstr);
+                gHud_2B00->mZoneName.mTimer = 90;
+                gHud_2B00->mZoneName.CalcTextWidth();
+                gHud_2B00->mZoneName.mAlphaFlag = 1;
+                gHud_2B00->mZoneName.mTransparency = 0;
+                break;
+            case 'p':
+                gHud_2B00->mPickupText.ShowPickupText(static_cast<u8>(atoi(key + 1)));
+                break;
+            case 'k':
+                // AnnounceKill's lines
+                if (key[6] == '1')
+                {
+                    swprintf(sText, L"%s", pText);
+                }
+                else if (key[6] == '2')
+                {
+                    swprintf(sText, L"%s %s", pText, L"ROOSTER");
+                }
+                else if (key[6] == '4')
+                {
+                    swprintf(sText, L"%s %s %s", L"ROOSTER", pText, L"GECKO");
+                }
+                else
+                {
+                    swprintf(sText, L"%s %s", L"ROOSTER", pText);
+                }
+                gHud_2B00->mMpMessage.ShowText(sText);
+                break;
+            default:
+                gHud_2B00->mMessage.ShowMessage(pText, hud_message_priority::important_3);
+                break;
+        }
+    }
     sStepsSinceDraw++;
     sStepCount++;
     sWorldMoved = !gGame_0x40 || !gGame_0x40->IsPaused();
@@ -473,8 +532,8 @@ void DrawFps()
     {
         return;
     }
-    wchar_t text[16];
-    swprintf(text, L"%u FPS", sFps);
+    wchar_t text[32];
+    PortSettings::Format(text, GTA2_COUNTOF(text), PortSettings::Translate(L"%u FPS"), sFps);
     // Clear of the briefs along the bottom and of the power-ups' icons lower on the right.
     DrawStringScaled(text, Fix16(636 - Frontend::GetMaxTextWidth(text, gDebugFont)), Fix16(48), gDebugFont);
 }

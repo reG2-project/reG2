@@ -10,6 +10,8 @@
 #if defined(GTA2_PORT)
 // Port: English when the chosen language's text file is missing.
 #include "../port/src/settings.hpp"
+#include "../port/src/glyphs.hpp"
+#include "../port/src/languages.hpp"
 #endif
 
 DEFINE_GLOBAL(TextTable*, gText_0x14, 0x704DFC);
@@ -48,6 +50,18 @@ static const u16 kExtendedWesternCharMap[128] = {
 MATCH_FUNC(0x5B58D0)
 u16 TextTable::RemapExtendedChar(u16 ch) const
 {
+#if defined(GTA2_PORT)
+    // Port: the letters built at run time (port/src/glyphs.hpp) keep their glyph codes, and their code points get them;
+    // below 256 not in Russian, whose codes there are CP1251's.
+    if (PortGlyphs::IsGlyph(ch))
+    {
+        return ch;
+    }
+    if (const u16 built = ch >= 256 || mLangCode != 'r' ? PortGlyphs::FromUnicode(ch) : 0)
+    {
+        return built;
+    }
+#endif
     u16 result = ch;
     if (ch >= 128u)
     {
@@ -182,6 +196,22 @@ void text_tdat::TDAT_Load(u32 size)
 MATCH_FUNC(0x5B5AD0)
 u16 TextTable::ToUpper(wchar_t ch) const
 {
+#if defined(GTA2_PORT)
+    // Port: the letters built at run time; in the port's languages accented capitals keep their accents, as in Spanish;
+    // Turkish i to İ.
+    if (ch == 'i' && PortLanguages::Turkish(this))
+    {
+        return PortGlyphs::FromUnicode(0x0130);
+    }
+    if (PortGlyphs::IsGlyph(ch))
+    {
+        return PortGlyphs::ToUpper(ch);
+    }
+    if (ch >= 0x80 && ch <= 0xFF && PortLanguages::Translated(this))
+    {
+        return kToUpperTable_626590[ch - 128];
+    }
+#endif
     // The original uppercase data uses kToUpperTable_626590[0..127] for 'g'/'i'/'r'/'s'
     // and kToUpperTable_626590[128..255] for French. Index both halves explicitly.
     switch (mLangCode)
@@ -396,6 +426,10 @@ void TextTable::Load()
     }
     File::Global_Close();
     TDAT_Offsets2Strings(mTDat.mData);
+#if defined(GTA2_PORT)
+    // Port: the port's languages, a translation over the English text (port/src/languages.hpp).
+    PortLanguages::Apply(this);
+#endif
 }
 
 MATCH_FUNC(0x5B5F90)
@@ -438,4 +472,8 @@ TextTable::TextTable()
 MATCH_FUNC(0x5B6050)
 TextTable::~TextTable()
 {
+#if defined(GTA2_PORT)
+    // Port: its translation's text (port/src/languages.hpp).
+    PortLanguages::Free(this);
+#endif
 }
