@@ -132,8 +132,9 @@ them, and the streets you have yet to visit stay dark. Zoom in, look around and 
 ![The map of Residential, partly explored](docs/images/pc_city_map.png)
 
 **Taunt reactions.** GAME > TAUNT REACTIONS: burp or fart (HORN OR TAUNT on foot) next to people and they answer it,
-the police with their own lines. Keep at it near the same passer-by and he runs off. Cops, gangs and anyone already after
-you only comment: they carry on with what they were doing. Single player only.
+the police with their own lines. Keep at it and they lose patience: a passer-by runs off at the third, cops and gang members
+come to punch you at the fifth (a cop's punch means BUSTED), and an armed gang member pulls his gun at the eighth.
+Single player only.
 
 **And also** 3D sound, camera zoom, HUD scale, a frame rate counter. The new menus follow the game's language, as far as your
 copy of the game has it.

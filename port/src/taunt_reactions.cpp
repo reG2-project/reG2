@@ -26,9 +26,22 @@ const s32 kFirstDelay = 9;
 const s32 kNextDelay = 7;
 // An answer not given this many steps after it was due (the player went into a car, the level ended) is forgotten.
 const s32 kStale = 60;
-// An ordinary ped moves away at the third taunt he hears, if each came within this many steps (20 s) of the one before.
+// The taunts a ped puts up with in a row, each within kForgetAfter steps (20 s) of the one before: an ordinary ped moves
+// away at the third, the law and gang members come to punch him at the fifth, and an armed gang member pulls his gun at
+// the eighth.
 const s32 kWalkOffAt = 3;
+const s32 kPunchAt = 5;
+const s32 kWeaponAt = 8;
 const s32 kForgetAfter = 600;
+
+// What a ped does besides answering.
+enum Act
+{
+    kSay,
+    kWalkOff,
+    kPunch,
+    kWeapon,
+};
 
 // The peds who heard a taunt lately, by Ped::mId: a ped's slot in the pool is soon another's.
 struct Annoyed
@@ -47,7 +60,7 @@ struct Answer
     u32 mId;
     s32 mDueStep;
     bool mSpeak;
-    bool mWalkOff;
+    Act mAct;
     bool mUsed;
 };
 const s32 kMaxAnswers = 8;
@@ -81,6 +94,32 @@ bool Ordinary(const Ped* pPed)
         pPed->mThreatReaction == threat_reaction_enum::run_away_3 && !pPed->mPedGroup && !pPed->mpGang &&
         pPed->mObjective == objectives_enum::no_obj_0 && pPed->mInternalObjective == objectives_enum::no_obj_0 &&
         !pPed->mBf21C.bPanicking;
+}
+
+// The law on foot and gang members, who stand up to him: not one a script made (a job's), nor his own followers.
+bool Law(const Ped* pPed)
+{
+    return pPed->IsLawEnforcement() && pPed->mThreatReaction == threat_reaction_enum::react_as_emergency_1;
+}
+
+bool Tough(const Ped* pPed, const Ped* pPlayerPed)
+{
+    if (pPed->mPedType == ped_type::script_created_5 || (pPed->mPedGroup && pPed->mPedGroup == pPlayerPed->mPedGroup))
+    {
+        return false;
+    }
+    return Law(pPed) || (pPed->mpGang && pPed->mpGang != pPlayerPed->mpGang);
+}
+
+// Already after him with this, or worse: a punch is no news to one who shoots.
+bool AttackingWith(const Ped* pPed, const Ped* pPlayerPed, s32 objective)
+{
+    if (!pPed->mBf21C.bPanicking || pPed->mInternalTargetPed != pPlayerPed)
+    {
+        return false;
+    }
+    return pPed->mInternalObjective == objectives_enum::kill_char_on_foot_20 ||
+        (objective == objectives_enum::punch_char_23 && pPed->mInternalObjective == objectives_enum::punch_char_23);
 }
 
 Ped* FindPed(u32 id)
@@ -138,16 +177,16 @@ void Forget(u32 id)
     }
 }
 
-void Queue(u32 id, s32 dueStep, bool speak, bool walkOff)
+void Queue(u32 id, s32 dueStep, bool speak, Act act)
 {
     Answer* pSlot = NULL;
     for (s32 i = 0; i < kMaxAnswers; i++)
     {
         if (sAnswers[i].mUsed && sAnswers[i].mId == id)
         {
-            // Already about to answer: the later taunt can only make him leave.
+            // Already about to answer: the later taunt can only make it worse.
             sAnswers[i].mSpeak = sAnswers[i].mSpeak || speak;
-            sAnswers[i].mWalkOff = sAnswers[i].mWalkOff || walkOff;
+            sAnswers[i].mAct = act > sAnswers[i].mAct ? act : sAnswers[i].mAct;
             return;
         }
         if (!sAnswers[i].mUsed && !pSlot)
@@ -160,7 +199,7 @@ void Queue(u32 id, s32 dueStep, bool speak, bool walkOff)
         pSlot->mId = id;
         pSlot->mDueStep = dueStep;
         pSlot->mSpeak = speak;
-        pSlot->mWalkOff = walkOff;
+        pSlot->mAct = act;
         pSlot->mUsed = true;
     }
 }
@@ -172,7 +211,8 @@ void Heard(Ped* pPlayerPed, s32 step)
     {
         Ped* mpPed;
         Fix16 mDistance;
-        bool mWalkOff;
+        bool mActs;
+        Act mAct;
     };
     const s32 kMaxHearers = 16;
     Hearer hearers[kMaxHearers];
@@ -191,17 +231,38 @@ void Heard(Ped* pPlayerPed, s32 step)
         {
             continue;
         }
-        const bool walkOff = Ordinary(pPed) && Annoy(pPed->mId, step) >= kWalkOffAt;
-        if (walkOff)
+        Act act = kSay;
+        if (Ordinary(pPed))
         {
-            Forget(pPed->mId);
+            if (Annoy(pPed->mId, step) >= kWalkOffAt)
+            {
+                act = kWalkOff;
+                Forget(pPed->mId);
+            }
+        }
+        else if (Tough(pPed, pPlayerPed))
+        {
+            const s32 taunts = Annoy(pPed->mId, step);
+            if (taunts >= kWeaponAt && !Law(pPed) && pPed->mSelectedWeapon)
+            {
+                act = kWeapon;
+            }
+            else if (taunts >= kPunchAt)
+            {
+                act = kPunch;
+            }
+            // The law's punch is an arrest (Ped::MeleeAttackStateMachine): a clean slate after it.
+            if (act == kPunch && Law(pPed))
+            {
+                Forget(pPed->mId);
+            }
         }
 
-        // Kept nearest first, the ones walking off before the others: they say something as they go.
-        Hearer h = {pPed, distance, walkOff};
+        // Kept nearest first, the ones doing something before the others: they say something as they do.
+        Hearer h = {pPed, distance, act != kSay, act};
         s32 at = count < kMaxHearers ? count++ : kMaxHearers;
-        while (at > 0 && (h.mWalkOff > hearers[at - 1].mWalkOff ||
-                          (h.mWalkOff == hearers[at - 1].mWalkOff && h.mDistance < hearers[at - 1].mDistance)))
+        while (at > 0 && (h.mActs > hearers[at - 1].mActs ||
+                          (h.mActs == hearers[at - 1].mActs && h.mDistance < hearers[at - 1].mDistance)))
         {
             if (at < kMaxHearers)
             {
@@ -215,14 +276,14 @@ void Heard(Ped* pPlayerPed, s32 step)
         }
     }
 
-    // The first kMaxVoices speak, one after the other; any more walking off go when the last one speaks.
+    // The first kMaxVoices speak, one after the other; any more doing something act when the last one speaks.
     s32 due = step + kFirstDelay;
     for (s32 i = 0; i < count; i++)
     {
         const bool speak = i < kMaxVoices;
-        if (speak || hearers[i].mWalkOff)
+        if (speak || hearers[i].mActs)
         {
-            Queue(hearers[i].mpPed->mId, due, speak, hearers[i].mWalkOff);
+            Queue(hearers[i].mpPed->mId, due, speak, hearers[i].mAct);
             due += speak && i + 1 < kMaxVoices ? kNextDelay : 0;
         }
     }
@@ -240,6 +301,21 @@ void WalkOff(Ped* pPed, Ped* pPlayerPed)
     pPed->SetPanicking();
 }
 
+// As a ped hit by him turns on him (Ped::ReactToAttacker), with the weapon chosen here: punch_char_23 with the fists
+// whatever he carries, kill_char_on_foot_20 with his gun. The objectives end as the game's own do: a punch that knocks
+// the player down (the law's busts him), a gun when he dies or gets away.
+void Attack(Ped* pPed, Ped* pPlayerPed, s32 objective)
+{
+    if (AttackingWith(pPed, pPlayerPed, objective))
+    {
+        return;
+    }
+    pPed->mObjectiveTimer = 0;
+    pPed->SetObjective2(objective);
+    pPed->SetInternalTargetPed(pPlayerPed);
+    pPed->SetPanicking();
+}
+
 void Respond(const Answer& answer, Ped* pPlayerPed)
 {
     Ped* pPed = FindPed(answer.mId);
@@ -252,9 +328,32 @@ void Respond(const Answer& answer, Ped* pPlayerPed)
     {
         pPed->SetVoiceEventIfNotOnFire(ped_voice_event::port_taunt_reaction_40);
     }
-    if (answer.mWalkOff && Ordinary(pPed) && !pPlayerPed->isDead())
+    if (pPlayerPed->isDead())
     {
-        WalkOff(pPed, pPlayerPed);
+        return;
+    }
+    switch (answer.mAct)
+    {
+        case kWalkOff:
+            if (Ordinary(pPed))
+            {
+                WalkOff(pPed, pPlayerPed);
+            }
+            break;
+        case kPunch:
+            if (Tough(pPed, pPlayerPed))
+            {
+                Attack(pPed, pPlayerPed, objectives_enum::punch_char_23);
+            }
+            break;
+        case kWeapon:
+            if (Tough(pPed, pPlayerPed) && !Law(pPed))
+            {
+                Attack(pPed, pPlayerPed, pPed->mSelectedWeapon ? objectives_enum::kill_char_on_foot_20 : objectives_enum::punch_char_23);
+            }
+            break;
+        default:
+            break;
     }
 }
 } // namespace
