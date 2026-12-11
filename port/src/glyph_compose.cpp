@@ -693,7 +693,6 @@ struct Style
     s32 mXTop;                 // x's ink top, -1 in a font without lower case
     s32 mBearing, mGap;        // H's blank columns before and after
     f32 mSlant;                // x shift per row up of an italic font's stems
-    bool mEvenEdges;           // H's counter edged alike on its two sides: the font's edges are an outline, not shading
     std::vector<bool> mFillSet; // by colour
 };
 
@@ -1000,15 +999,6 @@ bool InitStyle(GetGlyphFn getGlyph, void* pContext, Style* pStyle)
                     ? static_cast<f32>(top[0].l - bottom[0].l) / static_cast<f32>(st.mBase - st.mCapTop - 2)
                     : 0.0f;
     st.mSlant = st.mSlant > -0.1f && st.mSlant < 0.1f ? 0.0f : st.mSlant;
-    st.mEvenEdges = true;
-    for (s32 y = st.mCapTop; y <= st.mBase; y++)
-    {
-        const std::vector<Run> cores = Cores(st, h, y);
-        for (s32 i = 0; cores.size() == 2 && cores[0].r + 1 + i < cores[1].l - 1 - i; i++)
-        {
-            st.mEvenEdges = st.mEvenEdges && h.At(cores[0].r + 1 + i, y) == h.At(cores[1].l - 1 - i, y);
-        }
-    }
     // Top and bottom edges down and up a column of E's middle arm, to the row's fill.
     st.mSide[kTop].clear();
     st.mSide[kBottom].clear();
@@ -1181,9 +1171,8 @@ s32 Slant(const Style& st, s32 y, s32 ref)
     return static_cast<s32>(floorf(st.mSlant * (ref - y) + 0.5f));
 }
 
-// Mirrored left to right. The fill runs move; what lies between two of them keeps its colours in their order (the
-// shading stays on its side) unless the font edges its strokes alike on both sides; the letter's outer edges take the
-// outer edges' colours of their new side.
+// Mirrored left to right, inner edges included (a slanted slit keeps its shape only mirrored as a whole); the letter's
+// outer edges take the outer edges' colours of their new side.
 Img Mirror(const Style& st, const Img& g)
 {
     Img out = NewImg(g.w + 2 * g.h, g.h);
@@ -1208,20 +1197,9 @@ Img Mirror(const Style& st, const Img& g)
             }
             continue;
         }
-        for (size_t i = 0; i < cores.size(); i++)
+        for (s32 x = cores.front().l; x <= cores.back().r; x++)
         {
-            for (s32 x = cores[i].l; x <= cores[i].r; x++)
-            {
-                put(W - 1 - x, g.At(x, y));
-            }
-            if (i + 1 < cores.size())
-            {
-                const s32 a = cores[i].r + 1, b = cores[i + 1].l - 1;
-                for (s32 x = a; x <= b; x++)
-                {
-                    put(st.mEvenEdges ? W - 1 - x : W - 1 - b + (x - a), g.At(x, y));
-                }
-            }
+            put(W - 1 - x, g.At(x, y));
         }
         // Outer edges: the old right edge's place is the new left edge and the other way round, in the font's side
         // colours by depth from the outside; deeper pixels (a notch's inside) keep theirs.
