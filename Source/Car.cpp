@@ -55,6 +55,7 @@
 #if defined(GTA2_PORT)
 #include "../port/src/net_hooks.hpp" // the network game's hooks (port/docs/netcode.md)
 #include "../port/src/rand/owner.hpp" // PortRand::Scope: who a random draw belongs to
+#include "../port/src/map_error.hpp" // port_MapDataError
 #endif
 
 // mLightFlags bits of CarLightFlags8: bEmergencyLights, bLightFlashing and bHeadlightFlash
@@ -332,6 +333,7 @@ void CarThreadTriggers::CheckThreadTrigger(u8 idx, Sprite* pSprite)
     // Port: the index is a script's number, or AddThreadTrigger's -1 when all are taken
     if (idx >= GTA2_COUNTOF(mTriggers))
     {
+        port_MapDataError("CarThreadTriggers::CheckThreadTrigger");
         return;
     }
 #endif

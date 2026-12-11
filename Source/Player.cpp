@@ -47,6 +47,9 @@
 #include "TagGame.hpp"
 #include "PlayerCrimeStats.hpp"
 #include <dinput.h>
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 // Forward declarations: the functions below are in address order
 EXTERN_GLOBAL(s16, gTestRouteIdx);
@@ -256,6 +259,7 @@ void Player::SetKFCarWeapon(Car* pCar, s32 weapon_kind)
     // Port: the weapon is a script's number; Player::mWeapons and the ammo tables hold 28
     if (static_cast<u32>(weapon_kind) >= 28)
     {
+        port_MapDataError("Player::SetKFCarWeapon");
         return;
     }
 #endif
@@ -302,6 +306,7 @@ void Player::SetKFWeapon(s32 weapon_idx)
     // Port: the weapon is a script's number; Player::mWeapons and the ammo tables hold 28
     if (static_cast<u32>(weapon_idx) >= 28)
     {
+        port_MapDataError("Player::SetKFWeapon");
         return;
     }
 #endif

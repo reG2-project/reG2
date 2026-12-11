@@ -17,6 +17,9 @@
 #include "car_despawn_status.hpp"
 #include "map_0x370.hpp"
 #include <wchar.h>
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 struct gmp_zone_info;
 struct SCR_THREAD;
@@ -116,6 +119,7 @@ class CarThreadTriggers
         // Port: the index is a script's number, or AddThreadTrigger's -1 when all are taken
         if (idx >= GTA2_COUNTOF(mTriggers))
         {
+            port_MapDataError("CarThreadTriggers");
             return;
         }
 #endif

@@ -63,3 +63,20 @@ void (*gPortSpawnKit)(Player* pPlayer);
 Ped* (*gPortDeathViewPed)(Player* pPlayer, Ped* pAuxPed);
 void (*gPortCorpseKept)(Ped* pCorpse);
 int gPortNetRoundPad;
+
+void (*gPortMapErrorHook)(const char*);
+
+bool port_MapDataError(const char* what)
+{
+    if (gPortMapErrorHook)
+    {
+        gPortMapErrorHook(what);
+        return true;
+    }
+    static std::set<std::string> sLogged;
+    if (sLogged.insert(what).second)
+    {
+        SDL_Log("Map data error, the game goes on: %s", what);
+    }
+    return false;
+}

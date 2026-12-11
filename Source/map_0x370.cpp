@@ -24,6 +24,9 @@
 #include "CollisionSoundQueue.hpp"
 #include "block_face.hpp"
 #include "car_surface_type_more.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 DEFINE_GLOBAL(Map_0x370*, gMap_0x370, 0x6F6268);
 DEFINE_STATIC_MEMBER(gmp_block_info*, Map_0x370, sBlockInfo0, 0x6F5EB0);
@@ -565,6 +568,7 @@ void Map_0x370::SetZoneInfo(s32 zone_idx,
     // Port: the index is a script string's zone, -1 when the map has none of its name
     if (static_cast<u32>(zone_idx) >= mpZones->mNumZones)
     {
+        port_MapDataError("Map_0x370::SetZoneInfo");
         return;
     }
 #endif
@@ -633,6 +637,7 @@ gmp_zone_info* Map_0x370::GetZoneInfo(u16 zone_idx) const
     // Port: the index is a script string's zone, -1 when the map has none of its name: the default info
     if (zone_idx >= mpZones->mNumZones)
     {
+        port_MapDataError("Map_0x370::GetZoneInfo");
         return mpZoneInfo;
     }
 #endif
@@ -4368,6 +4373,7 @@ void Map_0x370::ChangeBlock(s32 x, s32 y, s32 z, s32 info_type_to_set, u16 info_
     // Port: a block the column has: the column's blocks are indexed by the script's z
     if (!PortCanEdit(this, x, y, z, false) || !GetBlock(x, y, z))
     {
+        port_MapDataError("Map_0x370::ChangeBlock");
         return;
     }
 #endif
@@ -4416,6 +4422,7 @@ void Map_0x370::AddNewBlock(s32 x, s32 y, s32 z, gmp_block_info* pBlockData)
 #if defined(GTA2_PORT)
     if (!PortCanEdit(this, x, y, z, true))
     {
+        port_MapDataError("Map_0x370::AddNewBlock");
         return;
     }
 #endif
@@ -4441,6 +4448,7 @@ void Map_0x370::RemoveBlock(s32 x_pos, s32 y_pos, s32 offset, char_type do_drop)
 #if defined(GTA2_PORT)
     if (!PortCanEdit(this, x_pos, y_pos, offset, false))
     {
+        port_MapDataError("Map_0x370::RemoveBlock");
         return;
     }
 #endif
@@ -4458,6 +4466,7 @@ void Map_0x370::LowerColumn(s32 x_pos, s32 y_pos)
 #if defined(GTA2_PORT)
     if (!PortCanEdit(this, x_pos, y_pos, 0, false))
     {
+        port_MapDataError("Map_0x370::LowerColumn");
         return;
     }
 #endif
@@ -4491,6 +4500,10 @@ void Map_0x370::LowerLevel(s32 x_min, s32 x_max, s32 y_min, s32 y_max)
 {
 #if defined(GTA2_PORT)
     // Port: a script's area, as far as the map goes
+    if (x_min < 0 || y_min < 0 || x_max > 255 || y_max > 255)
+    {
+        port_MapDataError("Map_0x370::LowerLevel");
+    }
     x_min = x_min < 0 ? 0 : x_min;
     y_min = y_min < 0 ? 0 : y_min;
     x_max = x_max > 255 ? 255 : x_max;

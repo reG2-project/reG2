@@ -24,6 +24,7 @@
 // Port: the saves, written whole and checked, and none while a replay plays.
 #include "../port/src/saves.hpp"
 #include "../port/src/cd_scripts.hpp"
+#include "../port/src/map_error.hpp" // port_MapDataError
 #endif
 
 DEFINE_GLOBAL(ScriptManager*, gScriptManager, 0x6F8060);
@@ -714,6 +715,7 @@ SCR_CMD_HEADER* ScriptManager::GetBasePointer(u16 idx)
     // Port: a command index from the script past its 6000 is none (net::CheckScr bounds the pointers themselves).
     if (idx >= GTA2_COUNTOF(mBasePointers))
     {
+        port_MapDataError("ScriptManager::GetBasePointer");
         return NULL;
     }
 #endif
@@ -775,6 +777,7 @@ void ScriptManager::AddCarThread(s32 ped_id, s32 car_id, u16 cmd_line)
     // Port: a script's 33rd car thread; the original writes past mCarTriggers
     if (pTrigger == mCarTriggers + GTA2_COUNTOF(mCarTriggers))
     {
+        port_MapDataError("ScriptManager::AddCarThread");
         return;
     }
 #endif
@@ -833,6 +836,7 @@ void ScriptManager::AddPhoneThread(s32 ped_id, s32 obj_id, u16 cmd_line)
     // Port: a script's 21st phone thread; the original writes past mPhoneTriggers
     if (pTrigger == mPhoneTriggers + GTA2_COUNTOF(mPhoneTriggers))
     {
+        port_MapDataError("ScriptManager::AddPhoneThread");
         return;
     }
 #endif

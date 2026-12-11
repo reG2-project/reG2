@@ -61,6 +61,7 @@
 #include "../port/src/retry.hpp"
 #include "../port/src/saves.hpp"
 #include "../port/src/net_hooks.hpp" // a network client's level start (gPortScriptCommandRuns)
+#include "../port/src/map_error.hpp" // port_MapDataError
 #endif
 // Back to force inline
 #define INLINE_MODE __forceinline
@@ -1775,6 +1776,7 @@ void ScriptThread::Handle_STOP_THREAD()
     if ((opcode_idx != SCRCMD_THREAD_ID && (opcode_idx <= SCRCMD_THREAD_DECLARE1 || opcode_idx > SCRCMD_THREAD_DECLARE5)) ||
         !static_cast<ScriptThread*>(pThread->mScriptThread))
     {
+        port_MapDataError("ScriptThread::Handle_STOP_THREAD");
         ScriptThread::Next(gBasePtr);
         return;
     }
@@ -7701,12 +7703,25 @@ bool ScriptThread::PoolUpdate()
 
     ScriptThread::MissionFailOnDeathOrArrest();
 
+#if defined(GTA2_PORT)
+    // Port: a thread that never yields is a map data error (the original scripts' most: 175 commands a tick, on
+    // Industrial); a network game stops it there
+    s32 port_commands = 0;
+#define PORT_WATCHDOG() \
+    if (++port_commands > 1000 && port_MapDataError("a script thread ran over 1000 commands in a tick")) \
+    { \
+        break; \
+    }
+#else
+#define PORT_WATCHDOG()
+#endif
     if (pCmd->mType == SCRCMD_START_EXEC)
     {
         do
         {
             ScriptThread::PreExecOpCode();
             gScriptManager->GetBasePointer(mNextCmd);
+            PORT_WATCHDOG()
         } while (mExecFlag > 0); //  execute opcodes in the same frame until an ENDEXEC
     }
     else //  It isn't an EXEC opcode
@@ -7730,7 +7745,9 @@ bool ScriptThread::PoolUpdate()
                 {
                     break;
                 }
+                PORT_WATCHDOG()
             }
+#undef PORT_WATCHDOG
         }
         else
         {
@@ -7781,6 +7798,7 @@ void ScriptThread::launch_mission(SCR_CMD_HEADER* pCmd, const char_type* pMissio
     if (!pMission || static_cast<u8>(pMission->mType) != 21 ||
         static_cast<u16>(pMission->mZoneIdx) >= GTA2_COUNTOF(gScriptManager->mMissionBasePtrIdx))
     {
+        port_MapDataError("ScriptThread::launch_mission");
         ScriptThread::Next(pCmd);
         return;
     }

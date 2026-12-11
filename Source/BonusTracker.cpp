@@ -5,6 +5,9 @@
 #include "bonus_event_type.hpp"
 #include "bonus_result.hpp"
 #include "ped_death_cause.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 // Wildcard values of the BonusRule gang and remap filters
 enum
@@ -223,6 +226,7 @@ s16 BonusTracker::GetBonusResult(u16 idx)
     // Port: the index is a script's number (port/docs/netcode.md, "Security")
     if (idx >= k_max_rules)
     {
+        port_MapDataError("BonusTracker::GetBonusResult");
         return bonus_result::unused_rule;
     }
 #endif

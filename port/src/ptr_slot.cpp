@@ -1,4 +1,5 @@
 #include "ptr_slot.hpp"
+#include "map_error.hpp"
 
 #include <unordered_map>
 #include <vector>
@@ -52,8 +53,13 @@ uint32_t PtrSlot_Handle(const void* p, uint32_t type)
 
 void* PtrSlot_Pointer(uint32_t handle, uint32_t type)
 {
-    if (handle == 0 || handle > Slots().size() || !(Slots()[handle - 1].mTypes & 1u << type))
+    if (handle == 0)
     {
+        return nullptr;
+    }
+    if (handle > Slots().size() || !(Slots()[handle - 1].mTypes & 1u << type))
+    {
+        port_MapDataError("a script slot read as another kind than it holds");
         return nullptr;
     }
     return Slots()[handle - 1].mPointer;

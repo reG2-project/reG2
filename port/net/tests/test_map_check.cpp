@@ -536,6 +536,8 @@ struct Car
 };
 
 // A script's numbers become no object, or only one the game stored as the slot's type
+int gMapErrors; // port_MapDataError's calls (the game's is in port/src/net_hooks.cpp)
+
 void TestPtrSlot()
 {
     Ped ped;
@@ -545,7 +547,7 @@ void TestPtrSlot()
     pedSlot = &ped;
     CHECK(static_cast<Ped*>(pedSlot) == &ped);
     carSlot.mHandle = pedSlot.mHandle; // a counter set to the ped's handle, read as a car
-    CHECK(static_cast<Car*>(carSlot) == nullptr);
+    CHECK(static_cast<Car*>(carSlot) == nullptr && gMapErrors == 1);
     carSlot = &car;
     CHECK(static_cast<Car*>(carSlot) == &car);
     CHECK(carSlot.mHandle != pedSlot.mHandle);
@@ -554,6 +556,7 @@ void TestPtrSlot()
         pedSlot.mHandle = forged;
         CHECK(static_cast<Ped*>(pedSlot) == nullptr);
     }
+    CHECK(gMapErrors == 4); // all but the empty slot
     pedSlot = nullptr;
     CHECK(pedSlot.mHandle == 0);
 }
@@ -615,6 +618,12 @@ void TestGameData(const char* dir)
     CHECK(files > 0);
 }
 } // namespace
+
+bool port_MapDataError(const char*)
+{
+    gMapErrors++;
+    return false;
+}
 
 int main()
 {

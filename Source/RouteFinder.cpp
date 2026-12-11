@@ -10,6 +10,9 @@
 #include "Hud.hpp"
 #include "Frontend.hpp"
 #include <cstdio>
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 // Forward declarations: the functions below are in address order
 static inline void WorldToScreen_RouteFinder_40CFC0(Camera* pCam, Fix16 x, Fix16 y, Fix16 z, Fix16* pOutX, Fix16* pOutY);
@@ -1027,6 +1030,7 @@ s16 RouteFinder::StoreRoute()
     }
     if (depth >= GTA2_COUNTOF(mRoutes[0].mJunctions))
     {
+        port_MapDataError("RouteFinder::StoreRoute");
         return -1;
     }
 #endif
@@ -1078,6 +1082,7 @@ s16 RouteFinder::StoreRouteReversed()
     }
     if (depth >= GTA2_COUNTOF(mRoutes[0].mJunctions))
     {
+        port_MapDataError("RouteFinder::StoreRouteReversed");
         return -1;
     }
 #endif

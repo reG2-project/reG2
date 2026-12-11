@@ -41,6 +41,7 @@
 #include "../port/src/net_hooks.hpp" // the network game's hooks (port/docs/netcode.md)
 #include "../port/src/player_looks.hpp"
 #include "../port/src/player_names.hpp"
+#include "../port/src/map_error.hpp" // port_MapDataError
 #endif
 
 #if defined(GTA2_PORT_SDL)
@@ -2073,6 +2074,7 @@ s32 Hud_Pager_C_Array::AddOnScreenCounter(s32* pCounter)
     // Port: none free, no counter; the original sets the one before the array.
     if (targetIdx == -1)
     {
+        port_MapDataError("Hud_Pager_C_Array::AddOnScreenCounter");
         return -1;
     }
 #endif
@@ -2088,6 +2090,7 @@ void Hud_Pager_C_Array::ClearPager(s32 idx)
     // Port: the index is a script's number (port/docs/netcode.md, "Security")
     if (static_cast<u32>(idx) >= GTA2_COUNTOF(mPagersArray))
     {
+        port_MapDataError("Hud_Pager_C_Array::ClearPager");
         return;
     }
 #endif
@@ -2112,6 +2115,7 @@ void Hud_Pager_C_Array::ClearClockOnly(s32 pager_idx)
     // Port: the index is a script's number (port/docs/netcode.md, "Security")
     if (static_cast<u32>(pager_idx) >= GTA2_COUNTOF(mPagersArray))
     {
+        port_MapDataError("Hud_Pager_C_Array::ClearClockOnly");
         return;
     }
 #endif
@@ -2125,6 +2129,7 @@ void Hud_Pager_C_Array::AddTime(s32 pager_idx, s32 time_to_add)
     // Port: the index is a script's number (port/docs/netcode.md, "Security")
     if (static_cast<u32>(pager_idx) >= GTA2_COUNTOF(mPagersArray))
     {
+        port_MapDataError("Hud_Pager_C_Array::AddTime");
         return;
     }
 #endif
@@ -2139,6 +2144,7 @@ void Hud_Pager_C_Array::ClearCounterOnly(s32 pager_idx)
     // Port: the index is a script's number (port/docs/netcode.md, "Security")
     if (static_cast<u32>(pager_idx) >= GTA2_COUNTOF(mPagersArray))
     {
+        port_MapDataError("Hud_Pager_C_Array::ClearCounterOnly");
         return;
     }
 #endif

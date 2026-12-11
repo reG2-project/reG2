@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Function.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 class gmp_map_zone;
 
@@ -50,6 +53,7 @@ class BonusTracker
         // Port: the index is a script's number (port/docs/netcode.md, "Security")
         if (idx >= k_max_rules)
         {
+            port_MapDataError("BonusTracker");
             return 0;
         }
 #endif
@@ -63,6 +67,7 @@ class BonusTracker
         // Port: the index is a script's number (port/docs/netcode.md, "Security")
         if (idx >= k_max_rules)
         {
+            port_MapDataError("BonusTracker");
             return;
         }
 #endif

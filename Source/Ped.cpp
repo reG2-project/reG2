@@ -63,6 +63,7 @@
 #include "ped_graphic_type.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/net_hooks.hpp" // the network game's hooks (port/docs/netcode.md)
+#include "../port/src/map_error.hpp" // port_MapDataError
 #endif
 
 // Modes of ChangePedStatesByMode: the ped_state_1/ped_state_2 pair each one sets
@@ -2319,6 +2320,7 @@ bool Ped::AddWeaponWithAmmo(s32 weapon_kind, char_type ammo)
     // Port: the weapon is a script's number; Player::mWeapons and the ammo tables hold 28
     if (static_cast<u32>(weapon_kind) >= 28)
     {
+        port_MapDataError("Ped::AddWeaponWithAmmo");
         return false;
     }
 #endif

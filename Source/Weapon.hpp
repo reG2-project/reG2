@@ -2,6 +2,9 @@
 
 #include "Function.hpp"
 #include "ang16.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 class Player;
 class Object;
@@ -36,7 +39,11 @@ class Weapon
     {
 #if defined(GTA2_PORT)
         // Port: a gang's weapons are a script's numbers; max_ammo_capacity holds 28
-        v = static_cast<u32>(v) < 28 ? v : 0;
+        if (!(static_cast<u32>(v) < 28))
+        {
+            port_MapDataError("Weapon kind");
+            v = 0;
+        }
 #endif
         mWeaponType = v;
     }
