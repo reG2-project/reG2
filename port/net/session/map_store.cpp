@@ -87,10 +87,11 @@ bool Look(const std::string& path, int kind, Known* out)
     return true;
 }
 
-void Touch(const std::string& dir)
+// Its use, for the least recently used cleanup: a file's time, as Windows sets no directory's
+void Touch(const std::string& path)
 {
     std::error_code ec;
-    fs::last_write_time(dir, fs::file_time_type::clock::now(), ec);
+    fs::last_write_time(path, fs::file_time_type::clock::now(), ec);
 }
 } // namespace
 
@@ -116,7 +117,7 @@ bool net::FindMapFiles(const MapManifest& m, std::string paths[kMapFileKinds], s
             if (k.hash == f.hash && k.problem.empty())
             {
                 paths[kind] = cached;
-                Touch(dir);
+                Touch(cached);
                 continue;
             }
             if (error && error->empty())
@@ -208,12 +209,14 @@ void net::PruneMapCache(const std::set<std::string>& keep)
     std::error_code ec;
     for (fs::directory_iterator it("cache/maps", ec), end; !ec && it != end; it.increment(ec))
     {
-        Entry e{it->path(), fs::last_write_time(it->path(), ec), 0};
+        Entry e{it->path(), fs::file_time_type::min(), 0};
         for (const char* name : {"file", "part"})
         {
             std::error_code none;
             const uint64_t n = fs::file_size(it->path() / name, none);
+            const fs::file_time_type time = fs::last_write_time(it->path() / name, none);
             e.bytes += none ? 0 : n;
+            e.time = !none && time > e.time ? time : e.time;
         }
         total += e.bytes;
         if (!keep.count(it->path().filename().string()))
