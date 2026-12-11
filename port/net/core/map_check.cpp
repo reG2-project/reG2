@@ -516,6 +516,10 @@ const size_t kStringBytes = 5118; // what Load reads of them
 const size_t kCommandRoom = 0x100;
 const int kMissions = 31; // ScriptManager::mMissionBasePtrIdx[31] and the mission data arrays
 const size_t kMissionName = 64; // LoadSubScripts' path in gTmpBuffer[256]
+// SCRCMD_COUNTER_SAVE and SCRCMD_COUNTER_SET_SAVE, which SaveScriptCounters copies to the save's 300
+const uint16_t kCounterSave = 275;
+const uint16_t kCounterSetSave = 276;
+const int kSavedCounters = 300;
 } // namespace
 
 std::string net::CheckGmp(const uint8_t* data, size_t size)
@@ -760,12 +764,20 @@ std::string net::CheckScr(const uint8_t* data, size_t size)
     {
         return "script size";
     }
+    int savedCounters = 0;
     for (size_t i = 0; i < kPointers; i++)
     {
-        if (U16(data + 2 * i) > kData - kCommandRoom)
+        const uint16_t at = U16(data + 2 * i);
+        if (at > kData - kCommandRoom)
         {
             return Fail("command %u at the end of the data", (unsigned)i);
         }
+        const uint16_t type = U16(data + kPointers * 2 + at + 2);
+        savedCounters += at && (type == kCounterSave || type == kCounterSetSave);
+    }
+    if (savedCounters > kSavedCounters)
+    {
+        return "too many saved counters";
     }
     // ScriptManager::LoadStringTbl walks the strings up to the table's size, each a 9-byte str_table_entry and a name
     // whose strlen it takes; LoadSubScripts makes a file name of a mission's (type 21)

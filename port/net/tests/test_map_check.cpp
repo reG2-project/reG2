@@ -1,8 +1,9 @@
 // port/net map check tests (ctest): small valid maps, styles and scripts, each broken in the ways the checks refuse, and
 // random damage to them that the checks themselves must read safely. GTA2_TEST_DATA=<a game's data folder> also checks
-// its .gmp, .sty and .scr files, which must all pass.
+// its .gmp, .sty and .scr files, which must all pass. And the script's object slots on 64-bit targets.
 #include "check.hpp"
 #include "../core/map_check.hpp"
+#include "../../src/ptr_slot.hpp"
 #include <ctype.h>
 #include <dirent.h>
 #include <stdio.h>
@@ -470,6 +471,13 @@ void TestScr()
     Set16(b, 2 * 77, 65536 - 0x20); // a command whose fields pass the data's end
     CHECK(Scr(b) != "");
     b = good;
+    for (int i = 0; i < 301; i++)
+    {
+        Set16(b, 2 * (100 + i), 1000 + 40 * i); // SaveScriptCounters copies 300 to the save
+        Set16(b, 12000 + 1000 + 40 * i + 2, 275);
+        CHECK((Scr(b) == "") == (i < 300));
+    }
+    b = good;
     Set16(b, kStrings - 2, 5119);
     CHECK(Scr(b) != "");
     b = good;
@@ -515,6 +523,39 @@ void TestFuzz()
         refused += checks[f](exact) != "";
     }
     printf("fuzz: %d of 6000 refused\n", refused);
+}
+
+struct Ped
+{
+    int mHealth;
+};
+
+struct Car
+{
+    int mSpeed;
+};
+
+// A script's numbers become no object, or only one the game stored as the slot's type
+void TestPtrSlot()
+{
+    Ped ped;
+    Car car;
+    PtrSlot32<Ped> pedSlot;
+    PtrSlot32<Car> carSlot;
+    pedSlot = &ped;
+    CHECK(static_cast<Ped*>(pedSlot) == &ped);
+    carSlot.mHandle = pedSlot.mHandle; // a counter set to the ped's handle, read as a car
+    CHECK(static_cast<Car*>(carSlot) == nullptr);
+    carSlot = &car;
+    CHECK(static_cast<Car*>(carSlot) == &car);
+    CHECK(carSlot.mHandle != pedSlot.mHandle);
+    for (uint32_t forged : {0u, 3u, 0x12345678u, 0xFFFFFFFFu})
+    {
+        pedSlot.mHandle = forged;
+        CHECK(static_cast<Ped*>(pedSlot) == nullptr);
+    }
+    pedSlot = nullptr;
+    CHECK(pedSlot.mHandle == 0);
 }
 
 bool ReadFile(const std::string& path, Bytes& out)
@@ -581,6 +622,7 @@ int main()
     TestSty();
     TestScr();
     TestFuzz();
+    TestPtrSlot();
     if (const char* dir = getenv("GTA2_TEST_DATA"))
     {
         TestGameData(dir);
