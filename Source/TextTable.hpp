@@ -72,25 +72,13 @@ public:
 };
 
 
-#if defined(GTA2_PORT)
-namespace PortKanji
-{
-bool Active();
-}
-#endif
-
 class TextTable
 {
   public:
     // 9.6f 0x452E60
     inline bool LangIsJapanese() const
     {
-#if defined(GTA2_PORT)
-        // Port: the port's CJK languages take the Japanese text path (port/src/kanji.hpp).
-        return mLangCode == 'j' || PortKanji::Active();
-#else
         return mLangCode == 'j';
-#endif
     }
 
     text_tkey mTKey; // 0x0

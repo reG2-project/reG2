@@ -9,9 +9,6 @@
 #include "gbh_graphics.hpp"
 #include "enums.hpp"
 #include "TextureCache.hpp"
-#if defined(GTA2_PORT)
-#include "../port/src/kanji.hpp"
-#endif
 
 DEFINE_GLOBAL(KanjiFont*, gKanjiFont, 0x6F5168);
 
@@ -46,13 +43,6 @@ void KanjiFont::LoadChunks(const char_type* pChunkId, u32 chunk_len)
 MATCH_FUNC(0x4D2090)
 void KanjiFont::Load_kanji_dat()
 {
-#if defined(GTA2_PORT)
-    // Port: the port's CJK languages bring their own font in this format (port/src/kanji.hpp).
-    if (PortKanji::Load(this))
-    {
-        return;
-    }
-#endif
     File::Global_Open("data\\kanji.dat");
 
     file_header header;
@@ -293,10 +283,6 @@ void KanjiFont::RenderLargeGlyph(wchar_t text_char)
 MATCH_FUNC(0x4D2710)
 STexture* KanjiFont::GetSmallGlyphTexture(wchar_t text_char)
 {
-#if defined(GTA2_PORT)
-    // Port: a texture per glyph and colour; the styles have one kanji sprite each, and the renderer draws later.
-    return PortKanji::Texture(this, text_char, false);
-#endif
     KanjiGlyph* pOldest;
     KanjiGlyph* pCurrent;
     u32 oldest_last_used = -1;
@@ -333,10 +319,6 @@ STexture* KanjiFont::GetSmallGlyphTexture(wchar_t text_char)
 MATCH_FUNC(0x4D27D0)
 STexture* KanjiFont::GetLargeGlyphTexture(wchar_t text_char)
 {
-#if defined(GTA2_PORT)
-    // Port: as GetSmallGlyphTexture.
-    return PortKanji::Texture(this, text_char, true);
-#endif
     KanjiGlyph* pOldest;
     KanjiGlyph* pCurrent;
     u32 oldest_last_used = -1;
@@ -373,15 +355,6 @@ STexture* KanjiFont::GetLargeGlyphTexture(wchar_t text_char)
 MATCH_FUNC(0x4D28A0)
 void KanjiFont::SetGlyphParamsFromFont(u16 font_type)
 {
-#if defined(GTA2_PORT)
-    // Port: the car name on its yellow plate in the English plate's navy, where grey hardly reads (port's CJK font).
-    if (font_type == 0x68u && PortKanji::Ours())
-    {
-        mColour = 0x99;
-        mOutlineColour = 0x9D;
-        return;
-    }
-#endif
     switch (font_type)
     {
         case 0x65u:
@@ -550,10 +523,6 @@ void KanjiFont::InitGlyphCaches()
         pGlyph->mSprtIndex = gGtx_0x106C->get_sprite_index(true_idx);
         pGlyph->mpTexture = gTextureCache_15D8->GetSpriteTexture(sprite_types_enum::font_7, font_idx, palette_types_enum::sprites_2, 0);
     }
-#if defined(GTA2_PORT)
-    // Port: the glyph textures again, in this style's palette.
-    PortKanji::Reset(this);
-#endif
 }
 
 MATCH_FUNC(0x4D2C80)
@@ -571,10 +540,6 @@ KanjiFont::KanjiFont()
 MATCH_FUNC(0x4D2CC0)
 KanjiFont::~KanjiFont()
 {
-#if defined(GTA2_PORT)
-    // Port: the glyph textures.
-    PortKanji::Free(this);
-#endif
     if (mpKBIT)
     {
         delete[] mpKBIT;

@@ -13,7 +13,6 @@
 #include "enums.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/glyphs.hpp"
-#include "../port/src/kanji.hpp"
 #endif
 
 // Forward declarations: the functions below are in address order
@@ -234,13 +233,6 @@ u16 gtx_0x106C::GetFontWidth(const u16* font_type, const wchar_t* pStr) const
 {
     if (*font_type >= 101)
     {
-#if defined(GTA2_PORT)
-        // Port: the port's CJK font has Latin at its own width, and large fonts like the style's big font (kanji.hpp).
-        if (const u16 width = PortKanji::Width(*font_type, *pStr))
-        {
-            return width;
-        }
-#endif
         // Standardized width for all letters
         return (*font_type < 201) ? 16 : 32;
     }
@@ -264,13 +256,6 @@ u16 gtx_0x106C::GetSpaceCharWidth(const u16* font_type) const
 {
     if (*font_type >= 101)
     {
-#if defined(GTA2_PORT)
-        // Port: the port's CJK font has a narrow space, for its narrow Latin, and the big font's in the large fonts.
-        if (const u16 width = PortKanji::SpaceWidth(*font_type))
-        {
-            return width;
-        }
-#endif
         // Standardized width for all space characters
         return (*font_type < 201) ? 16 : 32;
     }
@@ -284,13 +269,6 @@ s16 gtx_0x106C::GetLineSpacing(const u16* font_type) const
 {
     if (*font_type >= 0x65u)
     {
-#if defined(GTA2_PORT)
-        // Port: the port's CJK large fonts have the style's big font's line spacing (port/src/kanji.hpp).
-        if (const s16 spacing = PortKanji::LineSpacing(*font_type))
-        {
-            return spacing;
-        }
-#endif
         return (*font_type < 0xC9u) ? 0x11 : 0x22;
     }
     else

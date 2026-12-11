@@ -10,7 +10,6 @@
 #include "../port/src/frame_loop.hpp"
 #include "../port/src/twin_stick.hpp"
 #include "../port/src/minimap.hpp"
-#include "../port/src/kanji.hpp"
 #endif
 #include "hud_message_priority.hpp"
 #include "hud_brief_priority.hpp"
@@ -2346,10 +2345,6 @@ void Hud_Brief::StartCurrentBrief()
 {
     mNumChars = Hud_Brief::FormatCurrentBrief();
     mTickTimer = mNumChars * gHud_2B00->mTextSpeed;
-#if defined(GTA2_PORT)
-    // Port: a CJK brief stays as long as its English one: each CJK character counts as the Latin ones it replaces.
-    mTickTimer = PortKanji::ReadingLength(mStr, mNumChars) * gHud_2B00->mTextSpeed;
-#endif
     mFaceVariant = 0;
     mFaceAnimCharIdx = 0;
     mCurrBriefs->mWasDisplayed = 0;

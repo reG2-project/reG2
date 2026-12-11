@@ -6,7 +6,6 @@
 #include "PlyDat.hpp"
 #include "SoundObject.hpp"
 #include "TextTable.hpp"
-#include "languages.hpp"
 #include "menu.hpp"
 #include "reg2_version.h"
 #include "retry.hpp"
@@ -395,14 +394,13 @@ void Setup(Frontend* pFrontend)
     soon.mFontPalette = 0xFFFF;
 #endif
 
-    // RESUME SAVED STATUS named as the page it opens; the Japanese text stays, the port has no translation for it (its
-    // CJK languages have theirs).
+    // RESUME SAVED STATUS named as the page it opens; the Japanese text stays, the port has no translation for it.
     const struct
     {
         s32 mPage;
         s32 mOption;
     } kLoadGame[] = {{MENUPAGE_PLAY, 1}, {MENUPAGE_RESULTS_PLAYER_QUIT, 0}, {MENUPAGE_DEAD, 0}, {MENUPAGE_AREA_COMPLETE, 1}};
-    for (s32 i = 0; i < 4 && (!gText_0x14->LangIsJapanese() || PortLanguages::Translated(gText_0x14)); i++)
+    for (s32 i = 0; i < 4 && !gText_0x14->LangIsJapanese(); i++)
     {
         MenuItem& option = pFrontend->mMenuPagesArray[kLoadGame[i].mPage].mOptionsArray[kLoadGame[i].mOption];
         wcsncpy(option.mOptionNameStr, PortSettings::Translate(L"LOAD GAME"), 50);
@@ -501,7 +499,7 @@ bool Update(Frontend* pFrontend)
     return true;
 }
 
-// The warning in lines (pLines: 320 characters, the text's 160 and the breaks CJK text adds); where CONTINUE goes under it.
+// The warning in lines (pLines: 320 characters, the text's 160 and the breaks it may add); where CONTINUE goes under it.
 s32 DialogQuestion(Frontend* pFrontend, wchar_t* pLines)
 {
     static const wchar_t* const kCities[PortSaves::kNumCities] = {L"DOWNTOWN", L"RESIDENTIAL", L"INDUSTRIAL"};

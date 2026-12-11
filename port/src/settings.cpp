@@ -12,7 +12,6 @@
 #include "debug.hpp"
 #include "map_0x370.hpp"
 #include "languages.hpp"
-#include "kanji.hpp"
 #include "registry.hpp"
 #include "root_sound.hpp"
 #include "saves.hpp"
@@ -545,7 +544,7 @@ const TextTable* sCacheTable;
 char sCacheLang;
 u32 sCacheGeneration;
 bool sCacheBuilt;
-// The language's CLDR plural rule: 0 one|other, 1 Polish, 2 Russian and Ukrainian, 3 Brazilian (one: 0 and 1), 4 none.
+// The language's CLDR plural rule: 0 one|other, 1 Polish, 2 Russian and Ukrainian, 3 Brazilian (one: 0 and 1).
 s32 sPluralRule;
 
 s32 TranslationLanguage(char code)
@@ -1181,8 +1180,7 @@ void RefreshCache()
     sCacheGeneration = PortLanguages::Generation();
     const PortLanguages::Language* pPort = PortLanguages::Translated(gText_0x14) ? PortLanguages::Selected() : NULL;
     const char* pCode = pPort ? pPort->mCode : "";
-    sPluralRule = !strcmp(pCode, "pl") ? 1 : (!strcmp(pCode, "ru") || !strcmp(pCode, "uk")) ? 2 : !strcmp(pCode, "pt_BR") ? 3
-                : !strcmp(pCode, "zh_CN") ? 4 : 0;
+    sPluralRule = !strcmp(pCode, "pl") ? 1 : (!strcmp(pCode, "ru") || !strcmp(pCode, "uk")) ? 2 : !strcmp(pCode, "pt_BR") ? 3 : 0;
     const s32 lang = TranslationLanguage(gText_0x14->mLangCode);
     sCacheText.clear();
     for (s32 i = 0; i < kNumTranslations; i++)
@@ -1249,8 +1247,6 @@ s32 PluralForm(s32 n)
             return mod10 == 1 && mod100 != 11 ? 0 : few ? 1 : 2;
         case 3:
             return n == 0 || n == 1 ? 0 : 1;
-        case 4:
-            return 0;
         default:
             return n == 1 ? 0 : 1;
     }
@@ -1929,7 +1925,6 @@ void Change(Id id, s32 delta)
             delete gText_0x14;
             gText_0x14 = new TextTable();
             gText_0x14->Load();
-            PortKanji::LanguageChanged();
             if (inGame)
             {
                 RefreshZoneName();

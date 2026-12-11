@@ -12,12 +12,11 @@ check: every <code>_ui.txt formats the English text's arguments and fits the buf
 import argparse
 import os
 import re
-import struct
 import sys
 
 PORT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUT = os.path.join(PORT, 'resources', 'translations')
-CODES = ['pl', 'pt_BR', 'pt_PT', 'nl', 'ru', 'uk', 'tr', 'zh_CN']
+CODES = ['pl', 'pt_BR', 'pt_PT', 'nl', 'ru', 'uk', 'tr']
 
 # GTA2 Manager's key names (bob_?.gxt) by DirectInput code.
 BOB_DIK = {
@@ -162,23 +161,6 @@ KEY_NAME_LIMIT = 23  # menu.cpp KeyName mName[24]
 TOUCH_LIMIT = 31  # touch_controls.cpp MakeLabels texts[32]
 
 
-def kanji_chars(path):
-    """The characters zh_CN.kanji has (KIDX), None without it."""
-    if not os.path.exists(path):
-        return None
-    data = open(path, 'rb').read()
-    pos = 6
-    while pos + 8 <= len(data):
-        cid, size = data[pos:pos + 4], struct.unpack('<I', data[pos + 4:pos + 8])[0]
-        if cid == b'KIDX':
-            idx = struct.unpack('<%dH' % (size // 2), data[pos + 8:pos + 8 + size])
-            # The text codes of port/src/kanji.cpp: a code point ending in 00 is 0xF000 | its high byte.
-            code = lambda cp: cp << 8 if cp < 0x100 else (0xF000 | cp >> 8 if cp & 0xFF == 0 else cp)
-            return {cp for cp in range(0x10000) if idx[code(cp)] != 0xFFFF}
-        pos += 8 + size
-    return None
-
-
 def check(args):
     keys = port_keys()
     touch = open(os.path.join(PORT, 'src', 'touch_controls.cpp'), encoding='utf-8').read()
@@ -191,17 +173,12 @@ def check(args):
         if not os.path.exists(path):
             continue
         texts = read_keyed(path)
-        glyphs = kanji_chars(os.path.join(PORT, 'resources', 'fonts', 'zh_CN.kanji')) if code.startswith('zh') else None
 
         def translated(english):
             return texts.get(by_english.get(english, ''), english)
 
         for key, text in texts.items():
             where = '%s %s' % (code, key)
-            if glyphs is not None:
-                lacking = sorted({c for c in text if ord(c) > 0x20 and c != '|' and ord(c) not in glyphs})
-                if lacking:
-                    errors.append('%s: not in zh_CN.kanji: %s' % (where, ''.join(lacking)))
             if key.startswith('kn_'):
                 if len(text) > KEY_NAME_LIMIT:
                     errors.append('%s: key name %d > %d characters' % (where, len(text), KEY_NAME_LIMIT))

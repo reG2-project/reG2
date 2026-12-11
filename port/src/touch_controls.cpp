@@ -7,7 +7,6 @@
 #include "char.hpp"
 #include "TextTable.hpp"
 #include "glyphs.hpp"
-#include "kanji.hpp"
 #include "languages.hpp"
 #include "menu.hpp"
 #include "minimap.hpp"
@@ -1110,40 +1109,6 @@ const void* sLabelsStyle;
 s32 sLabelsFont = -1, sLabelsLang = -1;
 u32 sLabelsGeneration;
 
-// A CJK character from the font's bitmap at (x, top) in sLabels, white with a one pixel dark edge; its width.
-s32 KanjiLabelGlyph(wchar_t c, s32 x, s32 top)
-{
-    s32 w = 0;
-    const u8* pBits = PortKanji::Bitmap(c, &w);
-    if (!pBits)
-    {
-        return 0;
-    }
-    const auto ink = [&](s32 gx, s32 gy)
-    { return gx >= 0 && gy >= 0 && gx < 16 && gy < 16 && ((pBits[2 * gy] << 8 | pBits[2 * gy + 1]) & (0x8000 >> gx)); };
-    for (s32 y = -1; y <= 16; y++)
-    {
-        for (s32 gx = -1; gx <= 16; gx++)
-        {
-            const s32 px = x + gx, py = top + y;
-            if (px < 0 || py < 0 || px >= sLabelsW || py >= sLabelsH)
-            {
-                continue;
-            }
-            u32& pixel = sLabels[static_cast<size_t>(py) * sLabelsW + px];
-            if (ink(gx, y))
-            {
-                pixel = 0xFFFFFFFFu;
-            }
-            else if (!pixel && (ink(gx - 1, y) || ink(gx + 1, y) || ink(gx, y - 1) || ink(gx, y + 1)))
-            {
-                pixel = 0xC8000000u;
-            }
-        }
-    }
-    return w;
-}
-
 bool MakeLabels(s32 lang)
 {
     gtx_0x106C* pGtx = gGtx_0x106C;
@@ -1164,7 +1129,7 @@ bool MakeLabels(s32 lang)
     const auto glyph = [&](wchar_t c) { return pGtx->GetSpriteTrueIndex(sprite_types_enum::font_7, pGtx->GetSpriteIdxFromFont(fontType, c - 33)); };
     // The font's letters' palette, for the letters built at run time (PortGlyphs) drawn in it.
     const u8* pFontPal = pGtx->GetPalData(pGtx->get_phys_pal(pGtx->GetTruePalette(palette_types_enum::sprites_2, glyph('A'))));
-    // A character's sprite and palette; CJK characters (PortKanji) as the font's 16x16 bitmap instead, white.
+    // A character's sprite and palette.
     const auto sprite = [&](wchar_t c, const u8** ppPal) -> const sprite_index*
     {
         if (PortGlyphs::IsGlyph(c))
@@ -1176,14 +1141,6 @@ bool MakeLabels(s32 lang)
         *ppPal = pGtx->GetPalData(pGtx->get_phys_pal(pGtx->GetTruePalette(palette_types_enum::sprites_2, index)));
         return pGtx->get_sprite_index(index);
     };
-    const bool kanji = PortKanji::Active();
-    const auto width = [&](wchar_t c) -> s32
-    {
-        s32 w = 0;
-        const u8* pPal;
-        const sprite_index* pIndex = kanji ? NULL : sprite(c, &pPal);
-        return kanji ? (PortKanji::Bitmap(c, &w) ? w : 0) : (pIndex ? pIndex->mWidth : 0);
-    };
     wchar_t texts[kNumLabels][32];
     for (s32 i = 0; i < kNumLabels; i++)
     {
@@ -1191,7 +1148,7 @@ bool MakeLabels(s32 lang)
     }
     // Each line's width and the tallest glyph, then the pixels.
     s32 rows = 0;
-    sLabelsW = 1, sLabelH = kanji ? 18 : 1;
+    sLabelsW = 1, sLabelH = 1;
     for (s32 i = 0; i < kNumLabels; i++)
     {
         sLabelLines[i] = 0;
@@ -1205,10 +1162,13 @@ bool MakeLabels(s32 lang)
                     w += space;
                     continue;
                 }
-                w += width(*p);
                 const u8* pPal;
-                const sprite_index* pIndex = kanji ? NULL : sprite(*p, &pPal);
-                sLabelH = pIndex ? SDL_max(sLabelH, static_cast<s32>(pIndex->mHeight)) : sLabelH;
+                const sprite_index* pIndex = sprite(*p, &pPal);
+                if (pIndex)
+                {
+                    w += pIndex->mWidth;
+                    sLabelH = SDL_max(sLabelH, static_cast<s32>(pIndex->mHeight));
+                }
             }
             p += *p == '\n';
             sLabelW[i][sLabelLines[i]] = w;
@@ -1230,11 +1190,6 @@ bool MakeLabels(s32 lang)
                 if (*p == ' ' || *p < 33)
                 {
                     x += space;
-                    continue;
-                }
-                if (kanji)
-                {
-                    x += KanjiLabelGlyph(*p, x, top);
                     continue;
                 }
                 const u8* pPal;

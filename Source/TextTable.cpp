@@ -12,7 +12,6 @@
 #include "../port/src/settings.hpp"
 #include "../port/src/glyphs.hpp"
 #include "../port/src/languages.hpp"
-#include "../port/src/kanji.hpp"
 #endif
 
 DEFINE_GLOBAL(TextTable*, gText_0x14, 0x704DFC);
@@ -208,7 +207,7 @@ u16 TextTable::ToUpper(wchar_t ch) const
     {
         return PortGlyphs::ToUpper(ch);
     }
-    if (ch >= 0x80 && ch <= 0xFF && PortLanguages::Translated(this) && !PortKanji::Active())
+    if (ch >= 0x80 && ch <= 0xFF && PortLanguages::Translated(this))
     {
         return kToUpperTable_626590[ch - 128];
     }
@@ -272,13 +271,6 @@ static inline s32 __stdcall GetCharWidth_local_4539D0(u16 font_type, wchar_t chr
 MATCH_FUNC(0x5B5BC0)
 s32 __stdcall TextTable::InsertLineBreaksAndGetNumLines(wchar_t* pDestStr, const wchar_t* pSrcStr, s32 max_line_width, u16 font_type)
 {
-#if defined(GTA2_PORT)
-    // Port: CJK text breaks between its characters too (port/src/kanji.hpp).
-    if (PortKanji::Active() && font_type >= 101)
-    {
-        return PortKanji::InsertLineBreaks(pDestStr, pSrcStr, max_line_width, font_type);
-    }
-#endif
     const wchar_t* pSrc = pSrcStr;
     wchar_t* pDest = pDestStr;
     s32 num_of_lines = 1;
@@ -473,9 +465,6 @@ TextTable::TextTable()
     {
         mLangCode = 'e';
     }
-    // Port: the port's CJK languages draw with their own font through the Japanese text path.
-    const PortLanguages::Language* pPortLanguage = PortLanguages::Selected();
-    PortKanji::Select(pPortLanguage ? pPortLanguage->mCode : NULL);
 #endif
 }
 

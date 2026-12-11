@@ -4692,18 +4692,10 @@ MATCH_FUNC(0x4B57B0)
 void Frontend::DrawLastAndBestStats(u16 text_xpos, u16 text_ypos)
 {
     u16 font_type = mScoreFont;
-#if defined(GTA2_PORT)
-    // Port: the Japanese layout for the port's CJK languages too (port/src/kanji.hpp).
-    s32 line_height = !gText_0x14->LangIsJapanese() ? 14 : 16;
-    u8 main_stage_idx = gGameSession.GetMainStageIdx();
-
-    if (gText_0x14->LangIsJapanese())
-#else
     s32 line_height = gText_0x14->mLangCode != 106 ? 14 : 16;
     u8 main_stage_idx = gGameSession.GetMainStageIdx();
 
     if (gText_0x14->mLangCode == 106)
-#endif
     {
         text_ypos += 5;
     }
@@ -4723,12 +4715,7 @@ void Frontend::DrawLastAndBestStats(u16 text_xpos, u16 text_ypos)
     y_pos = text_ypos - 15;
     DrawStringDefaultPalette(tmpBuff, static_cast<u16>(text_xpos - x + 624), y_pos, font_type, 1);
 
-#if defined(GTA2_PORT)
-    // Port: as above.
-    if (gText_0x14->LangIsJapanese())
-#else
     if (gText_0x14->mLangCode == 106)
-#endif
     {
         text_ypos += 5;
     }
