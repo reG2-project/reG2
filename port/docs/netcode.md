@@ -13,7 +13,7 @@ DirectPlay sat (`NetPlay`), and the few changes to `Source/` are port-only hooks
 
 What works: 1-10 players on the game's multiplayer maps, frags, points and tag games, police, traffic, trains and ambient peds,
 joining and leaving mid-game, rounds with warmup, results and votes, map rotations, chat with commands, reconnecting,
-a frontend page to join, bots (scripted and trained), recordings that replay without a server. Protocol 43.
+a frontend page to join, map downloads, bots (scripted and trained), recordings that replay without a server. Protocol 54.
 
 The player limit is `NET_MAX_PLAYERS` (`core/player_limit.hpp`, 10), the port build's `MAX_PLAYERS`; the original and
 the MSVC build have 6. Every map has the server's player slots ("Maps and players"). Each look a script gives a player has
@@ -36,7 +36,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 
 | | Options |
 |---|---|
-| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list: the coordinator at `https://playreg2.duckdns.org`, or `GTA2_COORDINATOR`), `--password <text>` (asked of every player, any case), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
+| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list: the coordinator at `https://playreg2.duckdns.org`, or `GTA2_COORDINATOR`), `--password <text>` (asked of every player, any case), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--downloads on\|off` (players get the maps' files they lack, on), `--download-rate KB/s` (512, for all downloads together), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (people in for a round to start: 2, 1 with bots on the server), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
 | Client | `--connect host[:port]`, `--password`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
@@ -853,17 +853,20 @@ A little-endian bitstream (`core/bitstream.cpp`), never a copy of a struct: clie
 
 | Message | Channel | |
 |---|---|---|
-| `kMsgHello`, `kMsgWelcome`, `kMsgReject` | reliable | the join: the protocol version, the build, the name, `nyc.gci`'s CRC-32 (and a reconnect's session and token); the server's session, the slot, its token and name, the game's settings, the map with its files' CRC-32s (gmp, sty and scr) and the game to take snapshots of, the maps a vote chooses from |
+| `kMsgHello`, `kMsgWelcome`, `kMsgReject` | reliable | the join: the protocol version, the build, the name, `nyc.gci`'s CRC-32, the id of the map the client has ready (and a reconnect's session and token); the server's session, the slot, its token and name, the game's settings, the map's manifest (its files' names, sizes and SHA-256s) and the game to take snapshots of, the maps a vote chooses from (manifests too) |
+| `kMsgMapInfo` | reliable | instead of a welcome, to a hello whose map isn't the server's: its manifest and whether the server sends files |
+| `kMsgFileRequest`, `kMsgFileChunk` | download (reliable) | a map file by its SHA-256 from an offset; up to 16 KB of it ("Map downloads") |
 | `kMsgLeave` | reliable | why a client leaves (its copy of the map differs) |
 | `kMsgCommands` | unreliable | the last few commands (tick and input bits, each delta-coded against the one before; a key press with the character it typed) and the newest snapshot the client has |
 | `kMsgSnapshot`, `kMsgSnapshotPart` | unreliable | server tick, the baseline it is made against, the other players' forwarded controls, entities with field masks and changed fields (`core/snapshot.cpp`) |
-| `kMsgMapChange` | reliable | the next map, after a round, with its files' CRC-32s, the players of its game, the client's slot in it and the server tick the old game ends at |
+| `kMsgMapChange` | reliable | the next map, after a round, its manifest, the players of its game, the client's slot in it and the server tick the old game ends at |
 | `kMsgPing`, `kMsgPong` | unreliable | the client's clock, sent back at once, and its ping |
 | `kMsgPings` | unreliable | once a second, every player's ping for the scoreboard: the one its client reported (ENet's round trip until it has), or a bot |
 | `kMsgCommand`, `kMsgNotice` | reliable | a player's command; a line to show (a vote, a player ready) |
 
-ENet runs with `mtu` the link's MTU less IP and UDP's 28 bytes (`--mtu`, 1280 by default), two channels (never reliable
-data on the snapshot channel: under loss it delayed the snapshots), its throttle off (it dropped snapshots when the
+ENet runs with `mtu` the link's MTU less IP and UDP's 28 bytes (`--mtu`, 1280 by default), three channels (never reliable
+data on the snapshot channel: under loss it delayed the snapshots; the downloads' own, so a chunk never holds up the
+game's reliable messages), its throttle off (it dropped snapshots when the
 round trip rose) and a flush after every tick.
 
 ## Recordings
@@ -900,7 +903,7 @@ What a network game trusts, and what it doesn't:
   LAN party, a VPN) can read the chat and answer as the server. Play with people and networks you trust.
 - **A map pack is like an executable mod**: the game's loaders (GMP, STY, SCR) are the 1999 originals and trust every
   size, count and offset in their files, so a crafted map can run code on the machine that loads it. Install only map
-  packs from people you trust. A server sends no files: it only names files the player has in `data/`.
+  packs from people you trust. A downloaded map is checked first ("Map downloads"), and never lands in `data/`.
 - **The name rule**: a file name from the network (the welcome's and a map change's map, gmp, sty and scr, the vote's
   maps, a recording's) is taken only as a bare name, `[A-Za-z0-9_-]{1,20}` and its extension (`.gmp`, `.sty`, `.scr`;
   none for a map's `.mmp` name), any case; otherwise the join, map change or replay is refused with which name is
@@ -1081,11 +1084,13 @@ port/net/
   host.cpp        the host page's server, a child process, and what it prints
   server_list.cpp the coordinator's list (HTTP, the browser's fetch on the web), the listed servers' pings
   core/           no game, unit-tested: the bitstream, the protocol, entity states and their delta coding, the
-                  round's state, a map's players, the extra players' looks and start blocks
+                  round's state, a map's players, the extra players' looks and start blocks, a map's manifest
+                  and the downloads' plain logic (map_files.cpp, sha256.cpp), the downloaded files' check
   transport/      the network: an interface, its ENet implementation, a link conditioner for tests
   session/        server.cpp, client.cpp, round_flow.cpp (no game: tested on its own), the bots (bot*.cpp),
                   recording.cpp, env.cpp (the GTA2_NET_* switches), listing.cpp (the coordinator's heartbeats and
-                  probes, the server list's info query), upnp.cpp
+                  probes, the server list's info query), upnp.cpp, map_store.cpp and map_fetch.cpp (a client's
+                  map files: data/ or the cache, and their download)
   engine/         the bridge to the game (engine.hpp: what the session sees; internal.hpp: what its files share):
                     netplay.cpp       the game's NetPlay/NetUi for the port: the frame hook, the network game's start
                     snapshot.cpp      a snapshot captured and applied, the game's controls, shared helpers
