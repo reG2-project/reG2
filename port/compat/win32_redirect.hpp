@@ -85,6 +85,7 @@
 #include <io.h>
 #include <stdint.h>
 #include <stdio.h>
+const char* port_resolve_path(const char* path, char* out); // out: PATH_MAX bytes
 FILE* port_fopen(const char* path, const char* mode);
 // While a network game plays a downloaded map, its data\<name> opens <hostPath> (port/docs/netcode.md, "Map downloads")
 void port_redirect_data(const char* name, const char* hostPath);
