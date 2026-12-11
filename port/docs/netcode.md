@@ -148,7 +148,7 @@ hello that passes every check but whose id isn't the server's map gets `kMsgMapI
 the server sends files) instead of a welcome, and no slot: the client isn't in the game, nobody sees it join. The
 client looks for the files; with all of them it says hello again at once, with the id (one round trip more than
 before); else it downloads what it lacks on the download screen, then says hello again. **The download screen**
-is the joining page, full screen as in Source and Quake 3, with PLAY's picture (`frontend/1_Play.tga`): "Downloading
+is the joining page, full screen as in Source and Quake 3, with the bonus page's payphones (`frontend/2_Bonus1.tga`): "Downloading
 map <title>", a bar, the percent, the MB done and in all, CANCEL; "Checking map <title>" while the map check runs.
 Nothing of the map is drawn: its bytes are unchecked until the hash and the map check pass. A server that sends no files (`--downloads off`) gets a clear refusal: "this game's map X isn't on this
 machine, and the server doesn't send maps". A connection that said a hello but isn't in the game is dropped after

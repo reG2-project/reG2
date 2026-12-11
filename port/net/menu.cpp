@@ -568,7 +568,6 @@ Screen Build(const MenuPage& page)
                 snprintf(mb, sizeof(mb), "%d%%   %.1f of %.1f MB", percent, have / 1048576.0, total / 1048576.0);
                 s.title = (checking ? "Checking map " : "Downloading map ") + title;
                 s.text = "=" + std::to_string(percent) + "\n" + mb + "\n";
-                s.hint = "The map stays for the next time.";
                 static std::string sLogged;
                 const std::string logged = s.title + " " + std::to_string(percent / 10);
                 if (logged != sLogged)
@@ -1450,7 +1449,7 @@ void Picture(Frontend* pFrontend)
     const u16 option = pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx;
     if (pFrontend->mCurrentPageIdx == kPage && gPage == kProgressPage && gJoining && NetMenu_JoinStep() == 2)
     {
-        pFrontend->mMenuScreen = Play_1; // the download screen: PLAY's taxi in the crosshair (frontend/1_Play.tga)
+        pFrontend->mMenuScreen = BonusAC_3; // the download screen: the bonus page's payphones (frontend/2_Bonus1.tga)
     }
     else if (pFrontend->mCurrentPageIdx == kPage || (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU && option == 2))
     {
