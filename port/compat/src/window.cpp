@@ -197,6 +197,9 @@ HWND WINAPI CreateWindowExA(DWORD exStyle, LPCSTR className, LPCSTR title, DWORD
     const SDL_WindowFlags density = SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #elif defined(__ANDROID__)
     const SDL_WindowFlags density = SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FULLSCREEN;
+#elif defined(__APPLE__)
+    // A Retina screen's own pixels: the frame keeps its size in points and the renderer scales it to the drawable.
+    const SDL_WindowFlags density = SDL_WINDOW_HIGH_PIXEL_DENSITY;
 #else
     const SDL_WindowFlags density = 0;
 #endif
