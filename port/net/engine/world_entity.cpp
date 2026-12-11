@@ -45,6 +45,7 @@ void net::engine::CaptureWorld(Snapshot& out)
     {
         w.f[kWorldMapChoice + i] = r.mapChoice[i];
     }
+    w.f[kWorldNextMap] = r.nextMap;
     w.f[kWorldGame] = GameGeneration() & 0xFFFF;
     w.f[kWorldRand] = (int32_t)PortRand::State();
     w.f[kWorldSeed] = (int32_t)PortRand::Seed();
@@ -108,6 +109,7 @@ void net::engine::ApplyWorld(const EntityState& w)
     {
         r.mapChoice[i] = (uint8_t)w.f[kWorldMapChoice + i];
     }
+    r.nextMap = (uint8_t)w.f[kWorldNextMap];
     // The tag game's "it" is the server's, made the game's way (its weapons off, the arrow, "you're it")
     Player* it = GetPlayer(w.f[kWorldIt] - 1);
     if (it && it != gTagGame.mFugitive && gTagGame.IsTagGame())

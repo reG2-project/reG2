@@ -158,6 +158,7 @@ void net::RoundFlow::Left(int slot)
 net::RoundActions net::RoundFlow::Tick(uint32_t tick, const std::vector<RoundPlayer>& players)
 {
     RoundActions out;
+    mState.nextMap = mState.phase == kPhaseResults ? (uint8_t)(LikelyNext() + 1) : 0;
     const int tps = mRules.ticksPerSecond > 0 ? mRules.ticksPerSecond : 30;
     int in = 0; // the clients: the server's own bots never start a round alone, nor count for the minimum
     bool allReady = true;
@@ -360,6 +361,24 @@ void net::RoundFlow::Renumber(const std::vector<int>& to)
 int net::RoundFlow::RotationNext() const
 {
     return mRules.rotation && mMaps.size() > 1 ? (mCurrentMap + 1) % (int)mMaps.size() : mCurrentMap;
+}
+
+int net::RoundFlow::LikelyNext() const
+{
+    int votes[16] = {};
+    for (int i = 0; i < kRoundSlots; i++)
+    {
+        const int c = mState.mapChoice[i] - 1;
+        votes[c >= 0 && c < (int)mMaps.size() && c < 16 ? c : 0] += c >= 0 && c < (int)mMaps.size() && c < 16;
+    }
+    int best = -1, most = 0, tied = 0;
+    for (int m = 0; m < (int)mMaps.size() && m < 16; m++)
+    {
+        tied = votes[m] == most ? tied + 1 : votes[m] > most ? 1 : tied;
+        best = votes[m] > most ? m : best;
+        most = votes[m] > most ? votes[m] : most;
+    }
+    return !most ? RotationNext() : tied > 1 ? -1 : best;
 }
 
 int net::RoundFlow::NextMap() const

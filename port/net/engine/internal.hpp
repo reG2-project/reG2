@@ -140,6 +140,7 @@ enum WorldField
     kWorldPursuitCrews = kWorldPursuitTimer + 4,
     kWorldPursuitChased = kWorldPursuitCrews + 4,
     kWorldLead = kWorldPursuitChased + 4, // each player's lead (SpawnLead): its view is the same on both ends
+    kWorldNextMap = kWorldLead + MAX_PLAYERS, // RoundState::nextMap
 };
 enum CarField
 {
