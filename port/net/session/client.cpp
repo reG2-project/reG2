@@ -1538,23 +1538,6 @@ void net::Client::RejoinForMap()
     LeaveToMenu("downloading the map");
 }
 
-// In the results, the map the server would change to now: downloaded ahead if it isn't here
-void net::Client::Prefetch()
-{
-    const engine::Round& r = engine::CurrentRound();
-    const int next = r.phase == kPhaseResults ? r.nextMap - 1 : -1;
-    if (next >= 0 && next < (int)mVoteMaps.size() && mVoteMaps[next].Id() != mPrefetched && mVoteMaps[next].Id() != mMapId && !mFetchThenHello)
-    {
-        mPrefetched = mVoteMaps[next].Id();
-        mFetch.Stop();
-        mFetch.Start(mVoteMaps[next]);
-    }
-    if (mFetch.Active())
-    {
-        mFetch.Pump(mTransport.get());
-    }
-}
-
 void net::Client::Reconnect()
 {
     const long long now = NowMs();
@@ -1674,9 +1657,7 @@ void net::Client::ShowStatus()
     {
         centre = "Connection interrupted";
     }
-    const MapFetch::State fetch = mFetch.Progress();
-    const std::string fetching = mConnected && fetch.active ? "Downloading next map " + std::to_string(fetch.Percent()) + "%\n" : "";
-    engine::SetNetStatus(RoundCorner() + fetching + (mConnected && mPingShown ? mLinkShown + "ping " + std::to_string(mPingShown) : ""), centre);
+    engine::SetNetStatus(RoundCorner() + (mConnected && mPingShown ? mLinkShown + "ping " + std::to_string(mPingShown) : ""), centre);
     const LinkLevel level = mLeft ? kLinkGood : mWarning.Update(now, mConnected, mSynced, mPingMs);
     if (level != mWarningShown)
     {
@@ -1810,10 +1791,6 @@ void net::Client::Step()
         KeepChatLines();
         mProbe.Say(mFrame, mConnected, [this](const std::string& command) { SendCommand(command); });
         BotRound();
-        if (mConnected)
-        {
-            Prefetch();
-        }
     }
     if (!mConnected)
     {

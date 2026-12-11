@@ -614,20 +614,17 @@ void net::Server::OnCommands(int slot, BitReader& r)
     }
 }
 
-// A download's request, from a client in the game (the next map, early) or one that had a map info
+// A download's request, from a connection that had a map info (a player in the game has its map)
 void net::Server::OnFileRequest(uint32_t peer, BitReader& r)
 {
     Sha256 hash;
     uint32_t offset = 0;
     auto fetcher = mFetchers.find(peer);
-    if (!ReadFileRequest(r, hash, offset) || (SlotOfPeer(peer) < 0 && fetcher == mFetchers.end()))
+    if (!ReadFileRequest(r, hash, offset) || fetcher == mFetchers.end())
     {
         return;
     }
-    if (fetcher != mFetchers.end())
-    {
-        fetcher->second = NowMs();
-    }
+    fetcher->second = NowMs();
     if (!mConfig.downloads || !mServable.count(hash))
     {
         BitWriter w;

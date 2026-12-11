@@ -140,7 +140,6 @@ class Client
     void OnDownload(const TransportEvent& e);
     bool TakeDownload(const TransportEvent& e); // a download's chunk: taken out of the frame's events
     void RejoinForMap();
-    void Prefetch();
     void OnSnapshot(BitReader& r);
     void ReportBadEntities(const SnapshotHeader& h, const Snapshot& base, const Snapshot& snap, const DeltaCheck& check);
     void OnSnapshotPart(BitReader& r);
@@ -263,7 +262,6 @@ class Client
     bool mFetchThenHello = false; // the server's map info came: the hello again once mFetch has it
     bool mRejoining = false;
     ClientConfig mRejoin;
-    Sha256 mPrefetched; // the likely next map last fetched ahead
     uint32_t mSession = 0; // the server's run (a rejoin must find the same: a restarted server has another game)
     uint32_t mToken = 0; // our slot's (the welcome's): a rejoin's hello shows it to have the slot back as it was
     std::unique_ptr<engine::NavMap> mNavMap; // built once the game has its map
