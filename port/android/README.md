@@ -40,9 +40,9 @@ so a store such as F-Droid can rebuild it and publish it with our signature.
 ## Releases
 
 A release (`release.yml`, run by hand with a version x.y.z) tags the commit and runs `port.yml` on the tag, which
-calls `android.yml` to build the release APK of that version, signed, as `reG2-android.apk` in the draft
+calls `android.yml` to build the release APK of that version, signed, as `reG2-android-universal.apk` in the draft
 release. Without the signing secrets that job fails, and so does the release. The name has no version, so
-`https://github.com/reG2-project/reG2/releases/latest/download/reG2-android.apk` stays valid.
+`https://github.com/reG2-project/reG2/releases/latest/download/reG2-android-universal.apk` stays valid.
 
 Before a release, add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (for 0.9.0, `900.txt`): a few
 lines that F-Droid and Obtainium show as the release's changes.

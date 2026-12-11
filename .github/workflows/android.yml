@@ -5,7 +5,7 @@ name: Android
 # On a push: the debug APK, and the release APK signed when the repository has the secrets below, unsigned otherwise.
 # Called by port.yml on a release tag (release: true): the release APK only, versioned from the tag, signed with
 #   ANDROID_KEYSTORE_BASE64 (the keystore, base64), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD,
-# as reG2-android.apk; without them it fails rather than publish an unsigned APK.
+# as reG2-android-universal.apk; without them it fails rather than publish an unsigned APK.
 on:
   push:
     branches: ['main', 'port/**']
@@ -106,7 +106,7 @@ jobs:
         if: inputs.release
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          APK=$RUNNER_TEMP/out/reG2-android.apk
+          APK=$RUNNER_TEMP/out/reG2-android-universal.apk
           cp port/android/app/build/outputs/apk/release/app-release.apk "$APK"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/apksigner" verify --print-certs "$APK"
@@ -116,7 +116,7 @@ jobs:
         if: inputs.release
         with:
           name: reG2-android-release
-          path: ${{ runner.temp }}/out/reG2-android.apk
+          path: ${{ runner.temp }}/out/reG2-android-universal.apk
           if-no-files-found: error
           retention-days: 3
 
