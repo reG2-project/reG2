@@ -71,7 +71,7 @@ free Rockstar Classics installer or the CD. Saves and settings go in your user f
 
 On first start, CHOOSE YOUR STYLE asks how you want to play. CLASSIC is the game as it was in 1999:
 same lighting, same controls, saves at churches only. ENHANCED turns on refined lights and shadows, the
-day and night cycle, twin stick controls, autosave, job retry and frenzy respawn. Nothing is forced: every extra below
+day and night cycle, twin stick controls, autosave, job retry, frenzy respawn and taunt reactions. Nothing is forced: every extra below
 can be turned on or off later in OPTIONS (start menu, or Escape in game), one by one.
 
 ![CHOOSE YOUR STYLE](docs/images/pc_welcome.png)
@@ -130,6 +130,11 @@ territories, and the church where you save. Garages, phones and other places app
 them, and the streets you have yet to visit stay dark. Zoom in, look around and set a waypoint: an arrow then leads you there.
 
 ![The map of Residential, partly explored](docs/images/pc_city_map.png)
+
+**Taunt reactions.** GAME > TAUNT REACTIONS: burp or fart (HORN OR TAUNT on foot) next to people and they answer it,
+the police with their own lines. Keep at it and they lose patience: a passer-by runs off at the third, cops and gang members
+come to punch you at the fifth (a cop's punch means BUSTED), and an armed gang member pulls his gun at the eighth.
+Single player only.
 
 **And also** 3D sound, camera zoom, HUD scale, a frame rate counter. The new menus follow the game's language, as far as your
 copy of the game has it.

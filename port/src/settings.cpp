@@ -50,6 +50,7 @@ const Id kGameSettings[] = {kLanguage, kTextSpeed, kExplodingScores, kBlood,
 #if defined(GTA2_PORT_SDL)
                             kBloodEffects,
 #endif
+                            kTauntReactions,
 #if defined(GTA2_UPDATE_CHECK)
                             kUpdateCheck,
 #endif
@@ -99,7 +100,7 @@ namespace
 const wchar_t* const kNames[kCount] = {L"SOUND EFFECTS", L"MUSIC", L"3D SOUND", L"TEXT SPEED", L"LANGUAGE",
                                        L"FULL SCREEN", L"BRIGHTNESS", L"LIGHTING", L"EXPLODING SCORES", L"FRAME LIMIT",
                                        L"TRUE COLOUR", L"BLOOM", L"PIXEL LIGHTING", L"CAR HEADLIGHTS",
-                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS"};
+                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS", L"TAUNT REACTIONS"};
 const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN"};
 
 struct Language
@@ -311,6 +312,15 @@ const Translation kTranslations[] = {
     {L"A FAILED KILL FRENZY COMES BACK ON THE MAP", NULL,
      {L"UNE FRENESIE RATEE REVIENT SUR LA CARTE", L"EIN GESCHEITERTER AMOKLAUF KEHRT AUF DIE KARTE ZURÜCK",
       L"UNA FRENESIA FALLITA TORNA SULLA MAPPA", L"UN FRENESÍ FALLIDO VUELVE AL MAPA"}},
+    {L"TAUNT REACTIONS", NULL, {L"REACTIONS AUX PROVOCATIONS", L"REAKTIONEN AUF SPOTT", L"REAZIONI ALLE PROVOCAZIONI", L"REACCIONES A LAS BURLAS"}},
+    {L"NPCS ANSWER YOUR FARTS. 3 IN A ROW: PASSERS-BY RUN. 5: COPS BUST, GANGS PUNCH. 8: GANGS SHOOT", NULL,
+     {L"ILS REPONDENT AUX ROTS ET PETS. 3 DE SUITE : ILS FUIENT. 5 : ARRESTATION OU COUPS. 8 : TIRS",
+      L"LEUTE ANTWORTEN AUF RÜLPSER UND FÜRZE. 3 IN FOLGE: SIE GEHEN. 5: FESTNAHME, PRÜGEL. 8: SCHÜSSE",
+      L"LA GENTE RISPONDE A RUTTI E PETI. 3 DI FILA: FUGGONO. 5: ARRESTO O PUGNI. 8: LE GANG SPARANO",
+      L"LA GENTE RESPONDE A ERUCTOS Y PEDOS. 3 SEGUIDOS: HUYEN. 5: ARRESTO O PUÑETAZOS. 8: DISPAROS"}},
+    {L"NOBODY MINDS YOUR BURPS AND FARTS, AS IN THE ORIGINAL", NULL,
+     {L"PERSONNE NE REAGIT A VOS ROTS ET PETS, COMME DANS L'ORIGINAL", L"NIEMAND STÖRT SICH AN RÜLPSERN UND FÜRZEN, WIE IM ORIGINAL",
+      L"NESSUNO BADA A RUTTI E PETI, COME NELL'ORIGINALE", L"A NADIE LE IMPORTAN TUS ERUCTOS Y PEDOS, COMO EN EL ORIGINAL"}},
     {L"INFINITE LIVES", NULL, {L"VIES INFINIES", L"UNENDLICHE LEBEN", L"VITE INFINITE", L"VIDAS INFINITAS"}},
     {L"YOU NEVER RUN OUT OF LIVES: NO GAME OVER", NULL,
      {L"VOUS NE MANQUEZ JAMAIS DE VIES : PAS DE FIN DE PARTIE", L"DIR GEHEN NIE DIE LEBEN AUS: KEIN SPIELENDE",
@@ -677,6 +687,8 @@ const char* ScreenName(Id id)
             return "port_gun_effects";
         case kBloodEffects:
             return "port_blood_effects";
+        case kTauntReactions:
+            return "port_taunt_reactions";
         case kMinimap:
             return "port_minimap";
         case kMinimapOnly:
@@ -1357,6 +1369,10 @@ const wchar_t* Help(Id id)
 #endif
         case kKfRespawn:
             return L"A FAILED KILL FRENZY COMES BACK ON THE MAP";
+        case kTauntReactions:
+            // Within the help line's 95 characters, in every language: the counts are taunts each within 20 s of the last.
+            return TauntReactions() ? L"NPCS ANSWER YOUR FARTS. 3 IN A ROW: PASSERS-BY RUN. 5: COPS BUST, GANGS PUNCH. 8: GANGS SHOOT"
+                                    : L"NOBODY MINDS YOUR BURPS AND FARTS, AS IN THE ORIGINAL";
         case kInfiniteLives:
             return L"YOU NEVER RUN OUT OF LIVES: NO GAME OVER";
         default:
@@ -1409,6 +1425,11 @@ bool GunEffects()
 bool BloodEffects()
 {
     return Screen(kBloodEffects) != 0;
+}
+
+bool TauntReactions()
+{
+    return Screen(kTauntReactions) != 0;
 }
 
 // The original's max_frame_rate is not read: off, it ran the game as fast as the machine.
@@ -1523,6 +1544,7 @@ void ApplyStyle(Style style)
     SetStyleSetting(kAutosave, enhanced);
     SetStyleSetting(kRetry, enhanced);
     SetStyleSetting(kKfRespawn, enhanced);
+    SetStyleSetting(kTauntReactions, enhanced);
     SetStyleSetting(kInfiniteLives, 0);
     // ENHANCED: a frame each refresh of the screen.
     if (enhanced)
@@ -1783,6 +1805,7 @@ void Change(Id id, s32 delta)
         case kFireEffects:
         case kGunEffects:
         case kBloodEffects:
+        case kTauntReactions:
         case kMinimap:
         case kMinimapOnly:
             gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);
