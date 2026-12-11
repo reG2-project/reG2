@@ -35,8 +35,8 @@ in `Source/` is under it, or is a typedef or macro that is the original type on 
     for the target's pointers.
   - `.gxt`: the TKEY records are read into wider entries.
   - `.scr`: the declaration commands keep their object in the 4 bytes at 0x8. On 64-bit targets
-    these slots are `PtrSlot32` (`port/src/ptr_slot.hpp`), a handle into a table of pointers, so
-    the script keeps its layout.
+    these slots are `PtrSlot32` (`port/src/ptr_slot.hpp`), a handle into a table of pointers and the types
+    each was stored as (any other handle, or another type, reads as null), so the script keeps its layout.
   - `.gmp`: the column data are 4-byte words (`gmp_column_word`), not pointers.
 - Pointers the game keeps in 32-bit integers are pointer-sized on 64-bit targets: the car thread
   triggers' script command, NetPlay's buffers, the collided ped, the door's model id (shared with

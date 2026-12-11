@@ -870,7 +870,12 @@ void ScriptThread::Handle_THREAD_DECLARE4(SCR_THREAD* pCmd, s16* pThreadIdx)
     SCR_POINTER* pCharPointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(pCmd->mCharVarIdx));
     SCR_POINTER* pPhonePointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(pCmd->mCarOrPhoneIdx));
 
+#if defined(GTA2_PORT_64BIT)
+    // Port: 64-bit, the phone read as the object it is: a slot reads only as the type it was stored as (ptr_slot.hpp).
+    if (pCharPointer->mChar && pPhonePointer->mObj)
+#else
     if (pCharPointer->mChar && pPhonePointer->mCar)
+#endif
     {
         pPhonePointer->mObj->PoolGiveAndMarkDone();
         gScriptManager->AddPhoneThread(pCharPointer->mChar->get_id(), pPhonePointer->mObj->mId, *pThreadIdx);
