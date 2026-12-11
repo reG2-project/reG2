@@ -3,17 +3,17 @@
 [1002]
 ⅺ#Parabéns! Concluíste #todos# os #serviços da Zaibatsu#!#
 [1003]
-Ⅼ#Uhu-hu! Concluíste #todos# os #serviços dos Loonies#!#
+Ⅼ#Uhu-hu! Concluíste #todos# os #serviços dos Chalados#!#
 [1005]
 ⅹNinguém trai a poderosa Yakuza. Assassinos leais são o futuro, Kosai. Como recompensa, dou-te $40.000.
 [1006]
-ⅺGosto do teu estilo, Gecko! Tanto profissionalismo perante a adversidade merece receber $40.000.
+ⅺGosto do teu estilo, Lagartixa! Tanto profissionalismo perante a adversidade merece receber $40.000.
 [1007]
-ⅺErradicar estas ameaças infantis é um problema constante, Gecko. Mas agora estás $40.000 mais rico.
+ⅺErradicar estas ameaças infantis é um problema constante, Lagartixa. Mas agora estás $40.000 mais rico.
 [1008]
-ⅺImpressionante, Gecko! Esta demonstração de força vai lembrar aos bófias que não se morde a mão da Zaibatsu que os alimenta. O teu belo desempenho vale $40.000.
+ⅺImpressionante, Lagartixa! Esta demonstração de força vai lembrar aos bófias que não se morde a mão da Zaibatsu que os alimenta. O teu belo desempenho vale $40.000.
 [1009]
-ⅬUuh, Jumbo! Eu simplesmente ADORO este Dementia Limousine novo! Toma lá $40.000 por seres tão atencioso.
+ⅬUuh, Elefante! Eu simplesmente ADORO este Dementia Limousine novo! Toma lá $40.000 por seres tão atencioso.
 [1010]
 ⅹExcelente, Kosai! Agora traz o #carro# de volta ao #esconderijo#.
 [1011]
@@ -29,7 +29,7 @@ Foste preso!
 [1016]
 YAKUZA: SERVIÇOS FEITOS!
 [1017]
-LOONIES: SERVIÇOS FEITOS!
+CHALADOS: SERVIÇOS FEITOS!
 [1018]
 ZAIBATSU: SERVIÇOS FEITOS!
 [1019]
@@ -187,7 +187,7 @@ ZAIBATSU: SERVIÇOS FEITOS!
 [1095]
 ⅹPOR FAVOR, INFORME BRIEFING MORTO 1095 A ALAN JACK E WILLY MILLS!
 [1096]
-ⅹ#A Yakuza não faz negócios com Loonies. Põe-te a andar!#
+ⅹ#A Yakuza não faz negócios com Chalados. Põe-te a andar!#
 [1097]
 ⅹ#A Yakuza não faz negócios com as putas da Zaibatsu. Some-te!#
 [1098]
@@ -197,29 +197,29 @@ ZAIBATSU: SERVIÇOS FEITOS!
 [1100]
 ⅹPOR FAVOR, INFORME BRIEFING MORTO 1100 A ALAN JACK E WILLY MILLS!
 [1101]
-Ⅼ#Uhu-hu! Ah-ah! Precisas de mais respeito para trabalhar para os Loonies!#
+Ⅼ#Uhu-hu! Ah-ah! Precisas de mais respeito para trabalhar para os Chalados!#
 [1102]
-Ⅼ#Bem-vindo à Terra dos Loonies! #Mata gente da Yakuza# para nos deixares felizes!#
+Ⅼ#Bem-vindo à Terra dos Chalados! #Mata gente da Yakuza# para nos deixares felizes!#
 [1103]
-Ⅼ#Ó palerma, não estás já num serviço dos Lu-Lu-Loonies? Volta quando tiveres acabado-uu-uu!#
+Ⅼ#Ó palerma, não estás já num serviço dos Cha-Cha-Chalados? Volta quando tiveres acabado-uu-uu!#
 [1104]
-Ⅼ#Cuidado! Respeita os Loonies ou acabas... lobotomizado!#
+Ⅼ#Cuidado! Respeita os Chalados ou acabas... lobotomizado!#
 [1105]
-Ⅼ#Nós, Loonies, não gostamos do cheiro da Yakuza, e tu tresandas. Cocó! Cocó!#
+Ⅼ#Nós, Chalados, não gostamos do cheiro da Yakuza, e tu tresandas. Cocó! Cocó!#
 [1106]
-Ⅼ#Respeita os Loonies ou acabas lobotomizado!#
+Ⅼ#Respeita os Chalados ou acabas lobotomizado!#
 [1107]
-Ⅼ#Os Loonies não fazem negócio com aquela gente chata da Zaibatsu! Por isso, desanda!#
+Ⅼ#Os Chalados não fazem negócio com aquela gente chata da Zaibatsu! Por isso, desanda!#
 [1108]
 Ⅼ#Já fizeste este serviço, ó chanfrado!#
 [1109]
-Ⅼ#Ó desparafusado, já deste cabo deste serviço dos Loonies!#
+Ⅼ#Ó desparafusado, já deste cabo deste serviço dos Chalados!#
 [1110]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1110 A ALAN JACK E WILLY MILLS!
 [1111]
 ⅺ#Esperas que a Zaibatsu te respeite a TI?#
 [1112]
-ⅺ#Este é o território da Zaibatsu, lar apenas de quem #elimina Loonies#.#
+ⅺ#Este é o território da Zaibatsu, lar apenas de quem #elimina Chalados#.#
 [1113]
 ⅺ#Já estás num serviço da Zaibatsu. Volta só quando o teu trabalho estiver feito.#
 [1114]
@@ -227,7 +227,7 @@ ZAIBATSU: SERVIÇOS FEITOS!
 [1115]
 ⅺ#A Zaibatsu não negocia com a escória da Yakuza. FORA!#
 [1116]
-ⅺ#A Zaibatsu não negocia com o lixo dos Loonies. FORA!#
+ⅺ#A Zaibatsu não negocia com o lixo dos Chalados. FORA!#
 [1117]
 ⅺPOR FAVOR, INFORME BRIEFING MORTO 1117 A ALAN JACK E WILLY MILLS!
 [1118]
@@ -237,23 +237,23 @@ ZAIBATSU: SERVIÇOS FEITOS!
 [1120]
 ⅺPOR FAVOR, INFORME BRIEFING MORTO 1120 A ALAN JACK E WILLY MILLS!
 [1121]
-#Boa, Gecko! Mereceste bem os teus #$40.000#.#
+#Boa, Lagartixa! Mereceste bem os teus #$40.000#.#
 [1124]
 SERVIÇO CONCLUÍDO!
 [1125]
 SERVIÇO FALHOU!
 [1131]
-ⅺOuve, Gecko, é o Trey Welsh. Preciso de dinheiro limpo para subornar um bófia. Há uma carrinha de valores do Third World Bank às voltas pela cidade. Rouba-a.
+ⅺOuve, Lagartixa, é o Trey Welsh. Preciso de dinheiro limpo para subornar um bófia. Há uma carrinha de valores do Third World Bank às voltas pela cidade. Rouba-a.
 [1132]
 ⅺVai buscar a Unidade Z-Men e depois explico-te o serviço.
 [1133]
-ⅺOs Z-Men foram desta para melhor! O serviço acabou para ti, Gecko.
+ⅺOs Z-Men foram desta para melhor! O serviço acabou para ti, Lagartixa.
 [1134]
 ⅺSem carrinha de valores, não há dinheiro. Arranja um emprego normal, palhaço.
 [1135]
-ⅺOuve, Gecko, os Z-Men estão à tua espera. Toca a buzina para chamares a atenção deles.
+ⅺOuve, Lagartixa, os Z-Men estão à tua espera. Toca a buzina para chamares a atenção deles.
 [1137]
-ⅺO banco está à espera desta carrinha, por isso cuidado com ela, Gecko!
+ⅺO banco está à espera desta carrinha, por isso cuidado com ela, Lagartixa!
 [1138]
 ⅺAgarra na mala e põe-te a andar daí para fora!
 [1139]
@@ -261,23 +261,23 @@ SERVIÇO FALHOU!
 [1140]
 ⅺEncontra o Rollo Tomassi, amigo de longa data da Zaibatsu. Ele troca-te o dinheiro limpo pelo suborno para os bófias.
 [1141]
-ⅺO Rollo Tomassi tinha ligações à Zaibatsu, Gecko. Despachar o gajo foi uma PÉSSIMA jogada.
+ⅺO Rollo Tomassi tinha ligações à Zaibatsu, Lagartixa. Despachar o gajo foi uma PÉSSIMA jogada.
 [1142]
 ⅺEntrega o pacote ao bófia, com os nossos cumprimentos!
 [1143]
-ⅺIsso não foi lá muito esperto, Gecko.
+ⅺIsso não foi lá muito esperto, Lagartixa.
 [1144]
 ⅮDá os meus cumprimentos ao Trey Welsh. Lembra-lhe que o preço está a subir.
 [1145]
-ⅺO preço dele acabou de baixar, Gecko. Arranja um veículo e vai para o esconderijo.
+ⅺO preço dele acabou de baixar, Lagartixa. Arranja um veículo e vai para o esconderijo.
 [1146]
 ⅺVolta para a carrinha, meu anormal!
 [1147]
 ⅮA VERIFICAR AUTORIZAÇÃO... THIRD WORLD BANK... 0-01882A... AUTORIZAÇÃO... OK. TENHA UM BOM DIA.
 [1148]
-ⅺPodes beber essa merda poluída sozinho, Gecko. Adeus.
+ⅺPodes beber essa merda poluída sozinho, Lagartixa. Adeus.
 [1149]
-ⅺIsso não foi lá muito esperto, Gecko. O serviço está CANCELADO.
+ⅺIsso não foi lá muito esperto, Lagartixa. O serviço está CANCELADO.
 [1150]
 Eh, esperem por nós!
 [1151]
@@ -287,27 +287,27 @@ SERVIÇO FALHOU!
 [1153]
 SERVIÇO FALHOU!
 [1161]
-ⅺOlá, Gecko! Fala o Trey Welsh. A Yakuza anda a inundar as ruas com mercadoria barata. Preciso que abasteças os meus traficantes, JÁ. Vai buscar a nova remessa e mexe-te!
+ⅺOlá, Lagartixa! Fala o Trey Welsh. A Yakuza anda a inundar as ruas com mercadoria barata. Preciso que abasteças os meus traficantes, JÁ. Vai buscar a nova remessa e mexe-te!
 [1162]
-ⅺSê rápido, Gecko, e olho no relógio! Só tens TRÊS minutos para pôr esta merda na rua!
+ⅺSê rápido, Lagartixa, e olho no relógio! Só tens TRÊS minutos para pôr esta merda na rua!
 [1163]
-ⅺDemasiado lento, Gecko. Demasiado lento. Andaste a snifar parte da mercadoria?
+ⅺDemasiado lento, Lagartixa. Demasiado lento. Andaste a snifar parte da mercadoria?
 [1164]
-ⅺQue desgraça, Gecko. Acho que entregar pizzas é mais a tua onda.
+ⅺQue desgraça, Lagartixa. Acho que entregar pizzas é mais a tua onda.
 [1165]
-ⅺMais depressa, Gecko! Faltam três, e a malta quer pó outra vez.
+ⅺMais depressa, Lagartixa! Faltam três, e a malta quer pó outra vez.
 [1166]
-ⅺTraficantes mortos não servem a ninguém, muito menos a mim, Gecko.
+ⅺTraficantes mortos não servem a ninguém, muito menos a mim, Lagartixa.
 [1167]
 ⅺTique-taque, corre o ponteiro, faltam duas entregas no bairro inteiro.
 [1168]
-ⅺSe eu quisesse traficantes mortos, tinha contratado assassinos. Chegou a tua hora, Gecko.
+ⅺSe eu quisesse traficantes mortos, tinha contratado assassinos. Chegou a tua hora, Lagartixa.
 [1169]
-ⅺJá foram três, falta um. Vá lá, Gecko, mexe-te!
+ⅺJá foram três, falta um. Vá lá, Lagartixa, mexe-te!
 [1170]
-ⅺMeter traficantes em sacos de cadáveres não era o teu serviço, Gecko.
+ⅺMeter traficantes em sacos de cadáveres não era o teu serviço, Lagartixa.
 [1171]
-ⅺConduzes como o vento, Gecko. Acho que ainda vamos precisar dos teus serviços. Entretanto, toma lá $20.000 pelo incómodo.
+ⅺConduzes como o vento, Lagartixa. Acho que ainda vamos precisar dos teus serviços. Entretanto, toma lá $20.000 pelo incómodo.
 [1172]
 SERVIÇO FALHOU!
 [1173]
@@ -351,27 +351,27 @@ SERVIÇO FALHOU!
 [1205]
 SERVIÇO FALHOU!
 [1221]
-ⅺFala o Trey Welsh. Os Loonies meteram narcóticos na rede de água e lixaram o meu negócio de droga. A vingança vai ser simples. Primeiro, precisas de um Dementia especial dos Loonies.
+ⅺFala o Trey Welsh. Os Chalados meteram narcóticos na rede de água e lixaram o meu negócio de droga. A vingança vai ser simples. Primeiro, precisas de um Dementia especial dos Chalados.
 [1222]
-ⅺOs guardas dos Loonies parecem um bocado nervosos. Não deixes que te vejam.
+ⅺOs guardas dos Chalados parecem um bocado nervosos. Não deixes que te vejam.
 [1223]
-ⅺNão pedi um Dementia em chamas, Gecko. Arranja outro patrão.
+ⅺNão pedi um Dementia em chamas, Lagartixa. Arranja outro patrão.
 [1224]
 ⅺPrecisas de $5.000 para armadilhar o carro, por isso põe-te a trabalhar!
 [1225]
-ⅺOK, Gecko, o plano é este... Leva o Dementia à Oficina de Bombas e enche-o de explosivos. Depois devolve o Dementia armadilhado à garagem dos Loonies e manda esses lunáticos para a Lua.
+ⅺOK, Lagartixa, o plano é este... Leva o Dementia à Oficina de Bombas e enche-o de explosivos. Depois devolve o Dementia armadilhado à garagem dos Chalados e manda esses lunáticos para a Lua.
 [1226]
 ⅺEste carro não anda por telepatia, por isso volta já lá para dentro!
 [1227]
-ⅺA festa acabou na Terra dos Malucos, Gecko. Larga o Dementia armadilhado na garagem dos Loonies e ativa os explosivos.
+ⅺA festa acabou na Terra dos Malucos, Lagartixa. Larga o Dementia armadilhado na garagem dos Chalados e ativa os explosivos.
 [1228]
-ⅺO Dementia está armadilhado! Volta para o carro e conduz com calma até à garagem dos Loonies.
+ⅺO Dementia está armadilhado! Volta para o carro e conduz com calma até à garagem dos Chalados.
 [1229]
-ⅺNão abuses da minha paciência, Gecko. Volta para a carrinha!
+ⅺNão abuses da minha paciência, Lagartixa. Volta para a carrinha!
 [1230]
 ⅺPOR FAVOR, INFORME BRIEFING MORTO 1230 A ALAN JACK E WILLY MILLS!
 [1231]
-ⅺDeixa de perder tempo, Gecko. Vai buscar os Z-Men!
+ⅺDeixa de perder tempo, Lagartixa. Vai buscar os Z-Men!
 [1232]
 ⅺPOR FAVOR, INFORME BRIEFING MORTO 1232 A ALAN JACK E WILLY MILLS!
 [1233]
@@ -379,7 +379,7 @@ SERVIÇO FALHOU!
 [1235]
 ⅺPOR FAVOR, INFORME BRIEFING MORTO 1235 A ALAN JACK E WILLY MILLS!
 [1236]
-ⅺLixo como tu só serve para o passeio, Gecko.
+ⅺLixo como tu só serve para o passeio, Lagartixa.
 [1237]
 SERVIÇO FALHOU!
 [1238]
@@ -389,69 +389,69 @@ SERVIÇO FALHOU!
 [1240]
 Eh, esperem por nós!
 [1241]
-ⅺMerda, Gecko, vem aí um bando de Loonies da pesada. Precisas de reforços, e depressa. Pega na carrinha e vai ter com os Z-Men a North-West Zarelli.
+ⅺMerda, Lagartixa, vem aí um bando de Chalados da pesada. Precisas de reforços, e depressa. Pega na carrinha e vai ter com os Z-Men a North-West Zarelli.
 [1242]
 ⅺQuantas vezes achas que podes fazer merda?
 [1243]
-ⅺDeste cabo da carrinha! De volta aos telefones, Gecko.
+ⅺDeste cabo da carrinha! De volta aos telefones, Lagartixa.
 [1244]
-ⅺDeitaste a carrinha pela sanita abaixo! Arranja outro para te limpar o rabo, Gecko.
+ⅺDeitaste a carrinha pela sanita abaixo! Arranja outro para te limpar o rabo, Lagartixa.
 [1245]
-ⅺNão vais buscar ninguém de dentro de uma cela, Gecko. Aproveita a solidão.
+ⅺNão vais buscar ninguém de dentro de uma cela, Lagartixa. Aproveita a solidão.
 [1246]
 ⅺAgora vai buscar os Z-Men.
 [1247]
 ⅺOs Z-Men entram na carrinha quando buzinares.
 [1248]
-ⅺZ-Men! Mortos! Gecko, considera este serviço terminado.
+ⅺZ-Men! Mortos! Lagartixa, considera este serviço terminado.
 [1249]
-ⅺExcelente, Gecko, já tens os Z-Men. Agora segue para a garagem dos Loonies e acaba com aquele bando de malucos!
+ⅺExcelente, Lagartixa, já tens os Z-Men. Agora segue para a garagem dos Chalados e acaba com aquele bando de malucos!
 [1251]
 ⅺFala o Trey Welsh. O gangue de meia-tigela dos Yute anda armado em esperto, a esmagar os nossos carros novos da Zaibatsu para sucata. Quero respostas. Há um bufo chamado Lefty ao pé do casino. Descobre o que ele sabe.
 [1253]
 ⅺMataste o Lefty! Arranja outro patrão e outro emprego.
 [1255]
-ⅺÉ o Lefty! Enche o filho da mãe de porrada até ele dizer onde o chefe se esconde. Mas não o mates antes de ele falar, Gecko!
+ⅺÉ o Lefty! Enche o filho da mãe de porrada até ele dizer onde o chefe se esconde. Mas não o mates antes de ele falar, Lagartixa!
 [1256]
 Eh, não sei merda nenhuma. E mesmo que soubesse, não te dizia a ti nem ao Trey Welsh.
 [1257]
-ⅺPrecisavas daquele carro dos Yute, Gecko! Vai para casa fazer as malas.
+ⅺPrecisavas daquele carro dos Yute, Lagartixa! Vai para casa fazer as malas.
 [1258]
-ⅺRouba um carro dos Yute nas South Docks, Gecko, e não leves desaforos para casa.
+ⅺRouba um carro dos Yute nas South Docks, Lagartixa, e não leves desaforos para casa.
 [1259]
-ⅺFizeste do chefe dos Yute um churrasco! De volta aos telefones, Gecko.
+ⅺFizeste do chefe dos Yute um churrasco! De volta aos telefones, Lagartixa.
 [1260]
-ⅺA garantia anticorrosão foi à vida, Gecko. Considera-te despedido.
+ⅺA garantia anticorrosão foi à vida, Lagartixa. Considera-te despedido.
 [1261]
-ⅺParece que há alguém maior por trás do esmagamento dos carros, Gecko. Traz o chefe dos Yute para o QG da Zaibatsu e vamos usar terapia de elétrodos para descobrir o que ele sabe.
+ⅺParece que há alguém maior por trás do esmagamento dos carros, Lagartixa. Traz o chefe dos Yute para o QG da Zaibatsu e vamos usar terapia de elétrodos para descobrir o que ele sabe.
 [1262]
 Calma aí, ó valentão! O gajo que procuras está a relaxar no bordel Easy Rider.
 [1263]
 ⅺEh, tu não és o meu motorista!
 [1264]
-ⅺToca a buzina, Gecko. O Yute idiota vai pensar que o motorista dele o veio buscar.
+ⅺToca a buzina, Lagartixa. O Yute idiota vai pensar que o motorista dele o veio buscar.
 [1266]
-ⅺBom trabalho, Gecko, apanhaste o chefe dos Yute! Agora trá-lo, a ele e ao carro dos Yute, para o quartel-general da Zaibatsu. E garante que os dois chegam inteiros.
+ⅺBom trabalho, Lagartixa, apanhaste o chefe dos Yute! Agora trá-lo, a ele e ao carro dos Yute, para o quartel-general da Zaibatsu. E garante que os dois chegam inteiros.
 [1267]
-ⅺFica no carro, Gecko, enquanto o nosso amigo sai para conversar.
+ⅺFica no carro, Lagartixa, enquanto o nosso amigo sai para conversar.
 [1268]
-ⅺEu disse-te para teres cuidado, Gecko. Perdeste o carro E o serviço.
+ⅺEu disse-te para teres cuidado, Lagartixa. Perdeste o carro E o serviço.
 [1269]
-ⅺNão era para morrer ninguém da Zaibatsu. Tira umas férias, Gecko. Estás metido na merda até ao pescoço!
+ⅺNão era para morrer ninguém da Zaibatsu. Tira umas férias, Lagartixa. Estás metido na merda até ao pescoço!
 [1270]
 ⅺConseguimos o que queríamos. Leva o nosso amigo às South Docks e mostra-lhe ao vivo como funciona a prensa de carros dele.
 [1271]
 Eh, espera por mim!
 [1272]
-ⅺVolta para o carro, Gecko!
+ⅺVolta para o carro, Lagartixa!
 [1273]
 ⅺA prensa de carros das South Docks, lembras-te?
 [1274]
-ⅺSai do carro e deixa a grua trabalhar, Gecko. Mas não vás a lado nenhum. Observa e aprende como a Zaibatsu recicla o seu lixo.
+ⅺSai do carro e deixa a grua trabalhar, Lagartixa. Mas não vás a lado nenhum. Observa e aprende como a Zaibatsu recicla o seu lixo.
 [1275]
 ⅺPOR FAVOR, INFORME BRIEFING MORTO 1275 A ALAN JACK E WILLY MILLS!
 [1276]
-ⅺEu disse-te para observares e aprenderes, Gecko! Desaparece. A Zaibatsu não tem tempo para gente mariquinhas.
+ⅺEu disse-te para observares e aprenderes, Lagartixa! Desaparece. A Zaibatsu não tem tempo para gente mariquinhas.
 [1277]
 ⅺFoi divertido? Agora põe-te a caminho do bordel Easy Rider!
 [1278]
@@ -461,13 +461,13 @@ SERVIÇO FALHOU!
 [1280]
 SERVIÇO FALHOU!
 [1281]
-ⅹOlá, Kosai, é o Johnny Zoo. Os Loonies ainda me devem dinheiro pela mercadoria. Arranja um carro, vai até à City University e TRAZ OS MEUS DÓLARES!
+ⅹOlá, Kosai, é o Johnny Zoo. Os Chalados ainda me devem dinheiro pela mercadoria. Arranja um carro, vai até à City University e TRAZ OS MEUS DÓLARES!
 [1282]
 ⅹPOR FAVOR, INFORME BRIEFING MORTO 1282 A ALAN JACK E WILLY MILLS!
 [1283]
-ⅹToca a buzina, Kosai, os Loonies estão à tua espera.
+ⅹToca a buzina, Kosai, os Chalados estão à tua espera.
 [1284]
-ⅹNão se negoceia com Loonies mortos, Kosai. Considera este serviço terminado.
+ⅹNão se negoceia com Chalados mortos, Kosai. Considera este serviço terminado.
 [1285]
 ⅬNão pagamos nada! Morre, moço de recados da Yakuza!
 [1286]
@@ -477,7 +477,7 @@ SERVIÇO FALHOU!
 [1288]
 ⅹToca a buzina, ó tolo!
 [1289]
-ⅹOs Loonies são doidos pelos Gelados da Mary Jane. Arranja uma carrinha de gelados para poderes entrar no City Asylum, e depois damos uma lição a esse gangue de idiotas.
+ⅹOs Chalados são doidos pelos Gelados da Mary Jane. Arranja uma carrinha de gelados para poderes entrar no City Asylum, e depois damos uma lição a esse gangue de idiotas.
 [1290]
 ⅹPrecisas de $5.000 para encher a carrinha de gelados de explosivos.
 [1291]
@@ -495,7 +495,7 @@ SERVIÇO FALHOU!
 [1297]
 ⅹPOR FAVOR, INFORME BRIEFING MORTO 1297 A ALAN JACK E WILLY MILLS!
 [1298]
-ⅹLeva a carrinha de gelados até ao manicómio dos Loonies. Lá dentro, destrói os tanques de Gás da Alegria.
+ⅹLeva a carrinha de gelados até ao manicómio dos Chalados. Lá dentro, destrói os tanques de Gás da Alegria.
 [1299]
 ⅹVolta para a carrinha de gelados antes que a minha paciência derreta, Kosai.
 [1300]
@@ -505,11 +505,11 @@ SERVIÇO FALHOU!
 [1302]
 ⅹArma a bomba da carrinha de gelados e foge do manicómio, depressa.
 [1303]
-ⅹSuperfantástico, Kosai! Os Loonies estão perdidos sem o Gás da Alegria. Toma $40.000 pelo teu árduo trabalho.
+ⅹSuperfantástico, Kosai! Os Chalados estão perdidos sem o Gás da Alegria. Toma $40.000 pelo teu árduo trabalho.
 [1304]
 ⅹÉ óbvio que és demasiado fraco para concluir até a mais simples das tarefas, Kosai. Que pena.
 [1305]
-ⅹA tua estupidez custou-me caro, Kosai. Deixo-te a brincar com os Loonies.
+ⅹA tua estupidez custou-me caro, Kosai. Deixo-te a brincar com os Chalados.
 [1306]
 ⅹNão tolero esse teu contacto íntimo com os bófias, Kosai. No futuro, mantém a distância.
 [1307]
@@ -521,11 +521,11 @@ SERVIÇO FALHOU!
 [1310]
 SERVIÇO FALHOU!
 [1311]
-ⅬOlá, Jumbo, fala o Elmo. Os bófias têm um Dementia Limousine novo no parque de carros apreendidos e eu quero-o MUITO. Vai ter com o meu amigo Dodo à universidade, ele vai ajudar-te.
+ⅬOlá, Elefante, fala o Elmo. Os bófias têm um Dementia Limousine novo no parque de carros apreendidos e eu quero-o MUITO. Vai ter com o meu amigo Dodo à universidade, ele vai ajudar-te.
 [1312]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1312 A ALAN JACK E WILLY MILLS!
 [1313]
-ⅬOh-oh! O Dodo morreu! Acho que nunca te vou conseguir perdoar, Jumbo.
+ⅬOh-oh! O Dodo morreu! Acho que nunca te vou conseguir perdoar, Elefante.
 [1314]
 ⅬOlá, amigo especial do Elmo. Mandei deixar uma arma e umas bombas nas traseiras do Harman Hotel. Adorava ir, mas hoje é noite de banho.
 [1315]
@@ -533,7 +533,7 @@ SERVIÇO FALHOU!
 [1316]
 ⅬO guarda à porta do parque dos bófias é demasiado querido para morrer. Arranja um carro e vai ter com o Lance, ele distrai o guarda por $1.000 a sessão.
 [1317]
-ⅬO Lance está... morto, Jumbo. Arranja outro emprego.
+ⅬO Lance está... morto, Elefante. Arranja outro emprego.
 [1318]
 ⅬEstás a falar a sério? Não me mexo por menos de mil.
 [1319]
@@ -541,33 +541,33 @@ SERVIÇO FALHOU!
 [1320]
 ⅬMil paus! Sou todo teu, meu grandalhão.
 [1321]
-ⅬO Lance! Morto! O serviço acabou para ti, Jumbo.
+ⅬO Lance! Morto! O serviço acabou para ti, Elefante.
 [1322]
 ⅬDeixa o Lance à porta do parque dos bófias e sai do veículo, o Lance vai precisar dele.
 [1323]
-ⅬNão podes abandonar o Lance, Jumbo!
+ⅬNão podes abandonar o Lance, Elefante!
 [1324]
-ⅬConduz até ao parque dos bófias, e despacha-te, Jumbo!
+ⅬConduz até ao parque dos bófias, e despacha-te, Elefante!
 [1325]
-ⅬSai do veículo, Jumbo, e espera para ver se o Lance faz o que tem a fazer.
+ⅬSai do veículo, Elefante, e espera para ver se o Lance faz o que tem a fazer.
 [1326]
-ⅬEu não disse que podias matar o bófia, Jumbo. Considera-te fora do serviço.
+ⅬEu não disse que podias matar o bófia, Elefante. Considera-te fora do serviço.
 [1327]
-ⅬO carro dos meus sonhos! Feito em sucata! Fica longe de mim durante uns tempos, Jumbo.
+ⅬO carro dos meus sonhos! Feito em sucata! Fica longe de mim durante uns tempos, Elefante.
 [1328]
 ⅬO charme ordinário do Lance está a resultar. Entra no parque dos bófias e mata o outro guarda, não vou com a cara dele.
 [1329]
 ⅬChiu! Não deixes que o guarda te veja!
 [1330]
-ⅬEle viu-te, Jumbo. Isto vai complicar o serviço.
+ⅬEle viu-te, Elefante. Isto vai complicar o serviço.
 [1331]
 ⅬUsa os teus cocktails molotov para rebentar as fechaduras da porta.
 [1332]
 ⅬPega nesse Dementia Limousine e prego a fundo!
 [1333]
-ⅬEste carro está a escaldar, Jumbo, por isso volta lá para dentro!
+ⅬEste carro está a escaldar, Elefante, por isso volta lá para dentro!
 [1334]
-ⅬOK, Jumbo, leva o Limousine de volta para o manicómio, na maior calma, ya!
+ⅬOK, Elefante, leva o Limousine de volta para o manicómio, na maior calma, ya!
 [1335]
 ⅬDeixa-te de palhaçadas e conduz até ao manicómio, na boa, irmão.
 [1336]
@@ -621,9 +621,9 @@ SERVIÇO FALHOU!
 [1376]
 ⅹO homem que destrói um Medicar, Kosai, não está bom da cabeça. Gente dessa não arranja emprego.
 [1377]
-ⅹO Gama Rei tem de ser levado para o esconderijo antes que os Loonies mandem assassinos. Despacha-te!
+ⅹO Gama Rei tem de ser levado para o esconderijo antes que os Chalados mandem assassinos. Despacha-te!
 [1378]
-ⅹO Gama Rei roubou segredos aos Loonies, por isso estão mortinhos por apanhá-lo. Guarda-lhe as costas, Kosai.
+ⅹO Gama Rei roubou segredos aos Chalados, por isso estão mortinhos por apanhá-lo. Guarda-lhe as costas, Kosai.
 [1379]
 ⅹVolta para o Medicar, Kosai!
 [1380]
@@ -663,19 +663,19 @@ SERVIÇO FALHOU!
 [1411]
 SERVIÇO FALHOU!
 [1432]
-ⅬOlá, Jumbo! Fala o Elmo. Estou aborrecido, por isso vou começar uma guerra de gangues. Primeiro, quero que roubes um Z-Type da Zaibatsu e atropeles os três manda-chuvas da Yakuza do Johnny Zoo.
+ⅬOlá, Elefante! Fala o Elmo. Estou aborrecido, por isso vou começar uma guerra de gangues. Primeiro, quero que roubes um Z-Type da Zaibatsu e atropeles os três manda-chuvas da Yakuza do Johnny Zoo.
 [1433]
-ⅬBoa, Jumbo! Fica com os Loonies, nós é que nos divertimos mais. Toma $60.000 para brincares.
+ⅬBoa, Elefante! Fica com os Chalados, nós é que nos divertimos mais. Toma $60.000 para brincares.
 [1434]
-ⅬUuh, o Z-Type é bué fixe, Jumbo. Agora vai caçar aqueles gajos da Yakuza!
+ⅬUuh, o Z-Type é bué fixe, Elefante. Agora vai caçar aqueles gajos da Yakuza!
 [1435]
-ⅬOlha, Jumbo, TENS de usar um Z-Type da Zaibatsu para o meu plano resultar.
+ⅬOlha, Elefante, TENS de usar um Z-Type da Zaibatsu para o meu plano resultar.
 [1436]
-ⅬConduzir assim tão mal exige prática. Vemo-nos por aí, Jumbo.
+ⅬConduzir assim tão mal exige prática. Vemo-nos por aí, Elefante.
 [1437]
-ⅬBem-vindo à Cidade da Yakuza, Jumbo! Boa caçada!
+ⅬBem-vindo à Cidade da Yakuza, Elefante! Boa caçada!
 [1438]
-ⅬVolta para o território da Yakuza, Jumbo.
+ⅬVolta para o território da Yakuza, Elefante.
 [1439]
 ⅬUhu-hu! Aposto que isso dói!
 [1440]
@@ -685,9 +685,9 @@ SERVIÇO FALHOU!
 [1442]
 ⅬRouba um Miara da Yakuza e vai até ao bairro da Zaibatsu, depois atropela os três principais tenentes Z do Trey Welsh. Ah ah ah!
 [1443]
-ⅬOlha, Jumbo, TENS de usar um Miara da Yakuza para o meu plano resultar.
+ⅬOlha, Elefante, TENS de usar um Miara da Yakuza para o meu plano resultar.
 [1444]
-ⅬFixe, Jumbo! Agora, a caminho do bairro da Zaibatsu para uma matança empresarial.
+ⅬFixe, Elefante! Agora, a caminho do bairro da Zaibatsu para uma matança empresarial.
 [1445]
 ⅬO ar está limpo, só pode ser o bairro da Zaibatsu. Meus senhores, que comece a matança!
 [1446]
@@ -699,17 +699,17 @@ SERVIÇO FALHOU!
 [1449]
 ⅬE Zaibatsu entre as refeições!
 [1450]
-ⅬUm Yakuza fugiu, Jumbo! Isso não presta! Volta a limpar sanitas.
+ⅬUm Yakuza fugiu, Elefante! Isso não presta! Volta a limpar sanitas.
 [1451]
-ⅬUm Yakuza fugiu, Jumbo, por isso agora és tu a cabra sem emprego.
+ⅬUm Yakuza fugiu, Elefante, por isso agora és tu a cabra sem emprego.
 [1452]
-ⅬUm Yakuza fugiu, Jumbo, e eu a pensar que o burro era eu.
+ⅬUm Yakuza fugiu, Elefante, e eu a pensar que o burro era eu.
 [1453]
-ⅬUm Zaibatsu fugiu, Jumbo. Volta para as saias da mamã.
+ⅬUm Zaibatsu fugiu, Elefante. Volta para as saias da mamã.
 [1454]
-ⅬUm Zaibatsu fugiu! Fizeste asneira, Jumbo. Volta para trás do balcão.
+ⅬUm Zaibatsu fugiu! Fizeste asneira, Elefante. Volta para trás do balcão.
 [1455]
-ⅬUm Zaibatsu fugiu, Jumbo. Sabes que mais? Já não gosto de ti.
+ⅬUm Zaibatsu fugiu, Elefante. Sabes que mais? Já não gosto de ti.
 [1456]
 SERVIÇO FALHOU!
 [1457]
@@ -725,25 +725,25 @@ SERVIÇO FALHOU!
 [1462]
 SERVIÇO FALHOU!
 [1463]
-ⅬOlha, Jumbo! Devias conhecer o Cosmo Trouble, em Downtown. Ele tem um serviço doido varrido para ti!
+ⅬOlha, Elefante! Devias conhecer o Cosmo Trouble, na Baixa. Ele tem um serviço doido varrido para ti!
 [1464]
-ⅬJumbo, sou eu, o Elmo. Aquela chamada era uma partida. Caíste numa armadilha do meu irmão doido varrido, que mandou três assassinos a sério atrás de ti. É melhor matá-los, e depressa!
+ⅬElefante, sou eu, o Elmo. Aquela chamada era uma partida. Caíste numa armadilha do meu irmão doido varrido, que mandou três assassinos a sério atrás de ti. É melhor matá-los, e depressa!
 [1465]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1465 A ALAN JACK E WILLY MILLS!
 [1466]
-ⅬMuito bem, Jumbo! DESPACHASTE aquele cabrão.
+ⅬMuito bem, Elefante! DESPACHASTE aquele cabrão.
 [1467]
-ⅬSe calhar não és assim tão louco, Jumbo, porque aqueles assassinos já foram à vida. Toma $40.000.
+ⅬSe calhar não és assim tão louco, Elefante, porque aqueles assassinos já foram à vida. Toma $40.000.
 [1468]
-ⅬÓ pateta, Jumbo! Aqueles assassinos encheram-te de chumbo!
+ⅬÓ pateta, Elefante! Aqueles assassinos encheram-te de chumbo!
 [1469]
-ⅬQuando os bófias te apanham, Jumbo, todos os serviços são cancelados!
+ⅬQuando os bófias te apanham, Elefante, todos os serviços são cancelados!
 [1470]
 SERVIÇO FALHOU!
 [1471]
 SERVIÇO FALHOU!
 [1500]
-ⅬEntão, Jumbo, fala o Elmo. As novas drogas da Yakuza estão a pôr os loucos sãos, o que é péssimo para nós, Loonies. Vai buscar explosivos à universidade e usa-os para fazer estragos no J-Lab.
+ⅬEntão, Elefante, fala o Elmo. As novas drogas da Yakuza estão a pôr os loucos sãos, o que é péssimo para nós, Chalados. Vai buscar explosivos à universidade e usa-os para fazer estragos no J-Lab.
 [1501]
 ⅬDespacha o guarda baixote da Yakuza e põe os explosivos no lugar dele. JÁ!
 [1502]
@@ -751,37 +751,37 @@ SERVIÇO FALHOU!
 [1503]
 ⅹNinguém entra no J-Lab!
 [1504]
-ⅹVais morrer no J-Lab, Loony!
+ⅹVais morrer no J-Lab, Chalado!
 [1505]
-ⅬBela pontaria, Jumbo! Põe os explosivos no lugar dele.
+ⅬBela pontaria, Elefante! Põe os explosivos no lugar dele.
 [1506]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1506 A ALAN JACK E WILLY MILLS!
 [1507]
-ⅬSobe as escadas e aprecia o espetáculo, Jumbo. O J-Lab vai fechar as portas para sempre!
+ⅬSobe as escadas e aprecia o espetáculo, Elefante. O J-Lab vai fechar as portas para sempre!
 [1508]
 ⅬAh, sim, baby, olha-me para aquilo a rebentar! Narcóticos em chamas são o meu fogo de artifício favorito.
 [1509]
-ⅬO J-Lab foi à vida e os Loonies estão a salvo na sua loucura. És um gajo mesmo fixe, Jumbo. Talvez façamos negócio noutro dia. Por agora, toma $40.000.
+ⅬO J-Lab foi à vida e os Chalados estão a salvo na sua loucura. És um gajo mesmo fixe, Elefante. Talvez façamos negócio noutro dia. Por agora, toma $40.000.
 [1511]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1511 A ALAN JACK E WILLY MILLS!
 [1512]
 ⅬDuh!
 [1513]
-ⅬSer preso não foi lá muito esperto, Jumbo.
+ⅬSer preso não foi lá muito esperto, Elefante.
 [1514]
 SERVIÇO FALHOU!
 [1515]
 SERVIÇO FALHOU!
 [1531]
-ⅬJumbo! Sou eu, o Elmo. Os restaurantes Pizza Cake estão sempre a estragar a minha comida favorita. Vai à City University, arranja uns explosivos e ensina-lhes uma receita nova.
+ⅬElefante! Sou eu, o Elmo. Os restaurantes Pizza Cake estão sempre a estragar a minha comida favorita. Vai à City University, arranja uns explosivos e ensina-lhes uma receita nova.
 [1532]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1532 A ALAN JACK E WILLY MILLS!
 [1533]
-ⅬOK, Jumbo, entrega os explosivos em mão na Pizza Cake. E não te esqueças de fugir a sete pés...
+ⅬOK, Elefante, entrega os explosivos em mão na Pizza Cake. E não te esqueças de fugir a sete pés...
 [1534]
-ⅬPreso! Pior é difícil, Jumbo.
+ⅬPreso! Pior é difícil, Elefante.
 [1535]
-ⅬSegues maus planos muito bem, Jumbo. Toma uma Pizza Cake frita e $20.000 para festejar.
+ⅬSegues maus planos muito bem, Elefante. Toma uma Pizza Cake frita e $20.000 para festejar.
 [1536]
 ⅬTens CINCO segundos até a dinamite rebentar. FOGE!
 [1537]
@@ -793,9 +793,9 @@ SERVIÇO FALHOU!
 [1540]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1540 A ALAN JACK E WILLY MILLS!
 [1600]
-Ⅾ#Olá, forasteiro! Bem-vindo ao #Downtown District#. Fica por aqui se quiseres saber o que se passa...#
+Ⅾ#Olá, forasteiro! Bem-vindo à #Baixa#. Fica por aqui se quiseres saber o que se passa...#
 [1601]
-Ⅾ#Tirando as zonas neutras como esta, a cidade está dividida entre três gangues rivais: a #Zaibatsu# a cinzento, os #Loonies# a verde e a #Yakuza# a azul.#
+Ⅾ#Tirando as zonas neutras como esta, a cidade está dividida entre três gangues rivais: a #Zaibatsu# a cinzento, os #Chalados# a verde e a #Yakuza# a azul.#
 [1602]
 Ⅾ#Não faço trabalhos pesados, amigo. Mete essa atitude onde o sol não brilha.#
 [1603]
@@ -821,7 +821,7 @@ SERVIÇO FALHOU!
 [1613]
 Ⅾ#Queres ver onde os gangues atuam? Segue o #grande marcador cor-de-rosa# até à #zona da Zaibatsu# e procura os homens de fato cinzento. Alguns conduzem os inconfundíveis carros #Z-Type#.#
 [1614]
-Ⅾ#A próxima paragem é a #Terra dos Loonies#, casa dos gajos de camisa de dormir verde-choque. Os carros deles veem-se logo, com as caras sorridentes no tejadilho.#
+Ⅾ#A próxima paragem é a #Terra dos Chalados#, casa dos gajos de camisa de dormir verde-choque. Os carros deles veem-se logo, com as caras sorridentes no tejadilho.#
 [1615]
 Ⅾ#Agora vamos visitar o #território da Yakuza#. Estes gajos vestem a última coleção azul de Milão, e não estão para brincadeiras. Por isso, tem calma.#
 [1616]
@@ -831,11 +831,11 @@ SERVIÇO FALHOU!
 [1618]
 ⅺ#Os #marcadores cinzentos# apontam sempre para os #telefones da Zaibatsu# mais próximos, onde há serviços para quem tiver #respeito# suficiente.#
 [1619]
-ⅺ#Avisa os teus amigos! A Corporação Zaibatsu tem interesse em oferecer trabalho à peça a quem estiver disposto a manter a população de Loonies no mínimo.#
+ⅺ#Avisa os teus amigos! A Corporação Zaibatsu tem interesse em oferecer trabalho à peça a quem estiver disposto a manter a população de Chalados no mínimo.#
 [1621]
-Ⅼ#Iupi-iupi! Os #marcadores verdes# apontam sempre para os #telefones dos Loonies# mais próximos, onde há serviços, desde que tenhas #respeito#.#
+Ⅼ#Iupi-iupi! Os #marcadores verdes# apontam sempre para os #telefones dos Chalados# mais próximos, onde há serviços, desde que tenhas #respeito#.#
 [1622]
-Ⅼ#Uhu-hu! Nós, Loonies, respeitamos quem gosta de matar aqueles cocós da Yakuza.#
+Ⅼ#Uhu-hu! Nós, Chalados, respeitamos quem gosta de matar aqueles cocós da Yakuza.#
 [1623]
 ⅹ#Os #marcadores azuis# apontam sempre para o #telefone da Yakuza# mais próximo, onde há serviços para quem tiver #respeito# suficiente.#
 [1624]
@@ -937,55 +937,55 @@ SERVIÇO FALHOU!
 [1675]
 ⅹKosai! E o Hiroshi?
 [1681]
-ⅺOuve, Gecko, é o Trey Welsh. Um informador anda a vender segredos da Zaibatsu aos bófias. Há um carro da polícia estacionado na esquadra de Zarelli. Rouba-o.
+ⅺOuve, Lagartixa, é o Trey Welsh. Um informador anda a vender segredos da Zaibatsu aos bófias. Há um carro da polícia estacionado na esquadra de Zarelli. Rouba-o.
 [1682]
-ⅺSó concluis serviços se te mantiveres longe de sarilhos, Gecko.
+ⅺSó concluis serviços se te mantiveres longe de sarilhos, Lagartixa.
 [1683]
-ⅺPrecisavas daquele carro da polícia, Gecko. Demissão aceite.
+ⅺPrecisavas daquele carro da polícia, Lagartixa. Demissão aceite.
 [1684]
-ⅺIsto não é nenhum submarino, Gecko. Estragaste tudo.
+ⅺIsto não é nenhum submarino, Lagartixa. Estragaste tudo.
 [1685]
-ⅺBom trabalho, Gecko. Põe-te na estação de comboios em Avalon e vai ter com o Shady, o bufo que em breve vai estar morto.
+ⅺBom trabalho, Lagartixa. Põe-te na estação de comboios em Avalon e vai ter com o Shady, o bufo que em breve vai estar morto.
 [1686]
 ⅺVolta para o carro da polícia e conduz até à estação de comboios. O Shady está à espera!
 [1687]
-ⅺMerda! O Shady foi desta para melhor. E tu acabaste de perder o serviço, Gecko.
+ⅺMerda! O Shady foi desta para melhor. E tu acabaste de perder o serviço, Lagartixa.
 [1688]
 ⅺAgora conduz até à estação de comboios!
 [1689]
-ⅺManter a Via Zaibatsu segura é um trabalho a tempo inteiro, Gecko. Toma $20.000 por um trabalho bem feito.
+ⅺManter a Via Zaibatsu segura é um trabalho a tempo inteiro, Lagartixa. Toma $20.000 por um trabalho bem feito.
 [1690]
-ⅺUsa a buzina, Gecko. Ele não sabe que és tu.
+ⅺUsa a buzina, Lagartixa. Ele não sabe que és tu.
 [1691]
-ⅺAcho que vais achar mais fácil usar a buzina de dentro do carro da polícia, Gecko.
+ⅺAcho que vais achar mais fácil usar a buzina de dentro do carro da polícia, Lagartixa.
 [1692]
-ⅺO Shady morreu antes do previsto e isso faz-me parecer parvo, Gecko. Desaparece!
+ⅺO Shady morreu antes do previsto e isso faz-me parecer parvo, Lagartixa. Desaparece!
 [1693]
-ⅺVá lá, Gecko, toca a buzina!
+ⅺVá lá, Lagartixa, toca a buzina!
 [1694]
 ⅺLeva o Shady até à prensa de carros da Zaibatsu em North-East Zarelli.
 [1695]
-ⅺDeixa-te de conversa fiada, Gecko, e volta para o carro da polícia.
+ⅺDeixa-te de conversa fiada, Lagartixa, e volta para o carro da polícia.
 [1696]
 ⅺA prensa de carros da Zaibatsu em North-East Zarelli, lembras-te?
 [1697]
-ⅺSai do carro da polícia, Gecko, e deixa a grua tratar do resto.
+ⅺSai do carro da polícia, Lagartixa, e deixa a grua tratar do resto.
 [1698]
-ⅺDeixa de me fazer perder tempo, Gecko. Volta para o carro da polícia e toca a buzina!
+ⅺDeixa de me fazer perder tempo, Lagartixa. Volta para o carro da polícia e toca a buzina!
 [1699]
 Eh, espera por mim!
 [1700]
 SERVIÇO FALHOU!
 [1701]
-ⅺOuve, Gecko! O nosso biólogo latino, o Doutor Cubana, está a ser torturado para dar informações num de dois carros da Yakuza que andam às voltas pela cidade. Destrói os carros antes que ele dê com a língua nos dentes.
+ⅺOuve, Lagartixa! O nosso biólogo latino, o Doutor Cubana, está a ser torturado para dar informações num de dois carros da Yakuza que andam às voltas pela cidade. Destrói os carros antes que ele dê com a língua nos dentes.
 [1702]
-ⅺAs pessoas substituem-se sempre, os segredos não. Excelente trabalho, Gecko, vale bem $60.000.
+ⅺAs pessoas substituem-se sempre, os segredos não. Excelente trabalho, Lagartixa, vale bem $60.000.
 [1703]
-ⅺIsso foi engenhoso, Gecko, mas um dos carros ainda está à solta!
+ⅺIsso foi engenhoso, Lagartixa, mas um dos carros ainda está à solta!
 [1704]
-ⅺEstou desiludido, Gecko. Não esperava que falhasses.
+ⅺEstou desiludido, Lagartixa. Não esperava que falhasses.
 [1705]
-ⅺO Doutor Cubana abriu o bico e a Yakuza ficou com muitos segredos farmacêuticos da Zaibatsu. Foste duro, Gecko, mas não o suficiente.
+ⅺO Doutor Cubana abriu o bico e a Yakuza ficou com muitos segredos farmacêuticos da Zaibatsu. Foste duro, Lagartixa, mas não o suficiente.
 [1706]
 ⅺPOR FAVOR, INFORME BRIEFING MORTO 1706 A ALAN JACK E WILLY MILLS!
 [1707]
@@ -993,31 +993,31 @@ SERVIÇO FALHOU!
 [1708]
 SERVIÇO FALHOU!
 [1715]
-ⅺOlá, Gecko! Fala o Trey Welsh. Preciso de notas usadas para o meu negócio de contrabando de droga. Assim que o guarda fizer a recolha, rouba a carrinha de valores, mas não te deixes ver ou o serviço vai por água abaixo.
+ⅺOlá, Lagartixa! Fala o Trey Welsh. Preciso de notas usadas para o meu negócio de contrabando de droga. Assim que o guarda fizer a recolha, rouba a carrinha de valores, mas não te deixes ver ou o serviço vai por água abaixo.
 [1716]
-ⅺMuito bem, Gecko. Agora tenho $60.000 para ti e que chegue para eu ir à Lua. Vemo-nos quando eu voltar.
+ⅺMuito bem, Lagartixa. Agora tenho $60.000 para ti e que chegue para eu ir à Lua. Vemo-nos quando eu voltar.
 [1717]
-ⅺO teu fracasso é uma dor de cabeça, Gecko. Considera-te persona non grata.
+ⅺO teu fracasso é uma dor de cabeça, Lagartixa. Considera-te persona non grata.
 [1718]
-ⅺA carrinha de valores foi à vida, tal como a tua reputação na Zaibatsu, Gecko.
+ⅺA carrinha de valores foi à vida, tal como a tua reputação na Zaibatsu, Lagartixa.
 [1719]
-ⅺÉ esta a tua ideia de dinheiro limpo, Gecko? E eu a pensar que tinhas experiência.
+ⅺÉ esta a tua ideia de dinheiro limpo, Lagartixa? E eu a pensar que tinhas experiência.
 [1720]
-ⅺMatar o guarda não fazia parte do plano, Gecko. Considera-te fora do serviço.
+ⅺMatar o guarda não fazia parte do plano, Lagartixa. Considera-te fora do serviço.
 [1721]
-ⅺRouba a carrinha de valores, Gecko, assim que o guarda subir para ela.
+ⅺRouba a carrinha de valores, Lagartixa, assim que o guarda subir para ela.
 [1722]
 ⅺGama a carrinha JÁ!
 [1723]
-ⅺGrande problema, Gecko: tens a Yakuza atrás de ti. Despista-os antes de chegares ao esconderijo.
+ⅺGrande problema, Lagartixa: tens a Yakuza atrás de ti. Despista-os antes de chegares ao esconderijo.
 [1724]
-ⅺEra só partir e gamar, Gecko. Como raio conseguiste estragar isso?
+ⅺEra só partir e gamar, Lagartixa. Como raio conseguiste estragar isso?
 [1725]
-ⅺA Yakuza está a apertar o cerco, Gecko. Mexe esse rabo!
+ⅺA Yakuza está a apertar o cerco, Lagartixa. Mexe esse rabo!
 [1726]
-ⅺIsso, Gecko! Menos um merdas da Yakuza!
+ⅺIsso, Lagartixa! Menos um merdas da Yakuza!
 [1727]
-ⅺVolta para a carrinha, Gecko, e leva esse dinheiro para o esconderijo.
+ⅺVolta para a carrinha, Lagartixa, e leva esse dinheiro para o esconderijo.
 [1728]
 ⅺEstou farto da Yakuza a meter o nariz. Mata essa escumalha tatuada!
 [1729]
@@ -1029,59 +1029,59 @@ SERVIÇO FALHOU!
 [1732]
 SERVIÇO FALHOU!
 [1741]
-ⅬOlha, Jumbo, fala o Elmo. Os táxis desta cidade não me querem levar. Escolhi três deles para uma atenção especial. Vai buscar o primeiro táxi.
+ⅬOlha, Elefante, fala o Elmo. Os táxis desta cidade não me querem levar. Escolhi três deles para uma atenção especial. Vai buscar o primeiro táxi.
 [1742]
-ⅬSou eu que decido quando os táxis são destruídos, Jumbo. Pelos vistos não estás à altura do serviço. Põe-te a andar.
+ⅬSou eu que decido quando os táxis são destruídos, Elefante. Pelos vistos não estás à altura do serviço. Põe-te a andar.
 [1743]
-ⅬMerda, Jumbo, é tarde demais, os sacanas já nos toparam! O serviço fica cancelado por agora.
+ⅬMerda, Elefante, é tarde demais, os sacanas já nos toparam! O serviço fica cancelado por agora.
 [1744]
 ⅬÉ a isto que chamam táxi fluvial?
 [1745]
-ⅬIsso foi pura estupidez, Jumbo, não loucura!
+ⅬIsso foi pura estupidez, Elefante, não loucura!
 [1746]
-ⅬO táxi está desfeito, Jumbo, e o rádio nem sequer funciona!
+ⅬO táxi está desfeito, Elefante, e o rádio nem sequer funciona!
 [1747]
-ⅬIsso não é nenhum táxi aquático, Jumbo.
+ⅬIsso não é nenhum táxi aquático, Elefante.
 [1748]
-ⅬFaz o pior que puderes, Jumbo. Os taxistas têm de MORRER!
+ⅬFaz o pior que puderes, Elefante. Os taxistas têm de MORRER!
 [1749]
 ⅬAgora leva o táxi à prensa de carros das South Docks e manda-o esmagar.
 [1750]
-ⅬNão há tempo para fugir sem pagar, Jumbo. Volta para o táxi e continua o serviço.
+ⅬNão há tempo para fugir sem pagar, Elefante. Volta para o táxi e continua o serviço.
 [1751]
 ⅬAgora despacha o taxista!
 [1752]
-ⅬBom trabalho, Jumbo. Agora apanho táxis num piscar de olhos! Dou-te $60.000 porque gosto muito de ti. Vai dando notícias!
+ⅬBom trabalho, Elefante. Agora apanho táxis num piscar de olhos! Dou-te $60.000 porque gosto muito de ti. Vai dando notícias!
 [1753]
-ⅬDeixa-te de tretas, Jumbo. É hora da prensa!
+ⅬDeixa-te de tretas, Elefante. É hora da prensa!
 [1754]
-ⅬSai do táxi e aprecia a Magia da Prensa, Jumbo.
+ⅬSai do táxi e aprecia a Magia da Prensa, Elefante.
 [1755]
-ⅬOh-oh, prensa errada, Jumbo. Fizeste-me passar por parvo, e isso é difícil!
+ⅬOh-oh, prensa errada, Elefante. Fizeste-me passar por parvo, e isso é difícil!
 [1756]
-ⅬMerda, Jumbo, são dois! Pronto... Despacha os dois!
+ⅬMerda, Elefante, são dois! Pronto... Despacha os dois!
 [1757]
 ⅬTens bichos-carpinteiros? Volta para o táxi e acaba o serviço.
 [1758]
-ⅬMata os taxistas, Jumbo!
+ⅬMata os taxistas, Elefante!
 [1759]
-ⅬIsto é DIVERTIDO! De volta à prensa de carros das South Docks, Jumbo.
+ⅬIsto é DIVERTIDO! De volta à prensa de carros das South Docks, Elefante.
 [1760]
-ⅬJá sabes como é, Jumbo. Fora do táxi, é hora da prensa!
+ⅬJá sabes como é, Elefante. Fora do táxi, é hora da prensa!
 [1761]
-ⅬAgora ando à borla, Jumbo. Que maravilha. Vamos dar cabo de um último táxi, só por gozo.
+ⅬAgora ando à borla, Elefante. Que maravilha. Vamos dar cabo de um último táxi, só por gozo.
 [1762]
-ⅬMerda, Jumbo, está um gangue inteiro neste táxi. Mata-os a todos!
+ⅬMerda, Elefante, está um gangue inteiro neste táxi. Mata-os a todos!
 [1763]
-ⅬBem-vindo de volta, Jumbo! Agora mata essa escumalha!
+ⅬBem-vindo de volta, Elefante! Agora mata essa escumalha!
 [1764]
-ⅬSe quiseres continuar no serviço, Jumbo, volta para o táxi.
+ⅬSe quiseres continuar no serviço, Elefante, volta para o táxi.
 [1765]
-ⅬManda esmagar esse táxi, Jumbo, tu sabes que queres.
+ⅬManda esmagar esse táxi, Elefante, tu sabes que queres.
 [1766]
 ⅬSai do táxi para ele poder ir para o Céu dos Táxis.
 [1767]
-ⅬFixe, Jumbo, mas eu continuo sem conseguir boleia. Temos de criar o caos, por isso rouba outro táxi.
+ⅬFixe, Elefante, mas eu continuo sem conseguir boleia. Temos de criar o caos, por isso rouba outro táxi.
 [1768]
 SERVIÇO FALHOU!
 [1769]
@@ -1091,31 +1091,31 @@ SERVIÇO FALHOU!
 [1771]
 SERVIÇO FALHOU!
 [1772]
-ⅬOlha, Jumbo, fala o Elmo. Uma droga nova da Zaibatsu misturada com a música da Futuro FM está a pôr as pessoas LOUCAS. Isso é péssimo para a nossa reputação de Loonies. Arranja uns explosivos e acaba com esta loucura JÁ.
+ⅬOlha, Elefante, fala o Elmo. Uma droga nova da Zaibatsu misturada com a música da Futuro FM está a pôr as pessoas LOUCAS. Isso é péssimo para a nossa reputação de Chalados. Arranja uns explosivos e acaba com esta loucura JÁ.
 [1773]
 ⅬPOR FAVOR, INFORME BRIEFING MORTO 1773 A ALAN JACK E WILLY MILLS!
 [1774]
-ⅬAi, Jumbo. E agora, o que fazemos? Levantamo-nos, sacudimos o pó e começamos tudo de novo.
+ⅬAi, Elefante. E agora, o que fazemos? Levantamo-nos, sacudimos o pó e começamos tudo de novo.
 [1775]
-ⅬFixe, já tens os explosivos. Está um PANDEMÓNIO na Futuro FM, faz-lhes uma visita, Jumbo, e torra o DJ.
+ⅬFixe, já tens os explosivos. Está um PANDEMÓNIO na Futuro FM, faz-lhes uma visita, Elefante, e torra o DJ.
 [1776]
-ⅬEssa foi a tua última oportunidade, Jumbo. Tenho a certeza de que nunca mais vou poder trabalhar contigo. Buá.
+ⅬEssa foi a tua última oportunidade, Elefante. Tenho a certeza de que nunca mais vou poder trabalhar contigo. Buá.
 [1777]
-ⅬBela pontaria, Jumbo. Acertaste num guarda da Zaibatsu!
+ⅬBela pontaria, Elefante. Acertaste num guarda da Zaibatsu!
 [1778]
-ⅬA Zaibatsu está à tua espera, Jumbo, por isso evita os portões principais. Encontra uma porta das traseiras e larga os explosivos ao pé do gerador.
+ⅬA Zaibatsu está à tua espera, Elefante, por isso evita os portões principais. Encontra uma porta das traseiras e larga os explosivos ao pé do gerador.
 [1779]
-ⅬMexe esse rabo, Jumbo. Tens CINCO segundos até aquilo rebentar!
+ⅬMexe esse rabo, Elefante. Tens CINCO segundos até aquilo rebentar!
 [1780]
-ⅬLoucura à base de droga era um golpe barato para fazer dinheiro, mas tu topaste tudo, Jumbo. Toma $20.000. Vamos apanhar uma bebedeira!
+ⅬLoucura à base de droga era um golpe barato para fazer dinheiro, mas tu topaste tudo, Elefante. Toma $20.000. Vamos apanhar uma bebedeira!
 [1781]
 SERVIÇO FALHOU!
 [1800]
-Ⅾ#Parabéns, miúdo, conseguiste irritar os chefões da #Yakuza#, da #Zaibatsu# E dos #Loonies#, e agora todos te querem morto.#
+Ⅾ#Parabéns, miúdo, conseguiste irritar os chefões da #Yakuza#, da #Zaibatsu# E dos #Chalados#, e agora todos te querem morto.#
 [1801]
 Ⅾ#Os #chefões dos gangues# levaram isto a peito e querem lixar-te, a não ser que os lixes tu primeiro!#
 [1802]
-Ⅾ#Caramba, miúdo, venceste-os a todos! Um conselho: muda-te para o #Residential District# antes que isto dê merda a sério.#
+Ⅾ#Caramba, miúdo, venceste-os a todos! Um conselho: muda-te para a #Zona Residencial# antes que isto dê merda a sério.#
 [1803]
 Ⅾ#Estás fora da corrida, macaquinho. Até me admira teres chegado tão longe.#
 [1804]
@@ -1123,13 +1123,13 @@ SERVIÇO FALHOU!
 [1805]
 Ⅾ#BOA! Está despachada a Corporação #Zaibatsu#!#
 [1806]
-Ⅾ#UUH! Apagaram-se as luzes para os doidos varridos dos #Loonies#!#
+Ⅾ#UUH! Apagaram-se as luzes para os doidos varridos dos #Chalados#!#
 [1807]
 Ⅾ#AH! A Irmandade #Yakuza# ficou órfã!#
 [1808]
 Ⅾ#Aquele é o #chefão da Zaibatsu#, Trey Welsh! DESPACHA-O!#
 [1809]
-Ⅾ#Aquele é o #chefão dos Loonies#, Elmo! APANHA-O!#
+Ⅾ#Aquele é o #chefão dos Chalados#, Elmo! APANHA-O!#
 [1810]
 Ⅾ#Aquele é o #chefão da Yakuza#, Johnny Zoo! ACABA COM ELE!#
 [1811]
@@ -1219,7 +1219,7 @@ BÓFIAS NA PRENSA!
 [1983]
 NEGÓCIOS DA CHINA!
 [1984]
-DÁ CABO DOS LOONIES!
+DÁ CABO DOS CHALADOS!
 [1985]
 YUTES TÊM DE MORRER!
 [1986]
@@ -1229,9 +1229,9 @@ DUELO DE BLINDADOS!
 [1988]
 ASSALTO À CARRINHA!
 [1989]
-Conseguiste! Segue o #grande marcador cor-de-rosa# para saíres do #Downtown District#!
+Conseguiste! Segue o #grande marcador cor-de-rosa# para saíres da #Baixa#!
 [1990]
-ⅬIsso foi uma parvoíce, Jumbo. Agora nunca vou ser um Loony de limusina.
+ⅬIsso foi uma parvoíce, Elefante. Agora nunca vou ser um Chalado de limusina.
 [1991]
 ⅬLavo as mãos de quem se deixa prender.
 [1992]
@@ -1243,73 +1243,73 @@ FÚRIA FALHADA!
 [1995]
 Desanda, vagabundo! Custa #$50.000# para guardar o jogo aqui!
 [2001]
-ⅲÓ Rooster, é o Billy Bob Bean. O Montana amarrou uns explosivos novos ao rabo de uma pick-up e quero que a vás buscar.
+ⅲÓ Galo, é o Billy Bob Bean. O Montana amarrou uns explosivos novos ao rabo de uma pick-up e quero que a vás buscar.
 [2002]
-ⅲEu disse-te para ires buscar a pick-up, Rooster, não para a rebentares em mil bocados.
+ⅲEu disse-te para ires buscar a pick-up, Galo, não para a rebentares em mil bocados.
 [2003]
 ⅲO Fat Boy Jim levou o rabo seboso dele ao bowling. Estaciona a pick-up armadilhada ao pé da roulotte dele e a gente testa os explosivos.
 [2004]
-ⅲVolta para a roulotte do Fat Boy Jim, Rooster.
+ⅲVolta para a roulotte do Fat Boy Jim, Galo.
 [2005]
-ⅲArma os explosivos com o dedo do gatilho, Rooster, mas não fiques ali a pasmar.
+ⅲArma os explosivos com o dedo do gatilho, Galo, mas não fiques ali a pasmar.
 [2006]
-ⅲO relógio está a contar! Tira o rabo da pick-up, Rooster, que ela vai rebentar!
+ⅲO relógio está a contar! Tira o rabo da pick-up, Galo, que ela vai rebentar!
 [2007]
-ⅲIsto não é nenhum passeio, Rooster. Volta para a pick-up!
+ⅲIsto não é nenhum passeio, Galo. Volta para a pick-up!
 [2008]
-ⅲOs explosivos têm de ser armados, Rooster. Volta para a pick-up e ativa a bomba!
+ⅲOs explosivos têm de ser armados, Galo. Volta para a pick-up e ativa a bomba!
 [2010]
-ⅲEu não tinha intenção de rebentar o raio do parque de roulottes inteiro, Rooster!
+ⅲEu não tinha intenção de rebentar o raio do parque de roulottes inteiro, Galo!
 [2011]
-ⅲOlha-me só isto, Rooster. O Fat Boy Jim esteve em casa este tempo todo!
+ⅲOlha-me só isto, Galo. O Fat Boy Jim esteve em casa este tempo todo!
 [2012]
-ⅲIsto está a andar, Rooster. O Montana armadilhou outra pick-up para fazer estragos. Vai lá buscá-la.
+ⅲIsto está a andar, Galo. O Montana armadilhou outra pick-up para fazer estragos. Vai lá buscá-la.
 [2013]
-ⅲNão és lá muito esperto, Rooster. Rebentares contigo próprio é um bocado burro.
+ⅲNão és lá muito esperto, Galo. Rebentares contigo próprio é um bocado burro.
 [2014]
 ⅲA Zaibatsu barricou o principal acesso ao território deles. Livrarmo-nos da barricada pode dar jeito mais à frente.
 [2015]
 ⅲVolta já para esse veículo armadilhado, rapaz!
 [2016]
-ⅲArma os explosivos com o dedo do gatilho, Rooster!
+ⅲArma os explosivos com o dedo do gatilho, Galo!
 [2017]
-ⅲEra o sítio certo, Rooster. Volta lá e estaciona a porcaria da pick-up!
+ⅲEra o sítio certo, Galo. Volta lá e estaciona a porcaria da pick-up!
 [2018]
 ⅲSai da pick-up, que ela vai rebentar!
 [2019]
-ⅲArma os explosivos dentro da pick-up, Rooster!
+ⅲArma os explosivos dentro da pick-up, Galo!
 [2020]
-ⅲOnde é que aprendeste a rebentar coisa nenhuma, Rooster? Vai arranjar outro serviço!
+ⅲOnde é que aprendeste a rebentar coisa nenhuma, Galo? Vai arranjar outro serviço!
 [2021]
-ⅲIá-há! Os Zaibatsu nem sabem o que lhes caiu em cima! Toma $30.000. Continua assim e ainda acabas como um dos Good Ol' Boys. E há sempre serviço que chegue para eles, Rooster.
+ⅲIá-há! Os Zaibatsu nem sabem o que lhes caiu em cima! Toma $30.000. Continua assim e ainda acabas como um dos Good Ol' Boys. E há sempre serviço que chegue para eles, Galo.
 [2022]
-ⅲÓ Rooster! Fala o Billy Bob Bean. Estou mesmo fulo com a Zaibatsu e a SRS a chatearem-nos, por isso quero que os ponhas a chatearem-se uns aos outros. Vai roubar um Z-Type da Zaibatsu.
+ⅲÓ Galo! Fala o Billy Bob Bean. Estou mesmo fulo com a Zaibatsu e a SRS a chatearem-nos, por isso quero que os ponhas a chatearem-se uns aos outros. Vai roubar um Z-Type da Zaibatsu.
 [2023]
-ⅲÉ isso mesmo! Vai até à zona da SRS e começa a matar cientistas!
+ⅲÉ isso mesmo! Vai até à zona da SRS e começa a matar Cientistas!
 [2024]
-ⅲNão tens um Z-Type, Rooster! Vai arranjar um!
+ⅲNão tens um Z-Type, Galo! Vai arranjar um!
 [2025]
-ⅲO que é que andas a fazer, Rooster? Esse Z-Type já não serve para nada.
+ⅲO que é que andas a fazer, Galo? Esse Z-Type já não serve para nada.
 [2026]
-ⅲHora da matança, Rooster! Atropela 50 cientistas com o Z-Type da Zaibatsu.
+ⅲHora da matança, Galo! Atropela 50 Cientistas com o Z-Type da Zaibatsu.
 [2027]
-ⅲEstás a ficar com medo, Rooster? Volta para o complexo da SRS!
+ⅲEstás a ficar com medo, Galo? Volta para o complexo da SRS!
 [2028]
-ⅲConseguiste, Rooster! Agora rouba um Meteor da SRS e entra na Vila Zaibatsu.
+ⅲConseguiste, Galo! Agora rouba um Meteor da SRS e entra na Vila Zaibatsu.
 [2029]
 ⅲINFORME BRIEFING MORTO 2029 A STEVE BANKS OU STEVE TAYLOR!
 [2030]
 ⅲDesce até à Vila Zaibatsu e começa a matar Zaibatsu!
 [2031]
-ⅲEu disse para roubares um Meteor, Rooster. Vá lá, rapaz!
+ⅲEu disse para roubares um Meteor, Galo. Vá lá, rapaz!
 [2032]
-ⅲConduzes como a minha avó cega e bêbeda, Rooster. Sem o Meteor não vales nada. Volta para os telefones. }
+ⅲConduzes como a minha avó cega e bêbeda, Galo. Sem o Meteor não vales nada. Volta para os telefones. }
 [2033]
-ⅲMata 50 desses Zaibatsu com o teu Meteor da SRS, Rooster!
+ⅲMata 50 desses Zaibatsu com o teu Meteor da SRS, Galo!
 [2034]
-ⅲAonde vais, Rooster? Volta para a Vila JÁ.
+ⅲAonde vais, Galo? Volta para a Vila JÁ.
 [2035]
-ⅲIá-há! Agora temos Zaibatsu a matar cientistas e cientistas a matar Zaibatsu... És mesmo O Maior, Rooster! Toma $30.000 pelo teu belo trabalho.
+ⅲIá-há! Agora temos Zaibatsu a matar Cientistas e Cientistas a matar Zaibatsu... És mesmo O Maior, Galo! Toma $30.000 pelo teu belo trabalho.
 [2036]
 ⅲINFORME BRIEFING MORTO 2036 A STEVE BANKS OU STEVE TAYLOR!
 [2037]
@@ -1319,29 +1319,29 @@ Desanda, vagabundo! Custa #$50.000# para guardar o jogo aqui!
 [2041]
 ⅲNão vales nada, rapaz. Estragaste tudo na #The Village#!
 [2042]
-ⅲHora da matança, Rooster! Atropela 20 cientistas com o Z-Type da Zaibatsu.
+ⅲHora da matança, Galo! Atropela 20 Cientistas com o Z-Type da Zaibatsu.
 [2043]
-ⅲMata 20 desses Zaibatsu com o teu Meteor da SRS, Rooster!
+ⅲMata 20 desses Zaibatsu com o teu Meteor da SRS, Galo!
 [2051]
-ⅲÓ Rooster, é o Billy Bob Bean. Apetece-me matar uns assassinos da Zaibatsu, mas eles descobriram e eu sou um bocado lento no gatilho. Podes começar a despachá-los por mim?
+ⅲÓ Galo, é o Billy Bob Bean. Apetece-me matar uns assassinos da Zaibatsu, mas eles descobriram e eu sou um bocado lento no gatilho. Podes começar a despachá-los por mim?
 [2052]
-ⅲApanhaste um, Rooster! Porra, vêm aí mais sete!
+ⅲApanhaste um, Galo! Porra, vêm aí mais sete!
 [2053]
 ⅲCarago, é a época da caça ao assassino! Faltam seis!
 [2054]
-ⅲMas que filho da mãe tão FEIO! Faltam cinco, Rooster!
+ⅲMas que filho da mãe tão FEIO! Faltam cinco, Galo!
 [2055]
-ⅲAndas a mastigar carne seca especial, Rooster? Pelas minhas contas faltam quatro!
+ⅲAndas a mastigar carne seca especial, Galo? Pelas minhas contas faltam quatro!
 [2056]
 ⅲFogo, és RÁPIDO! Faltam três assassinos da Zaibatsu!
 [2057]
-ⅲEsses são demais para mim, Rooster! Faltam dois assassinos!
+ⅲEsses são demais para mim, Galo! Faltam dois assassinos!
 [2058]
-ⅲVá lá, Rooster, falta matar um assassino!
+ⅲVá lá, Galo, falta matar um assassino!
 [2059]
-ⅲValha-me Deus, Rooster! Já vi muita burrice na vida, mas essa bate todas!
+ⅲValha-me Deus, Galo! Já vi muita burrice na vida, mas essa bate todas!
 [2060]
-ⅲAcho que é tudo, Rooster! Carago, és o Assassino de Assassinos Número Um!
+ⅲAcho que é tudo, Galo! Carago, és o Assassino de Assassinos Número Um!
 [2061]
 ⅲÓ! O mercenário da Zaibatsu Flambo Cortez está na cidade! Está no parque de estacionamento da Grand Central Train Station e bem guardado, mas eu SEI que dás conta dele e dos maricas dele.
 [2062]
@@ -1349,9 +1349,9 @@ Desanda, vagabundo! Custa #$50.000# para guardar o jogo aqui!
 [2063]
 ⅺHa! Eu sou Flambo Cortez e a minha máquina mercenária é uma Construção-Z especial!
 [2064]
-ⅲValha-me Deus! E eu a pensar que eras o maior, Rooster, mas agora sei que não vales um escarro.
+ⅲValha-me Deus! E eu a pensar que eras o maior, Galo, mas agora sei que não vales um escarro.
 [2065]
-ⅲEsse Flambo tem um veículo blindado todo vistoso, Rooster. Armadilha um carro-bomba e estaciona-o ao lado dele, só para te divertires.
+ⅲEsse Flambo tem um veículo blindado todo vistoso, Galo. Armadilha um carro-bomba e estaciona-o ao lado dele, só para te divertires.
 [2070]
 Usa o lança-rockets para matar 20 pessoas em 60 segundos!
 [2071]
@@ -1361,97 +1361,97 @@ FÚRIA CUMPRIDA!
 [2073]
 FÚRIA FALHADA!
 [2101]
-ⅲÓ Rooster! Fala o Billy Bob Bean. O chefe da polícia está à espera de um Benson novinho em folha, mas ele anda a chatear-me, por isso quero fazer-lhe uma surpresa. Rouba-me um Benson!
+ⅲÓ Galo! Fala o Billy Bob Bean. O chefe da polícia está à espera de um Benson novinho em folha, mas ele anda a chatear-me, por isso quero fazer-lhe uma surpresa. Rouba-me um Benson!
 [2102]
-ⅲTal como tu, este veículo não presta para nada, Rooster. Preciso de um Benson novo!
+ⅲTal como tu, este veículo não presta para nada, Galo. Preciso de um Benson novo!
 [2103]
-ⅲParece-me que o chefe da polícia quer o Benson dele inteiro, Rooster.
+ⅲParece-me que o chefe da polícia quer o Benson dele inteiro, Galo.
 [2104]
-ⅲLouvado seja o Senhor, Rooster! Leva este Benson até à grua do Buckwheat e espera pelo SINAL!
+ⅲLouvado seja o Senhor, Galo! Leva este Benson até à grua do Buckwheat e espera pelo SINAL!
 [2105]
-ⅲO Montana tem os explosivos prontos no parque de roulottes, mas precisa de $5.000. Mata por dinheiro se for preciso, Rooster!
+ⅲO Montana tem os explosivos prontos no parque de roulottes, mas precisa de $5.000. Mata por dinheiro se for preciso, Galo!
 [2106]
-ⅲIsto não é a grua do Buckwheat, Rooster! Volta para o Benson!
+ⅲIsto não é a grua do Buckwheat, Galo! Volta para o Benson!
 [2107]
-ⅲO relógio está a contar, Rooster. Leva o Benson à Oficina de Bombas do Montana!
+ⅲO relógio está a contar, Galo. Leva o Benson à Oficina de Bombas do Montana!
 [2108]
-ⅲPODEMOS, por favor, levar o Benson à grua do Buckwheat, Rooster?
+ⅲPODEMOS, por favor, levar o Benson à grua do Buckwheat, Galo?
 [2109]
-ⅲArranja outro camião-trator, Rooster, e DEPRESSA.
+ⅲArranja outro camião-trator, Galo, e DEPRESSA.
 [2110]
-ⅲFoi mesmo estúpido dar cabo do reboque, Rooster. E agora, como é que levamos o Benson?
+ⅲFoi mesmo estúpido dar cabo do reboque, Galo. E agora, como é que levamos o Benson?
 [2111]
-ⅲCalma, Rooster. Volta lá e vai buscar o reboque.
+ⅲCalma, Galo. Volta lá e vai buscar o reboque.
 [2112]
-ⅲLeva o reboque até à grua do Buckwheat, Rooster, e carrega lá esse Benson!
+ⅲLeva o reboque até à grua do Buckwheat, Galo, e carrega lá esse Benson!
 [2113]
 ⅮAh, baby! O meu Benson novo! Montes e vales, aqui vamos nós! Toma $50.000.
 [2114]
-ⅲO Dwight T tem um reboque. Arranja um camião-trator, Rooster, e temos transporte para o Benson.
+ⅲO Dwight T tem um reboque. Arranja um camião-trator, Galo, e temos transporte para o Benson.
 [2115]
-ⅲVolta para o camião-trator, Rooster!
+ⅲVolta para o camião-trator, Galo!
 [2116]
 ⅲEstaciona o reboque e deixa o Buckwheat despejar a carga.
 [2117]
 ⅲRAIOS te partam, filho da mãe! Leva esse rabo preguiçoso até à grua do Buckwheat!
 [2118]
-ⅲEntrega este Benson inteirinho, Rooster, e se calhar ainda te deixo tentar a sorte com a minha Mary-Joe Bean.
+ⅲEntrega este Benson inteirinho, Galo, e se calhar ainda te deixo tentar a sorte com a minha Mary-Joe Bean.
 [2119]
-ⅲIsto é que é um camião-trator, Rooster. Agora vai buscar o reboque do Dwight T.
+ⅲIsto é que é um camião-trator, Galo. Agora vai buscar o reboque do Dwight T.
 [2120]
 ⅲFizeste mais asneiras do que é humanamente possível, rapaz. Já não precisamos da tua ajuda. Rua!
 [2121]
-ⅲÓ! Se não me engano, Rooster, há aqui um raio de um serviço para fazer.
+ⅲÓ! Se não me engano, Galo, há aqui um raio de um serviço para fazer.
 [2122]
-ⅲEle estava à espera de um Benson, Rooster, não de papel de alumínio!
+ⅲEle estava à espera de um Benson, Galo, não de papel de alumínio!
 [2123]
 ⅲEstou farto de ser feito de parvo, rapaz. Arranja um camião-trator!
 [2124]
-ⅲO reboque não se conduz sozinho, Rooster. Volta para o camião-trator!
+ⅲO reboque não se conduz sozinho, Galo. Volta para o camião-trator!
 [2125]
 ⅲDeixa o reboque ao pé da grua dos bófias!
 [2126]
 ⅲEstás surdo, rapaz? Eu disse para deixares o reboque ao pé da grua dos bófias!
 [2127]
-ⅲEngata o reboque, Rooster!
+ⅲEngata o reboque, Galo!
 [2128]
-ⅲVolta para o camião-trator, Rooster.
+ⅲVolta para o camião-trator, Galo.
 [2129]
 ⅲVamos ver o fogo de artifício do Montana assar este porco! Guincha, porquinho!
 [2130]
-ⅲFoi isso que eu te mandei fazer, Rooster?
+ⅲFoi isso que eu te mandei fazer, Galo?
 [2151]
-ⅲÓ Rooster, é o Billy Bob. Quero fazer uma surpresa ao Jungle Montana com um tanque nos anos dele. Que tal ires à base do exército e roubares-me um?
+ⅲÓ Galo, é o Billy Bob. Quero fazer uma surpresa ao Jungle Montana com um tanque nos anos dele. Que tal ires à base do exército e roubares-me um?
 [2152]
-ⅲEles guardam muito bem aquela base do exército, Rooster. Tu percebes-me!
+ⅲEles guardam muito bem aquela base do exército, Galo. Tu percebes-me!
 [2153]
 ⅲTira o rabo daí depressa, rapaz, e vai para o Mobile RV, já!
 [2154]
-ⅲEu quero esse tanque, Rooster, por isso volta lá para dentro!
+ⅲEu quero esse tanque, Galo, por isso volta lá para dentro!
 [2155]
-ⅲAté comprei o cartão, Rooster, e tu vais e estragas o presente. Agora estou fulo.
+ⅲAté comprei o cartão, Galo, e tu vais e estragas o presente. Agora estou fulo.
 [2156]
-ⅲBelo trabalho, Rooster. Pega nestes $50.000 e liga-me em breve, ouviste? Há sempre serviço que chegue para gente como tu no Mobile RV.
+ⅲBelo trabalho, Galo. Pega nestes $50.000 e liga-me em breve, ouviste? Há sempre serviço que chegue para gente como tu no Mobile RV.
 [2160]
-ⅲRooster! Fala o Billy Bob! Eu e a rapaziada andamos à procura de diversão para os lados da SRS. Tu, sendo um Good Ol' Boy e tal, queres entrar na farra? O primeiro a destruir cinco Meteors é O Rei!
+ⅲGalo! Fala o Billy Bob! Eu e a rapaziada andamos à procura de diversão para os lados da SRS. Tu, sendo um Good Ol' Boy e tal, queres entrar na farra? O primeiro a destruir cinco Meteors é O Rei!
 [2161]
-ⅲCá estamos, Rooster! Começa a dar cabo desses Meteors!
+ⅲCá estamos, Galo! Começa a dar cabo desses Meteors!
 [2162]
 ⅲAonde vais, filho? Volta para o território da SRS!
 [2163]
-ⅲGanhaste-lhe o gosto, Rooster! Anda, vamos aos Zaibatsu. Vai até The Village. Iá-há!
+ⅲGanhaste-lhe o gosto, Galo! Anda, vamos aos Zaibatsu. Vai até The Village. Iá-há!
 [2164]
 ⅲQuem brinca com o fogo, filho, acaba queimado!
 [2165]
 ⅲOlha-me só esses Z-Types tão bonitos! O primeiro a chegar a CINCO é O Rei.
 [2166]
-ⅲRAIOS, Rooster! Leva esse rabo de volta para The Village.
+ⅲRAIOS, Galo! Leva esse rabo de volta para The Village.
 [2167]
-ⅲEstamos todos EUFÓRICOS com a farra, filho! Toma, um bónus de $70.000. Anda, Rooster, é a noite do Rei do Karaoke no RV e és TU o primeiro a cantar!
+ⅲEstamos todos EUFÓRICOS com a farra, filho! Toma, um bónus de $70.000. Anda, Galo, é a noite do Rei do Karaoke no RV e és TU o primeiro a cantar!
 [2168]
 ⅲEntão, rapaz? Tens um alvo tatuado nessa barriga de cobarde?
 [2211]
-ⅲÓ Rooster, é o Billy Bob. Passei uns maus bocados com os guardas da prisão Alma Mater há uns anos e agora chegou a hora da vingança. Só que primeiro temos de te meter lá dentro...
+ⅲÓ Galo, é o Billy Bob. Passei uns maus bocados com os guardas da prisão Alma Mater há uns anos e agora chegou a hora da vingança. Só que primeiro temos de te meter lá dentro...
 [2212]
 ⅲSe queres entrar na Alma Mater, rapaz, tens de ser preso. Os bófias têm de pensar que andas a vender Aguardente Beany.
 [2213]
@@ -1469,25 +1469,25 @@ DE CANA!
 [2219]
 ⅮMERDA! Temos um MOTIM nas mãos!
 [2220]
-ⅲTiros de primeira, Rooster. Tens de usar o cartão de emergência nos mecanismos das fechaduras para rebentar os portões da prisão.
+ⅲTiros de primeira, Galo. Tens de usar o cartão de emergência nos mecanismos das fechaduras para rebentar os portões da prisão.
 [2223]
 ⅲO cartão de emergência vai sobreaquecer os mecanismos das fechaduras e os portões da prisão vão abrir-se.
 [2224]
-ⅲÓ Rooster, os portões estão abertos! RAIOS, a ponte ainda está levantada! Vais ter de usar um veículo para saltar esse buraco.
+ⅲÓ Galo, os portões estão abertos! RAIOS, a ponte ainda está levantada! Vais ter de usar um veículo para saltar esse buraco.
 [2225]
-ⅲOs bófias andam à tua procura, Rooster. Vai a Disgracelands e muda de roupa.
+ⅲOs bófias andam à tua procura, Galo. Vai a Disgracelands e muda de roupa.
 [2226]
 ⅲVêm aí os bófias! Volta para o veículo e ACELERA!
 [2227]
-ⅲMataste toda a gente, Rooster, e não era isso que estava combinado. Agora os Good Ol' Boys estão sedentos de sangue!
+ⅲMataste toda a gente, Galo, e não era isso que estava combinado. Agora os Good Ol' Boys estão sedentos de sangue!
 [2228]
-ⅲIá-há! Aqueles guardas pervertidos e lambe-merdas estão de cara no chão pela última vez. Rooster, és mesmo um arruaceiro de primeira! Toma, fica com estes $70.000.
+ⅲIá-há! Aqueles guardas pervertidos e lambe-merdas estão de cara no chão pela última vez. Galo, és mesmo um arruaceiro de primeira! Toma, fica com estes $70.000.
 [2229]
-ⅲMeter-te na Alma Mater não é fácil, Rooster, por isso deixa de estragar tudo!
+ⅲMeter-te na Alma Mater não é fácil, Galo, por isso deixa de estragar tudo!
 [2230]
 ⅲComo é que me vou vingar desses guardas se tu não te aguentas?
 [2231]
-ⅲSe ser preso fizesse parte do plano, Rooster, eu tinha-te dito. Acho que devias voltar para os telefones.
+ⅲSe ser preso fizesse parte do plano, Galo, eu tinha-te dito. Acho que devias voltar para os telefones.
 [2232]
 PRISÃO
 [2272]
@@ -1525,9 +1525,9 @@ PRISÃO
 [2288]
 ⅳTrabalho eficiente e eficaz, THC-303. Aqui tens #$30.000#. Gasta-os de forma produtiva.
 [2300]
-ⅳAh, THC-303. Fala o Dr. LaBrat. A #Zaibatsu# e os #Rednecks# querem uma reunião de paz, por isso vou aproveitar para fazer uma experiência. Vai buscar o velho #autocarro da fábrica# e eu revelo-te o meu plano.
+ⅳAh, THC-303. Fala o Dr. LaBrat. A #Zaibatsu# e os #Labregos# querem uma reunião de paz, por isso vou aproveitar para fazer uma experiência. Vai buscar o velho #autocarro da fábrica# e eu revelo-te o meu plano.
 [2301]
-ⅳPrimeiro, vai buscar a delegação #Redneck# à #Cobbs Store# em #Mobile RV#.
+ⅳPrimeiro, vai buscar a delegação dos #Labregos# à #Cobbs Store# em #Mobile RV#.
 [2302]
 ⅳInfelizmente, THC-303, o #autocarro# era crucial para o sucesso do meu plano. Considera-te despedido.
 [2303]
@@ -1541,7 +1541,7 @@ PRISÃO
 [2307]
 ⅳConduz depressa até à #Village# da Zaibatsu, THC-303, e vai buscar os delegados da #Zaibatsu#.
 [2308]
-ⅺSubam a bordo, agentes Z. Mas não falem com os Rednecks.
+ⅺSubam a bordo, agentes Z. Mas não falem com os Labregos.
 [2309]
 ⅳCerto, THC-303, só falta apanhar mais um grupo da #Zaibatsu#.
 [2310]
@@ -1557,7 +1557,7 @@ PRISÃO
 [2315]
 ⅳParabéns, THC-303. Vejo os teus talentos a desenvolverem-se sob a minha tutela. Aqui tens #$30.000# pelo teu árduo trabalho.
 [2316]
-ⅳAh, THC-303. Fala o Dr. LaBrat. A #Zaibatsu# e os #Rednecks# querem uma reunião de paz, por isso vou aproveitar para fazer uma experiência. Vai buscar a velha #limusina# e eu revelo-te o meu plano.
+ⅳAh, THC-303. Fala o Dr. LaBrat. A #Zaibatsu# e os #Labregos# querem uma reunião de paz, por isso vou aproveitar para fazer uma experiência. Vai buscar a velha #limusina# e eu revelo-te o meu plano.
 [2317]
 ⅳInfelizmente, THC-303, a #limusina# era crucial para o sucesso do meu plano. Considera-te despedido.
 [2318]
@@ -1599,21 +1599,21 @@ PRISÃO
 [2366]
 ⅳCá estás, em #The Village#, THC-303. Não me interessa quais matas, desde que mates #17# deles.
 [2391]
-ⅳOlá, THC-303, fala o Dr. LaBrat. O Professor quer fazer uma #experiência# com um #Redneck# e escolheu aquele a quem chamam #Avozinho#. Primeiro tens de ganhar a confiança deles...
+ⅳOlá, THC-303, fala o Dr. LaBrat. O Professor quer fazer uma #experiência# com um #Labrego# e escolheu aquele a quem chamam #Avozinho#. Primeiro tens de ganhar a confiança deles...
 [2392]
 ⅳVai até ao #parque de estacionamento do Opry# e encontra-te com o Dirk, neto do Avozinho. Precisas da #pick-up# dele para raptar o #Avozinho#.
 [2393]
 ⅳO serviço acabou para ti, THC-303. Sem a #pick-up# nunca vais apanhar o #Avozinho#.
 [2394]
-ⅲÓ menino da cidade! Vieste para a corrida? Quem bater o meu recorde a caçar e matar #TRÊS# #Loonies# fugidos ganha a minha #pick-up#.
+ⅲÓ menino da cidade! Vieste para a corrida? Quem bater o meu recorde a caçar e matar #TRÊS# #Chalados# fugidos ganha a minha #pick-up#.
 [2395]
 ⅲEscolhe um destes belos automóveis e o relógio começa a contar!
 [2396]
 ⅲConduz depressa, menino da cidade, e se calhar ainda ganhas a minha #pick-up#. Nem tentes sair do carro: as portas estão trancadas! Iá-há!
 [2397]
-ⅲMatar #Rednecks# nesta fase do serviço não foi esperto, THC-303. Agora não vale a pena continuar.
+ⅲMatar #Labregos# nesta fase do serviço não foi esperto, THC-303. Agora não vale a pena continuar.
 [2398]
-ⅳDestruir os veículos dos Rednecks não te arranja amigos, THC-303.
+ⅳDestruir os veículos dos Labregos não te arranja amigos, THC-303.
 [2399]
 ⅲPreparado? Atenção! Vai, rapaz! #VAI!#
 [2400]
@@ -1635,7 +1635,7 @@ PRISÃO
 [2408]
 ⅳImpecável, THC-303. És um operacional de sangue-frio. Por favor, aceita #$50.000# com os nossos agradecimentos por todo o teu trabalho.
 [2409]
-ⅳFantástico, THC-303. Traz o #Avozinho# ao #Centro de Investigação#, inteiro. Não deixes que os #Rednecks# te apanhem.
+ⅳFantástico, THC-303. Traz o #Avozinho# ao #Centro de Investigação#, inteiro. Não deixes que os #Labregos# te apanhem.
 [2410]
 ⅳIsso foi uma parvoíce, THC-303. Agora não há maneira de concluir este serviço!
 [2411]
@@ -1643,15 +1643,15 @@ PRISÃO
 [2412]
 ⅳVolta para a #pick-up#, THC-303, e apanha o #Avozinho#!
 [2415]
-ⅳTHC-303, fala o Dr. LaBrat. #Rednecks# bêbedos andam a usar os nossos #geradores# de alta potência para treinar a pontaria. Vai já e prepara-te para proteger a nossa fonte de energia.
+ⅳTHC-303, fala o Dr. LaBrat. #Labregos# bêbedos andam a usar os nossos #geradores# de alta potência para treinar a pontaria. Vai já e prepara-te para proteger a nossa fonte de energia.
 [2416]
-ⅳPrecisamos de pelo menos #UM gerador# intacto, THC-303, por isso defende-os bem. Os #Rednecks# estão a caminho. A energia auxiliar deve entrar dentro de #DOIS minutos#.
+ⅳPrecisamos de pelo menos #UM gerador# intacto, THC-303, por isso defende-os bem. Os #Labregos# estão a caminho. A energia auxiliar deve entrar dentro de #DOIS minutos#.
 [2417]
-ⅳTHC-303, perdemos um gerador! Mata os #Rednecks#!
+ⅳTHC-303, perdemos um gerador! Mata os #Labregos#!
 [2418]
-ⅳUm gerador foi abaixo, THC-303! Mata os #Rednecks#!
+ⅳUm gerador foi abaixo, THC-303! Mata os #Labregos#!
 [2419]
-ⅳLá se vai um gerador, THC-303! Mata os #Rednecks#!
+ⅳLá se vai um gerador, THC-303! Mata os #Labregos#!
 [2420]
 ⅳO teu fraco desempenho custou-nos caro, THC-303. Por agora é tudo. #Dispensado!#
 [2421]
@@ -1665,7 +1665,7 @@ PRISÃO
 [2460]
 AVOZINHO, ADORAMOS-TE!
 [2461]
-ATAQUE REDNECK!
+ATAQUE LABREGO!
 [2462]
 TESTE DO TÁXI TRAIDOR!
 [2463]
@@ -1739,133 +1739,133 @@ JÁ!
 [2517]
 ⅳMuito bem, THC-303. Agora a H2000 Water Company ficou a ver navios e podemos continuar o nosso plano astuto. Toma #$70.000# pelo teu notável contributo.
 [2551]
-ⅺGecko! Fala o Red Valdez. Preciso que rebentes com o #Centro de Testes de Clones# da SRS de maneira a parecer um ataque dos Rednecks. A #pick-up# do Montana está carregada de explosivos letais. Rouba-a.
+ⅺLagartixa! Fala o Red Valdez. Preciso que rebentes com o #Centro de Testes de Clones# da SRS de maneira a parecer um ataque dos Labregos. A #pick-up# do Montana está carregada de explosivos letais. Rouba-a.
 [2552]
-ⅺUma #pick-up# a deitar fumo não deita abaixo prédio nenhum, Gecko. O serviço acabou para ti.
+ⅺUma #pick-up# a deitar fumo não deita abaixo prédio nenhum, Lagartixa. O serviço acabou para ti.
 [2553]
-ⅺEstá a correr bem, Gecko! Estaciona a #pick-up# no lado sul do Centro de Testes de Clones.
+ⅺEstá a correr bem, Lagartixa! Estaciona a #pick-up# no lado sul do Centro de Testes de Clones.
 [2554]
-ⅺAcaba o serviço, Gecko. Estaciona a #pick-up# ao lado do Centro de Testes de Clones.
+ⅺAcaba o serviço, Lagartixa. Estaciona a #pick-up# ao lado do Centro de Testes de Clones.
 [2555]
-ⅺArma os explosivos com o dedo do gatilho, Gecko. Mas não fiques à espera!
+ⅺArma os explosivos com o dedo do gatilho, Lagartixa. Mas não fiques à espera!
 [2556]
-ⅺVai rebentar, Gecko! Sai da #pick-up#!
+ⅺVai rebentar, Lagartixa! Sai da #pick-up#!
 [2557]
-ⅺVolta para essa #pick-up#, Gecko!
+ⅺVolta para essa #pick-up#, Lagartixa!
 [2558]
-ⅺVolta para a #pick-up# e arma os explosivos, Gecko!
+ⅺVolta para a #pick-up# e arma os explosivos, Lagartixa!
 [2559]
-ⅺO segredo de uma boa comédia é o timing, Gecko. Pois eu não acho graça nenhuma ao teu.
+ⅺO segredo de uma boa comédia é o timing, Lagartixa. Pois eu não acho graça nenhuma ao teu.
 [2560]
-ⅺCaramba, Gecko! Que ESTRONDO! Que EXPLOSÃO! Toma #$30.000# por um trabalho bem feito.
+ⅺCaramba, Lagartixa! Que ESTRONDO! Que EXPLOSÃO! Toma #$30.000# por um trabalho bem feito.
 [2561]
-ⅺIsso deve manter a SRS ocupada durante uns tempos. És um operacional doentio, Gecko, mas eu gosto! Dou-te $15.000 mais $15.000 de bónus pelo estilo.
+ⅺIsso deve manter a SRS ocupada durante uns tempos. És um operacional doentio, Lagartixa, mas eu gosto! Dou-te $15.000 mais $15.000 de bónus pelo estilo.
 [2591]
-ⅺGecko! Fala o Red Valdez. Um novo #lança-chamas da SRS# está a atravessar a cidade numa carrinha de segurança da SRS, e eu quero-o.
+ⅺLagartixa! Fala o Red Valdez. Um novo #lança-chamas da SRS# está a atravessar a cidade numa carrinha de segurança da SRS, e eu quero-o.
 [2592]
 ⅺA #carrinha de segurança# tem um novo mecanismo de fecho que não abre por métodos convencionais. Talvez os bófias convençam o condutor a sair...
 [2593]
-ⅺOK, Gecko, o esquema é este: #rouba# um #carro da polícia#.
+ⅺOK, Lagartixa, o esquema é este: #rouba# um #carro da polícia#.
 [2594]
 ⅺIsto dá jeito: uma #farda de bófia# a mais. Assenta-te que nem uma luva!
 [2595]
-ⅺQuando roubares o carro da polícia, Gecko, fica lá dentro!
+ⅺQuando roubares o carro da polícia, Lagartixa, fica lá dentro!
 [2596]
 ⅳPosso ajudar, senhor guarda?
 [2597]
-ⅺO #protótipo de lança-chamas# era único, Gecko, e tu, como um tolo, destruíste-o. Sugiro que tires umas férias.
+ⅺO #protótipo de lança-chamas# era único, Lagartixa, e tu, como um tolo, destruíste-o. Sugiro que tires umas férias.
 [2598]
-ⅺFoi divertido, Gecko? É melhor roubares outro #carro da polícia#, JÁ!
+ⅺFoi divertido, Lagartixa? É melhor roubares outro #carro da polícia#, JÁ!
 [2599]
-ⅺExcelente, Gecko. Leva a #carrinha de segurança# até #The Village# e estaciona-a na minha #garagem#.
+ⅺExcelente, Lagartixa. Leva a #carrinha de segurança# até #The Village# e estaciona-a na minha #garagem#.
 [2600]
-ⅺNão é altura para brincadeiras, Gecko. Volta para a #carrinha de segurança# e vai para #The Village# JÁ!
+ⅺNão é altura para brincadeiras, Lagartixa. Volta para a #carrinha de segurança# e vai para #The Village# JÁ!
 [2601]
-ⅺFantástico, Gecko. Este #lança-chamas# só funciona montado num #carro dos bombeiros#. Então estás à espera de quê? Vai buscar um carro dos bombeiros!
+ⅺFantástico, Lagartixa. Este #lança-chamas# só funciona montado num #carro dos bombeiros#. Então estás à espera de quê? Vai buscar um carro dos bombeiros!
 [2602]
 ⅺLeva o #carro dos bombeiros# até #The Village#!
 [2603]
-ⅺPrecisamos do #carro dos bombeiros#, Gecko, JÁ!
+ⅺPrecisamos do #carro dos bombeiros#, Lagartixa, JÁ!
 [2604]
-ⅺDeixa de perder tempo, Gecko. Arranja-me um #carro dos bombeiros#!
+ⅺDeixa de perder tempo, Lagartixa. Arranja-me um #carro dos bombeiros#!
 [2605]
-ⅺÓtimo, Gecko! Os meus técnicos Z vão montar o #lança-chamas# num instante.
+ⅺÓtimo, Lagartixa! Os meus técnicos Z vão montar o #lança-chamas# num instante.
 [2606]
-ⅺAquele #carro dos bombeiros# era valiosíssimo, Gecko. O teu contrato foi rescindido!
+ⅺAquele #carro dos bombeiros# era valiosíssimo, Lagartixa. O teu contrato foi rescindido!
 [2607]
-ⅺEle era o técnico-chefe Z, Gecko! Só um idiota o mataria.
+ⅺEle era o técnico-chefe Z, Lagartixa! Só um idiota o mataria.
 [2608]
-ⅺAgora que o novo carro dos bombeiros está pronto, vamos pô-lo à prova! Vai para #Mobile RV# e faz churrasco de pelo menos #30# Rednecks!
+ⅺAgora que o novo carro dos bombeiros está pronto, vamos pô-lo à prova! Vai para #Mobile RV# e faz churrasco de pelo menos #30# Labregos!
 [2609]
-ⅺA Zaibatsu não está para brincadeiras, Gecko! Entra no #carro dos bombeiros# e conduz até #Mobile RV#.
+ⅺA Zaibatsu não está para brincadeiras, Lagartixa! Entra no #carro dos bombeiros# e conduz até #Mobile RV#.
 [2610]
-ⅺÓtimo! Toca a cozinhar, Gecko!
+ⅺÓtimo! Toca a cozinhar, Lagartixa!
 [2611]
-ⅺEste serviço está a escaldar, Gecko! Volta para o #carro dos bombeiros# e assa os Rednecks.
+ⅺEste serviço está a escaldar, Lagartixa! Volta para o #carro dos bombeiros# e assa os Labregos.
 [2612]
-ⅺVolta para #Mobile RV# e assa aqueles Rednecks!
+ⅺVolta para #Mobile RV# e assa aqueles Labregos!
 [2613]
-ⅺContinua a queimar os Rednecks até eu mandar parar!
+ⅺContinua a queimar os Labregos até eu mandar parar!
 [2614]
-ⅺEste serviço está a escaldar, Gecko! Volta para o #carro dos bombeiros# e assa os Rednecks!
+ⅺEste serviço está a escaldar, Lagartixa! Volta para o #carro dos bombeiros# e assa os Labregos!
 [2615]
-ⅺDe arromba, Gecko! Os Rednecks estão a assar e a SRS fica com as culpas! Temos muitos serviços para gente engenhosa. Entretanto, aceita #$30.000#.
+ⅺDe arromba, Lagartixa! Os Labregos estão a assar e a SRS fica com as culpas! Temos muitos serviços para gente engenhosa. Entretanto, aceita #$30.000#.
 [2616]
-ⅺAgora que o novo carro dos bombeiros está pronto, vamos pô-lo à prova! Vai para #Mobile RV# e faz churrasco de pelo menos #10# Rednecks!
+ⅺAgora que o novo carro dos bombeiros está pronto, vamos pô-lo à prova! Vai para #Mobile RV# e faz churrasco de pelo menos #10# Labregos!
 [2641]
-ⅺGecko, fala o Red Valdez. Os Rednecks e os cientistas andam a passar contrabando novo pela cidade e eu quero-o TODO. Quero que me tragas #QUATRO# veículos carregados.
+ⅺLagartixa, fala o Red Valdez. Os Labregos e os Cientistas andam a passar contrabando novo pela cidade e eu quero-o TODO. Quero que me tragas #QUATRO# veículos carregados.
 [2642]
-ⅺHá uma #pick-up# cheia de comprimidos no #bowling dos Rednecks#. Vai buscá-la, Gecko.
+ⅺHá uma #pick-up# cheia de comprimidos no #bowling dos Labregos#. Vai buscá-la, Lagartixa.
 [2643]
-ⅺBelo roubo, Gecko! Agora estaciona a #pick-up# na minha #garagem# em #The Village#.
+ⅺBelo roubo, Lagartixa! Agora estaciona a #pick-up# na minha #garagem# em #The Village#.
 [2644]
-ⅺNão há tempo para palhaçadas, Gecko. Leva a #pick-up# até #The Village#.
+ⅺNão há tempo para palhaçadas, Lagartixa. Leva a #pick-up# até #The Village#.
 [2645]
-ⅺA #pick-up# está feita num oito! Estás FORA do serviço, Gecko!
+ⅺA #pick-up# está feita num oito! Estás FORA do serviço, Lagartixa!
 [2646]
 ⅺUm #Meteor# que anda pela cidade leva #soro de clonagem# e duas #Bio-Gajas# boazonas. Trava-o e rouba-o.
 [2647]
 ⅳO que estás a fazer? Este carro é NOSSO.
 [2648]
-ⅺIncompetência, Gecko! O #Meteor# está desfeito, o #soro de clonagem# perdeu-se e tenho os tomates como balões de água. Desaparece!
+ⅺIncompetência, Lagartixa! O #Meteor# está desfeito, o #soro de clonagem# perdeu-se e tenho os tomates como balões de água. Desaparece!
 [2649]
-ⅺEm grande, Gecko! Estaciona o #Meteor# na minha #garagem# em #The Village#.
+ⅺEm grande, Lagartixa! Estaciona o #Meteor# na minha #garagem# em #The Village#.
 [2650]
-ⅺEsse #Meteor# vale uma fortuna na rua, Gecko. Entra nele e leva-o para #The Village# JÁ!
+ⅺEsse #Meteor# vale uma fortuna na rua, Lagartixa. Entra nele e leva-o para #The Village# JÁ!
 [2651]
-ⅺO próximo é complicado, Gecko. Rouba a #limusina vermelha do Bean# em #Disgracelands#.
+ⅺO próximo é complicado, Lagartixa. Rouba a #limusina vermelha do Bean# em #Disgracelands#.
 [2652]
-ⅺOs guardas estão grossos de Aguardente Beany, Gecko, mas continua a ser difícil entrar em #Disgracelands#.
+ⅺOs guardas estão grossos de Aguardente Beany, Lagartixa, mas continua a ser difícil entrar em #Disgracelands#.
 [2653]
-ⅺO Bean só tinha uma #limusina vermelha# e tu queimaste-a. De volta aos telefones, Gecko.
+ⅺO Bean só tinha uma #limusina vermelha# e tu queimaste-a. De volta aos telefones, Lagartixa.
 [2654]
 ⅺUmas linhas bem gordas e vou sentir-me #O Rei# nesta beleza. Estaciona-a em #The Village#, depressa!
 [2655]
-ⅺO carro é clássico, mas o teu estilo é geriátrico, Gecko! Entra na #limusina do Bean# e vai para #The Village#.
+ⅺO carro é clássico, mas o teu estilo é geriátrico, Lagartixa! Entra na #limusina do Bean# e vai para #The Village#.
 [2656]
-ⅺAgora preciso de um certo #carro da polícia#, Gecko. Mas primeiro tens de arranjar um #camião-trator#.
+ⅺAgora preciso de um certo #carro da polícia#, Lagartixa. Mas primeiro tens de arranjar um #camião-trator#.
 [2657]
-ⅺVais buscar um #reboque#, Gecko, por isso precisas de um #camião-trator#.
+ⅺVais buscar um #reboque#, Lagartixa, por isso precisas de um #camião-trator#.
 [2658]
-ⅺVolta para o #camião-trator#, Gecko, e vai até àquela #grua#!
+ⅺVolta para o #camião-trator#, Lagartixa, e vai até àquela #grua#!
 [2659]
-ⅺÉ o único #carro da polícia# de que alguma vez precisei inteiro, Gecko, e tu estragas tudo. Liga-me quando aprenderes as regras.
+ⅺÉ o único #carro da polícia# de que alguma vez precisei inteiro, Lagartixa, e tu estragas tudo. Liga-me quando aprenderes as regras.
 [2660]
-ⅺPareces um palhaço de circo reles, Gecko. Engata o #reboque# no #camião-trator#.
+ⅺPareces um palhaço de circo reles, Lagartixa. Engata o #reboque# no #camião-trator#.
 [2661]
 ⅺVai até #The Village#, onde a nossa #grua# vai descarregar o #carro da polícia#.
 [2662]
-ⅺEstaciona o #carro da polícia#, Gecko. Estou ansioso por brincar aos polícias e ladrões. Ah ah ah.
+ⅺEstaciona o #carro da polícia#, Lagartixa. Estou ansioso por brincar aos polícias e ladrões. Ah ah ah.
 [2663]
-ⅺTransbordas o estilo Zaibatsu como nosso Agente Secreto Número Um, Gecko. O teu desempenho valeu bem #$50.000#. Alinhas em vir comigo papar uma Bio-Gaja?
+ⅺTransbordas o estilo Zaibatsu como nosso Agente Secreto Número Um, Lagartixa. O teu desempenho valeu bem #$50.000#. Alinhas em vir comigo papar uma Bio-Gaja?
 [2664]
-ⅺRoubar o #reboque# foi difícil, Gecko, mas eu esperava mais de ti.
+ⅺRoubar o #reboque# foi difícil, Lagartixa, mas eu esperava mais de ti.
 [2665]
-ⅺJá sabes para onde ir, Gecko. Agora estaciona!
+ⅺJá sabes para onde ir, Lagartixa. Agora estaciona!
 [2666]
 ⅺEstaciona a porcaria do #carro da polícia#!
 [2667]
-ⅺBom, Gecko. Agora vai buscar o #reboque# às traseiras da #esquadra#.
+ⅺBom, Lagartixa. Agora vai buscar o #reboque# às traseiras da #esquadra#.
 [2671]
 BROCHE BOMBÁSTICO!
 [2672]
@@ -1895,17 +1895,17 @@ BENSON NA BRASA!
 [2801]
 ⅲVolta quando tivermos boas razões para te respeitar mais!
 [2802]
-ⅲQuem raio és tu? Sai do nosso território! Vai matar uns vermes cientistas!
+ⅲQuem raio és tu? Sai do nosso território! Vai matar uns vermes Cientistas!
 [2803]
 ⅲOuve lá, burro: volta quando acabares o serviço que tens entre mãos.
 [2804]
 ⅲMete-te connosco e damos cabo de ti!
 [2805]
-ⅲNão damos serviço a quem anda metido na cama com os cientistas!
+ⅲNão damos serviço a quem anda metido na cama com os Cientistas!
 [2806]
-ⅲNão fazemos negócio com amiguinhos dos cientistas!
+ⅲNão fazemos negócio com amiguinhos dos Cientistas!
 [2807]
-ⅲNão negociamos com esses lambe-merdas dos cientistas!
+ⅲNão negociamos com esses lambe-merdas dos Cientistas!
 [2808]
 ⅲCabeça de merda! Já fizeste este serviço!
 [2809]
@@ -1913,29 +1913,29 @@ BENSON NA BRASA!
 [2811]
 ⅺNeste momento temos muito pouco respeito por ti. Desaparece!
 [2812]
-ⅺQuem pensas que és? Sai da nossa zona e mata uns vermes Rednecks!
+ⅺQuem pensas que és? Sai da nossa zona e mata uns vermes Labregos!
 [2813]
 ⅺJá estás num serviço! Volta quando acabares.
 [2814]
 ⅺFica avisado: não toleramos quem se atreve a atravessar-se no nosso caminho.
 [2815]
-ⅺRecusamo-nos a fazer negócio com quem os Rednecks respeitam!
+ⅺRecusamo-nos a fazer negócio com quem os Labregos respeitam!
 [2816]
-ⅺNUNCA daremos trabalho a NINGUÉM respeitado pelos Rednecks!
+ⅺNUNCA daremos trabalho a NINGUÉM respeitado pelos Labregos!
 [2817]
-ⅺNunca faremos negócio com amigos dos Rednecks!
+ⅺNunca faremos negócio com amigos dos Labregos!
 [2818]
 ⅺBRIEFING MORTO
 [2819]
 ⅺBRIEFING MORTO
 [2850]
-ⅺGecko, fala o Red Valdez. Quero que te infiltres no #Centro de Investigação da SRS# e destruas os #geradores de fusão a frio#. Uns homens Z vão juntar-se a ti em breve.
+ⅺLagartixa, fala o Red Valdez. Quero que te infiltres no #Centro de Investigação da SRS# e destruas os #geradores de fusão a frio#. Uns homens Z vão juntar-se a ti em breve.
 [2851]
 ⅺINFORME BRIEFING MORTO 2851 A STEVE BANKS E STEVE TAYLOR!
 [2852]
 ⅺINFORME BRIEFING MORTO 2852 A STEVE BANKS E STEVE TAYLOR!
 [2853]
-ⅺMataste um agente Z! Muito burro, Gecko!
+ⅺMataste um agente Z! Muito burro, Lagartixa!
 [2854]
 ⅺLevantamos ferro desde o berço! Este veículo de trazer por casa não aguenta o nosso tamanho!
 [2855]
@@ -1947,33 +1947,33 @@ BENSON NA BRASA!
 [2868]
 ⅺINFORME BRIEFING MORTO 2868 A STEVE BANKS E STEVE TAYLOR!
 [2869]
-ⅺNão abandones os homens Z, Gecko. Volta para o veículo!
+ⅺNão abandones os homens Z, Lagartixa. Volta para o veículo!
 [2870]
-ⅺCondução de primeira, Gecko! Sai do veículo e usa o #lança-rockets# para destruir os #DOIS geradores de fusão a frio#.
+ⅺCondução de primeira, Lagartixa! Sai do veículo e usa o #lança-rockets# para destruir os #DOIS geradores de fusão a frio#.
 [2871]
-ⅺHá #distribuidores de fatos antiexplosão# nos passadiços que levam a cada gerador, Gecko. Não há como falhar. Mas cuidado com os #guardas da SRS#: não te vão perdoar.
+ⅺHá #distribuidores de fatos antiexplosão# nos passadiços que levam a cada gerador, Lagartixa. Não há como falhar. Mas cuidado com os #guardas da SRS#: não te vão perdoar.
 [2872]
 ⅺ#Gerador Um# ELIMINADO!
 [2873]
 ⅺ#Gerador Dois# ANIQUILADO!
 [2874]
-ⅺAo contrário de ti, Gecko, os #geradores de fusão a frio# ainda estão a trabalhar.
+ⅺAo contrário de ti, Lagartixa, os #geradores de fusão a frio# ainda estão a trabalhar.
 [2875]
-ⅺMuito bem, Gecko. A fusão a frio vai continuar a ser um mito de laboratório. Toma #$50.000#. Vai dando notícias!
+ⅺMuito bem, Lagartixa. A fusão a frio vai continuar a ser um mito de laboratório. Toma #$50.000#. Vai dando notícias!
 [2876]
 ⅺO acesso ao #Centro de Investigação# parece impossível, mas encontrámos um caminho!
 [2881]
-ⅺFala o Red Valdez! Tenho uns serviços extraespeciais em fila para ti, Gecko. Mas primeiro preciso de saber se és mesmo duro. Consegues roubar uma #carrinha da SWAT#?
+ⅺFala o Red Valdez! Tenho uns serviços extraespeciais em fila para ti, Lagartixa. Mas primeiro preciso de saber se és mesmo duro. Consegues roubar uma #carrinha da SWAT#?
 [2882]
-ⅺCom estilo, Gecko! Leva a #carrinha da SWAT# até à minha #garagem#.
+ⅺCom estilo, Lagartixa! Leva a #carrinha da SWAT# até à minha #garagem#.
 [2883]
-ⅺDeixa de empatar, Gecko. Eu quero uma #carrinha da SWAT#!
+ⅺDeixa de empatar, Lagartixa. Eu quero uma #carrinha da SWAT#!
 [2884]
-ⅺEntão dás conta de uma equipa da SWAT. Mas terás o que é preciso para roubar um #carro de agente especial#, Gecko? Vai a isso!
+ⅺEntão dás conta de uma equipa da SWAT. Mas terás o que é preciso para roubar um #carro de agente especial#, Lagartixa? Vai a isso!
 [2885]
-ⅺFixe, Gecko! Estaciona o #carro de agente especial# na minha #garagem#.
+ⅺFixe, Lagartixa! Estaciona o #carro de agente especial# na minha #garagem#.
 [2886]
-ⅺGECKO! Eu queria um #carro de agente especial#, lembras-te?
+ⅺLAGARTIXA! Eu queria um #carro de agente especial#, lembras-te?
 [2887]
 ⅺINFORME BRIEFING MORTO 2887 AOS STEVES BANKS E TAYLOR!
 [2888]
@@ -1981,21 +1981,21 @@ BENSON NA BRASA!
 [2889]
 ⅺINFORME BRIEFING MORTO 2889 AOS STEVES BANKS E TAYLOR!
 [2890]
-ⅺVejo que tens um grande futuro pela frente, Gecko. Pelo teu desempenho esplêndido dou-te... Que tal #$50.000#?
+ⅺVejo que tens um grande futuro pela frente, Lagartixa. Pelo teu desempenho esplêndido dou-te... Que tal #$50.000#?
 [2891]
-ⅺMenciona a Zaibatsu, Gecko, e a tortura será eterna.
+ⅺMenciona a Zaibatsu, Lagartixa, e a tortura será eterna.
 [2892]
-ⅺÉ evidente que não serves para o trabalho mais exigente que tenho em mente, Gecko. Sugiro que aproveites o tempo para melhorar as tuas capacidades patéticas.
+ⅺÉ evidente que não serves para o trabalho mais exigente que tenho em mente, Lagartixa. Sugiro que aproveites o tempo para melhorar as tuas capacidades patéticas.
 [2900]
 ⅺEstás a falar com a Zaibatsu. Provavelmente já estás a ver alguns de nós: os tipos elegantes vestidos de cinzento.
 [2901]
-ⅺQueres o nosso respeito? Experimenta livrar-te de uns Rednecks imundos!
+ⅺQueres o nosso respeito? Experimenta livrar-te de uns Labregos imundos!
 [2902]
-ⅲEstás a falar com os Rednecks, rapaz! Deves estar a ver alguns de nós agora: a malta bem-parecida com um lindo cabelo ruivo.
+ⅲEstás a falar com os Labregos, rapaz! Deves estar a ver alguns de nós agora: a malta bem-parecida com um lindo cabelo ruivo.
 [2903]
-ⅲQueres o nosso respeito? Despacha uns desses cientistas armados em espertos!
+ⅲQueres o nosso respeito? Despacha uns desses Cientistas armados em espertos!
 [2904]
-ⅳEstás a falar com os cientistas, meu jovem. Provavelmente já estás a ver alguns de nós: os sujeitos inteligentes de amarelo.
+ⅳEstás a falar com os Cientistas, meu jovem. Provavelmente já estás a ver alguns de nós: os sujeitos inteligentes de amarelo.
 [2905]
 ⅳGostavas do nosso respeito? Ficaríamos muito impressionados se decidisses eliminar alguns da Zaibatsu.
 [2910]
@@ -2003,23 +2003,23 @@ EH! Já tens dinheiro para sair deste distrito. Segue o marcador se quiseres sai
 [2911]
 Não tens dinheiro para sair deste distrito. Precisas de $3.000.000!
 [2940]
-ⅺAh, Gecko! Fala o Red Valdez. Estou curioso por ver como lidas com situações extremas. Uns homens Z vão juntar-se a ti em breve. O teu destino é o Mall.
+ⅺAh, Lagartixa! Fala o Red Valdez. Estou curioso por ver como lidas com situações extremas. Uns homens Z vão juntar-se a ti em breve. O teu destino é o Mall.
 [2941]
 ⅺTU esperas que NÓS caibamos NESSE veiculozinho patético?
 [2942]
 ⅺNão é política da Zaibatsu ir a lado nenhum a pé. Arranja-nos transporte!
 [2943]
-ⅺVolta para o carro, Gecko. Os homens Z estão programados para te seguir.
+ⅺVolta para o carro, Lagartixa. Os homens Z estão programados para te seguir.
 [2944]
-ⅺO esquema é este. Mata 100 cientistas no Mall, mas sem veículos, percebeste! Quero ver como te safas com poder de fogo sob pressão.
+ⅺO esquema é este. Mata 100 Cientistas no Mall, mas sem veículos, percebeste! Quero ver como te safas com poder de fogo sob pressão.
 [2945]
-ⅺVolta para o Mall, Gecko, e mata os cientistas!
+ⅺVolta para o Mall, Lagartixa, e mata os Cientistas!
 [2946]
-ⅺQue exibição tão dececionante, Gecko.
+ⅺQue exibição tão dececionante, Lagartixa.
 [2947]
-ⅺCapacidades de combate louváveis, Gecko! Toma #$70.000# em reconhecimento da tua crueldade.
+ⅺCapacidades de combate louváveis, Lagartixa! Toma #$70.000# em reconhecimento da tua crueldade.
 [2948]
-ⅺO esquema é este. Mata 20 cientistas no Mall, mas sem veículos, percebeste! Quero ver como te safas com poder de fogo sob pressão.
+ⅺO esquema é este. Mata 20 Cientistas no Mall, mas sem veículos, percebeste! Quero ver como te safas com poder de fogo sob pressão.
 [2954]
 DIA DE AÇÃO DE TANQUES!
 [2955]
@@ -2033,7 +2033,7 @@ TRÉGUA FALSA!
 [2959]
 O PLANO DO LABRAT!
 [2960]
-ⅺGecko, fala o Red Valdez. Preciso que cries uma manobra de diversão, algo que distraia os bófias. Vai ao #clube de vídeo# para mais instruções.
+ⅺLagartixa, fala o Red Valdez. Preciso que cries uma manobra de diversão, algo que distraia os bófias. Vai ao #clube de vídeo# para mais instruções.
 [2961]
 ⅺINFORME BRIEFING MORTO #2961# A STEVE BANKS E STEVE TAYLOR!
 [2962]
@@ -2051,11 +2051,11 @@ O PLANO DO LABRAT!
 [2968]
 ⅺINFORME BRIEFING MORTO #2968# A STEVE BANKS E STEVE TAYLOR!
 [2969]
-ⅺMERDA! Destruir o #gerador# fez disparar um #alarme#! Pega no #camião#, Gecko, e põe-te a milhas daí!
+ⅺMERDA! Destruir o #gerador# fez disparar um #alarme#! Pega no #camião#, Lagartixa, e põe-te a milhas daí!
 [2970]
 ⅺDistrai os bófias e #evita# ser #preso# durante #UM minuto#. Isso deve dar-me o tempo certo para despachar o servicinho que planeei.
 [2971]
-ⅺCom o #camião# destruído, a operação acabou, Gecko.
+ⅺCom o #camião# destruído, a operação acabou, Lagartixa.
 [2972]
 ⅺINFORME BRIEFING MORTO #2972# A STEVE BANKS E STEVE TAYLOR!
 [2973]
@@ -2063,7 +2063,7 @@ O PLANO DO LABRAT!
 [2974]
 ⅺINFORME BRIEFING MORTO #2974# A STEVE BANKS E STEVE TAYLOR!
 [2975]
-ⅺIsso foi perfeito, Gecko. Ah ah! Um dia talvez te conte a razão da minha alegria. Por agora, toma #$70.000#.
+ⅺIsso foi perfeito, Lagartixa. Ah ah! Um dia talvez te conte a razão da minha alegria. Por agora, toma #$70.000#.
 [2996]
 Volta quando não estiveres num serviço!
 [2997]
@@ -2263,7 +2263,7 @@ Missão cumprida!
 [3095]
 ⅫNão fazemos negócios com gente da tua laia!
 [3096]
-ⅫOs Krishna não têm harmonia com amigos da Russian Mafia.
+ⅫOs Krishna não têm harmonia com amigos da Máfia Russa.
 [3097]
 ⅫOs Krishna não têm tempo para amigos da Zaibatsu.
 [3098]
@@ -2275,17 +2275,17 @@ SERVIÇO CONCLUÍDO!
 [3101]
 ⅭComo te podemos dar trabalho se não temos respeito suficiente por ti?
 [3102]
-ⅭEsta é a zona da Russian Mafia. #Mata uns Zaibatsu# se quiseres serviço!
+ⅭEsta é a zona da Máfia Russa. #Mata uns Zaibatsu# se quiseres serviço!
 [3103]
 ⅭEstás a cumprir um contrato russo, camarada. Volta quando acabares.
 [3104]
-ⅭRespeita a Russian Mafia!
+ⅭRespeita a Máfia Russa!
 [3105]
 ⅭNão fazemos negócios com gente da tua laia.
 [3106]
-ⅭA Russian Mafia não negocia com amigos dos Krishna!
+ⅭA Máfia Russa não negocia com amigos dos Krishna!
 [3107]
-ⅭA Russian Mafia NUNCA trabalhará com amigos da Zaibatsu!
+ⅭA Máfia Russa NUNCA trabalhará com amigos da Zaibatsu!
 [3108]
 ⅭEste contrato já foi cumprido!
 [3109]
@@ -2303,7 +2303,7 @@ CARAÇAS!
 [3115]
 ⅺA Zaibatsu não negocia com os Krishna!
 [3116]
-ⅺA Zaibatsu não faz acordos com a Russian Mafia!
+ⅺA Zaibatsu não faz acordos com a Máfia Russa!
 [3117]
 ⅺNão fazemos negócios com gente da tua laia.
 [3118]
@@ -2485,7 +2485,7 @@ Usa uma #caçadeira# para abater #20 pessoas# em #60 segundos#!
 [3229]
 Usa uma #caçadeira# para abater #10 pessoas# em #90 segundos#!
 [3230]
-ⅮEntão chegaste ao Industrial District... Tenta não te pôr de mal com a #Russian Mafia#, não ser convertido pelos #Krishna# nem absorvido pela #Zaibatsu#. Boa sorte!
+ⅮEntão chegaste à Zona Industrial... Tenta não te pôr de mal com a #Máfia Russa#, não ser convertido pelos #Krishna# nem absorvido pela #Zaibatsu#. Boa sorte!
 [3240]
 ⅭALERTA KOVSKI! INTRUSO!
 [3241]
@@ -2983,7 +2983,7 @@ RUSSOS: SERVIÇOS FEITOS!
 [3674]
 ZAIBATSU: SERVIÇOS FEITOS!
 [3675]
-ⅺParabéns, Gecko! Conseguiste concluir TODOS os serviços da Zaibatsu!
+ⅺParabéns, Lagartixa! Conseguiste concluir TODOS os serviços da Zaibatsu!
 [3676]
 ⅮVolta quando não estiveres num serviço!
 [3677]
@@ -3015,13 +3015,13 @@ O teu #progresso# foi #guardado#!
 [3725]
 ⅺA Zaibatsu odeia os Krishna. #Mata os Krishna# para ganhares o nosso respeito!
 [3726]
-ⅭBem-vindo, camarada, à Russian Mafia!
+ⅭBem-vindo, camarada, à Máfia Russa!
 [3727]
-ⅭA Russian Mafia odeia a Zaibatsu capitalista! #Mata os Zaibatsu# e vamos respeitar-te.
+ⅭA Máfia Russa odeia a Zaibatsu capitalista! #Mata os Zaibatsu# e vamos respeitar-te.
 [3728]
 ⅫBem-vindo aos Krishna!
 [3729]
-ⅫOs Krishna não se sentem à vontade com a Russian Mafia. Respeitamos quem #se livra dos russos#.
+ⅫOs Krishna não se sentem à vontade com a Máfia Russa. Respeitamos quem #se livra dos russos#.
 [3730]
 SERVIÇO FALHOU!
 [3731]
@@ -3071,13 +3071,13 @@ OK! Já tens dinheiro para sair deste distrito. Segue o #marcador# se quiseres s
 [3753]
 Não tens dinheiro para sair deste distrito. Precisas de #$5.000.000#!
 [3760]
-ⅺOlá, Gecko, fala o Uno Carb. Ando a vender drogas LEGAIS no mercado negro pelo dobro do preço. Se quiseres entrar no negócio, vai ter com o #Ziggy Pole#.
+ⅺOlá, Lagartixa, fala o Uno Carb. Ando a vender drogas LEGAIS no mercado negro pelo dobro do preço. Se quiseres entrar no negócio, vai ter com o #Ziggy Pole#.
 [3761]
-ⅺTraficantes mortos não dão lucro, Gecko. Como te atreves a considerar-te Zaibatsu!
+ⅺTraficantes mortos não dão lucro, Lagartixa. Como te atreves a considerar-te Zaibatsu!
 [3762]
-ⅺA tarefa era simples, Gecko, mas mesmo assim fizeste asneira!
+ⅺA tarefa era simples, Lagartixa, mas mesmo assim fizeste asneira!
 [3763]
-ⅺOlá, deves ser o Gecko. Queres um Mitsi? Não? Então é melhor levares este dinheiro de volta ao Uno.
+ⅺOlá, deves ser o Lagartixa. Queres um Mitsi? Não? Então é melhor levares este dinheiro de volta ao Uno.
 [3764]
 ⅭSe os Kovski me virem a fazer negócio com um homem Z, sou um homem morto. Volta com um carro Kovski e depois vemos o que se pode fazer.
 [3765]
@@ -3089,35 +3089,35 @@ Não tens dinheiro para sair deste distrito. Precisas de #$5.000.000#!
 [3768]
 ⅭBah. Diz ao Uno que os Kovski querem drogas recreativas melhores, como o novo Mitsi.
 [3769]
-ⅺO gajo seguinte está a subir depressa na hierarquia da Zaibatsu. Não deve dar problemas, Gecko!
+ⅺO gajo seguinte está a subir depressa na hierarquia da Zaibatsu. Não deve dar problemas, Lagartixa!
 [3770]
-ⅺMata o caloteiro Kovski e o gangue patético dele, Gecko.
+ⅺMata o caloteiro Kovski e o gangue patético dele, Lagartixa.
 [3771]
-ⅺNão fazes nada pelas relações públicas da Zaibatsu, Gecko. Vou chamar os assessores de imagem Z para acabar o serviço.
+ⅺNão fazes nada pelas relações públicas da Zaibatsu, Lagartixa. Vou chamar os assessores de imagem Z para acabar o serviço.
 [3772]
-ⅺContinua, Gecko. O próximo traficante é um Kovski de alta patente e pode dar trabalho.
+ⅺContinua, Lagartixa. O próximo traficante é um Kovski de alta patente e pode dar trabalho.
 [3773]
-ⅺO último traficante é mesmo um pavio curto, por isso tem calma, Gecko.
+ⅺO último traficante é mesmo um pavio curto, por isso tem calma, Lagartixa.
 [3774]
-ⅺQuando te digo para teres sangue-frio, não é para deixares ninguém frio, Gecko. Volta quando estiveres controlado.
+ⅺQuando te digo para teres sangue-frio, não é para deixares ninguém frio, Lagartixa. Volta quando estiveres controlado.
 [3775]
-ⅺUm serviço bem-sucedido, Gecko. A escumalha Kovski irrita-me, mas lidaste com eles de forma profissional.
+ⅺUm serviço bem-sucedido, Lagartixa. A escumalha Kovski irrita-me, mas lidaste com eles de forma profissional.
 [3776]
-ⅺExcelente, Gecko, tens o dinheiro. Agora voa até à Brown-Eye Sewage Works e rouba um camião Kovski como pagamento.
+ⅺExcelente, Lagartixa, tens o dinheiro. Agora voa até à Brown-Eye Sewage Works e rouba um camião Kovski como pagamento.
 [3777]
 ⅺO #camião Kovski# leva #combustível de reator# de contrabando que nos pode dar jeito. Rouba o #camião# para dares uma lição aos russos.
 [3778]
-ⅺO contrabando Kovski era mesmo instável, Gecko, tal como o teu desempenho.
+ⅺO contrabando Kovski era mesmo instável, Lagartixa, tal como o teu desempenho.
 [3779]
-ⅺConduz com cuidado até ao #esconderijo da Zaibatsu#. Lembra-te: este reboque está carregado, Gecko!
+ⅺConduz com cuidado até ao #esconderijo da Zaibatsu#. Lembra-te: este reboque está carregado, Lagartixa!
 [3780]
-ⅺNão tens tempo a perder, Gecko. Entra no #camião#!
+ⅺNão tens tempo a perder, Lagartixa. Entra no #camião#!
 [3783]
-ⅺFoste um Super Zaibatsu neste serviço, Gecko! Toma #$20.000# além dos #$40.000# que te devo. Descansa um pouco, mas vai dando notícias.
+ⅺFoste um Super Zaibatsu neste serviço, Lagartixa! Toma #$20.000# além dos #$40.000# que te devo. Descansa um pouco, mas vai dando notícias.
 [3784]
 ⅺA porta da frente está bem guardada. Encontra maneira de entrar pelas traseiras e depois destrói os velhos #geradores soviéticos# lá dentro para abrir a entrada.
 [3785]
-ⅺExcelente, a entrada está aberta. Traz-me o #camião# do contrabando JÁ, Gecko!
+ⅺExcelente, a entrada está aberta. Traz-me o #camião# do contrabando JÁ, Lagartixa!
 [3786]
 ⅭQueres um pouco de anarquia, homem Z?
 [3787]
@@ -3127,9 +3127,9 @@ Não tens dinheiro para sair deste distrito. Precisas de #$5.000.000#!
 [3789]
 ⅭEu mato-te, Zaibatsu!
 [3790]
-ⅺTens de desativar aqueles #geradores# para escapares, Gecko. Por isso sai do #camião#!
+ⅺTens de desativar aqueles #geradores# para escapares, Lagartixa. Por isso sai do #camião#!
 [3800]
-ⅺGecko, fala o Uno Carb. A conversão Krishna e o mercado negro Kovski estão a arruinar os negócios da Zaibatsu. Precisamos de uma guerra de gangues. Rouba um #Bulwark# e eu passo-te o plano.
+ⅺLagartixa, fala o Uno Carb. A conversão Krishna e o mercado negro Kovski estão a arruinar os negócios da Zaibatsu. Precisamos de uma guerra de gangues. Rouba um #Bulwark# e eu passo-te o plano.
 [3801]
 ⅺBom. Agora conduz até ao #bairro Krishna# e atropela uns homenzinhos cor de laranja.
 [3802]
@@ -3139,35 +3139,35 @@ Não tens dinheiro para sair deste distrito. Precisas de #$5.000.000#!
 [3804]
 ⅺLeva o #Bulwark# de volta ao #bairro Krishna#!
 [3805]
-ⅺExcelente, Gecko! Pelo menos #CINQUENTA# Krishna abatidos! Agora rouba um #autocarro Krishna# e conduz até à #zona russa#.
+ⅺExcelente, Lagartixa! Pelo menos #CINQUENTA# Krishna abatidos! Agora rouba um #autocarro Krishna# e conduz até à #zona russa#.
 [3806]
-ⅺPara começar uma guerra, Gecko, TENS de eliminar os Krishna com um #Bulwark russo#!
+ⅺPara começar uma guerra, Lagartixa, TENS de eliminar os Krishna com um #Bulwark russo#!
 [3807]
-ⅺJá tens o #autocarro Krishna#, Gecko. Agora despacha-te para a #zona russa# e executa #CINQUENTA# Kovski.
+ⅺJá tens o #autocarro Krishna#, Lagartixa. Agora despacha-te para a #zona russa# e executa #CINQUENTA# Kovski.
 [3808]
-ⅺFica no #autocarro Krishna#, Gecko, e segue o meu plano!
+ⅺFica no #autocarro Krishna#, Lagartixa, e segue o meu plano!
 [3809]
 ⅺPASSA POR CIMA DOS KOVSKI!
 [3810]
 ⅺLeva o #autocarro Krishna# para a #zona russa# JÁ!
 [3811]
-ⅺÓtimo trabalho, Gecko! Pelo menos #CINQUENTA# Kovski mortos e uma guerra de gangues total prestes a rebentar!
+ⅺÓtimo trabalho, Lagartixa! Pelo menos #CINQUENTA# Kovski mortos e uma guerra de gangues total prestes a rebentar!
 [3812]
-ⅺPreciso de assassinos de confiança para fazer o trabalho da Zaibatsu, Gecko! Volta quando tiveres mais experiência.
+ⅺPreciso de assassinos de confiança para fazer o trabalho da Zaibatsu, Lagartixa! Volta quando tiveres mais experiência.
 [3813]
-ⅺEstamos a tentar começar uma guerra, Gecko. Mata os #russos# com um #autocarro Krishna#!
+ⅺEstamos a tentar começar uma guerra, Lagartixa. Mata os #russos# com um #autocarro Krishna#!
 [3814]
-ⅺAonde vais, Gecko? Volta para um #Bulwark# e para o #bairro Krishna# JÁ!
+ⅺAonde vais, Lagartixa? Volta para um #Bulwark# e para o #bairro Krishna# JÁ!
 [3815]
-ⅺMaravilha! Os Krishna e os Kovski andam à bulha e as vendas da Zaibatsu dispararam. Os teus #$60.000# são bem merecidos. Temos de voltar a trabalhar juntos, Gecko.
+ⅺMaravilha! Os Krishna e os Kovski andam à bulha e as vendas da Zaibatsu dispararam. Os teus #$60.000# são bem merecidos. Temos de voltar a trabalhar juntos, Lagartixa.
 [3816]
-ⅺAonde vais, Gecko? Volta para um #autocarro Krishna# e para a #zona russa# JÁ!
+ⅺAonde vais, Lagartixa? Volta para um #autocarro Krishna# e para a #zona russa# JÁ!
 [3817]
-ⅺExcelente, Gecko! Pelo menos #VINTE# Krishna abatidos! Agora rouba um #autocarro Krishna# e conduz até à #zona russa#.
+ⅺExcelente, Lagartixa! Pelo menos #VINTE# Krishna abatidos! Agora rouba um #autocarro Krishna# e conduz até à #zona russa#.
 [3818]
-ⅺJá tens o #autocarro Krishna#, Gecko. Agora despacha-te para a #zona russa# e executa #VINTE# Kovski.
+ⅺJá tens o #autocarro Krishna#, Lagartixa. Agora despacha-te para a #zona russa# e executa #VINTE# Kovski.
 [3819]
-ⅺÓtimo trabalho, Gecko! Pelo menos #VINTE# Kovski mortos e uma guerra de gangues total prestes a rebentar!
+ⅺÓtimo trabalho, Lagartixa! Pelo menos #VINTE# Kovski mortos e uma guerra de gangues total prestes a rebentar!
 [3840]
 ESTALEIRO DE DESCONSTRUÇÃO!
 [3841]
@@ -3213,59 +3213,59 @@ RESGATE DO SUPERBUFO!
 [3861]
 SERVIÇO FINAL!
 [3880]
-ⅺOlha, Gecko, sou eu, o Uno Carb. Se te apetecer arranjar sarilhos, experimenta roubar o #Jefferson# ali na #Krishna Krushers#.
+ⅺOlha, Lagartixa, sou eu, o Uno Carb. Se te apetecer arranjar sarilhos, experimenta roubar o #Jefferson# ali na #Krishna Krushers#.
 [3882]
-ⅺSucesso, Gecko! Agora estaciona o #Jefferson# nos #Zaibatsu Power Cores#.
+ⅺSucesso, Lagartixa! Agora estaciona o #Jefferson# nos #Zaibatsu Power Cores#.
 [3883]
-ⅺEsse #Jefferson# está a escaldar, Gecko. Volta lá para dentro e entrega-o!
+ⅺEsse #Jefferson# está a escaldar, Lagartixa. Volta lá para dentro e entrega-o!
 [3884]
-ⅺIncompetente, Gecko! O #Jefferson# foi destruído. Parece que avaliei muito mal as tuas capacidades.
+ⅺIncompetente, Lagartixa! O #Jefferson# foi destruído. Parece que avaliei muito mal as tuas capacidades.
 [3885]
-ⅺUm #Bulwark Kovski# na #zona russa# está à espera para fazer uma entrega. Parte e gama, Gecko.
+ⅺUm #Bulwark Kovski# na #zona russa# está à espera para fazer uma entrega. Parte e gama, Lagartixa.
 [3886]
 ⅭDeste cabo do meu #Bulwark#! Morre, rapaz Z!
 [3887]
-ⅺO #Bulwark# está torrado e a mercadoria perdeu-se, Gecko. Nem tu te safas desta com lábia!
+ⅺO #Bulwark# está torrado e a mercadoria perdeu-se, Lagartixa. Nem tu te safas desta com lábia!
 [3888]
-ⅺImpressionante, Gecko. Entrega o #Bulwark# e a carga nos #Zaibatsu Power Cores#.
+ⅺImpressionante, Lagartixa. Entrega o #Bulwark# e a carga nos #Zaibatsu Power Cores#.
 [3889]
-ⅺVolta para o #Bulwark#, Gecko!
+ⅺVolta para o #Bulwark#, Lagartixa!
 [3890]
-ⅺHá um carro descaracterizado com duas gajas boazonas perto de #Mad Island#. É o próximo artigo da tua lista de compras, Gecko!
+ⅺHá um carro descaracterizado com duas gajas boazonas perto de #Mad Island#. É o próximo artigo da tua lista de compras, Lagartixa!
 [3891]
-ⅺO carro está na ilha ao pé das #docas#, Gecko. O único acesso possível é por estes telhados.
+ⅺO carro está na ilha ao pé das #docas#, Lagartixa. O único acesso possível é por estes telhados.
 [3892]
-ⅺO carro e as gajas ficaram desfeitos e tu, de certeza, não serves de substituto, Gecko!
+ⅺO carro e as gajas ficaram desfeitos e tu, de certeza, não serves de substituto, Lagartixa!
 [3893]
 ⅺAnda cá ao papá! Traz o #carro# e as #gajas# para o meu #esconderijo nos Zaibatsu Power Cores#.
 [3894]
-ⅺEu estou em brasa e as gajas estão a arrefecer, Gecko. Volta para o carro!
+ⅺEu estou em brasa e as gajas estão a arrefecer, Lagartixa. Volta para o carro!
 [3895]
-ⅺEngata o #reboque com o carro da polícia#, Gecko.
+ⅺEngata o #reboque com o carro da polícia#, Lagartixa.
 [3896]
-ⅺPrecisas desse #camião-trator#, Gecko. Volta para ele!
+ⅺPrecisas desse #camião-trator#, Lagartixa. Volta para ele!
 [3897]
-ⅺVolta para o #camião-trator# e vai até à #grua#, Gecko!
+ⅺVolta para o #camião-trator# e vai até à #grua#, Lagartixa!
 [3898]
-ⅺRaios te partam, Gecko. A minha primeira detenção foi naquele carro. Tinha valor sentimental.
+ⅺRaios te partam, Lagartixa. A minha primeira detenção foi naquele carro. Tinha valor sentimental.
 [3899]
-ⅺIsto não é estilo Zaibatsu, Gecko! Volta a engatar o #reboque# JÁ!
+ⅺIsto não é estilo Zaibatsu, Lagartixa! Volta a engatar o #reboque# JÁ!
 [3900]
-ⅺFixe, Gecko! Segue para a #grua dos Zaibatsu Power Cores# e deixa a tua carga.
+ⅺFixe, Lagartixa! Segue para a #grua dos Zaibatsu Power Cores# e deixa a tua carga.
 [3901]
-ⅺEstaciona o #carro da polícia#, Gecko, e esta noite vamos misturar negócios com prazer!
+ⅺEstaciona o #carro da polícia#, Lagartixa, e esta noite vamos misturar negócios com prazer!
 [3902]
-ⅺMereces divertir-te com o meu cartão Credex Gold, Gecko. Por agora, toma #$40.000#. Vai dando notícias: operacionais competentes são difíceis de encontrar.
+ⅺMereces divertir-te com o meu cartão Credex Gold, Lagartixa. Por agora, toma #$40.000#. Vai dando notícias: operacionais competentes são difíceis de encontrar.
 [3903]
-ⅺIsto é de loucos, Gecko! Como é que conseguiste estragar o serviço tão perto do fim?
+ⅺIsto é de loucos, Lagartixa! Como é que conseguiste estragar o serviço tão perto do fim?
 [3904]
-ⅺEstaciona o #carro da polícia# no sítio do costume, Gecko.
+ⅺEstaciona o #carro da polícia# no sítio do costume, Lagartixa.
 [3905]
-ⅺVolta para o #carro da polícia# e estaciona-o, Gecko!
+ⅺVolta para o #carro da polícia# e estaciona-o, Lagartixa!
 [3906]
 ⅺINFORME BRIEFING MORTO 3906 A BILLY THOMSON E SEAN TAYLOR!
 [3907]
-ⅺÉs engenhoso, Gecko, mas o último veículo vai pôr a tua esperteza à prova. O #carro da polícia# que eu quero está num #reboque# em #Azeri Heights#... Por isso rouba um #camião-trator#!
+ⅺÉs engenhoso, Lagartixa, mas o último veículo vai pôr a tua esperteza à prova. O #carro da polícia# que eu quero está num #reboque# em #Azeri Heights#... Por isso rouba um #camião-trator#!
 [3908]
 ⅺRezo para que não estejas a tentar roubar o meu #Jefferson#!
 [3909]
@@ -3275,17 +3275,17 @@ SERVIÇO FINAL!
 [3911]
 ⅺSem deus, sem salvação: são as regras!
 [3912]
-ⅺDeixa-te de palhaçadas e leva o #reboque# até às #gruas#, Gecko!
+ⅺDeixa-te de palhaçadas e leva o #reboque# até às #gruas#, Lagartixa!
 [3913]
-ⅺHá um carro descaracterizado com duas gajas boazonas perto das #Tedium Docks#. É o próximo artigo da tua lista de compras, Gecko!
+ⅺHá um carro descaracterizado com duas gajas boazonas perto das #Tedium Docks#. É o próximo artigo da tua lista de compras, Lagartixa!
 [3914]
-ⅺO carro está na ilha ao pé das #docas#, Gecko. O único acesso possível é por este passadiço.
+ⅺO carro está na ilha ao pé das #docas#, Lagartixa. O único acesso possível é por este passadiço.
 [3920]
-ⅺGecko, fala o Uno Carb. Os russos levaram um #camião# cheio de unidades cerebrais de IA da Zaibatsu. Rouba tudo de volta nas #Tedium Docks#.
+ⅺLagartixa, fala o Uno Carb. Os russos levaram um #camião# cheio de unidades cerebrais de IA da Zaibatsu. Rouba tudo de volta nas #Tedium Docks#.
 [3921]
-ⅺAltamente incompetente, Gecko. Uma criança fracota jogava melhor do que tu!
+ⅺAltamente incompetente, Lagartixa. Uma criança fracota jogava melhor do que tu!
 [3922]
-ⅺComo seria de esperar, a entrada está trancada, Gecko. Experimenta a porta das traseiras!
+ⅺComo seria de esperar, a entrada está trancada, Lagartixa. Experimenta a porta das traseiras!
 [3923]
 ⅺAs minhas informações eram fracas: a porta das traseiras também está trancada. Vou programar o #Satchmo Arrombador# para ir ter contigo. Mexe-te!
 [3924]
@@ -3303,13 +3303,13 @@ SERVIÇO FINAL!
 [3930]
 ⅺChiu! Estou a ouvir um relógio, e está a ficar cada vez mais alto!
 [3931]
-ⅺBoa iniciativa, Gecko. Conduz até à porta e engana os tolos dos Kovski.
+ⅺBoa iniciativa, Lagartixa. Conduz até à porta e engana os tolos dos Kovski.
 [3932]
-ⅺUsa o #Bulwark Kovski#, Gecko: é a tua única hipótese de entrar!
+ⅺUsa o #Bulwark Kovski#, Lagartixa: é a tua única hipótese de entrar!
 [3933]
-ⅺPrecisas de um #Bulwark Kovski#, Gecko. Os Kovski não abrem a mais ninguém.
+ⅺPrecisas de um #Bulwark Kovski#, Lagartixa. Os Kovski não abrem a mais ninguém.
 [3934]
-ⅺExcelente, estás lá dentro, Gecko. Agora rouba de volta o meu #camião# de unidades cerebrais de IA.
+ⅺExcelente, estás lá dentro, Lagartixa. Agora rouba de volta o meu #camião# de unidades cerebrais de IA.
 [3935]
 ⅭComo entraste aqui? MORRE!
 [3936]
@@ -3321,27 +3321,27 @@ SERVIÇO FINAL!
 [3939]
 ⅭMataste os meus camaradas! Vais morrer!
 [3940]
-ⅺFinalmente no #camião#, Gecko! Agora volta para o #esconderijo#.
+ⅺFinalmente no #camião#, Lagartixa! Agora volta para o #esconderijo#.
 [3941]
-ⅺOs paranoicos dos Kovski trancam tudo, Gecko! Rebenta os #geradores# por cima da porta para ela abrir.
+ⅺOs paranoicos dos Kovski trancam tudo, Lagartixa! Rebenta os #geradores# por cima da porta para ela abrir.
 [3942]
-ⅺÓtimo trabalho, Gecko. A porta já deve estar aberta, por isso entra no #camião# e ACELERA. Cuidado com as costas!
+ⅺÓtimo trabalho, Lagartixa. A porta já deve estar aberta, por isso entra no #camião# e ACELERA. Cuidado com as costas!
 [3943]
 ⅺA porta está ABERTA! Leva as minhas unidades cerebrais de IA para o #esconderijo#, DEPRESSA!
 [3944]
-ⅺUm #gerador# já foi, Gecko. Agora rebenta o segundo!
+ⅺUm #gerador# já foi, Lagartixa. Agora rebenta o segundo!
 [3945]
 ⅭEU LIXO-TE, ZAIBATSU!
 [3946]
 ⅭOS KOVSKI VÃO VINGAR-SE!
 [3947]
-ⅺO que aconteceu ao meu #camião#, Gecko? Sem aquelas unidades cerebrais de IA os meus agentes da Zaibatsu ficam burros, como tu. DESAPARECE!
+ⅺO que aconteceu ao meu #camião#, Lagartixa? Sem aquelas unidades cerebrais de IA os meus agentes da Zaibatsu ficam burros, como tu. DESAPARECE!
 [3948]
-ⅺViro as costas e tu desmoronas, Gecko. Preciso de agentes da Zaibatsu que aguentem o ritmo!
+ⅺViro as costas e tu desmoronas, Lagartixa. Preciso de agentes da Zaibatsu que aguentem o ritmo!
 [3949]
-ⅺEste #camião# tem de ser devolvido, Gecko. Volta para ele!
+ⅺEste #camião# tem de ser devolvido, Lagartixa. Volta para ele!
 [3950]
-ⅺExemplar, Gecko. Os meus agentes Z exibem todos unidades cerebrais de IA novinhas em folha e a Zaibatsu está outra vez por cima. Toma #$60.000#. Vai dando notícias.
+ⅺExemplar, Lagartixa. Os meus agentes Z exibem todos unidades cerebrais de IA novinhas em folha e a Zaibatsu está outra vez por cima. Toma #$60.000#. Vai dando notícias.
 [3952]
 ⅺO Satchmo pesa 140 quilos e vai devagar e com calma. Encontra-o já!
 [3953]
@@ -3427,37 +3427,37 @@ SERVIÇO FINAL!
 [3999]
 ⅭVai-te lixar, bófia! Nunca me vais apanhar vivo!
 [4000]
-ⅺGecko, fala o Uno Carb. Os serviços de segurança da cidade andam muito armados em importantes, por isso temos de lhes mostrar que a Zaibatsu continua a falar a sério. Traz-me uma #carrinha da SWAT#.
+ⅺLagartixa, fala o Uno Carb. Os serviços de segurança da cidade andam muito armados em importantes, por isso temos de lhes mostrar que a Zaibatsu continua a falar a sério. Traz-me uma #carrinha da SWAT#.
 [4001]
-ⅺÓtimo, Gecko! Entrega a #carrinha da SWAT# na minha #garagem#!
+ⅺÓtimo, Lagartixa! Entrega a #carrinha da SWAT# na minha #garagem#!
 [4002]
-ⅺDeixa de perder tempo, Gecko. Precisamos de uma #carrinha da SWAT#.
+ⅺDeixa de perder tempo, Lagartixa. Precisamos de uma #carrinha da SWAT#.
 [4003]
-ⅺAgora precisamos de um #carro de agente especial#. Vai, Gecko, VAI!
+ⅺAgora precisamos de um #carro de agente especial#. Vai, Lagartixa, VAI!
 [4004]
-ⅺTens o estilo Zaibatsu, Gecko. Entrega este #veículo# na minha #garagem#.
+ⅺTens o estilo Zaibatsu, Lagartixa. Entrega este #veículo# na minha #garagem#.
 [4005]
-ⅺPara bem da tua saúde, Gecko, arranja-me um #carro de agente especial# JÁ!
+ⅺPara bem da tua saúde, Lagartixa, arranja-me um #carro de agente especial# JÁ!
 [4006]
-ⅺExcelente. Gecko, és o único agente que conheço com tomates para #roubar um tanque#. Estás à espera de quê?
+ⅺExcelente. Lagartixa, és o único agente que conheço com tomates para #roubar um tanque#. Estás à espera de quê?
 [4007]
-ⅺSuperaste-te, Gecko. Estaciona esta máquina na minha #garagem#!
+ⅺSuperaste-te, Lagartixa. Estaciona esta máquina na minha #garagem#!
 [4008]
-ⅺNão ias #roubar-me um tanque#, Gecko? Estou à espera!
+ⅺNão ias #roubar-me um tanque#, Lagartixa? Estou à espera!
 [4009]
 ⅺEsta pequena demonstração de poder apagou o sorriso convencido das forças de segurança. Toma #$80.000# por um trabalho bem feito.
 [4040]
-ⅺGecko, fala o Uno Carb. O último tanque que roubaste estava armadilhado e rebentou-me a garagem. #Rouba-me outro tanque# diretamente da #base do exército# para causar o máximo de vergonha.
+ⅺLagartixa, fala o Uno Carb. O último tanque que roubaste estava armadilhado e rebentou-me a garagem. #Rouba-me outro tanque# diretamente da #base do exército# para causar o máximo de vergonha.
 [4041]
 ⅺA #base do exército# está fortemente guardada. Usa um pouco de iniciativa para entrares!
 [4042]
-ⅺDepressa, Gecko! Traz o #tanque# de volta para a minha #garagem#!
+ⅺDepressa, Lagartixa! Traz o #tanque# de volta para a minha #garagem#!
 [4043]
-ⅺO meu crédito na Zaibatsu depende deste #tanque#, Gecko. Volta para ele!
+ⅺO meu crédito na Zaibatsu depende deste #tanque#, Lagartixa. Volta para ele!
 [4044]
-ⅺComo foste capaz de destruir o meu #tanque#, Gecko? Eu fiquei com cara de parvo e tu ficaste desempregado.
+ⅺComo foste capaz de destruir o meu #tanque#, Lagartixa? Eu fiquei com cara de parvo e tu ficaste desempregado.
 [4045]
-ⅺO exército nem sabe o que lhe caiu em cima, Gecko. És um artista supremo! Toma #$80.000#. Devias trabalhar comigo, não para mim!
+ⅺO exército nem sabe o que lhe caiu em cima, Lagartixa. És um artista supremo! Toma #$80.000#. Devias trabalhar comigo, não para mim!
 [4046]
 ⅮEsta #base do exército# é só para assassinos programados pelo Estado!
 [4047]
@@ -3471,23 +3471,23 @@ SERVIÇO FINAL!
 [4051]
 ⅺEste assassino parece bom!
 [4052]
-ⅺDar-se mal com a força bruta e ignorante dos militares não é estilo Zaibatsu. O serviço era demais para ti, Gecko!
+ⅺDar-se mal com a força bruta e ignorante dos militares não é estilo Zaibatsu. O serviço era demais para ti, Lagartixa!
 [4060]
-ⅺOlha, Gecko, fala o Uno Carb. Preciso que neutralizes #TRÊS# agentes-chave de grupos rivais. Primeiro tens de ir buscar um pacote especial...
+ⅺOlha, Lagartixa, fala o Uno Carb. Preciso que neutralizes #TRÊS# agentes-chave de grupos rivais. Primeiro tens de ir buscar um pacote especial...
 [4061]
 ⅫNós somos Krishna! Não podes entrar aqui!
 [4062]
 ⅫEsse dispositivo NÃO É SEGURO!
 [4063]
-ⅺO que aconteceu ao #pacote especial#, Gecko? Vou ter de chamar um profissional para acabar o serviço?
+ⅺO que aconteceu ao #pacote especial#, Lagartixa? Vou ter de chamar um profissional para acabar o serviço?
 [4064]
-ⅺExcelente, Gecko, tens o #pacote especial#. Tem MUITO cuidado: é altamente #instável#.
+ⅺExcelente, Lagartixa, tens o #pacote especial#. Tem MUITO cuidado: é altamente #instável#.
 [4065]
 ⅺEntrega o #pacote especial# ao #Bilovski#, o tarado russo das armas.
 [4066]
 ⅭCaramba! Dá-me #A Arma# e eu dou-te os #códigos de acesso da Zaibatsu# daqui a uns dias!
 [4067]
-ⅺSó se deve matar segundo o plano, Gecko. É o método Zaibatsu: eliminar com estilo.
+ⅺSó se deve matar segundo o plano, Lagartixa. É o método Zaibatsu: eliminar com estilo.
 [4068]
 ⅭAH AH! Agora mato o Uno Carb e todos os rapazinhos parvos dele!
 [4069]
@@ -3495,7 +3495,7 @@ SERVIÇO FINAL!
 [4070]
 ⅭPeço desculpa, o gatilho encravou. Afasta-te!
 [4071]
-ⅺSucesso, Gecko! Precisas de uma #carrinha dos cachorros-quentes# para executar a segunda parte do serviço.
+ⅺSucesso, Lagartixa! Precisas de uma #carrinha dos cachorros-quentes# para executar a segunda parte do serviço.
 [4072]
 ⅺOlá, mandaram-me ter contigo. Fica aí enquanto carrego os cachorros-quentes!
 [4073]
@@ -3503,37 +3503,37 @@ SERVIÇO FINAL!
 [4074]
 ⅺNão se vendem cachorros-quentes a pé! Arranja uma #carrinha dos cachorros-quentes#!
 [4075]
-ⅺBom, Gecko. Agora vai ter com outro #agente Z#: ele tem mercadoria letal para ti.
+ⅺBom, Lagartixa. Agora vai ter com outro #agente Z#: ele tem mercadoria letal para ti.
 [4076]
 ⅺNão abandones a #carrinha dos cachorros-quentes#: é essencial para o sucesso do serviço.
 [4077]
-ⅺEle era um agente de topo da Zaibatsu, Gecko. Não consegues fazer este serviço sem ele.
+ⅺEle era um agente de topo da Zaibatsu, Lagartixa. Não consegues fazer este serviço sem ele.
 [4078]
-ⅺIsto é ineficiente, Gecko. Só me interessa contratar quem é capaz de acabar o que começa.
+ⅺIsto é ineficiente, Lagartixa. Só me interessa contratar quem é capaz de acabar o que começa.
 [4079]
-ⅺO alvo vai estar à espera da tua #carrinha dos cachorros-quentes#, Gecko. Repara que estes cachorros-quentes estão #envenenados#...
+ⅺO alvo vai estar à espera da tua #carrinha dos cachorros-quentes#, Lagartixa. Repara que estes cachorros-quentes estão #envenenados#...
 [4080]
-ⅺIdiota impaciente! O veneno era de ação lenta! Matá-lo foi precipitado, Gecko, nada de estilo Zaibatsu.
+ⅺIdiota impaciente! O veneno era de ação lenta! Matá-lo foi precipitado, Lagartixa, nada de estilo Zaibatsu.
 [4081]
-ⅺNão entregaste os cachorros-quentes envenenados, Gecko. O nosso alvo desapareceu e o serviço ficou por fazer.
+ⅺNão entregaste os cachorros-quentes envenenados, Lagartixa. O nosso alvo desapareceu e o serviço ficou por fazer.
 [4082]
-ⅺMostraste pouco cuidado com esta carga mortal, Gecko. Agora gente treinada da Zaibatsu vai acabar o serviço.
+ⅺMostraste pouco cuidado com esta carga mortal, Lagartixa. Agora gente treinada da Zaibatsu vai acabar o serviço.
 [4083]
-ⅺGarante que o Alvo Dois morre, Gecko!
+ⅺGarante que o Alvo Dois morre, Lagartixa!
 [4084]
 ⅺEstes cachorros-quentes têm um sabor... diferente. AARRGGHH! VENENO!
 [4085]
-ⅺAgora entrega estes cachorros-quentes, Gecko! O Alvo Dois TEM DE MORRER!
+ⅺAgora entrega estes cachorros-quentes, Lagartixa! O Alvo Dois TEM DE MORRER!
 [4086]
-ⅺPrecisas dos cachorros-quentes envenenados, Gecko. Volta para a #carrinha dos cachorros-quentes#!
+ⅺPrecisas dos cachorros-quentes envenenados, Lagartixa. Volta para a #carrinha dos cachorros-quentes#!
 [4087]
 ⅺAh, estava à tua espera! Um cachorro-quente, por favor. Então... Tens informações para mim?
 [4088]
-ⅺMuito limpo, Gecko. Agora temos um russo para despachar... Vai ter com o teu contacto Z ao telhado.
+ⅺMuito limpo, Lagartixa. Agora temos um russo para despachar... Vai ter com o teu contacto Z ao telhado.
 [4089]
-ⅺQue tolo fui. Já começava a acreditar que estavas à altura do serviço, Gecko. Agora uma equipa Z vai acabar a tarefa.
+ⅺQue tolo fui. Já começava a acreditar que estavas à altura do serviço, Lagartixa. Agora uma equipa Z vai acabar a tarefa.
 [4090]
-ⅺMataste o contacto Z! O serviço acabou para ti, Gecko.
+ⅺMataste o contacto Z! O serviço acabou para ti, Lagartixa.
 [4091]
 ⅺPrecisavas daquela limusina para eliminar os russos, ao estilo Zaibatsu! Agora o serviço vai ter de ser abandonado.
 [4092]
@@ -3541,23 +3541,23 @@ SERVIÇO FINAL!
 [4093]
 ⅺOs Kovski andam à procura desta limusina: foi roubada há poucas horas!
 [4094]
-ⅺA armadilha estava montada e tu estragaste tudo, Gecko. Isso não é maneira de um Zaibatsu se portar!
+ⅺA armadilha estava montada e tu estragaste tudo, Lagartixa. Isso não é maneira de um Zaibatsu se portar!
 [4095]
-ⅺComo é que conseguiste falhar estando em segurança num telhado, Gecko? Precisas de ajuda...
+ⅺComo é que conseguiste falhar estando em segurança num telhado, Lagartixa? Precisas de ajuda...
 [4096]
-ⅺAquela limusina era vital para o plano, Gecko! Não tens disciplina Zaibatsu nenhuma.
+ⅺAquela limusina era vital para o plano, Lagartixa! Não tens disciplina Zaibatsu nenhuma.
 [4097]
-ⅺA armadilha está montada, Gecko. Leva a limusina russa até ao bairro Krishna.
+ⅺA armadilha está montada, Lagartixa. Leva a limusina russa até ao bairro Krishna.
 [4098]
-ⅺNão tinha previsto isto, Gecko. Isto pode levar até à Zaibatsu!
+ⅺNão tinha previsto isto, Lagartixa. Isto pode levar até à Zaibatsu!
 [4099]
-ⅺNão mexas na limusina, Gecko. Em vez disso, assiste a uma armadilha Zaibatsu perfeitamente executada...
+ⅺNão mexas na limusina, Lagartixa. Em vez disso, assiste a uma armadilha Zaibatsu perfeitamente executada...
 [4100]
-ⅺÓtimo, Gecko! Os Krishna ficam com as culpas das mortes dos russos e todos os agentes-chave foram eliminados. Toma #$40.000#. Faz explodir a limusina: já não precisamos dela.
+ⅺÓtimo, Lagartixa! Os Krishna ficam com as culpas das mortes dos russos e todos os agentes-chave foram eliminados. Toma #$40.000#. Faz explodir a limusina: já não precisamos dela.
 [4101]
 ⅺPerdeste os russos! Volta e encontra-os!
 [4102]
-ⅺNão os abandones, Gecko: precisas deles para os Krishna!
+ⅺNão os abandones, Lagartixa: precisas deles para os Krishna!
 [4200]
 ⅫA tua falta de jeito interrompeu o serviço e custou caro aos Krishna, Gafanhoto.
 [4201]
@@ -3579,25 +3579,25 @@ SERVIÇO FINAL!
 [4209]
 ⅫSê forte, Gafanhoto! Lembra-te de que barras de ferro não fazem uma prisão... Mas causam muita dor nas mãos de bófias furiosos.
 [4210]
-ⅺO que aconteceu, Gecko? Vai ter de vir um profissional a sério acabar o serviço?
+ⅺO que aconteceu, Lagartixa? Vai ter de vir um profissional a sério acabar o serviço?
 [4211]
-ⅺIsto é ineficiente, Gecko. Só me interessa contratar quem consegue acabar o que começa.
+ⅺIsto é ineficiente, Lagartixa. Só me interessa contratar quem consegue acabar o que começa.
 [4212]
-ⅺQue tolo fui. Já começava a acreditar que estavas à altura do serviço, Gecko. Vou ter de usar uma equipa Z para acabar a tarefa?
+ⅺQue tolo fui. Já começava a acreditar que estavas à altura do serviço, Lagartixa. Vou ter de usar uma equipa Z para acabar a tarefa?
 [4213]
-ⅺArruinaste o plano, Gecko! Isso não é maneira de um Zaibatsu se portar!
+ⅺArruinaste o plano, Lagartixa! Isso não é maneira de um Zaibatsu se portar!
 [4214]
-ⅺConfio em ti para fazeres o serviço e tu desmoronas, Gecko. Preciso de agentes da Zaibatsu que aguentem o ritmo!
+ⅺConfio em ti para fazeres o serviço e tu desmoronas, Lagartixa. Preciso de agentes da Zaibatsu que aguentem o ritmo!
 [4215]
-ⅺCala-te, Gecko, e talvez encontre no meu coração vontade de voltar a contratar os teus serviços.
+ⅺCala-te, Lagartixa, e talvez encontre no meu coração vontade de voltar a contratar os teus serviços.
 [4216]
-ⅺO nosso apoio aos bófias nem sempre vai chegar para te safar, Gecko!
+ⅺO nosso apoio aos bófias nem sempre vai chegar para te safar, Lagartixa!
 [4217]
-ⅺO serviço acabou para ti, Gecko. Se calhar precisas de treinar a técnica antes de aceitares novos serviços.
+ⅺO serviço acabou para ti, Lagartixa. Se calhar precisas de treinar a técnica antes de aceitares novos serviços.
 [4218]
 ⅺContinua assim e ainda arranjas residência fixa na Prisão Alma Mater.
 [4219]
-ⅺA Zaibatsu acaba de cortar relações contigo, Gecko!
+ⅺA Zaibatsu acaba de cortar relações contigo, Lagartixa!
 [4220]
 ⅭQue maneira cobarde de fugir ao serviço, camarada!
 [4221]
@@ -3853,21 +3853,21 @@ BOA! 45 PESSOAS ABATIDAS! MULTIPLICADOR X4
 [5536]
 EXCECIONAL! 75 PESSOAS ABATIDAS! MULTIPLICADOR X6
 [6000]
-ⅮBom trabalho, miúdo! Agora os chefões dos Rednecks, da SRS E da Zaibatsu andam TODOS atrás da tua cabeça!
+ⅮBom trabalho, miúdo! Agora os chefões dos Labregos, da SRS E da Zaibatsu andam TODOS atrás da tua cabeça!
 [6003]
 ⅮEstá despachada a Corporação Zaibatsu!
 [6004]
-ⅮEsta foi um murro no olho daquelas aberrações dos Rednecks!
+ⅮEsta foi um murro no olho daquelas aberrações dos Labregos!
 [6005]
-ⅮAh! Isso estragou a festa aos cientistas!
+ⅮAh! Isso estragou a festa aos Cientistas!
 [6006]
 ⅮAquele é o novo chefão da Zaibatsu, Red Valdex! Mata-o!
 [6007]
-ⅮÉ o chefão dos Rednecks, Billy Bob Bean. Depressa! Apanha-o!
+ⅮÉ o chefão dos Labregos, Billy Bob Bean. Depressa! Apanha-o!
 [6008]
 ⅮEh! Aquele é o chefão da SRS, o Doutor LaBrat! Despacha-o!
 [6009]
-ⅮIncrível! Venceste os três! É melhor pores-te a andar para o Industrial District da cidade antes que as coisas piorem.
+ⅮIncrível! Venceste os três! É melhor pores-te a andar para a Zona Industrial da cidade antes que as coisas piorem.
 [6100]
 FÚRIA ASSASSINA!
 [6101]
@@ -3961,31 +3961,31 @@ Usa uma #caçadeira# para abater #15 pessoas# em #60 segundos#!
 [6145]
 Usa uma #caçadeira# para abater #10 bófias# em #90 segundos#!
 [6146]
-Bem-vindo ao Residential District, casa do gangue bruto dos #Rednecks#, dos #SRS Scientists# armados em espertos e, claro, da astuta Corporação #Zaibatsu#. Boa sorte!
+Bem-vindo à Zona Residencial, casa do gangue bruto dos #Labregos#, dos #Cientistas da SRS# armados em espertos e, claro, da astuta Corporação #Zaibatsu#. Boa sorte!
 [6147]
 BÓNUS WANG CAR!
 [6150]
-ⅲAcabaste de ficar sem serviço, Rooster.
+ⅲAcabaste de ficar sem serviço, Galo.
 [6151]
-ⅲE dizes-te um duro, Rooster?
+ⅲE dizes-te um duro, Galo?
 [6152]
-ⅲIsso foi pura burrice, Rooster. Quase fiquei impressionado.
+ⅲIsso foi pura burrice, Galo. Quase fiquei impressionado.
 [6153]
-ⅲMerda, Rooster. Nem acredito que alguma vez te contratámos.
+ⅲMerda, Galo. Nem acredito que alguma vez te contratámos.
 [6154]
-ⅲComo é que conseguiste estragar isso, Rooster? Foi mesmo burro.
+ⅲComo é que conseguiste estragar isso, Galo? Foi mesmo burro.
 [6155]
-ⅲEspero, para teu bem, que os bófias estejam de bom humor, Rooster.
+ⅲEspero, para teu bem, que os bófias estejam de bom humor, Galo.
 [6156]
-ⅲPara onde vais está mais cheio do que um aviário, Rooster.
+ⅲPara onde vais está mais cheio do que um aviário, Galo.
 [6157]
-ⅲAndar de amizades com os bófias não te vai arranjar muitos amigos no Mobile RV, Rooster!
+ⅲAndar de amizades com os bófias não te vai arranjar muitos amigos no Mobile RV, Galo!
 [6158]
-ⅲBem, Rooster, estás fora do serviço por agora.
+ⅲBem, Galo, estás fora do serviço por agora.
 [6159]
-ⅲEspero que os bófias te façam o rabo em papa. Assim aprendes a não estragar um serviço dos Rednecks.
+ⅲEspero que os bófias te façam o rabo em papa. Assim aprendes a não estragar um serviço dos Labregos.
 [6160]
-ⅳFoi um desempenho inadequado, THC-303. Digno de um Redneck no seu estado mais atrasado, diria eu.
+ⅳFoi um desempenho inadequado, THC-303. Digno de um Labrego no seu estado mais atrasado, diria eu.
 [6161]
 ⅳQue vergonha, THC-303! Eu esperava não ter de pôr os drones clones de segunda da SRS a trabalhar.
 [6162]
@@ -3999,49 +3999,49 @@ BÓNUS WANG CAR!
 [6166]
 ⅳFoi um desempenho de prender a atenção, THC-303, mas nada produtivo.
 [6167]
-ⅳNão vais encontrar cientistas na Alma Mater, THC-303. Até à próxima, então... Estás por tua conta.
+ⅳNão vais encontrar Cientistas na Alma Mater, THC-303. Até à próxima, então... Estás por tua conta.
 [6168]
 ⅳFica avisado, THC-303. Revela o que quer que seja sobre as tuas ligações à SRS e os drones clones eliminam-te na prisão.
 [6169]
 ⅳQue uso ineficiente do nosso tempo, THC-303. Por favor, trata de estar mais apto para este tipo de trabalho no futuro.
 [6170]
-ⅺComo te atreves a desperdiçar o nosso tempo e deixar o serviço por acabar, Gecko!
+ⅺComo te atreves a desperdiçar o nosso tempo e deixar o serviço por acabar, Lagartixa!
 [6171]
-ⅺHá quem diga que foi um desfecho adequado para o teu comportamento inaceitável, Gecko.
+ⅺHá quem diga que foi um desfecho adequado para o teu comportamento inaceitável, Lagartixa.
 [6172]
-ⅺQue resultado tão dececionante, Gecko. Suponho que tenha de procurar agentes adequados noutro lado.
+ⅺQue resultado tão dececionante, Lagartixa. Suponho que tenha de procurar agentes adequados noutro lado.
 [6173]
-ⅺComo esperas subir na hierarquia da Zaibatsu com exibições tão lamentáveis, Gecko?
+ⅺComo esperas subir na hierarquia da Zaibatsu com exibições tão lamentáveis, Lagartixa?
 [6174]
-ⅺIsto não está a resultar, Gecko. Considera-te FORA do serviço.
+ⅺIsto não está a resultar, Lagartixa. Considera-te FORA do serviço.
 [6175]
-ⅺUma conduta tão imprópria merece ser punida, Gecko.
+ⅺUma conduta tão imprópria merece ser punida, Lagartixa.
 [6176]
-ⅺEntregares-te nas mãos dos bófias, Gecko, NÃO é estilo Zaibatsu.
+ⅺEntregares-te nas mãos dos bófias, Lagartixa, NÃO é estilo Zaibatsu.
 [6177]
-ⅺSer preso não é estilo Zaibatsu, Gecko!
+ⅺSer preso não é estilo Zaibatsu, Lagartixa!
 [6178]
-ⅺIsso foi desleixado, Gecko. Vou ter de pensar noutros agentes?
+ⅺIsso foi desleixado, Lagartixa. Vou ter de pensar noutros agentes?
 [6179]
-ⅺQue miserável desperdício de tempo e dinheiro tu és, Gecko!
+ⅺQue miserável desperdício de tempo e dinheiro tu és, Lagartixa!
 [6180]
 Caramba, filho, gostas mesmo de deixar tudo para a última. Chamo-me Buster, ao teu dispor. Aqui estão os $5.000 combinados.
 [6181]
-Muito bem, Gecko! Concluíste todos os serviços da #Zaibatsu#.
+Muito bem, Lagartixa! Concluíste todos os serviços da #Zaibatsu#.
 [6182]
-Valha-me Deus, Rooster! Concluíste todos os serviços dos #Rednecks#.
+Valha-me Deus, Galo! Concluíste todos os serviços dos #Labregos#.
 [6183]
-Excelente trabalho, THC-303! Concluíste todos os serviços dos #cientistas#.
+Excelente trabalho, THC-303! Concluíste todos os serviços dos #Cientistas#.
 [6184]
 CIENTISTAS: SERVIÇOS FEITOS!
 [6185]
-REDNECKS: SERVIÇOS FEITOS!
+LABREGOS: SERVIÇOS FEITOS!
 [6186]
 ZAIBATSU: SERVIÇOS FEITOS!
 [7000]
 ⅹVolta e fecha o negócio!
 [7001]
-ⅹDeixa-te de brincadeiras e vai ter com aqueles Loonies!
+ⅹDeixa-te de brincadeiras e vai ter com aqueles Chalados!
 [7002]
 ⅹIdiota! A carrinha de gelados armadilhada tem de ficar estacionada ao pé dos tanques de Gás da Alegria!
 [7003]
@@ -4057,7 +4057,7 @@ Aonde vais? Vê o Lance em ação!
 [7008]
 ⅺEh! Volta para a prensa de carros!
 [7009]
-ⅺÓ Gecko, como é que vais roubar a carrinha de valores daí?
+ⅺÓ Lagartixa, como é que vais roubar a carrinha de valores daí?
 [7010]
 Eh, aonde vais? Volta e vem buscar-nos!
 [7011]
@@ -4131,45 +4131,45 @@ Ah, seu merdas inútil!
 [7065]
 FÚRIA FALHADA!
 [7070]
-ⅬEstás fora da corrida, Jumbo!
+ⅬEstás fora da corrida, Elefante!
 [7071]
-ⅬUuh, Jumbo, isso deve ter doído.
+ⅬUuh, Elefante, isso deve ter doído.
 [7072]
-ⅬAi, Jumbo. E agora, o que fazemos? Levantamo-nos, sacudimos o pó e começamos tudo de novo.
+ⅬAi, Elefante. E agora, o que fazemos? Levantamo-nos, sacudimos o pó e começamos tudo de novo.
 [7073]
-ⅬIsso foi pura estupidez, Jumbo, não loucura!
+ⅬIsso foi pura estupidez, Elefante, não loucura!
 [7074]
-ⅬAi... Jumbo, Jumbo, Jumbo! Que desperdício!
+ⅬAi... Elefante, Elefante, Elefante! Que desperdício!
 [7075]
-ⅬHi-hi-hu! A tua loucura desvairada meteu-te na prisão, Jumbo!
+ⅬHi-hi-hu! A tua loucura desvairada meteu-te na prisão, Elefante!
 [7076]
-ⅬÉs LOUCO, Jumbo! Diverte-te lá dentro... E não te esqueças de escrever!
+ⅬÉs LOUCO, Elefante! Diverte-te lá dentro... E não te esqueças de escrever!
 [7077]
-ⅬQuem a faz, paga-a na prisão, Jumbo.
+ⅬQuem a faz, paga-a na prisão, Elefante.
 [7078]
-ⅬComo é que vais acabar o serviço a partir da prisão, Jumbo Palerma?
+ⅬComo é que vais acabar o serviço a partir da prisão, Elefante Palerma?
 [7079]
-ⅬJumbo pateta! Devias saber que todos os serviços são cancelados quando os bófias te apanham!
+ⅬElefante pateta! Devias saber que todos os serviços são cancelados quando os bófias te apanham!
 [7080]
-ⅺO teu fracasso é patético, Gecko!
+ⅺO teu fracasso é patético, Lagartixa!
 [7081]
-ⅺA tua inépcia não é estilo Zaibatsu, Gecko!
+ⅺA tua inépcia não é estilo Zaibatsu, Lagartixa!
 [7082]
-ⅺLixo como tu só serve para o passeio, Gecko.
+ⅺLixo como tu só serve para o passeio, Lagartixa.
 [7083]
-ⅺO teu desempenho é inaceitável, Gecko!
+ⅺO teu desempenho é inaceitável, Lagartixa!
 [7084]
-ⅺÉ óbvio que tens pouca inteligência, Gecko, artificial ou não.
+ⅺÉ óbvio que tens pouca inteligência, Lagartixa, artificial ou não.
 [7085]
-ⅺLembra-te, Gecko: um Zaibatsu preso nunca fala.
+ⅺLembra-te, Lagartixa: um Zaibatsu preso nunca fala.
 [7086]
-ⅺA prisão é nossa, Gecko, mas não esperes privilégios.
+ⅺA prisão é nossa, Lagartixa, mas não esperes privilégios.
 [7087]
-ⅺOs profissionais não se deixam prender, Gecko!
+ⅺOs profissionais não se deixam prender, Lagartixa!
 [7088]
-ⅺIsso não foi lá muito esperto, Gecko. O serviço está CANCELADO.
+ⅺIsso não foi lá muito esperto, Lagartixa. O serviço está CANCELADO.
 [7089]
-ⅺA tua prisão é triste, Gecko. A Zaibatsu está LIVRE!
+ⅺA tua prisão é triste, Lagartixa. A Zaibatsu está LIVRE!
 [7090]
 ⅹO teu desempenho é patético, Kosai. Adeus.
 [7091]
@@ -4799,13 +4799,13 @@ FIM DE JOGO!
 [gam_cmp]
 JOGO CONCLUÍDO!
 [ganga1]
-Loony
+Chalado
 [ganga2]
 Yakuza
 [ganga3]
 Zaibatsu
 [ganga4]
-Redneck
+Labrego
 [ganga5]
 Cientista
 [ganga6]
