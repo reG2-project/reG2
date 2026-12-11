@@ -107,6 +107,21 @@ class IRenderer
     // Stats exposed through gbh_GetGlobals.
     virtual u32 GetDrawCallCount() const = 0;
 
+    // The HUD draws that follow belong to that group (PortHudScreen::Group, port/src/hud_screen.hpp). True if the
+    // renderer shows the group on a HUD screen of its own: its draws then come in 640x480 layout pixels.
+    virtual bool SetHudGroup(s32) { return false; }
+    // Whether the HUD screen may be redrawn in this frame: only then are its groups' draws wanted.
+    virtual bool HudScreenDue() { return true; }
+    // The HUD screen group's draws that follow depend only on key: true if the renderer draws again those it kept for it,
+    // and the caller leaves its own out; else it keeps them.
+    virtual bool KeepHudGroup(u32) { return false; }
+    // How much of that screen's width the brief may take, in layout pixels; 0 without one.
+    virtual s32 HudScreenWidth() const { return 0; }
+    // Where that screen shows a group of the port's own (kMinimap, kMap), in its pixels; false for none.
+    virtual bool HudScreenPlace(s32, f32*) { return false; }
+    // That screen's pointer in its pixels while it is down.
+    virtual bool HudScreenPointer(f32*, f32*) { return false; }
+
     // Heat haze over what is drawn so far (RHazeParams); a backend without it draws nothing.
     virtual void DrawHaze(const RHazeParams&) {}
     // Triangles just drawn that are hot (flames), level 0..1: their texture's bright, opaque texels go into the heat

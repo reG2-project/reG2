@@ -1264,6 +1264,37 @@ void port_Haze(f32 texel, f32 worldX, f32 worldY, f32 time, f32 amplitude, f32 r
     }
 }
 
+// The HUD's groups (port/src/hud_screen.hpp), for a renderer with a screen of its own for the HUD.
+bool port_SetHudGroup(s32 group)
+{
+    return gRenderer && gRenderer->SetHudGroup(group);
+}
+
+bool port_HudScreenDue()
+{
+    return !gRenderer || gRenderer->HudScreenDue();
+}
+
+bool port_KeepHudGroup(u32 key)
+{
+    return gRenderer && gRenderer->KeepHudGroup(key);
+}
+
+s32 port_HudScreenWidth()
+{
+    return gRenderer ? gRenderer->HudScreenWidth() : 0;
+}
+
+bool port_HudScreenPlace(s32 group, f32* pRect)
+{
+    return gRenderer && gRenderer->HudScreenPlace(group, pRect);
+}
+
+bool port_HudScreenPointer(f32* pX, f32* pY)
+{
+    return gRenderer && gRenderer->HudScreenPointer(pX, pY);
+}
+
 // TWIN STICK's reticle (port/src/twin_stick.cpp): an aged bronze ring round a red lamp, shaded as the HUD's sprites
 // (lit from the top left), size pixels wide at (x, y).
 void port_DrawReticle(f32 x, f32 y, f32 size, f32 alpha)
@@ -1404,15 +1435,16 @@ void port_FreePictures()
 
 static bool gMinimapAdd;
 
-// Triangles as port_DrawPicture's, of a minimap texture uploaded again when its version changes.
+// Triangles as port_DrawPicture's, of a minimap texture uploaded again when its version changes; none for count 0,
+// which only uploads it.
 void port_DrawMinimap(s32 slot, s32 width, s32 height, const u32* pRgba, u32 version, const f32* pXyuv, const u32* pColours, s32 count)
 {
-    if (!gRenderer || slot >= kNumMinimapTextures || count <= 0)
+    if (!gRenderer || slot >= kNumMinimapTextures || count < 0 || (count == 0 && slot < 0))
     {
         return;
     }
     RTexture* pTex = slot >= 0 ? Picture(kNumPictures + slot, width, height, pRgba, version) : NULL;
-    if (slot < 0 || pTex)
+    if (count > 0 && (slot < 0 || pTex))
     {
         DrawXyuv(pTex, (gMinimapAdd ? RS_BLEND_ADD : RS_BLEND_ALPHA) | RS_FILTER_LINEAR, pXyuv, pColours, count);
     }
