@@ -360,8 +360,13 @@ int LeaveNetworkGame()
         gClient->Leave(); // its game ended another way: off the server too, and back to the network page
     }
     NetMenu_SetStatus(gClient ? gClient->LeftWhy() : "");
-    net::StopHost();
-    gHostGame = false;
+    const bool rejoin = gClient && gClient->Rejoining();
+    const net::ClientConfig rejoinConfig = rejoin ? gClient->RejoinConfig() : net::ClientConfig();
+    if (!rejoin)
+    {
+        net::StopHost();
+        gHostGame = false;
+    }
     delete gClient; // it left the server already
     gClient = NULL;
     gPortIdleHook = NULL;
@@ -377,6 +382,13 @@ int LeaveNetworkGame()
     net::engine::StopNetworkGame();
     net::UseMapFiles(NULL, NULL); // the player's own data/ again
     printf("net: back to the frontend\n");
+    if (rejoin)
+    {
+        // The map we lack: the join page downloads it, then we are back in our slot
+        std::string error;
+        gClient = new net::Client();
+        NetMenu_Rejoining(rejoinConfig.host + ":" + std::to_string(rejoinConfig.port), gClient->BeginConnect(rejoinConfig, &error) ? "" : error);
+    }
     return NetMenu_Page();
 }
 
@@ -431,12 +443,16 @@ void NetMenu_SetHost(bool host)
 
 int NetMenu_JoinStep()
 {
-    return !gClient ? 0 : !gClient->Download().empty() ? 2 : gClient->HelloSent() ? 1 : 0;
+    return !gClient ? 0 : gClient->Download().active ? 2 : gClient->HelloSent() ? 1 : 0;
 }
 
-std::string NetMenu_JoinDownload()
+void NetMenu_JoinDownload(std::string* title, uint64_t* have, uint64_t* total, bool* checking)
 {
-    return gClient ? gClient->Download() : "";
+    const net::MapFetch::State s = gClient ? gClient->Download() : net::MapFetch::State();
+    *title = s.title;
+    *have = s.have;
+    *total = s.total;
+    *checking = s.checking;
 }
 
 int NetMenu_RejectKind()

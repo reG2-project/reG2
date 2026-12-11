@@ -27,6 +27,8 @@ struct ClientConfig
     std::string name; // empty: the server gives one (PlayerName)
     std::string bot; // a bot brain plays instead of the controls ("simple"); empty: a person
     LinkShape link; // the link conditioner (tests)
+    uint32_t session = 0, token = 0; // a rejoin's (Client::RejoinForMap): the slot back, with its score
+    Sha256 readyMap; // a rejoin's: the map it had ready
 };
 
 // Corrections of what is shown, for the log
@@ -77,7 +79,10 @@ class Client
     void Leave(); // tells the server at once (a quit, a signal), not by its timeout seconds later
     const std::string& LeftWhy() const { return mLeftWhy; } // why we went back to the menu ("": the player left)
     bool HelloSent() const { return mHelloSent; } // connected, the server's welcome awaited
-    std::string Download() const { return mFetch.Progress(); } // the server's map, while it downloads ("" otherwise)
+    MapFetch::State Download() const { return mFetch.Progress(); } // the server's map, while it downloads
+    // Left to download the map on the join page (RejoinForMap): the config that joins again, in our slot
+    bool Rejoining() const { return mRejoining; }
+    const ClientConfig& RejoinConfig() const { return mRejoin; }
     uint8_t RejectKind() const { return mRejectKind; } // PollConnect's -1 by the server's refusal: why (Reject::Kind)
     // Our hosted game's lines under the warmup: how players reach it ("" for none)
     void SetHostLines(const std::string& lines)
@@ -134,7 +139,7 @@ class Client
     bool OnMapInfo(BitReader& r, std::string* error);
     void OnDownload(const TransportEvent& e);
     bool TakeDownload(const TransportEvent& e); // a download's chunk: taken out of the frame's events
-    void PumpFetch();
+    void RejoinForMap();
     void Prefetch();
     void OnSnapshot(BitReader& r);
     void ReportBadEntities(const SnapshotHeader& h, const Snapshot& base, const Snapshot& snap, const DeltaCheck& check);
@@ -256,6 +261,8 @@ class Client
     Sha256 mReadyMap; // the map we have ready for the server, the hello's
     MapFetch mFetch;
     bool mFetchThenHello = false; // the server's map info came: the hello again once mFetch has it
+    bool mRejoining = false;
+    ClientConfig mRejoin;
     Sha256 mPrefetched; // the likely next map last fetched ahead
     uint32_t mSession = 0; // the server's run (a rejoin must find the same: a restarted server has another game)
     uint32_t mToken = 0; // our slot's (the welcome's): a rejoin's hello shows it to have the slot back as it was

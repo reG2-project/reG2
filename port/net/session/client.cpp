@@ -140,6 +140,9 @@ bool net::Client::StartReplay(const char* path, engine::NetworkGame* pGame, std:
 bool net::Client::BeginConnect(const ClientConfig& config, std::string* error)
 {
     mConfig = config;
+    mSession = config.session;
+    mToken = config.token;
+    mReadyMap = config.readyMap;
     mTransport.reset(NewTransport(error));
     if (!mTransport)
     {
@@ -1129,6 +1132,14 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
                     LeaveToMenu(error.c_str());
                     return;
                 }
+                if (!mFetch.Ready())
+                {
+                    RejoinForMap();
+                    return;
+                }
+                mFetchThenHello = false;
+                mReadyMap = mFetch.Map().Id();
+                SendHello();
             }
             else if (type == kMsgNotice)
             {
@@ -1184,14 +1195,8 @@ void net::Client::OnMapChange(BitReader& r)
         std::string paths[kMapFileKinds];
         if (BadManifest(m.map).empty() && !FindMapFiles(m.map, paths, NULL, NULL))
         {
-            // Not here yet: out of the game until it is, then back in our slot (netcode.md, "Map downloads")
-            printf("net: frame %u, the next map %s isn't here yet: downloading it, then back in\n", mFrame, Printable(m.map.name).c_str());
-            SendLeave("downloading the next map");
-            mConnected = false;
-            mReconnects = 0;
-            mLostMs = NowMs();
-            mReconnectMs = 0;
-            mTransport.reset();
+            printf("net: frame %u, the next map %s isn't here yet\n", mFrame, Printable(m.map.name).c_str());
+            RejoinForMap();
             return;
         }
         // Not synced, our ticks don't run: at once
@@ -1519,32 +1524,18 @@ void net::Client::SendCommands()
     }
 }
 
-// A download for the server's map (reconnecting) or the likely next one (in the results): its requests, and once the
-// server's is here the hello again with its id
-void net::Client::PumpFetch()
+// A map we lack, at a change or a reconnect: the join page downloads it, then joins again in our slot with its score
+// (the session and token), as a first join does (netcode.md, "Map downloads")
+void net::Client::RejoinForMap()
 {
-    if (mFetch.Active())
-    {
-        mFetch.Pump(mTransport.get());
-    }
-    if (mFetchThenHello && !mFetch.Error().empty())
-    {
-        mFetchThenHello = false;
-        const std::string why = mFetch.Error();
-        SendLeave(why);
-        LeaveToMenu(why.c_str());
-        return;
-    }
-    if (mFetchThenHello && mFetch.Ready() && mTransport)
-    {
-        mFetchThenHello = false;
-        mReadyMap = mFetch.Map().Id();
-        SendHello();
-    }
-    if (mTransport)
-    {
-        mTransport->Flush();
-    }
+    printf("net: frame %u, downloading the map on the join page, then back in\n", mFrame);
+    SendLeave("downloading the map");
+    mRejoin = mConfig;
+    mRejoin.session = mSession;
+    mRejoin.token = mToken;
+    mRejoin.readyMap = mMapId;
+    mRejoining = true;
+    LeaveToMenu("downloading the map");
 }
 
 // In the results, the map the server would change to now: downloaded ahead if it isn't here
@@ -1567,12 +1558,7 @@ void net::Client::Prefetch()
 void net::Client::Reconnect()
 {
     const long long now = NowMs();
-    mLostMs = mReconnects && !mFetch.Active() ? mLostMs : now; // a download's time doesn't count
-    if (mTransport && mFetchThenHello)
-    {
-        PumpFetch();
-        return;
-    }
+    mLostMs = mReconnects ? mLostMs : now;
     if (now - mLostMs > kGiveUpMs)
     {
         printf("net: frame %u, no answer from the server after %d attempts\n", mFrame, mReconnects);
@@ -1680,10 +1666,6 @@ void net::Client::ShowStatus()
     {
         centre = "";
     }
-    else if (!mConnected && mFetch.Active())
-    {
-        centre = mFetch.Progress();
-    }
     else if (!mConnected)
     {
         centre = "Lost the server, reconnecting";
@@ -1692,7 +1674,8 @@ void net::Client::ShowStatus()
     {
         centre = "Connection interrupted";
     }
-    const std::string fetching = mConnected && mFetch.Active() ? mFetch.Progress() + "\n" : "";
+    const MapFetch::State fetch = mFetch.Progress();
+    const std::string fetching = mConnected && fetch.active ? "Downloading next map " + std::to_string(fetch.Percent()) + "%\n" : "";
     engine::SetNetStatus(RoundCorner() + fetching + (mConnected && mPingShown ? mLinkShown + "ping " + std::to_string(mPingShown) : ""), centre);
     const LinkLevel level = mLeft ? kLinkGood : mWarning.Update(now, mConnected, mSynced, mPingMs);
     if (level != mWarningShown)
