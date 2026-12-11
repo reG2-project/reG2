@@ -2673,6 +2673,14 @@ s32 __stdcall GameWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lp
                         }
                     }
                 }
+#if defined(GTA2_PORT) && !defined(__EMSCRIPTEN__)
+                // Port: minimised outside a network game, the loop only waits for messages; the original polls for
+                // them without a pause, a whole core's work.
+                else
+                {
+                    Sleep(4);
+                }
+#endif
             }
         }
 
