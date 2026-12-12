@@ -295,7 +295,8 @@ throws() {
   result=$(awk '
     /THROW server tick [0-9]+: p[01] / { k = $5 $6; if ($12 ~ /^8\/2[456]$/) s[k] = $12; if ($24 == 1) { burn[$6]++} }
     function val(name, i) { for (i = 1; i < NF; i++) if ($i == name) return $(i + 1) + 0; return -1 }
-    # A server throw ended (a death in flight) after the client predicted from its snapshot: it holds its deaths for the server
+    # A client throw tick where the server has none: unseen if the server throw just before it (up to 30 ticks back)
+    # ended after the snapshot the client predicted from, a death in flight the client waits for the server to show
     function endedUnseen(k, t, p, u) { t = k + 0; p = substr(k, index(k, ":") + 1); for (u = t - 1; u > t - 30; u--) if ((u ":" p) in s) return u + 1 > csnap[k]; return 0 }
     # The tick each server throw started at: a client that has no snapshot of it yet shows its own prediction
     /THROW server tick [0-9]+: p[01] / && $12 ~ /^8\/2[456]$/ { t = $5 + 0; prev = (t - 1) ":" $6; sstart[$5 $6] = (prev in sstart) ? sstart[prev] : t }

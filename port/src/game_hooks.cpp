@@ -199,10 +199,10 @@ bool PortReplaying()
 
 Fix16 PortScriptViewWidthFactor(const Camera* pCam)
 {
-    const Fix16 wide = Fix16(16 * 3) / Fix16(9 * 4);
+    const Fix16 wide = Fix16(16 * 3) / Fix16(9 * 4); // a 16:9 screen's width over a 4:3 one's
     if (PortSaves::Replaying())
     {
-        return Fix16(1);
+        return Fix16(1); // a demo or replay plays as recorded: the original's 4:3 box
     }
     // A network game: the same on every end, whatever each one's screen.
     if (bStartNetworkGame)
@@ -214,6 +214,7 @@ Fix16 PortScriptViewWidthFactor(const Camera* pCam)
     {
         return Fix16(1);
     }
+    // Solo: the screen's own width, past 16:9 the same as 16:9 (an ultrawide sees no more)
     const Fix16 factor = Fix16(width) / Fix16(width_4_3);
     return factor < wide ? factor : wide;
 }

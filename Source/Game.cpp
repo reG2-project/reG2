@@ -804,6 +804,7 @@ MATCH_FUNC(0x4B9890)
 bool Game::IsSpriteInAnyPlayerView(Sprite* pSprite, s32 wide_view) const
 {
 #if defined(GTA2_PORT)
+    // Port: tells Camera::IsSpriteInView the test is a script's (the wider rule), one exit to clear it again
     gPortScriptView = true;
     bool inView = false;
     for (u8 i = 0; i < mNumPlayers && !inView; i++)

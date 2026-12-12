@@ -129,8 +129,8 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
     Fix16 half_width;
     half_width = mCurPos.mZ - pSprite->mZpos + kFpEight_676840;
 #if defined(GTA2_PORT)
-    // Port: scripts and peds see at the original's zoom, CAMERA ZOOM and CAR ZOOM (in mZoom) only change the picture;
-    // the wasted close-up's zoom stays.
+    // Port: this box is measured at the original's zoom, whatever CAMERA ZOOM or CAR ZOOM (both in mZoom) do to the
+    // picture, so the game logic stays the original's; only the wasted close-up (zoom 3.55 and up) is kept.
     const Fix16 zoom = mCurPos.mZoom >= kFpThreePoint55 ? mCurPos.mZoom : kDefaultZoom;
     half_width = half_width / (zoom * kTwo_676820);
 #else
@@ -144,7 +144,7 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
 
     Fix16 half_height = (half_width * kFpThreeQuarters_6766F4);
 #if defined(GTA2_PORT)
-    // Port: widescreen, the sides of a screen up to 16:9 (PortScriptViewWidthFactor), the height the 4:3 one.
+    // Port: a wide screen widens the box to its sides (up to 16:9, PortScriptViewWidthFactor); the height stays 4:3.
     half_width = half_width * PortScriptViewWidthFactor(this);
 #endif
 
@@ -155,10 +155,12 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
                    mCurPos.mY - half_height,
                    mCurPos.mY + half_height);
 #if defined(GTA2_PORT)
-    // Port: a script sees the box and the whole drawn view (UpdateBoundaries, x0.8 too for IS_ITEM_ONSCREEN), a ped
-    // only what of the box is drawn. A replay keeps the original's test.
+    // Port: the box is then matched to the picture (mViewBounds, the drawn view). A script sees the box plus all that is
+    // drawn, so what the player sees counts as on screen at any zoom; a ped only sees what of the box is drawn, so
+    // nothing off the picture spots the player. A replay keeps the original's box alone.
     if (gPortScriptView && !PortReplaying())
     {
+        // The drawn view's centre and half size, shrunk by 0.8 for IS_ITEM_ONSCREEN as the box above, then the box grown to hold it
         const Fix16 scale = wide_view == 1 ? kFpPoint8 : Fix16(1);
         const Fix16 half_w = (mViewBounds.mRight - mViewBounds.mLeft) * kFpHalf_67671C * scale;
         const Fix16 half_h = (mViewBounds.mBottom - mViewBounds.mTop) * kFpHalf_67671C * scale;
@@ -171,6 +173,7 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
     }
     else if (!PortReplaying())
     {
+        // The box cut to the drawn view: nothing of it left (zoomed in a lot) means not seen
         rect.mLeft = rect.mLeft < mViewBounds.mLeft ? mViewBounds.mLeft : rect.mLeft;
         rect.mRight = rect.mRight > mViewBounds.mRight ? mViewBounds.mRight : rect.mRight;
         rect.mTop = rect.mTop < mViewBounds.mTop ? mViewBounds.mTop : rect.mTop;
