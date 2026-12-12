@@ -221,13 +221,14 @@ else()
         COMMAND ${CMAKE_COMMAND} -DSRC=${ROOT} -DOUT=${CMAKE_CURRENT_BINARY_DIR}/reg2_commit.h -DFALLBACK=${GTA2_COMMIT}
             -P ${CMAKE_CURRENT_LIST_DIR}/git_commit.cmake)
     add_dependencies(gta2 reg2_commit)
-    # Off in the Flatpak, which has no network access and updates itself, and on the web.
+    # Off in the Flatpak, which updates itself, and on the web.
     if(EMSCRIPTEN)
         set(GTA2_UPDATE_CHECK OFF CACHE BOOL "" FORCE)
     endif()
     option(GTA2_UPDATE_CHECK "Look for a newer release on GitHub at start, through the system's HTTPS client" ON)
-    if(GTA2_UPDATE_CHECK)
-        # naett (3rdParty/naett/README.md), vendored: its warnings stay off.
+    # naett (3rdParty/naett/README-reG2.md), vendored: its warnings stay off. The server list's HTTP client, and the update
+    # check's.
+    if(NOT EMSCRIPTEN)
         file(GLOB naett_src ${CMAKE_CURRENT_LIST_DIR}/3rdParty/naett/src/*.c)
         add_library(naett STATIC ${naett_src})
         set_target_properties(naett PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
@@ -244,14 +245,17 @@ else()
             include(CheckIncludeFile)
             check_include_file(curl/curl.h GTA2_HAVE_CURL_H)
             if(NOT GTA2_HAVE_CURL_H)
-                message(FATAL_ERROR "The update check needs libcurl's headers (libcurl4-openssl-dev, libcurl-devel, curl), "
-                    "or -DGTA2_UPDATE_CHECK=OFF")
+                message(FATAL_ERROR "The server list and the update check need libcurl's headers (libcurl4-openssl-dev, "
+                    "libcurl-devel, curl)")
             endif()
             find_package(Threads REQUIRED)
             target_link_libraries(naett PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
         endif()
-        target_compile_definitions(gta2 PRIVATE GTA2_UPDATE_CHECK)
+        target_sources(gta2 PRIVATE src/http.cpp)
         target_link_libraries(gta2 PRIVATE naett)
+        if(GTA2_UPDATE_CHECK)
+            target_compile_definitions(gta2 PRIVATE GTA2_UPDATE_CHECK)
+        endif()
     endif()
     # reg2, not gta2: unpacked into a GTA2 folder, it must not replace the original's gta2.exe.
     set_target_properties(gta2 PROPERTIES OUTPUT_NAME reg2)
@@ -264,7 +268,7 @@ else()
     endif()
     if(EMSCRIPTEN)
         include(${CMAKE_CURRENT_LIST_DIR}/web/web.cmake)
-        target_link_libraries(gta2 PRIVATE enet)
+        target_link_libraries(gta2 PRIVATE enet cjson)
     else()
         # dladdr: the network game's random draw log (net/engine/dev/compare.cpp); in libdl before glibc 2.34.
         # pthread_sigmask (the crash report, compat/src/main.cpp): in libpthread before glibc 2.34.
@@ -277,7 +281,7 @@ else()
             target_link_libraries(reg2start PRIVATE gta2setup SDL3::SDL3 log)
             set(setup_lib reg2start)
         endif()
-        target_link_libraries(gta2 PRIVATE gta2gl ${setup_lib} bink SDL3::SDL3 enet ${CMAKE_DL_LIBS} Threads::Threads)
+        target_link_libraries(gta2 PRIVATE gta2gl ${setup_lib} bink SDL3::SDL3 enet cjson miniupnpc ${CMAKE_DL_LIBS} Threads::Threads)
     endif()
     if(openal_runtime AND NOT APPLE)
         add_custom_command(TARGET gta2 POST_BUILD

@@ -9,6 +9,7 @@
 #   -c  churn: every <seconds> a random bot is killed (SIGKILL, as a crash leaves) and joins again; its log and
 #       recording are the last run's
 # Logs and recordings: $BUILD/net_stress/<n>/. Exit 1 on a crash or a CHECK line.
+export GTA2_COORDINATOR=${GTA2_COORDINATOR:-off} # test servers stay off the public list
 for v in BUILD GAME BIN; do # given as relative paths: from here (the games run in $GAME)
   eval "p=\${$v:-}"
   case $p in "" | /*) ;; *) eval "$v=\$PWD/\$p" ;; esac

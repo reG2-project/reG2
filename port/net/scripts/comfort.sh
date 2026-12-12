@@ -6,6 +6,7 @@
 #   LINK (the clients' link conditioner), ARM (GTA2_NET_TESTARM on the server: an smg and rockets), NICE (19). HOME and XDG_DATA_HOME are fresh
 #   folders under the out dir: the run never writes the user's game data.
 set -u
+export GTA2_COORDINATOR=${GTA2_COORDINATOR:-off} # test servers stay off the public list
 HERE=$(dirname "$(realpath "$0")")
 BIN=$(realpath "${BIN:-build_linux/reg2}")
 DATA=$(realpath "${DATA:?the game data folder}")

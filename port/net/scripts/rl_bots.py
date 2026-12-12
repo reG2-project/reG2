@@ -31,6 +31,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+os.environ.setdefault("GTA2_COORDINATOR", "off")  # test servers stay off the public list
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 BUILD = os.path.abspath(os.environ.get("BUILD", os.path.join(ROOT, "build_mac")))  # the cmake build folder
 GAME = os.path.abspath(os.environ.get("GAME", os.path.join(BUILD, "game")))  # a game folder with data/

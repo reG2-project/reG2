@@ -2,10 +2,12 @@
 // client snapshots of what is around it; it runs the round flow (round_flow.hpp).
 #pragma once
 #include "../core/protocol.hpp"
+#include "../core/rate_limit.hpp"
 #include "../engine/engine.hpp"
 #include "../transport/transport.hpp"
 #include "../dev/arena.hpp"
 #include "../dev/server_probe.hpp"
+#include "listing.hpp"
 #include "recording.hpp"
 #include "round_flow.hpp"
 #include "session.hpp"
@@ -28,6 +30,12 @@ struct ServerConfig
 {
     std::string build; // port_BuildId: a client of another build is turned away
     uint16_t port = kDefaultPort;
+    int portTries = 10; // <port> taken: the next ones, this many ports in all (--port: that one only)
+    std::string title; // --title: the game's name
+    uint16_t publicPort = 0; // --public-port: the port a router forwards to <port>, listed instead of the heartbeats' source port
+    std::string coordinator; // heartbeated to (its URL), so it knows whether players can reach it; empty: none
+    bool listed = false; // --public: on the coordinator's list
+    std::string password; // --password: asked of every client
     engine::NetworkGame game; // game.players: <slots>
     int slots = 10; // the players on every map (--players, else NET_MAX_PLAYERS)
     float interestRadius = 24.0f; // at zoom 0 (ParseOptions scales it), blocks around a client's player and its view that its snapshots cover (players: always)
@@ -51,6 +59,7 @@ class Server
     void Frame();
     void Idle(); // between frames: a ping answered at once, the rest kept for the frame
     void Shutdown(); // the server ends: its clients told so (else they wait for the timeout, then try to reconnect)
+    uint16_t Port() const { return mConfig.port; } // the one it listens on (ServerConfig::portTries)
 
   private:
     struct Slot
@@ -82,6 +91,7 @@ class Server
         uint32_t silent = 0; // ticks in a row without their command
         uint16_t ping = 0; // the ping its client reports in its kMsgPing (0: none yet)
         uint32_t ackTick = 0; // the newest snapshot the client has
+        CommandBudget commands;
         Snapshot sent[kRing]; // what was sent, by tick % kRing: the baselines
         std::unordered_map<uint32_t, uint32_t> lastFresh; // entity -> the tick its new state was last sent (PriceArea)
     };
@@ -136,6 +146,8 @@ class Server
     bool Fill(Slot& s, const Snapshot& fixed, std::vector<Item>& items, const Snapshot* base, BitWriter& w);
     void Transmit(const Slot& s, const BitWriter& w);
     int SlotOfPeer(uint32_t peer) const;
+    void UpdateStatus();
+    void UpdateListing(); // the game's state for the server list, and the heartbeat when due
 
     ServerConfig mConfig;
     std::unique_ptr<Transport> mTransport;
@@ -152,12 +164,17 @@ class Server
     RoundFlow mRounds;
     std::vector<RoundPlayer> mRoundPlayers; // as of the last frame, for commands between frames
     std::map<std::string, uint32_t> mBanned; // kicked names, until this tick
+    PasswordTries mWrongPasswords;
+    Reject::Kind CheckPassword(uint32_t peer, const Hello& hello, std::string* refusal);
     size_t mMap = 0; // in mConfig.voteMaps
     uint32_t mSession = 0; // this run's (the welcome's)
     uint32_t mCarInfo = 0; // data/nyc.gci's CRC-32
     MapPrint mPrint; // the map being played's files
     int mGeneration = 0; // engine::GameGeneration's, of the game running
     std::mt19937 mRandom; // the session number and the tokens, from the recording's secret
+    Listing mListing;
+    ListingInfo mListingInfo;
+    std::string mStatusLine; // the last "status:" line
     std::unique_ptr<ServerRecorder> mRecorder;
     std::unique_ptr<ServerReplay> mReplay;
     std::vector<TransportEvent> mFrameEvents; // what this frame took, for the recording

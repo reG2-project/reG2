@@ -2,6 +2,8 @@
 // (repeating the last few commands), and puts the server's snapshots into its game.
 #include "client.hpp"
 #include "env.hpp"
+#include "listing.hpp"
+#include "../cmdline.hpp"
 #include "../maps.hpp"
 #include <algorithm>
 #include <ctype.h>
@@ -119,18 +121,26 @@ bool net::Client::StartReplay(const char* path, engine::NetworkGame* pGame, std:
 bool net::Client::BeginConnect(const ClientConfig& config, std::string* error)
 {
     mConfig = config;
-    mTransport.reset(CreateClientTransport(config.host.c_str(), config.port, error));
+    mTransport.reset(NewTransport(error));
     if (!mTransport)
     {
         return false;
     }
-    if (config.link.Any())
-    {
-        mTransport.reset(CreateConditioner(mTransport.release(), config.link));
-    }
     mHelloSent = false;
+    mRejectKind = Reject::kOther;
     mJoinWaitMs = NowMs();
     return true;
+}
+
+net::Transport* net::Client::NewTransport(std::string* error) const
+{
+    Transport* t = CreateClientTransport(mConfig.host.c_str(), mConfig.port, error);
+    return t && mConfig.link.Any() ? CreateConditioner(t, mConfig.link) : t;
+}
+
+std::string net::Client::Where() const
+{
+    return mConfig.host + ":" + std::to_string(mConfig.port);
 }
 
 // With what to check: the port is written out, as a forgotten ":port" is a common cause
@@ -158,19 +168,20 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
             hello.name = mConfig.name;
             hello.carInfo = engine::DataFileCrc("nyc.gci");
             hello.bot = !mConfig.bot.empty() && !Env().botVoteMap2;
+            hello.password = mConfig.password;
             BitWriter w;
             WriteHello(w, hello);
             mTransport->Send(0, kChannelReliable, w.Data().data(), w.ByteCount(), true);
             mTransport->Flush();
             mHelloSent = true;
-            mJoinWaitMs = NowMs(); // and as long again for the welcome
+            mJoinWaitMs = NowMs(); // and longer for the welcome: under loss the hello and the welcome may be resent
         }
         else if (e.type == TransportEvent::kReceive && mHelloSent && e.channel == kChannelReliable)
         {
             return OnWelcome(e, pGame, error) ? 1 : -1;
         }
     }
-    if (NowMs() - mJoinWaitMs > 6000)
+    if (NowMs() - mJoinWaitMs > (mHelloSent ? 10000 : 6000))
     {
         *error = mHelloSent ? "the server didn't welcome us" : NoAnswer();
         return -1;
@@ -230,6 +241,7 @@ bool net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame,
         Reject reject;
         ReadReject(r, reject);
         *error = Printable(reject.reason);
+        mRejectKind = reject.kind;
         return false;
     }
     Welcome welcome;
@@ -262,7 +274,7 @@ bool net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame,
             printf("net: recording to %s (F12 or the key under Esc marks a moment)\n", path.c_str());
         }
     }
-    printf("net: joined %s:%u as player %d of %d, %s\n", mConfig.host.c_str(), mConfig.port, mSlot, welcome.players, welcome.scr.c_str());
+    printf("net: joined %s as player %d of %d, %s\n", Where().c_str(), mSlot, welcome.players, welcome.scr.c_str());
     return true;
 }
 
@@ -1040,12 +1052,12 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
             else if (type == kMsgReject && !mConnected && ReadReject(r, reject))
             {
                 printf("net: frame %u, the server won't have us back: %s\n", mFrame, Printable(reject.reason).c_str());
-                if (reject.reason != "the server is full")
+                if (reject.reason != "the server is full" && reject.reason != "your old connection is still in")
                 {
                     LeaveToMenu(Printable(reject.reason).c_str()); // another build, kicked: no use trying again
                     return;
                 }
-                mTransport.reset(); // and try again: it may be full only for now
+                mTransport.reset(); // and try again: it may be full, or our old connection not timed out, only for now
             }
         }
         else if (e.type == TransportEvent::kConnect && !mConnected && mTransport)
@@ -1055,6 +1067,7 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
             hello.name = mConfig.name;
             hello.carInfo = engine::DataFileCrc("nyc.gci");
             hello.bot = !mConfig.bot.empty() && !Env().botVoteMap2;
+            hello.password = mConfig.password;
             hello.session = mSession; // the server gives us our slot back by them, with its score
             hello.token = mToken;
             BitWriter w;
@@ -1379,8 +1392,10 @@ void net::Client::SendCommands()
     const uint32_t next = mTick + 1;
     InputCmd cmds[kMaxCmdsPerPacket];
     int n = 0;
-    for (uint32_t t = next >= (uint32_t)kMaxCmdsPerPacket ? next - kMaxCmdsPerPacket + 1 : 1; t <= next; t++)
+    const uint32_t count = next < (uint32_t)kMaxCmdsPerPacket ? next : (uint32_t)kMaxCmdsPerPacket; // ticks 1..next
+    for (uint32_t k = 0; k < count; k++)
     {
+        const uint32_t t = next - count + 1 + k;
         if (mHist[t % kRing].tick == t)
         {
             cmds[n].tick = t;
@@ -1420,13 +1435,9 @@ void net::Client::Reconnect()
     }
     mReconnectMs = now + kReconnectMs;
     mReconnects++;
-    printf("net: frame %u, connecting to %s:%u again (attempt %d)\n", mFrame, mConfig.host.c_str(), mConfig.port, mReconnects);
+    printf("net: frame %u, connecting to %s again (attempt %d)\n", mFrame, Where().c_str(), mReconnects);
     std::string error;
-    mTransport.reset(CreateClientTransport(mConfig.host.c_str(), mConfig.port, &error));
-    if (mTransport && mConfig.link.Any())
-    {
-        mTransport.reset(CreateConditioner(mTransport.release(), mConfig.link));
-    }
+    mTransport.reset(NewTransport(&error));
 }
 
 // Back in: the same game goes on from the server's next snapshot, if it is the same server's run (a restarted one has
@@ -1559,6 +1570,18 @@ void net::Client::SendLeave(const std::string& why)
 void net::Client::Leave()
 {
     mTransport.reset(); // its destructor disconnects (enet_peer_disconnect_now)
+}
+
+void net::Client::HostEnded(const std::string& why)
+{
+    const long long now = NowMs();
+    mHostEndedMs = mHostEndedMs ? mHostEndedMs : now;
+    if (mLeft || mReplay || now - mHostEndedMs < 1000)
+    {
+        return;
+    }
+    printf("net: frame %u, our server ended: %s\n", mFrame, why.c_str());
+    LeaveToMenu("your game stopped");
 }
 
 void net::Client::LeaveToMenu(const char* why)
@@ -1877,6 +1900,8 @@ void net::Client::ShowRound()
         banner = r.phaseLeft ? "Round " + std::to_string(r.number) + " in " + std::to_string(r.phaseLeft) : std::string("Waiting for players");
     }
     engine::SetNetBanner(banner);
+    const bool warmup = r.phase == kPhaseWarmup && !hidden;
+    engine::SetHostLines(warmup ? mHostLines : "");
     std::vector<std::string> lines;
     if (hidden)
     {
@@ -2024,9 +2049,17 @@ void net::Client::ShowScoreboard(const std::vector<engine::PlayerRow>& players, 
         }
     }
     board.lines[0] = game + "   " + round;
-    // The server's address until servers have a name
-    board.lines[1] = std::to_string(players.size()) + " of " + std::to_string(engine::PlayerCount()) + " players   " + mConfig.host + ":" +
-                     std::to_string(mConfig.port);
+    // The server's address. Our own server's loopback is no use to others: this machine's LAN address is
+    std::string where = mConfig.host + ":" + std::to_string(mConfig.port);
+    if (!mConfig.host.compare(0, 4, "127."))
+    {
+        static const uint32_t sLan = LocalAddressToward(RawAddress{0x01010101, 53});
+        const uint8_t* lan = (const uint8_t*)&sLan;
+        char text[32];
+        snprintf(text, sizeof(text), "%u.%u.%u.%u:%u", lan[0], lan[1], lan[2], lan[3], (unsigned)mConfig.port);
+        where = !sLan ? "" : text;
+    }
+    board.lines[1] = std::to_string(players.size()) + " of " + std::to_string(engine::PlayerCount()) + " players" + (where.empty() ? "" : "   " + where);
     // What the round panel it hides would have asked of this player
     const bool pad = engine::PadMode();
     const bool unready = r.phase == kPhaseWarmup && r.minPlayers && !(mSlot < kRoundSlots && (r.ready >> mSlot & 1));

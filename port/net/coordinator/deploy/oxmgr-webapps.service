@@ -1,0 +1,24 @@
+# /etc/systemd/system/oxmgr-webapps.service: oxmgr's daemon as webapps, started at boot.
+[Unit]
+Description=oxmgr daemon for the webapps user
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=webapps
+Group=webapps
+WorkingDirectory=/home/webapps
+Environment=HOME=/home/webapps
+Environment=OXMGR_LOG_MAX_SIZE_MB=10
+Environment=OXMGR_LOG_MAX_FILES=5
+Environment=OXMGR_LOG_MAX_DAYS=14
+ExecStart=/usr/bin/oxmgr daemon run
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -152,7 +152,10 @@ a high ping. Up to 10 players, with bots to fill in.
 
 ![Ten players on Residential](docs/images/pc_multiplayer.png)
 
-Choose MULTIPLAYER in the start menu to join a server. To host one, see the
+Choose MULTIPLAYER in the start menu to join a server, or HOST GAME there to play on your own server: the game
+starts it, opens its port on your router when the router allows it (UPnP), and shows the address to give your friends.
+A public game also gets a six-letter code and a place in the SERVER LIST, where anyone can pick it, with its ping; your
+friends can type the code instead of the address. For a server that runs on its own, see the
 [dedicated server's guide](port/packaging/server/README.md).
 
 ## Saves

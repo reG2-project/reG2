@@ -10,6 +10,8 @@
 namespace net
 {
 const int kMaxFields = 128; // a field mask is up to four 32-bit words
+// Entities in a snapshot, at most: the game's pools hold about 4,400 (objects 3825, cars 306, peds 200)
+const size_t kMaxEntities = 8192;
 
 struct FieldDesc
 {
@@ -54,7 +56,7 @@ void WriteDelta(BitWriter& w, const Schema& schema, const Snapshot& from, const 
 // snapshots, without making them (the server prices every entity of every snapshot this way)
 size_t EntryBits(const Schema& schema, const EntityState* from, const EntityState& to);
 
-// The receiving side: <from> must be the same baseline the sender used. False on a malformed delta.
+// The receiving side: <from> must be the same baseline the sender used. False on a malformed delta, or one with more than kMaxEntities.
 // <check>, when the sender added its hashes: each entity of <to> that doesn't match, and how it came (DeltaCheck)
 struct DeltaCheck
 {

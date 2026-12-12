@@ -2,15 +2,20 @@
 // frontend's network page, started from the command line (cmdline.cpp) and ended when the game ends.
 #include "net_main.hpp"
 #include "cmdline.hpp"
+#include "host.hpp"
 #include "maps.hpp"
+#include "server_list.hpp"
 #include "port/src/build_id.hpp"
 #include "port/src/net_hooks.hpp"
 #include "engine/dev/dev.hpp"
 #include "session/client.hpp"
 #include "session/server.hpp"
+#include "session/upnp.hpp"
 #include "port/src/rand/state.hpp" // the sound's and particles' own streams
 #include <SDL3/SDL.h>
 #include <atomic>
+#include <ctype.h>
+#include <errno.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,6 +38,8 @@ namespace
 net::Server* gServer;
 net::Client* gClient;
 int gTickMs = 33;
+bool gHostGame; // NetMenu_SetHost's
+int gRejectKind; // the last join's (NetMenu_RejectKind)
 
 void StopIfRequested();
 
@@ -176,6 +183,16 @@ void OnFrame(void*)
     {
         gClient->Frame();
     }
+    if (gClient && gHostGame)
+    {
+        const net::HostStatus host = net::GetHostStatus();
+        const net::HostReach reach = net::GetHostReach(host, true);
+        gClient->SetHostLines(reach.lan + (reach.internet.empty() ? "" : "\n" + reach.internet));
+        if (!host.running)
+        {
+            gClient->HostEnded(host.ended);
+        }
+    }
     Phase("game frame");
 }
 
@@ -197,10 +214,12 @@ void LeaveServer()
     if (gServer)
     {
         gServer->Shutdown();
+        net::StopUpnp();
     }
 }
 
 volatile sig_atomic_t gStopRequested;
+std::atomic<bool> gLeaving; // a hook took the stop request: leaving has 5 s (the router's mapping removed)
 
 // A stop signal's work, from the frame or idle hook: the handler can't leave the server itself, as ENet allocates and
 // frees, and the signal may come in the middle of a malloc (it would wait on that lock for ever)
@@ -211,6 +230,10 @@ void StopIfRequested()
         char line[96];
         snprintf(line, sizeof(line), "reg2: signal %d, leaving the game after %u hook runs\n", (int)gStopRequested, gHookRuns.load());
         Note(line);
+        gLeaving = true;
+#if !defined(_WIN32)
+        alarm(5);
+#endif
         LeaveServer();
         _Exit(0);
     }
@@ -231,17 +254,42 @@ void OnStopSignal(int sig)
     // Neither hook may run soon (a map loading, the frontend): out without leaving after a second
 #if defined(_WIN32)
     SDL_Delay(1000); // the handler has a thread of its own
-    Note("reg2: no hook ran within 1 s of the signal, ending without leaving\n");
+    if (gLeaving)
+    {
+        SDL_Delay(4000);
+    }
+    Note(gLeaving ? "reg2: leaving took over 5 s, ending\n" : "reg2: no hook ran within 1 s of the signal, ending without leaving\n");
     _Exit(0);
 #else
     signal(SIGALRM, [](int) {
         char line[128];
-        snprintf(line, sizeof(line), "reg2: no hook ran within 1 s of the signal (phase %s), ending without leaving\n", gPhase.load());
+        snprintf(line, sizeof(line), gLeaving ? "reg2: leaving took over 5 s (phase %s), ending\n" :
+                                                "reg2: no hook ran within 1 s of the signal (phase %s), ending without leaving\n", gPhase.load());
         Note(line);
         _Exit(0);
     });
     alarm(1);
 #endif
+}
+
+// --exit-on-eof: the game that started this server (the host page) ended, or stopped it, when its end of the pipe closes
+int SDLCALL WatchStdin(void*)
+{
+    char buffer[256];
+#if defined(_WIN32)
+    DWORD n = 0;
+    const HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+    while (ReadFile(in, buffer, sizeof(buffer), &n, NULL) && n > 0)
+    {
+    }
+#else
+    for (ssize_t n; (n = read(0, buffer, sizeof(buffer))) != 0 && (n > 0 || errno == EINTR);)
+    {
+    }
+#endif
+    Note("reg2: stdin closed, stopping as on SIGTERM\n");
+    OnStopSignal(SIGTERM);
+    return 0;
 }
 
 #if defined(_WIN32)
@@ -312,6 +360,8 @@ int LeaveNetworkGame()
         gClient->Leave(); // its game ended another way: off the server too, and back to the network page
     }
     NetMenu_SetStatus(gClient ? gClient->LeftWhy() : "");
+    net::StopHost();
+    gHostGame = false;
     delete gClient; // it left the server already
     gClient = NULL;
     gPortIdleHook = NULL;
@@ -329,19 +379,20 @@ int LeaveNetworkGame()
     return NetMenu_Page();
 }
 
-bool NetMenu_Join(const std::string& address, const std::string& name, std::string* error)
+bool NetMenu_Join(const std::string& address, const std::string& password, const std::string& name, std::string* error)
 {
     NetMenu_Cancel();
     net::ClientConfig cc = gMenuConfig;
     net::ParseAddress(address, &cc.host, &cc.port);
     cc.name = name;
+    cc.password = password;
     gClient = new net::Client();
     if (!gClient->BeginConnect(cc, error))
     {
         NetMenu_Cancel();
         return false;
     }
-    printf("net: joining %s:%u as %s\n", cc.host.c_str(), cc.port, name.c_str());
+    printf("net: joining %s as %s\n", address.c_str(), name.c_str());
     return true;
 }
 
@@ -352,6 +403,7 @@ int NetMenu_Poll(std::string* error)
         return -1;
     }
     const int result = gClient->PollConnect(&gMenuGame, error);
+    gRejectKind = gClient->RejectKind();
     if (result < 0)
     {
         printf("net: %s\n", error->c_str());
@@ -371,6 +423,21 @@ void NetMenu_Cancel()
     gClient = NULL;
 }
 
+void NetMenu_SetHost(bool host)
+{
+    gHostGame = host;
+}
+
+int NetMenu_JoinStep()
+{
+    return gClient && gClient->HelloSent() ? 1 : 0;
+}
+
+int NetMenu_RejectKind()
+{
+    return gRejectKind;
+}
+
 const std::string& NetMenu_DefaultName()
 {
     return gMenuConfig.name;
@@ -381,8 +448,9 @@ void NetMain_PrintUsage()
     net::PrintUsage();
 }
 
-int NetMain_Init(std::vector<std::string>& args)
+int NetMain_Init(const char* program, std::vector<std::string>& args)
 {
+    net::SetHostProgram(program);
     gPortLeaveNetworkGame = LeaveNetworkGame;
     const std::vector<std::string> commandLine = args;
     net::NetOptions o;
@@ -485,6 +553,14 @@ int NetMain_Init(std::vector<std::string>& args)
 #else
         signal(SIGHUP, OnStopSignal);
 #endif
+        if (o.exitOnEof)
+        {
+            SDL_DetachThread(SDL_CreateThread(WatchStdin, "stdin", NULL));
+        }
+        if (o.upnp)
+        {
+            net::StartUpnp(gServer->Port());
+        }
     }
     else if (!o.replay.empty())
     {
@@ -508,6 +584,7 @@ int NetMain_Init(std::vector<std::string>& args)
         if (!gClient->Connect(cc, &game, &error))
         {
             fprintf(stderr, "net: %s\n", error.c_str());
+            NetMenu_Cancel();
             return -1;
         }
         StartClientGame(game);

@@ -14,6 +14,9 @@
 #include <string.h>
 #include <time.h>
 #include <vector>
+#if defined(GTA2_PORT_SDL)
+    #include <SDL3/SDL_clipboard.h>
+#endif
 #if defined(__ANDROID__)
     #include "touch_controls.hpp"
 #endif

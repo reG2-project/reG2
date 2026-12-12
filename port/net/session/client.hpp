@@ -22,6 +22,7 @@ struct ClientConfig
     std::string build; // port_BuildId: the server takes only its own
     std::string host = "127.0.0.1";
     uint16_t port = kDefaultPort;
+    std::string password; // the server's, if it asks for one
     std::string name; // empty: the server gives one (PlayerName)
     std::string bot; // a bot brain plays instead of the controls ("simple"); empty: a person
     LinkShape link; // the link conditioner (tests)
@@ -74,6 +75,16 @@ class Client
     void AfterTick(); // after it, before the frame is drawn
     void Leave(); // tells the server at once (a quit, a signal), not by its timeout seconds later
     const std::string& LeftWhy() const { return mLeftWhy; } // why we went back to the menu ("": the player left)
+    bool HelloSent() const { return mHelloSent; } // connected, the server's welcome awaited
+    uint8_t RejectKind() const { return mRejectKind; } // PollConnect's -1 by the server's refusal: why (Reject::Kind)
+    // Our hosted game's lines under the warmup: how players reach it ("" for none)
+    void SetHostLines(const std::string& lines)
+    {
+        mHostLines = lines;
+    }
+    // Our own hosted server's process ended (<why>, its last words): back to the menu once its goodbye, if it sent one,
+    // had a second to arrive, instead of reconnecting for 30 s to nothing
+    void HostEnded(const std::string& why);
     void Idle(); // between frames: a pong timed as it arrives, the rest kept for the frame
 
   private:
@@ -148,6 +159,8 @@ class Client
     void SetNextInputs(uint32_t local);
     void SendCommands();
     uint32_t Lead() const; // ticks to run ahead of the newest snapshot
+    Transport* NewTransport(std::string* error) const; // to the config's server
+    std::string Where() const; // the config's server, for messages
     void Reconnect(); // the connection dropped: a new one, now and then, until the server has us back
     void Rejoined(const Welcome& welcome);
     void LeaveToMenu(const char* why); // off the server, and the game back to the frontend's network page
@@ -226,12 +239,12 @@ class Client
     std::string mLinkShown;
     LinkWarning mWarning; // the bad connection icon
     LinkLevel mWarningShown = kLinkGood;
-    long long mPingShownMs = 0, mLastSnapshotMs = 0, mReconnectMs = 0, mPingSentMs = 0;
+    long long mPingShownMs = 0, mLastSnapshotMs = 0, mReconnectMs = 0, mPingSentMs = 0, mHostEndedMs = 0;
     std::vector<TransportEvent> mPending; // what Idle polled, for the next frame
     int mReconnects = 0; // attempts since the connection dropped
     long long mLostMs = 0; // when it dropped
     bool mHelloSent = false; // joining: connected, waiting for the welcome
-    long long mJoinWaitMs = 0; // joining: since when we wait (6 s each for the connection and the welcome)
+    long long mJoinWaitMs = 0; // joining: since when we wait (6 s for the connection, 10 for the welcome)
     std::string mScr; // the map's script (a rejoin must find the same)
     uint32_t mSession = 0; // the server's run (a rejoin must find the same: a restarted server has another game)
     uint32_t mToken = 0; // our slot's (the welcome's): a rejoin's hello shows it to have the slot back as it was
@@ -262,6 +275,8 @@ class Client
     uint32_t mRoundKeyFrame = 0, mBotSentFrame = 0;
     uint32_t mMapCursor = 0; // the results' map under the cursor (0-based): Enter, or a gamepad's A, chooses it
     std::string mLeftWhy;
+    std::string mHostLines;
+    uint8_t mRejectKind = 0;
     uint32_t mMenuKeyFrame = 0, mMenuKey = 0; // the pause menu's last key and its frame (held: once)
     std::vector<bool> mWasWasted; // the test log: deaths this game carried out per player
     std::vector<int> mLocalDeaths;

@@ -274,7 +274,7 @@ After a stall the game catches up at most 4 steps before the next frame, then dr
 ## Network game
 
 Client/server multiplayer for up to 10 players on the game's multiplayer maps (made for 6) and others, in place of the original's
-DirectPlay game ([docs/netcode.md](docs/netcode.md)). MULTIPLAYER (BETA) in the start menu joins a server; from a game folder (macOS:
+DirectPlay game ([docs/netcode.md](docs/netcode.md)). MULTIPLAYER (BETA) in the start menu joins a server or hosts one; from a game folder (macOS:
 `reg2.app/Contents/MacOS/reg2`):
 
 ```bash
@@ -343,7 +343,10 @@ code below keeps its own license. The rest of the repository comes from gta2_re,
 | [OpenAL Soft](https://github.com/kcat/openal-soft) | 1.25.2 | LGPL | 3D sound (loaded at run time, optional) |
 | [libarchive](https://github.com/libarchive/libarchive/releases/tag/v3.8.11) | 3.8.11 | BSD | setup: disc images and archives (linked) |
 | [unshield](https://github.com/twogood/unshield/releases/tag/1.6.2) | 1.6.2 | MIT | setup: InstallShield cabinets (linked) |
-| [ENet](http://enet.bespin.org) | 1.3.18 | MIT | the network game (vendored in `net/enet`) |
+| [ENet](http://enet.bespin.org) | 1.3.18 | MIT | the network game (`3rdParty/enet`, built in) |
+| [miniupnpc](https://github.com/miniupnp/miniupnp) | 2.3.5 | BSD | opening the hosted game's port on the router (`3rdParty/miniupnpc`, built in) |
+| [cJSON](https://github.com/DaveGamble/cJSON) | 1.7.19 | MIT | the coordinator's JSON: the server list (`3rdParty/cjson`, built in) |
+| [naett](https://github.com/erkkah/naett) | 0.3.3, PPSSPP's copy | MIT | HTTP(S) through the system's client: the server list, the update check (`3rdParty/naett`, built in, see its `README-reG2.md`) |
 | [ANGLE](https://chromium.googlesource.com/angle/angle) ([build](https://github.com/mmozeiko/build-angle/releases/tag/2026-11-29)) | b81797b0 | BSD, Abseil's Apache 2.0 | Windows: OpenGL ES 3.0 on Direct3D 11 when the driver has no OpenGL 3.3 (loaded at run time) |
 | [zlib](https://github.com/madler/zlib/releases/tag/v1.3.2), [xz](https://github.com/tukaani-project/xz/releases/tag/v5.8.4) | 1.3.2, 5.8.4 | zlib, 0BSD | their compression, where the system has none (MinGW) |
 
@@ -450,7 +453,7 @@ To release:
 3. Edit the notes if needed, then Publish release.
 
 The start menu looks for a newer release at most once a day (`api.github.com/repos/reG2-project/reG2/releases/latest`,
-through the system's HTTPS client with [naett](3rdParty/naett/README.md): WinHTTP, NSURLSession, Android's
+through the system's HTTPS client with [naett](3rdParty/naett/README-reG2.md): WinHTTP, NSURLSession, Android's
 `java.net`, or libcurl on Linux when it is installed), and shows it beside the version: a click opens the
 release's page. OPTIONS, GAME, CHECK FOR UPDATES turns it off; `-DGTA2_UPDATE_CHECK=OFF` leaves it out, as in the
 Flatpak. `GTA2_UPDATE_URL` replaces the API's URL, for tests.

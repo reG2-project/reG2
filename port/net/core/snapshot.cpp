@@ -386,12 +386,12 @@ bool net::ReadDelta(BitReader& r, const Schema& schema, const Snapshot& from, Sn
     for (uint32_t k = 0; k < count; k++)
     {
         const uint32_t gap = r.VarU();
-        id += gap;
         const int op = (int)r.Bits(2);
-        if (r.Overflow() || op > kRemove || (k && !gap)) // ids strictly increase
+        if (r.Overflow() || op > kRemove || (k && !gap) || gap > UINT32_MAX - id) // ids strictly increase, no wrap
         {
             return false;
         }
+        id += gap;
         while (i < from.entities.size() && from.entities[i].id < id) // unchanged ones come along
         {
             to.entities.push_back(from.entities[i++]);
@@ -442,7 +442,7 @@ bool net::ReadDelta(BitReader& r, const Schema& schema, const Snapshot& from, Sn
         to.entities.push_back(from.entities[i++]);
         how.push_back(DeltaCheck::kCarried);
     }
-    if (r.Overflow())
+    if (r.Overflow() || to.entities.size() > kMaxEntities)
     {
         return false;
     }

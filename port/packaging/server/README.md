@@ -72,8 +72,9 @@ original game's network play: only the server needs one.
 
 ## How players join
 
-In the game: **Multiplayer**, the server's address and a name, then **Join game**. On a LAN, use the server's LAN
-address; over the internet, its public address.
+In the game: **Multiplayer > Join by address**, then the server's address. On a LAN, use the server's LAN address;
+over the internet, its public address. With `--public` it also shows in **Browse games**. The server's log says
+whether players can reach it from the internet (`net: coordinator: reachable from the internet at ...`).
 
 ## Settings
 
@@ -96,9 +97,39 @@ At the top of the start script:
 | `--police` | police on |
 | `--minplayers N` | people in for a round to start, 2 (1 with bots). It starts once they are all ready (F1) |
 | `--warmup s` | or this many seconds after they are in, 60 (0: only once all are ready) |
+| `--title <name>` | the game's name in the list |
+| `--public` | on the game list (Browse games), once players can reach it from the internet |
+| `--password <text>` | players need it to join (any case) |
 
 Options after the start script's name win over the settings, for example `--maps res-6p --bots 3`. `--help` after it
 lists every option.
+
+## Running it as a service (Linux)
+
+The server ends with exit code 0 when it is stopped (Ctrl-C, SIGTERM: its players are told) and with another code on
+an error, whose reason is in its log (a port in use, missing data). So systemd restarts it after a crash or an error,
+not after a stop. The server writes `player/` and `test/` in its data folder, so that folder must belong to the user it
+runs as. As root, with the server unpacked in `/opt/reg2-server`: `useradd --system reg2`,
+`chown -R reg2 /opt/reg2-server`, and in `/etc/systemd/system/reg2-server.service`:
+
+```ini
+[Unit]
+Description=reG2 dedicated server
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/opt/reg2-server/reg2-server
+User=reg2
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+then `systemctl enable --now reg2-server`; `journalctl -u reg2-server -f` shows its log.
 
 ## Troubleshooting
 

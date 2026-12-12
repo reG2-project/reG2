@@ -24,6 +24,29 @@ env:
   GTA2_COMMIT: ${{ github.sha }}
 
 jobs:
+  # The netcode's tests without the game (GTA2_GAME=OFF), and the coordinator's
+  net-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Netcode tests
+        run: |
+          cmake -S port -B build-net -G "Unix Makefiles" -DGTA2_GAME=OFF -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-net -j"$(nproc)"
+          ctest --test-dir build-net -L net --output-on-failure
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Coordinator tests
+        working-directory: port/net/coordinator
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
   package:
     strategy:
       fail-fast: false

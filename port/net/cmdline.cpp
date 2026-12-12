@@ -1,5 +1,6 @@
 // port/net (port/docs/netcode.md, "Running"): the netcode's command line; kUsage lists it.
 #include "cmdline.hpp"
+#include "session/listing.hpp"
 #include "core/protocol.hpp"
 #include <algorithm>
 #include <ctype.h>
@@ -23,7 +24,7 @@ const char kUsage[] =
     "\n"
     "A dedicated server (headless: no window, no dialog, no sound; errors go to stderr and reG2-server.log):\n"
     "  --server              needs data/fstyle.sty, nyc.gci, a .gxt and its maps' .mmp, .gmp, .sty, .scr\n"
-    "  --port N              UDP port, 27920\n"
+    "  --port N              UDP port; without it the first free one of 27920 to 27929\n"
     "  --map <mmp>           a map: data/<mmp>.mmp, by its file name (ls data/*.mmp)\n"
     "  --maps <mmp>,<mmp>    a rotation: a round on each in turn, the first instead of --map. Without either,\n"
     "                        every map in data/, by name (of the -2p to -6p .mmp of one map, the most players')\n"
@@ -40,6 +41,15 @@ const char kUsage[] =
     "  --packets N           a snapshot's packets at most, 1-8, 4\n"
     "  --interest blocks     how far around a client its snapshots reach, 24 at zoom 0 (27 at -1)\n"
     "  --window              show the server in a window\n"
+    "  --title <name>        the game's name\n"
+    "  --upnp                open the port on the router (UPnP), for as long as the server runs\n"
+    "  --exit-on-eof         end, as on SIGINT, when the standard input closes (the game's host page)\n"
+    "  --public              list the game on the server list. Every server tells the coordinator (its URL in\n"
+    "                        GTA2_COORDINATOR, https://playreg2.duckdns.org by default; off for none) it runs, over UDP\n"
+    "                        to the URL's port or 27900; it checks whether players can reach it. Without --public the\n"
+    "                        game isn't listed\n"
+    "  --password <text>     players need it to join (32 characters at most; a client's: the one it joins with)\n"
+    "  --public-port N       the router's port forwarded to this one, if another: the one listed (UPnP's otherwise)\n"
     "  The round flow: --minplayers N (people in for a round to start: 2, 1 with bots; bots never start one alone),\n"
     "  --warmup s (60), --results s (15), --votes start,map,kick,\n"
     "  --rounds on|off (on, off with --arena)\n"
@@ -48,7 +58,7 @@ const char kUsage[] =
     "  SIGINT or SIGTERM ends it, telling its players, with exit code 0.\n"
     "\n"
     "A client:\n"
-    "  --connect host[:port] [--name <name>] [--bot [brain]]\n"
+    "  --connect host[:port] [--name <name>] [--password <text>] [--bot [brain]]\n"
     "  --replay <file>       a recorded session (recordings/session-<n>.rec), or a server's (server-<n>.rec):\n"
     "                        that server again, headless, its world checked against the recording's\n"
     "\n"
@@ -73,7 +83,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     static const char* const kServerOnly[] = {"--window", "--port", "--map", "--maps", "--minplayers", "--warmup", "--results",
                                               "--votes", "--rounds", "--players", "--gametype", "--fraglimit", "--timelimit",
                                               "--tickms", "--interest", "--traffic", "--police", "--kit", "--zoom", "--packets", "--arena", "--bots", "--seed",
-                                              "--ticks"};
+                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--public-port"};
     std::string serverOption;
     bool fragLimitGiven = false, interestGiven = false;
     for (size_t i = 0; i < args.size(); i++)
@@ -92,6 +102,41 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         {
             o.window = true;
         }
+        else if (a == "--exit-on-eof")
+        {
+            o.exitOnEof = true;
+        }
+        else if (a == "--public")
+        {
+            sc.listed = true;
+        }
+        else if (a == "--password" && more)
+        {
+            sc.password = cc.password = args[++i];
+            if (sc.password.size() > 32)
+            {
+                fprintf(stderr, "net: --password: 32 characters at most\n");
+                return false;
+            }
+        }
+        else if (a == "--public-port" && more)
+        {
+            const int port = atoi(args[++i].c_str());
+            if (port < 1 || port > 65535)
+            {
+                fprintf(stderr, "net: --public-port %s isn't a port (1-65535)\n", args[i].c_str());
+                return false;
+            }
+            sc.publicPort = (uint16_t)port;
+        }
+        else if (a == "--upnp")
+        {
+            o.upnp = true;
+        }
+        else if (a == "--title" && more)
+        {
+            sc.title = args[++i];
+        }
         else if (a == "--connect" && more)
         {
             o.connect = args[++i];
@@ -105,6 +150,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
                 return false;
             }
             sc.port = (uint16_t)port;
+            sc.portTries = 1;
         }
         else if (a == "--map" && more)
         {
@@ -149,6 +195,11 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         else if (a == "--gametype" && more)
         {
             sc.game.gameType = atoi(args[++i].c_str());
+            if (sc.game.gameType < 1 || sc.game.gameType > 3)
+            {
+                fprintf(stderr, "net: --gametype %s: 1-3\n", args[i].c_str());
+                return false;
+            }
         }
         else if (a == "--fraglimit" && more)
         {
@@ -162,6 +213,11 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         else if (a == "--tickms" && more)
         {
             sc.game.tickMs = atoi(args[++i].c_str());
+            if (sc.game.tickMs < kMinTickMs || sc.game.tickMs > kMaxTickMs)
+            {
+                fprintf(stderr, "net: --tickms %s: %d-%d\n", args[i].c_str(), kMinTickMs, kMaxTickMs);
+                return false;
+            }
         }
         else if (a == "--interest" && more)
         {
@@ -291,6 +347,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     {
         sc.interestRadius *= ViewScale(sc.game.zoom); // the same margin around a wider view
     }
+    sc.coordinator = CoordinatorUrl();
     args = rest;
     return true;
 }
