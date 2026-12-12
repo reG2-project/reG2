@@ -230,6 +230,8 @@ Fix16 PortViewWidthFactor();
 Fix16 PortScriptViewWidthFactor(const Camera* pCam);
 // An attract demo or a recorded input replay plays (PortSaves::Replaying).
 bool PortReplaying();
+// Set while a script tests whether an item is on screen (Game::IsSpriteInAnyPlayerView), unset for a ped's sight.
+extern bool gPortScriptView;
 // A camera zoom with the zoom setting (a network game: the server's step) applied, for everything that depends on the view's size.
 Fix16 PortCameraZoom(Fix16 zoom);
 // A network game's zoom step, the same for every player, instead of the setting.

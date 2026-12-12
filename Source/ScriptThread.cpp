@@ -3315,8 +3315,8 @@ void ScriptThread::IsOnScreen()
 
 #if defined(GTA2_PORT)
             // Port: a crane is seen by its base, the area it picks cars up from: its rotor can be off screen while it
-            // takes a car, and Sink or Swim then never sees the car sink (reG2 issue 155).
-            onScreen = gGame_0x40->IsSpriteInAnyPlayerView(pPointer->mCrane->mCraneBaseObj->mSprite,
+            // takes a car, and Sink or Swim then never sees the car sink (reG2 issue 155). A replay keeps the rotor.
+            onScreen = gGame_0x40->IsSpriteInAnyPlayerView(PortReplaying() ? pPointer->mCrane->GetRotorSprite() : pPointer->mCrane->mCraneBaseObj->mSprite,
                                                            gBasePtr->mType == SCRCMD_IS_ITEM_ONSCREEN ? 1 : 0);
 #else
             if (gBasePtr->mType == SCRCMD_IS_ITEM_ONSCREEN)

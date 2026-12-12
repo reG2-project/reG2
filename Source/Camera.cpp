@@ -155,9 +155,21 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
                    mCurPos.mY - half_height,
                    mCurPos.mY + half_height);
 #if defined(GTA2_PORT)
-    // Port: and within the drawn view (UpdateBoundaries, a network game's on every end): zoomed in, what is off the
-    // picture is not seen. A replay keeps the original's test.
-    if (!PortReplaying())
+    // Port: a script sees the box and the whole drawn view (UpdateBoundaries, x0.8 too for IS_ITEM_ONSCREEN), a ped
+    // only what of the box is drawn. A replay keeps the original's test.
+    if (gPortScriptView && !PortReplaying())
+    {
+        const Fix16 scale = wide_view == 1 ? kFpPoint8 : Fix16(1);
+        const Fix16 half_w = (mViewBounds.mRight - mViewBounds.mLeft) * kFpHalf_67671C * scale;
+        const Fix16 half_h = (mViewBounds.mBottom - mViewBounds.mTop) * kFpHalf_67671C * scale;
+        const Fix16 cx = (mViewBounds.mLeft + mViewBounds.mRight) * kFpHalf_67671C;
+        const Fix16 cy = (mViewBounds.mTop + mViewBounds.mBottom) * kFpHalf_67671C;
+        rect.mLeft = cx - half_w < rect.mLeft ? cx - half_w : rect.mLeft;
+        rect.mRight = cx + half_w > rect.mRight ? cx + half_w : rect.mRight;
+        rect.mTop = cy - half_h < rect.mTop ? cy - half_h : rect.mTop;
+        rect.mBottom = cy + half_h > rect.mBottom ? cy + half_h : rect.mBottom;
+    }
+    else if (!PortReplaying())
     {
         rect.mLeft = rect.mLeft < mViewBounds.mLeft ? mViewBounds.mLeft : rect.mLeft;
         rect.mRight = rect.mRight > mViewBounds.mRight ? mViewBounds.mRight : rect.mRight;

@@ -190,6 +190,8 @@ Fix16 PortViewWidthFactor()
     return width > width_4_3 && width_4_3 > 0 ? FromF(static_cast<f32>(width) / width_4_3) : Fix16(1);
 }
 
+bool gPortScriptView;
+
 bool PortReplaying()
 {
     return PortSaves::Replaying();
