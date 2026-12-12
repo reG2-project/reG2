@@ -218,6 +218,15 @@ BloodPool sPools[kMaxPools];
 s32 sNextPool;
 Mark sMarks[kMaxMarks];
 s32 sNextMark;
+// The layers with marks, prints or stains still to draw, a bit each.
+u32 sLayersUsed;
+
+// The map's layer whose sprites a point at z is drawn with (a sprite at z is in the pass of z's whole part).
+s32 Layer(f32 z)
+{
+    return static_cast<s32>(z) < 7 ? static_cast<s32>(z) : 7;
+}
+
 Tyres sTyres[kMaxTyres];
 
 // The car's wheels on the ground, as CarPhysics::UpdateWheelSkidEffects lays its skids: rear left, rear right, front
@@ -363,6 +372,7 @@ void LayTracks(const Car* pCar, const Sprite* pSprite)
             m.mX = x + dx / len * kMark * 0.5f;
             m.mY = y + dy / len * kMark * 0.5f;
             m.mZ = z;
+            sLayersUsed |= 1u << Layer(z);
             m.mAngle = atan2f(dy, dx);
             m.mFrame = 1 + static_cast<s32>((kTrack - pT->mLeft[w]) * 3 / kTrack);
             m.mBorn = now;
@@ -452,12 +462,22 @@ bool RedTexel(s32 k, STexture** ppTexture, f32* pU, f32* pV)
     return false;
 }
 
-// A ground point as the game projects a sprite's corner: the screen's in out, the world's in out[4].
-void GroundVert(const Camera* pCam, f32 wx, f32 wy, f32 z, Vert* out)
+// The camera's projection, as the game projects a sprite's corner.
+struct View
 {
-    const f32 rhw = 1.0f / (pCam->mCurPos.mZ.ToFloat() + (8.0f - z));
-    out->x = pCam->mScreenScale.x.ToFloat() * (wx - pCam->mCurPos.mX.ToFloat()) * rhw + pCam->mScreenPxCenterX;
-    out->y = pCam->mScreenScale.x.ToFloat() * (wy - pCam->mCurPos.mY.ToFloat()) * rhw + pCam->mScreenPxCenterY;
+    f32 mScale, mX, mY, mZ, mCentreX, mCentreY, mW, mH;
+};
+
+f32 Rhw(const View& v, f32 z)
+{
+    return 1.0f / (v.mZ + (8.0f - z));
+}
+
+// A ground point at rhw: the screen's in out, the world's in out[4].
+void GroundVert(const View& v, f32 rhw, f32 wx, f32 wy, f32 z, Vert* out)
+{
+    out->x = v.mScale * (wx - v.mX) * rhw + v.mCentreX;
+    out->y = v.mScale * (wy - v.mY) * rhw + v.mCentreY;
     out->z = rhw;
     out->w = rhw;
     out->spec = 0;
@@ -465,6 +485,14 @@ void GroundVert(const Camera* pCam, f32 wx, f32 wy, f32 z, Vert* out)
     out[4].x = wx;
     out[4].y = wy;
     out[4].z = z;
+}
+
+// Off the screen by more than a block, for a mark, print or stain whose quads are all within a block of (x, y).
+bool OffScreen(const View& v, f32 rhw, f32 x, f32 y)
+{
+    const f32 sx = v.mScale * (x - v.mX) * rhw + v.mCentreX, sy = v.mScale * (y - v.mY) * rhw + v.mCentreY;
+    const f32 block = fabsf(v.mScale * rhw);
+    return sx < -block || sx > v.mW + block || sy < -block || sy > v.mH + block;
 }
 } // namespace
 
@@ -685,6 +713,7 @@ void Feet(Sprite* pSprite)
         pr.mX = x + side * fx;
         pr.mY = y + side * fy;
         pr.mZ = pSprite->mZpos.ToFloat();
+        sLayersUsed |= 1u << Layer(pr.mZ);
         pr.mAngle = atan2f(ahead.y.ToFloat(), ahead.x.ToFloat());
         pr.mSide = side;
         pr.mStep = kPrintSteps - pW->mLeft;
@@ -724,6 +753,7 @@ void Spatter(const Sprite* pDrop, s32 id, Fix16 slowX, Fix16 slowY)
     st.mX = x;
     st.mY = y;
     st.mZ = z;
+    sLayersUsed |= 1u << Layer(z);
     // Its slowing down is against its way.
     st.mAngle = atan2f(-slowY.ToFloat(), -slowX.ToFloat());
     st.mId = static_cast<u32>(id);
@@ -741,44 +771,71 @@ void DrawGround()
 {
     const s32 layer = sGroundLayer;
     sGroundLayer = -1;
-    if (layer < 0 || !PortSettings::BloodEffects() || !bDo_blood || !gObjectDefinitions || !gViewCamera)
+    if (layer < 0 || !PortSettings::BloodEffects() || !bDo_blood || !gObjectDefinitions || !gViewCamera ||
+        !(sLayersUsed & 1u << layer))
     {
         return;
     }
     const f64 now = PortFrameLoop::WorldSeconds();
     const Camera* pCam = gViewCamera;
+    // Whether an entry on this layer is still to be drawn, now or later: else the layer is left out until one is laid.
+    bool live = false;
+    const View view = {pCam->mScreenScale.x.ToFloat(),
+                       pCam->mCurPos.mX.ToFloat(),
+                       pCam->mCurPos.mY.ToFloat(),
+                       pCam->mCurPos.mZ.ToFloat(),
+                       static_cast<f32>(pCam->mScreenPxCenterX),
+                       static_cast<f32>(pCam->mScreenPxCenterY),
+                       static_cast<f32>(pCam->mScreenPxWidth),
+                       static_cast<f32>(pCam->mScreenPxHeight)};
+    const ObjectDefinition* pDef = gObjectDefinitions->GetObjectDefinition(kRedSkid);
+    const sprite_index* pIndex = NULL;
+    STexture* pTexture = NULL;
+    s32 cached = 0;
     // A frame at a time, so that the marks of one texture are drawn at once.
     for (s32 n = 0; n < 3 * kMaxMarks; n++)
     {
         const Mark& m = sMarks[n % kMaxMarks];
-        const f64 age = now - m.mBorn;
-        const s32 dry = age < kMarkSeconds ? 0 : static_cast<s32>((age - kMarkSeconds) / kDrySeconds) + 1;
-        const s32 frame = m.mFrame + dry;
-        // Drawn with the sprites of its height (a sprite at z is in the pass of z's whole part).
-        if (m.mBorn <= 0.0 || frame != 1 + n / kMaxMarks || age < 0.0 || (static_cast<s32>(m.mZ) < 7 ? static_cast<s32>(m.mZ) : 7) != layer)
+        // Drawn with the sprites of its height.
+        if (m.mBorn <= 0.0 || Layer(m.mZ) != layer)
         {
             continue;
         }
-        const ObjectDefinition* pDef = gObjectDefinitions->GetObjectDefinition(kRedSkid);
-        const s16 sprite = static_cast<s16>(pDef->mBaseSpriteIdx + frame);
-        const sprite_index* pIndex = SpriteIndex(pDef->mSpriteType, sprite);
-        STexture* pTexture = gTextureCache_15D8->GetSpriteTexture(pDef->mSpriteType, sprite, palette_types_enum::sprites_2, 0);
+        const f64 age = now - m.mBorn;
+        const s32 dry = age < kMarkSeconds ? 0 : static_cast<s32>((age - kMarkSeconds) / kDrySeconds) + 1;
+        const s32 frame = m.mFrame + dry;
+        live = live || frame <= 3 || age < 0.0;
+        if (frame != 1 + n / kMaxMarks || age < 0.0)
+        {
+            continue;
+        }
+        const f32 z = (static_cast<s32>(m.mZ * 64.0f + 0.5f)) / 64.0f;
+        const f32 rhw = Rhw(view, z);
+        if (OffScreen(view, rhw, m.mX, m.mY))
+        {
+            continue;
+        }
+        if (frame != cached)
+        {
+            const s16 sprite = static_cast<s16>(pDef->mBaseSpriteIdx + frame);
+            pIndex = SpriteIndex(pDef->mSpriteType, sprite);
+            pTexture = gTextureCache_15D8->GetSpriteTexture(pDef->mSpriteType, sprite, palette_types_enum::sprites_2, 0);
+            cached = frame;
+        }
         // As the game draws a skid object: its sprite's length along the track, centred on the mark, 64 texels a block.
         const f32 hw = pIndex->mWidth / 128.0f, hl = pIndex->mHeight / 128.0f;
         const f32 ax = cosf(m.mAngle), ay = sinf(m.mAngle);
         const f32 kx[4] = {-hw, hw, hw, -hw}, ky[4] = {-hl, -hl, hl, hl};
         const f32 u[4] = {0.3f, pIndex->mWidth - 0.3f, pIndex->mWidth - 0.3f, 0.3f};
         const f32 v[4] = {0.3f, 0.3f, pIndex->mHeight - 0.3f, pIndex->mHeight - 0.3f};
-        const f32 z = (static_cast<s32>(m.mZ * 64.0f + 0.5f)) / 64.0f;
-        const f32 rhw = 1.0f / (pCam->mCurPos.mZ.ToFloat() + (8.0f - z));
         Vert verts[8];
         for (s32 i = 0; i < 4; i++)
         {
             // Its length (sprite y) along the track's angle
             const f32 wx = m.mX + ky[i] * ax - kx[i] * ay, wy = m.mY + ky[i] * ay + kx[i] * ax;
             Vert& out = verts[i];
-            out.x = pCam->mScreenScale.x.ToFloat() * (wx - pCam->mCurPos.mX.ToFloat()) * rhw + pCam->mScreenPxCenterX;
-            out.y = pCam->mScreenScale.x.ToFloat() * (wy - pCam->mCurPos.mY.ToFloat()) * rhw + pCam->mScreenPxCenterY;
+            out.x = view.mScale * (wx - view.mX) * rhw + view.mCentreX;
+            out.y = view.mScale * (wy - view.mY) * rhw + view.mCentreY;
             out.z = rhw;
             out.w = rhw;
             out.diff = kTrackAlpha << 24 | 0xFFFFFFu;
@@ -803,16 +860,26 @@ void DrawGround()
     for (s32 n = 0; n < kMaxPrints; n++)
     {
         const Print& pr = sPrints[n];
+        if (pr.mBorn <= 0.0 || Layer(pr.mZ) != layer)
+        {
+            continue;
+        }
         const f64 age = now - pr.mBorn;
         const s32 dry = age < kMarkSeconds ? 0 : static_cast<s32>((age - kMarkSeconds) / kDrySeconds) + 1;
         // Out of 16, the texels kept: from 12 down to 4 along the steps, 4 fewer each time it dries.
         const s32 keep = 12 - 8 * pr.mStep / (kPrintSteps - 1) - 4 * dry;
-        if (pr.mBorn <= 0.0 || age < 0.0 || keep <= 0 || (static_cast<s32>(pr.mZ) < 7 ? static_cast<s32>(pr.mZ) : 7) != layer)
+        live = live || keep > 0 || age < 0.0;
+        if (age < 0.0 || keep <= 0)
+        {
+            continue;
+        }
+        const f32 z = (static_cast<s32>(pr.mZ * 64.0f + 0.5f)) / 64.0f;
+        const f32 rhw = Rhw(view, z);
+        if (OffScreen(view, rhw, pr.mX, pr.mY))
         {
             continue;
         }
         const f32 ax = cosf(pr.mAngle), ay = sinf(pr.mAngle);
-        const f32 z = (static_cast<s32>(pr.mZ * 64.0f + 0.5f)) / 64.0f;
         for (s32 ty = 0; ty < kFootL; ty++)
         {
             for (s32 tx = 0; tx < kFootW; tx++)
@@ -828,7 +895,7 @@ void DrawGround()
                 {
                     const f32 lx = (tx + (i == 1 || i == 2) - kFootW / 2.0f) / 64.0f;
                     const f32 ly = (ty + (i >= 2) - kFootL / 2.0f) / 64.0f;
-                    GroundVert(pCam, pr.mX + ly * ax - lx * ay, pr.mY + ly * ay + lx * ax, z, &verts[i]);
+                    GroundVert(view, rhw, pr.mX + ly * ax - lx * ay, pr.mY + ly * ay + lx * ax, z, &verts[i]);
                     verts[i].diff = kPrintAlpha << 24 | 0xC0C0C0u;
                     verts[i].u = ru;
                     verts[i].v = rv;
@@ -847,16 +914,26 @@ void DrawGround()
     for (s32 n = 0; n < kMaxStains; n++)
     {
         const Stain& st = sStains[n];
+        if (st.mBorn <= 0.0 || Layer(st.mZ) != layer)
+        {
+            continue;
+        }
         const f64 age = now - st.mBorn;
         const s32 dry = age < kMarkSeconds ? 0 : static_cast<s32>((age - kMarkSeconds) / kDrySeconds) + 1;
         // Out of 16, the texels kept.
         const s32 keep = 8 - 2 * dry;
-        if (st.mBorn <= 0.0 || age < 0.0 || keep <= 0 || (static_cast<s32>(st.mZ) < 7 ? static_cast<s32>(st.mZ) : 7) != layer)
+        live = live || keep > 0 || age < 0.0;
+        if (age < 0.0 || keep <= 0)
+        {
+            continue;
+        }
+        const f32 z = (static_cast<s32>(st.mZ * 64.0f + 0.5f)) / 64.0f;
+        const f32 rhw = Rhw(view, z);
+        if (OffScreen(view, rhw, st.mX, st.mY))
         {
             continue;
         }
         const f32 ax = cosf(st.mAngle), ay = sinf(st.mAngle);
-        const f32 z = (static_cast<s32>(st.mZ * 64.0f + 0.5f)) / 64.0f;
         // Its piece of the pool, around the middle.
         const u32 hp = Hash(st.mId, 0xB100D);
         const s32 px = pPool->mWidth / 2 - pDrop->mWidth / 2 + static_cast<s32>(hp % 7) - 3;
@@ -878,7 +955,7 @@ void DrawGround()
                     // The sprite's rows along its way
                     const f32 lx = (tx + (i == 1 || i == 2) - pDrop->mWidth / 2.0f) / 64.0f;
                     const f32 ly = (ty + (i >= 2) - pDrop->mHeight / 2.0f) / 64.0f;
-                    GroundVert(pCam, st.mX + ly * ax - lx * ay, st.mY + ly * ay + lx * ax, z, &verts[i]);
+                    GroundVert(view, rhw, st.mX + ly * ax - lx * ay, st.mY + ly * ay + lx * ax, z, &verts[i]);
                     verts[i].diff = 0xFFFFFFFFu;
                     verts[i].u = ux + 0.5f;
                     verts[i].v = uy + 0.5f;
@@ -886,6 +963,10 @@ void DrawGround()
                 pgbh_DrawQuad(gLightingDrawFlag | 0x80u, pPoolTexture, verts, 255);
             }
         }
+    }
+    if (!live)
+    {
+        sLayersUsed &= ~(1u << layer);
     }
 }
 
