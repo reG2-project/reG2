@@ -154,6 +154,21 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
                    mCurPos.mX + half_width,
                    mCurPos.mY - half_height,
                    mCurPos.mY + half_height);
+#if defined(GTA2_PORT)
+    // Port: and within the drawn view (UpdateBoundaries, a network game's on every end): zoomed in, what is off the
+    // picture is not seen. A replay keeps the original's test.
+    if (!PortReplaying())
+    {
+        rect.mLeft = rect.mLeft < mViewBounds.mLeft ? mViewBounds.mLeft : rect.mLeft;
+        rect.mRight = rect.mRight > mViewBounds.mRight ? mViewBounds.mRight : rect.mRight;
+        rect.mTop = rect.mTop < mViewBounds.mTop ? mViewBounds.mTop : rect.mTop;
+        rect.mBottom = rect.mBottom > mViewBounds.mBottom ? mViewBounds.mBottom : rect.mBottom;
+        if (rect.mLeft >= rect.mRight || rect.mTop >= rect.mBottom)
+        {
+            return false;
+        }
+    }
+#endif
 
     Fix16_Rect* pBox = &pSprite->mpCollisionShape->mBoundingBox;
     if (rect.mLeft.IntervalIntersectsRange_438FB0_inline(rect.mRight, pBox->mLeft, pBox->mRight) &&
