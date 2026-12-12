@@ -249,6 +249,7 @@ Ped* NearestAmbient(Ped* to)
 int gPullAsks;
 bool gNeverPull;
 Ped* sVictim;
+Car* sCode2Car;
 bool HeldPull(Ped* victim)
 {
     if (victim != sVictim)
@@ -306,6 +307,7 @@ void net::engine::DebugPhase(int player, int what)
         {
             car->IncrementCarStats(car_kind::recycled_1);
             ForceIntoCar(ped, car);
+            sCode2Car = car;
         }
     }
     else if (what == 5 && ped->mCar && ped->mCar->mCarSprite)
@@ -319,7 +321,6 @@ void net::engine::DebugPhase(int player, int what)
     }
     // Code 4: tried at several ticks, the jacker sent again while its victim still sits in the car made for it
     static Car* sCar;
-    static Fix16 sX, sY, sZ;
     if (what != 4 || ped->isDead() || !gCarManager_6C)
     {
         return;
@@ -347,7 +348,8 @@ void net::engine::DebugPhase(int player, int what)
         ped->SetObjective2(objectives_enum::no_obj_0);
         CancelPhase(ped);
     }
-    if (ped->mCar || !ped->mGameObject || InCarTransition(ped))
+    // Knocked down (a traffic car, a punch), it can't start into a car: tried again on its feet
+    if (ped->mCar || !ped->mGameObject || InCarTransition(ped) || ped->mPedState1 == ped_state_1::immobilized_8)
     {
         return;
     }
@@ -369,16 +371,21 @@ void net::engine::DebugPhase(int player, int what)
         {
             Fix16 scale;
             scale.mValue = 0x4000;
-            sX = victim->get_cam_x(), sY = victim->get_cam_y(), sZ = victim->get_cam_z();
-            Car* car = gCarManager_6C->SpawnCarAt(sX, sY, sZ, 0, car_model_enum::MERC, scale); // where the victim stands: on its ground
+            // Its car of code 2 when still there and empty: one made where it stands has both doors blocked, a wall and that car
+            const bool parked = sCode2Car && sCode2Car->mCarSprite && !sCode2Car->mDriver;
+            const Fix16 z = parked ? sCode2Car->mCarSprite->mZpos : victim->get_cam_z(); // on its ground
+            Car* car = parked ? sCode2Car : gCarManager_6C->SpawnCarAt(victim->get_cam_x(), victim->get_cam_y(), z, 0, car_model_enum::MERC, scale);
             if (car)
             {
                 printf("net: test phase 4: player %d jacks player %d\n", player, i);
-                car->IncrementCarStats(car_kind::recycled_1);
+                if (!parked)
+                {
+                    car->IncrementCarStats(car_kind::recycled_1);
+                }
                 ForceIntoCar(victim, car);
                 Fix16 x, y;
                 car->GetDoorWorldPosition(0, &x, &y);
-                MovePed(ped, x, y, sZ, Angle(0));
+                MovePed(ped, x, y, z, Angle(0));
                 StartEntering(ped, car);
                 sVictim = victim;
                 sCar = car;

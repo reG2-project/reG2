@@ -295,6 +295,9 @@ throws() {
   result=$(awk '
     /THROW server tick [0-9]+: p[01] / { k = $5 $6; if ($12 ~ /^8\/2[456]$/) s[k] = $12; if ($24 == 1) { burn[$6]++} }
     function val(name, i) { for (i = 1; i < NF; i++) if ($i == name) return $(i + 1) + 0; return -1 }
+    # A client throw tick where the server has none: unseen if the server throw just before it (up to 30 ticks back)
+    # ended after the snapshot the client predicted from, a death in flight the client waits for the server to show
+    function endedUnseen(k, t, p, u) { t = k + 0; p = substr(k, index(k, ":") + 1); for (u = t - 1; u > t - 30; u--) if ((u ":" p) in s) return u + 1 > csnap[k]; return 0 }
     # The tick each server throw started at: a client that has no snapshot of it yet shows its own prediction
     /THROW server tick [0-9]+: p[01] / && $12 ~ /^8\/2[456]$/ { t = $5 + 0; prev = (t - 1) ":" $6; sstart[$5 $6] = (prev in sstart) ? sstart[prev] : t }
     # Not the throw that ends a jack the client predicted ahead of the server (checked below): the ticks in a row after
@@ -320,7 +323,7 @@ throws() {
       for (k in c) {
         shown++; if (s[k] == "8/26") shownFatal++
         if (s[k] == c[k]) continue
-        if ((k in sstart) ? sstart[k] > csnap[k] : cstart[k] > csnap[k]) unseen++; else { wrong++; print "  wrong at " k ": server " s[k] ", client " c[k] > "/dev/stderr" }
+        if ((k in sstart) ? sstart[k] > csnap[k] : cstart[k] > csnap[k] || endedUnseen(k)) unseen++; else { wrong++; print "  wrong at " k ": server " s[k] ", client " c[k] > "/dev/stderr" }
       }
       # Electrocuted or sinking to a death on the server: the client still shows that tick alive in it, or pushed (8/24) out of it
       for (t in sp) if (sp[t] ~ /^9\// && sp[t - 1] ~ /^8\/2[07]$/) {
@@ -347,7 +350,7 @@ throws() {
   local thuds clientThuds
   thuds=$(grep -c "^sfx: .* samp 41 ped/p[01] " "$OUT/throws_server.log")
   clientThuds=$(grep -c "^sfx: .* samp 41 ped/p[01] " "$OUT/throws_client.log")
-  echo "  server: $thrown player ticks thrown, $fatal of them to a death; client: $shown shown ($shownFatal to a death), $wrong not as the server's (and $unseen before a snapshot had the throw's start); a player burning $burnt ticks; $phased deaths electrocuted or sinking, $early of them not shown so by the client"
+  echo "  server: $thrown player ticks thrown, $fatal of them to a death; client: $shown shown ($shownFatal to a death), $wrong not as the server's (and $unseen before a snapshot had the throw's start or end); a player burning $burnt ticks; $phased deaths electrocuted or sinking, $early of them not shown so by the client"
   echo "  players' fatal landing thuds heard at the client's player: $thuds on the server, $clientThuds on the client (none wanted)"
   echo "  pulled out of a car: $pulled server ticks, $pullShown client ticks, $pullWrong of them while the server's sat or walked; the client's own phases: $ownTicks ticks, $ownRun at most in a row; its player's jack: pulled out $jackServer server ticks, $jackClient client ticks ($lead ticks ahead); the jack called off: $cancelShown ticks shown pulled before, $cancelLate after"
   if [ "${fatal:-0}" = 0 ] || [ "${shownFatal:-0}" = 0 ] || [ "${wrong:-1}" != 0 ] || [ "${burnt:-0}" = 0 ] || [ "${phased:-0}" = 0 ] || [ "${early:-1}" != 0 ] ||

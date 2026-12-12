@@ -3313,6 +3313,12 @@ void ScriptThread::IsOnScreen()
                 FatalError(Gta2Error::LineAccessingCraneThatHasntBeenCreated, "C:\\Splitting\\Gta2\\Source\\miss2.cpp", 0x1399, static_cast<u16>(gBasePtr->mCmdThis));
             }
 
+#if defined(GTA2_PORT)
+            // Port: a crane is seen by its base, the area it picks cars up from: its rotor can be off screen while it
+            // takes a car, and Sink or Swim then never sees the car sink (reG2 issue 155). A replay keeps the rotor.
+            onScreen = gGame_0x40->IsSpriteInAnyPlayerView(PortReplaying() ? pPointer->mCrane->GetRotorSprite() : pPointer->mCrane->mCraneBaseObj->mSprite,
+                                                           gBasePtr->mType == SCRCMD_IS_ITEM_ONSCREEN ? 1 : 0);
+#else
             if (gBasePtr->mType == SCRCMD_IS_ITEM_ONSCREEN)
             {
                 Sprite* pSprite = pPointer->mCrane->GetRotorSprite();
@@ -3323,6 +3329,7 @@ void ScriptThread::IsOnScreen()
                 Sprite* pSprite = pPointer->mCrane->GetRotorSprite();
                 onScreen = gGame_0x40->IsSpriteInAnyPlayerView(pSprite, 0);
             }
+#endif
 
             break;
         default:

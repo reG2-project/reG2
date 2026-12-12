@@ -8,6 +8,8 @@
 #include "pause_menu.hpp"
 #include "settings.hpp"
 #include "net_hooks.hpp"
+#include "saves.hpp"
+#include "winmain.hpp"
 #include <dinput.h>
 #if defined(GTA2_PORT_SDL)
     #include <SDL3/SDL.h>
@@ -186,6 +188,35 @@ Fix16 PortViewWidthFactor()
     const s32 width = gViewCamera->mScreenPxWidth;
     const s32 width_4_3 = gViewCamera->mScreenPxHeight * 4 / 3;
     return width > width_4_3 && width_4_3 > 0 ? FromF(static_cast<f32>(width) / width_4_3) : Fix16(1);
+}
+
+bool gPortScriptView;
+
+bool PortReplaying()
+{
+    return PortSaves::Replaying();
+}
+
+Fix16 PortScriptViewWidthFactor(const Camera* pCam)
+{
+    const Fix16 wide = Fix16(16 * 3) / Fix16(9 * 4); // a 16:9 screen's width over a 4:3 one's
+    if (PortSaves::Replaying())
+    {
+        return Fix16(1); // a demo or replay plays as recorded: the original's 4:3 box
+    }
+    // A network game: the same on every end, whatever each one's screen.
+    if (bStartNetworkGame)
+    {
+        return wide;
+    }
+    const s32 width = pCam->mScreenPxWidth * 3, width_4_3 = pCam->mScreenPxHeight * 4;
+    if (width <= width_4_3 || width_4_3 <= 0)
+    {
+        return Fix16(1);
+    }
+    // Solo: the screen's own width, past 16:9 the same as 16:9 (an ultrawide sees no more)
+    const Fix16 factor = Fix16(width) / Fix16(width_4_3);
+    return factor < wide ? factor : wide;
 }
 
 #if defined(GTA2_PORT_SDL)

@@ -803,6 +803,17 @@ bool Game::IsSpriteInBoundsOrFollowedByAnyPlayer(Sprite* pSprite, Fix16 margin) 
 MATCH_FUNC(0x4B9890)
 bool Game::IsSpriteInAnyPlayerView(Sprite* pSprite, s32 wide_view) const
 {
+#if defined(GTA2_PORT)
+    // Port: tells Camera::IsSpriteInView the test is a script's (the wider rule), one exit to clear it again
+    gPortScriptView = true;
+    bool inView = false;
+    for (u8 i = 0; i < mNumPlayers && !inView; i++)
+    {
+        inView = IsSpriteInPlayerView(pSprite, i, wide_view);
+    }
+    gPortScriptView = false;
+    return inView;
+#else
     for (u8 i = 0; i < mNumPlayers; i++)
     {
         if (IsSpriteInPlayerView(pSprite, i, wide_view))
@@ -811,6 +822,7 @@ bool Game::IsSpriteInAnyPlayerView(Sprite* pSprite, s32 wide_view) const
         }
     }
     return false;
+#endif
 }
 
 MATCH_FUNC(0x4B98E0)
