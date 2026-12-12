@@ -129,8 +129,10 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
     Fix16 half_width;
     half_width = mCurPos.mZ - pSprite->mZpos + kFpEight_676840;
 #if defined(GTA2_PORT)
-    // Port: CAMERA ZOOM setting, applied as in UpdateBoundaries so that this test matches the drawn view.
-    half_width = half_width / (PortCameraZoom(mCurPos.mZoom) * kTwo_676820);
+    // Port: scripts and peds see at the original's zoom, CAMERA ZOOM and CAR ZOOM (in mZoom) only change the picture;
+    // the wasted close-up's zoom stays.
+    const Fix16 zoom = mCurPos.mZoom >= kFpThreePoint55 ? mCurPos.mZoom : kDefaultZoom;
+    half_width = half_width / (zoom * kTwo_676820);
 #else
     half_width = half_width / (mCurPos.mZoom * kTwo_676820);
 #endif
@@ -142,11 +144,8 @@ bool Camera::IsSpriteInView(Sprite* pSprite, s32 wide_view)
 
     Fix16 half_height = (half_width * kFpThreeQuarters_6766F4);
 #if defined(GTA2_PORT)
-    // Port: widescreen, the view's sides as wide as the drawn view (UpdateBoundaries), its height the 4:3 one.
-    if (mScreenPxWidth * 3 > mScreenPxHeight * 4)
-    {
-        half_width = half_width * Fix16(mScreenPxWidth) / Fix16(mScreenPxHeight * 4 / 3);
-    }
+    // Port: widescreen, the sides of a screen up to 16:9 (PortScriptViewWidthFactor), the height the 4:3 one.
+    half_width = half_width * PortScriptViewWidthFactor(this);
 #endif
 
     Fix16_Rect rect;
