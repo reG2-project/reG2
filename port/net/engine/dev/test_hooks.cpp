@@ -347,7 +347,8 @@ void net::engine::DebugPhase(int player, int what)
         ped->SetObjective2(objectives_enum::no_obj_0);
         CancelPhase(ped);
     }
-    if (ped->mCar || !ped->mGameObject || InCarTransition(ped))
+    // Knocked down (a traffic car, a punch), it can't start into a car: tried again on its feet
+    if (ped->mCar || !ped->mGameObject || InCarTransition(ped) || ped->mPedState1 == ped_state_1::immobilized_8)
     {
         return;
     }
