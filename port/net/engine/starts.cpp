@@ -164,6 +164,7 @@ void ExtraPlayerPeds()
         ped->GetSprite()->ResolveCollisionWithCarPedOrObject();
         k++;
     }
+    net::engine::PutOnKeptLooks();
     if (k)
     {
         std::string starts;

@@ -370,3 +370,8 @@ bool net::engine::DrawStandings()
     Text(gStandingsType == 2 ? line : line + "  " + Score(gStandings[you].score, gStandingsType), kStandingsX, kStandingsY);
     return true;
 }
+
+void net::engine::FillPanel(s32 left, s32 top, s32 right, s32 bottom)
+{
+    Fill(left, top, right, bottom, kPanelColour);
+}

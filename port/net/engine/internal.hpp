@@ -87,6 +87,7 @@ enum PlayerField
     kPlayerBonus, // its scoring bonuses this game (wraps at 256) << 4 | the last one's voice line (ScoreBonus)
     kPlayerInvulnerable, // Ped::mInvulnerability: how it reacts to cars and blasts (a client's takes no damage either way)
     kPlayerReload, // its weapon's reload timer (Weapon::mReloadTimer): the ticks a held fire shoots on
+    kPlayerLook, // its ped's look (Ped::mRemap): the one it kept from the last game, not the map's (KeepLooks)
     kPlayerPhase, // its phase (PhaseField)
 };
 enum PlayerState
@@ -370,6 +371,12 @@ void ResetDeaths(int slot); // the round's death count the snapshots carry (a ne
 void ResetDeathEvents(); // and the game's, which a client carries out (a new game), and the scoring bonuses
 bool ScoreBonus(Player* p, s32 voice); // gPortScoreBonusHook: a server counts it for the player, nobody shows it there
 void ResetHudScores(Player* p); // the HUD's money, frags and multiplier as at a game's start (slots.cpp)
+// The looks the players kept from the last game (KeepLooks) on their peds, after the script's and the extra ones:
+// another player's look that one of those has is swapped for a free one (slots.cpp)
+void PutOnKeptLooks();
+void FillPanel(s32 left, s32 top, s32 right, s32 bottom); // the scoreboard's translucent backing, in the HUD's layout (scoreboard.cpp)
+void ShowLook(Player* p, bool digits = true); // its HUD colour and its arrow's from its ped's look (slots.cpp)
+void SetLook(Player* p, u8 look, bool digits); // its ped in <look>, and ShowLook (slots.cpp)
 
 // A client's game (client_mode.cpp)
 // The client's sound log (sound_log.cpp): a restore of that tick, a resimulated tick's sound without the mixer (applied:
