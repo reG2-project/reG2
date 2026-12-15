@@ -778,6 +778,17 @@ bool GangColour(s32 arrowColour, f32* pRgb)
     return true;
 }
 
+bool WaypointAt(f32 x, f32 y)
+{
+    return sWaypoint && fabsf(sWaypointX - x) < 0.5f && fabsf(sWaypointY - y) < 0.5f;
+}
+
+bool ToggleJobWaypoint(f32 x, f32 y)
+{
+    ToggleWaypoint(x, y, 0.5f);
+    return sWaypoint;
+}
+
 void ToggleWaypoint(f32 x, f32 y, f32 radius)
 {
     if (sWaypoint && fabsf(sWaypointX - x) < radius && fabsf(sWaypointY - y) < radius)

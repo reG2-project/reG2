@@ -8,6 +8,10 @@
 #include "KanjiFont.hpp"
 #include "TextureCache.hpp"
 #if defined(GTA2_PORT)
+// Port: SUBTITLES' highlight colour and shadow.
+#include "../port/src/subtitles.hpp"
+#endif
+#if defined(GTA2_PORT)
 #include "../port/src/glyphs.hpp"
 #endif
 
@@ -419,6 +423,13 @@ void __stdcall DrawString(const wchar_t* pText,
         else if (text_char == L'#')
         {
             // swap palettes
+#if defined(GTA2_PORT)
+            // Port: a brief's highlighted words in SUBTITLES' HIGHLIGHT COLOUR (subtitles.hpp), which can be its text's.
+            if (PortSubtitles::Toggle(font_type, og_palette_type, og_palette, &curr_palette_type, &curr_palette))
+            {
+            }
+            else
+#endif
             if (curr_palette_type == og_palette_type && curr_palette == og_palette)
             {
                 curr_palette_type = palette_types_enum::font_remaps_8;
@@ -508,7 +519,13 @@ void __stdcall DrawString(const wchar_t* pText,
             sQuadVerts.mVerts[2].v = v.ToFloat();
             sQuadVerts.mVerts[3].v = v.ToFloat();
 
+#if defined(GTA2_PORT)
+            // Port: black for a brief's shadow or outline, at all of their places at once; in its bright pass, only the
+            // letters of a bright colour.
+            PortSubtitles::DrawLetter(quad_flags, pTexture, &sQuadVerts.mVerts[0]);
+#else
             pgbh_DrawQuad(quad_flags, pTexture, &sQuadVerts.mVerts[0], 255);
+#endif
 
             cur_xpos += sprite_w;
         }

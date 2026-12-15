@@ -11,6 +11,14 @@
 
 class Camera;
 
+#if defined(GTA2_PORT)
+// gNumDummyChars: the original's u8 would wrap past 255 walkers and drivers (PEDESTRIANS X5 and up), and the walkers
+// then spawn on till the pool is full
+typedef u32 dummy_count_type;
+#else
+typedef u8 dummy_count_type;
+#endif
+
 class CharPool
 {
   public:
@@ -39,7 +47,11 @@ class CharPool
         mPool.DeAllocate(pChar);
     }
 
+#if defined(GTA2_PORT)
+    PoolBasic<Char, kPortCharPoolSize> mPool; // 0x0
+#else
     PoolBasic<Char, 400> mPool; // 0x0
+#endif
 };
 
 class PedListNode
@@ -67,7 +79,11 @@ GTA2_ASSERT_SIZEOF_ALWAYS(PedListNode, 0x8);
 class PedListNodePool
 {
   public:
+#if defined(GTA2_PORT)
+    PoolBasic<PedListNode, kPortPedListNodes> mPool; // 0x0
+#else
     PoolBasic<PedListNode, 100> mPool; // 0x0
+#endif
 
     ~PedListNodePool()
     {
@@ -225,7 +241,11 @@ class PedPool
         return mPool.mpPrev;
     }
 
+#if defined(GTA2_PORT)
+    Pool<Ped, kPortPedPoolSize> mPool; // 0x0
+#else
     Pool<Ped, 200> mPool; // 0x0
+#endif
 };
 
 EXTERN_GLOBAL(PedManager*, gPedManager);

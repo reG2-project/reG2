@@ -8,6 +8,7 @@
 #include "Hud.hpp"
 #include "Draw.hpp"
 #include "Frontend.hpp"
+#include "ObjectDefinitions.hpp"
 #include "Player.hpp"
 #include "ScriptManager.hpp"
 #include "TextTable.hpp"
@@ -55,6 +56,12 @@ Uint64 sCityTicks;
 View sCityView;
 f32 sCityButtons[4];
 const Sprite* spCitySprite;
+// The MODERN pause menu's input for the next DrawCityBase (FeedCityInput): the mouse it took, and whether held keys and
+// the sticks move the map.
+bool sFed;
+bool sFedKeys;
+f32 sFedX, sFedY;
+s32 sFedLeft, sFedWheel;
 
 // How dark the MAP is where the player has never been.
 const f32 kUnexploredShade = 0.68f;
@@ -63,6 +70,10 @@ const f32 kUnexploredShade = 0.68f;
 void DrawUnexplored(const View& v)
 {
     using namespace PortExplored;
+    if (Whole())
+    {
+        return;
+    }
     const f32 cell = kCellBlocks * v.mPixelsPerBlock;
     const f32 left = v.mCentreX - v.mPlayerX * v.mPixelsPerBlock, top = v.mCentreY - v.mPlayerY * v.mPixelsPerBlock;
     std::vector<f32> xyuv;
@@ -112,6 +123,8 @@ struct KeyRow
     wchar_t mGangName[32] = {}; // a territory's: its gang's name in the game's language, over mName
 };
 std::vector<KeyRow> sKey;
+// WHOLE MAP as the key was built: its pins and the explored's rows change with it, in the pause menu too.
+bool sKeyWhole;
 
 // Zoomed by steps (in for more than 0), keeping the place dx, dy screen pixels from the view's middle where it is on a
 // view that tall.
@@ -160,10 +173,16 @@ bool HandleInput(f32 left, f32 top, f32 right, f32 bottom, f32 ui)
     }
     else
     {
-        f32 moveX, moveY, aimX, aimY;
-        port_TwinStickInput(&moveX, &moveY, &aimX, &aimY);
-        moveX += (port_DikHeld(DIK_RIGHT) || port_DikHeld(DIK_D)) - (port_DikHeld(DIK_LEFT) || port_DikHeld(DIK_A));
-        moveY += (port_DikHeld(DIK_DOWN) || port_DikHeld(DIK_S)) - (port_DikHeld(DIK_UP) || port_DikHeld(DIK_W));
+        // The MODERN pause menu's input when it fed it (FeedCityInput): its mouse, and the keys only while the map has them.
+        const bool fed = sFed;
+        sFed = false;
+        f32 moveX = 0, moveY = 0, aimX = 0, aimY = 0;
+        if (!fed || sFedKeys)
+        {
+            port_TwinStickInput(&moveX, &moveY, &aimX, &aimY);
+            moveX += (port_DikHeld(DIK_RIGHT) || port_DikHeld(DIK_D)) - (port_DikHeld(DIK_LEFT) || port_DikHeld(DIK_A));
+            moveY += (port_DikHeld(DIK_DOWN) || port_DikHeld(DIK_S)) - (port_DikHeld(DIK_UP) || port_DikHeld(DIK_W));
+        }
         moveX = fminf(fmaxf(moveX, -1.0f), 1.0f);
         moveY = fminf(fmaxf(moveY, -1.0f), 1.0f);
         sCityX += moveX * sCityAcross * 0.75f * dt;
@@ -172,7 +191,17 @@ bool HandleInput(f32 left, f32 top, f32 right, f32 bottom, f32 ui)
         {
             ZoomCity(-aimY * 4.0f * dt);
         }
-        port_TakeMouse(&mouseX, &mouseY, &leftClicks, &rightClicks, &wheel);
+        if (fed)
+        {
+            mouseX = sFedX;
+            mouseY = sFedY;
+            leftClicks = sFedLeft;
+            wheel = sFedWheel;
+        }
+        else
+        {
+            port_TakeMouse(&mouseX, &mouseY, &leftClicks, &rightClicks, &wheel);
+        }
         down = port_MouseLeftDown();
     }
     const bool inside = mouseX >= left && mouseX < right && mouseY >= top && mouseY < bottom;
@@ -290,6 +319,7 @@ void DrawLabels(const View& v, const std::vector<Spot>& spots)
 void BuildKey()
 {
     sKey.clear();
+    sKeyWhole = PortExplored::Whole();
     sKey.push_back(KeyRow{kPictureLook, kArrowSlot, 0, L"YOU"});
     sKey.push_back(KeyRow{kWaypointLook, kGreyBlipSlot, 0, L"WAYPOINT"});
     bool target = false, phones[4] = {}, locked = false, info = false;
@@ -372,8 +402,11 @@ void BuildKey()
             sKey.push_back(row);
         }
     }
-    sKey.push_back(KeyRow{kExploredLook, kStyledSlot, 0, L"EXPLORED"});
-    sKey.push_back(KeyRow{kExploredLook, kStyledSlot, 1, L"NOT EXPLORED"});
+    if (!sKeyWhole)
+    {
+        sKey.push_back(KeyRow{kExploredLook, kStyledSlot, 0, L"EXPLORED"});
+        sKey.push_back(KeyRow{kExploredLook, kStyledSlot, 1, L"NOT EXPLORED"});
+    }
 }
 
 // The buttons as keys of the frame's metal, each as large as its third of the row holds.
@@ -528,6 +561,10 @@ bool DrawCityBase(f32 left, f32 top, f32 right, f32 bottom, f32 ui, const f32* p
     v.mPlayerX = sCityX;
     v.mPlayerY = sCityY;
     v.mPixelsPerBlock = height / sCityAcross;
+    if (!sKey.empty() && sKeyWhole != PortExplored::Whole())
+    {
+        BuildKey();
+    }
     port_ClipMinimap(v.mHole);
     DrawMap(v, true);
     DrawUnexplored(v);
@@ -576,6 +613,24 @@ void DrawCityMarkers()
         DrawPlayer(big, spCitySprite, px, py);
     }
     port_ClipMinimap(NULL);
+#endif
+}
+
+void FeedCityInput(bool keys, f32 x, f32 y, s32 leftClicks, s32 wheel)
+{
+#if defined(GTA2_PORT_SDL)
+    sFed = true;
+    sFedKeys = keys;
+    sFedX = x;
+    sFedY = y;
+    sFedLeft = leftClicks;
+    sFedWheel = wheel;
+#else
+    (void)keys;
+    (void)x;
+    (void)y;
+    (void)leftClicks;
+    (void)wheel;
 #endif
 }
 
@@ -655,6 +710,143 @@ void DrawLegendIcon(s32 i, f32 x, f32 y, f32 ui)
     (void)x;
     (void)y;
     (void)ui;
+#endif
+}
+
+bool DrawCarMap(f32 left, f32 top, f32 right, f32 bottom, f32 ui, const f32 (*pAreas)[5], s32 areas, const f32 (*pPlaces)[2],
+                s32 places)
+{
+#if defined(GTA2_PORT_SDL)
+    const Sprite* pSprite = ReadySprite();
+    if (!pSprite || right <= left || bottom <= top)
+    {
+        return false;
+    }
+    // The land fitted whole, as the MAP opens.
+    f32 land[4];
+    LandBounds(land);
+    const f32 width = right - left, height = bottom - top;
+    const f32 across = fmaxf(fmaxf(land[3] - land[1], (land[2] - land[0]) * height / width) * 1.04f, kCityMinAcross);
+    View v = IconView(ui);
+    v.mHole[0] = left;
+    v.mHole[1] = top;
+    v.mHole[2] = right;
+    v.mHole[3] = bottom;
+    v.mCentreX = (left + right) / 2;
+    v.mCentreY = (top + bottom) / 2;
+    v.mPlayerX = (land[0] + land[2]) / 2;
+    v.mPlayerY = (land[1] + land[3]) / 2;
+    v.mPixelsPerBlock = height / across;
+    const f32 ppb = v.mPixelsPerBlock;
+    const auto sx = [&](f32 wx) { return v.mCentreX + (wx - v.mPlayerX) * ppb; };
+    const auto sy = [&](f32 wy) { return v.mCentreY + (wy - v.mPlayerY) * ppb; };
+
+    port_ClipMinimap(v.mHole);
+    DrawMap(v, false);
+    DrawRect(left, top, right, bottom, Rgba(0, 0, 0, 0.5f));
+    // The areas in one draw, brighter where the share is higher.
+    f32 most = 0, least = 1;
+    for (s32 i = 0; i < areas; i++)
+    {
+        most = fmaxf(most, pAreas[i][4]);
+        least = fminf(least, pAreas[i][4]);
+    }
+    std::vector<f32> xyuv;
+    std::vector<u32> colours;
+    xyuv.reserve(static_cast<size_t>(areas) * 24);
+    colours.reserve(static_cast<size_t>(areas) * 6);
+    for (s32 i = 0; i < areas && most > 0; i++)
+    {
+        const f32 l = sx(pAreas[i][0]), t = sy(pAreas[i][1]), r = sx(pAreas[i][2]), b = sy(pAreas[i][3]);
+        // From the least share to the most, faint to bright.
+        const f32 k = most > least ? (pAreas[i][4] - least) / (most - least) : 1.0f;
+        const u32 c = Rgba(0.25f + 0.15f * k, 0.75f + 0.25f * k, 0.2f, 0.12f + 0.58f * k * k);
+        const f32 quad[24] = {l, t, 0, 0, r, t, 0, 0, r, b, 0, 0, l, t, 0, 0, r, b, 0, 0, l, b, 0, 0};
+        xyuv.insert(xyuv.end(), quad, quad + 24);
+        colours.insert(colours.end(), 6, c);
+    }
+    if (!colours.empty())
+    {
+        port_DrawMinimap(-1, 0, 0, NULL, 0, xyuv.data(), colours.data(), static_cast<s32>(colours.size()));
+    }
+    std::vector<Spot> spots;
+    f32 px, py, out;
+    const bool player = ToScreen(v, ToF(pSprite->mXy.x), ToF(pSprite->mXy.y), 6.0f * ui, 1e9f, &px, &py, &out);
+    spots.push_back(Spot{px, py, 12.0f * ui});
+    for (s32 i = 0; i < places; i++)
+    {
+        spots.push_back(Spot{sx(pPlaces[i][0]), sy(pPlaces[i][1]), 5.0f * ui});
+    }
+    DrawLabels(v, spots);
+    // The places parked, yellow lamps.
+    const f32 yellow[3] = {1.0f, 0.85f, 0.1f};
+    for (s32 i = 0; i < places; i++)
+    {
+        DrawBead(v, sx(pPlaces[i][0]), sy(pPlaces[i][1]), 9.0f, yellow, 1.0f);
+    }
+    if (player)
+    {
+        View big = v;
+        big.mUi = ui * 1.5f;
+        big.mScale = 1;
+        DrawPlayer(big, pSprite, px, py);
+    }
+    port_ClipMinimap(NULL);
+    return true;
+#else
+    (void)left;
+    (void)top;
+    (void)right;
+    (void)bottom;
+    (void)ui;
+    (void)pAreas;
+    (void)areas;
+    (void)pPlaces;
+    (void)places;
+    return false;
+#endif
+}
+
+void DrawCarSprite(s32 model, f32 x, f32 y, f32 length, bool across, s32 remap, s32 gangIcon)
+{
+#if defined(GTA2_PORT_SDL)
+    if (!gGtx_0x106C || model < 0 || model > 255 || !gGtx_0x106C->does_car_exist(static_cast<u8>(model)))
+    {
+        return;
+    }
+    const car_info* pInfo = gGtx_0x106C->get_car_info_5AA3B0(static_cast<u8>(model));
+    const sprite_index* pIndex =
+        pInfo ? gGtx_0x106C->get_sprite_index(gGtx_0x106C->GetSpriteTrueIndex(sprite_types_enum::car_2, pInfo->sprite)) : NULL;
+    if (!pIndex || !pIndex->mWidth || !pIndex->mHeight)
+    {
+        return;
+    }
+    const s32 angle = across ? 360 : 0;
+    // A remap as Sprite::SetRemap gives a car (the car_remaps palette), else its own colours (SetPaletteSprites).
+    DrawSprite(sprite_types_enum::car_2, pInfo->sprite, remap >= 0 ? palette_types_enum::car_remaps_3 : palette_types_enum::sprites_2,
+               static_cast<s16>(remap >= 0 ? remap : 0), x, y, length, 1.0f, angle);
+    // A gang's car has the gang's icon on its roof, an object at its middle (Car::AttachGangIcon), as many screen pixels
+    // a texel as the car.
+    const ObjectDefinition* pIcon = gangIcon >= 0 && gObjectDefinitions ? gObjectDefinitions->GetObjectDefinition(286 + gangIcon) : NULL;
+    if (pIcon)
+    {
+        const sprite_index* pIconIndex =
+            gGtx_0x106C->get_sprite_index(gGtx_0x106C->GetSpriteTrueIndex(pIcon->mSpriteType, pIcon->mBaseSpriteIdx));
+        const f32 k = length / (pIndex->mWidth > pIndex->mHeight ? pIndex->mWidth : pIndex->mHeight);
+        if (pIconIndex)
+        {
+            const s32 texels = pIconIndex->mWidth > pIconIndex->mHeight ? pIconIndex->mWidth : pIconIndex->mHeight;
+            DrawSprite(pIcon->mSpriteType, pIcon->mBaseSpriteIdx, pIcon->mPaletteType, 0, x, y, texels * k, 1.0f, angle);
+        }
+    }
+#else
+    (void)model;
+    (void)x;
+    (void)y;
+    (void)length;
+    (void)across;
+    (void)remap;
+    (void)gangIcon;
 #endif
 }
 

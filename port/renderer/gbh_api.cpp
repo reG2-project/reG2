@@ -585,6 +585,11 @@ void ExpandShadow(Vert* pVerts)
     }
 }
 
+// port_DrawQuadCopies' offsets (x, y pairs in pixels of the frame) while it draws, NULL otherwise.
+const f32* gpCopies;
+s32 gNumCopies;
+const s32 kMaxCopies = 8;
+
 // pOwn: a texture of the port's own instead of pTexture, its UVs normalised.
 void RenderVerts(u32 flags, STexture* pTexture, Vert* pVerts, s32 count, u32 baseColour, RTexture* pOwn = NULL)
 {
@@ -798,6 +803,24 @@ void RenderVerts(u32 flags, STexture* pTexture, Vert* pVerts, s32 count, u32 bas
     {
         fprintf(stderr, "  -> amb=%.1f lights=%u state=%x diff=%08x %08x %08x %08x\n", gAmbient[0], gNumLights, state, pVerts[0].diff,
                 pVerts[1].diff, pVerts[2].diff, count > 3 ? pVerts[3].diff : 0);
+    }
+    if (gpCopies)
+    {
+        // At each of port_DrawQuadCopies' offsets instead of where it is, as one draw.
+        RVertex copies[kMaxCopies * 6];
+        for (s32 c = 0; c < gNumCopies; c++)
+        {
+            for (s32 i = 0; i < n; i++)
+            {
+                RVertex& v = copies[c * n + i];
+                v = tris[i];
+                v.x += gpCopies[c * 2];
+                v.y += gpCopies[c * 2 + 1];
+            }
+        }
+        gRenderer->DrawTriangles(copies, n * gNumCopies, pTex, state);
+        gGlobals.mNumPolysDrawn += (count - 2) * gNumCopies;
+        return;
     }
     gRenderer->DrawTriangles(tris, n, pTex, state);
     if (gHeatLevel > 0.0f)
@@ -1408,6 +1431,22 @@ RTexture* Picture(s32 i, s32 width, s32 height, const u32* pRgba, u32 version)
 // Triangles with a colour (bytes r, g, b, a) per vertex and x, y, u, v from pXyuv, of a picture uploaded from
 // pRgba (RGBA8, top row first) the first time, or with no texture for slot -1; none without pixels. Nearest: texels
 // copied as they are, for a picture at a whole multiple of its size on whole pixels.
+// A game quad as gbh_DrawQuad draws it, at each of count offsets (x, y pairs in pixels of the frame, up to 8) and not
+// where it is: one set-up and one draw for all. SUBTITLES' outline, the same letter in black around it: drawn a quad at a
+// time through DrawString, 4 of them a letter were most of a brief's cost.
+void port_DrawQuadCopies(s32 flags, STexture* pTexture, Vert* pVerts, s32 baseColour, const f32* pOffsets, s32 count)
+{
+    if (count <= 0)
+    {
+        return;
+    }
+    gpCopies = pOffsets;
+    gNumCopies = count < kMaxCopies ? count : kMaxCopies;
+    RenderVerts((u32)flags, pTexture, pVerts, 4, (u32)baseColour & 0xFF);
+    gpCopies = NULL;
+    gNumCopies = 0;
+}
+
 void port_DrawPicture(s32 slot, s32 width, s32 height, const u32* pRgba, const f32* pXyuv, const u32* pColours, s32 count, bool nearest)
 {
     if (!gRenderer || slot >= kNumPictures)
