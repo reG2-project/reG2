@@ -439,7 +439,7 @@ void DrawMap(const View& v, bool styled)
 
 // A sprite of the player's style as the HUD draws them (DrawFigure), see-through below alpha 1 (CalcQuadFlags' mode 1,
 // 31 steps).
-static void DrawSprite(s32 type, s16 sprite, s32 paletteType, s16 remap, f32 x, f32 y, f32 width, f32 alpha)
+void DrawSprite(s32 type, s16 sprite, s32 paletteType, s16 remap, f32 x, f32 y, f32 width, f32 alpha, s32 angle)
 {
     if (sprite < 0 || sprite >= gGtx_0x106C->GetSpriteBaseOfType(type))
     {
@@ -452,7 +452,7 @@ static void DrawSprite(s32 type, s16 sprite, s32 paletteType, s16 remap, f32 x, 
         return;
     }
     const bool faded = alpha < 0.99f;
-    DrawFigure(type, sprite, Fix16(x), Fix16(y), Ang16(0), Fix16(width / texels), paletteType, remap, faded ? 1 : 0,
+    DrawFigure(type, sprite, Fix16(x), Fix16(y), Ang16(angle), Fix16(width / texels), paletteType, remap, faded ? 1 : 0,
                faded ? static_cast<u8>(alpha * 31.0f + 0.5f) : 0, false);
 }
 
@@ -589,11 +589,17 @@ void DrawPlayer(const View& v, const Sprite* pSprite, f32 x, f32 y)
 namespace
 {
 bool sHidesArrows;
+bool sHidesGangArrows;
 } // namespace
 
 bool HidesArrows()
 {
     return sHidesArrows;
+}
+
+bool HidesGangArrows()
+{
+    return sHidesGangArrows;
 }
 
 namespace
@@ -612,6 +618,7 @@ void Draw()
 {
 #if defined(GTA2_PORT_SDL)
     sHidesArrows = false;
+    sHidesGangArrows = false;
     sMinimapDrawn = false;
     // None in a network game: it would show the players the game's arrows hide, and more streets than CAMERA ZOOM.
     if (IsNetworkGame())
@@ -702,6 +709,7 @@ void Draw()
     DrawFrame(v, skin, skin.mFrame, frameLeft, frameTop, width);
     DrawLamps(v, skin, frameLeft, frameTop, width);
     sHidesArrows = PortSettings::MinimapOnly();
+    sHidesGangArrows = PortSettings::MinimapArrows() == 2;
 #endif
 }
 

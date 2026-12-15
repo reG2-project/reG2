@@ -227,7 +227,9 @@ DISPLAY > MINIMAP, off by default and in both styles: it adds what the original 
   the phone once it is on the map; a gang without one toward the nearest part of its territory (`Gang_14`
   zones), in the top left corner while the player is in it.
 - **MINIMAP ONLY** (DISPLAY, with MINIMAP, off by default): the game's arrows round the player hidden while the
-  minimap shows, phones and targets on the minimap alone. Neither in a network game.
+  minimap shows, phones and targets on the minimap alone. Neither in a network game. TARGET ONLY, its third value,
+  hides only the arrows to the gangs' phones (`Hud_Arrow_7C_Array::DrawArrows`): those to the job's targets and to
+  the job picked in the pause menu's JOBS stay.
 - **MAP (M)** in the pause menu, or at once with M (unless a control uses it; M or Esc then resumes the game); SDL
   builds only. M, Q and E work by position, as the game's keys, and their labels show what the keyboard's layout
   prints there (`,`, A and E on AZERTY); in pad mode the title has no key. The whole city on the left of a column

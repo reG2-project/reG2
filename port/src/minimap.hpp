@@ -18,6 +18,9 @@ void Reset();
 void Draw();
 // The minimap drawn this frame with MINIMAP ONLY: the game's arrows are not.
 bool HidesArrows();
+// The minimap drawn this frame with MINIMAP ONLY on TARGET ONLY: the game's arrows to the gangs' phones are not, the
+// job's and the waypoint's are.
+bool HidesGangArrows();
 // Each logic step after the game's arrows: the places explored, the waypoint reached, the pins, and the arrow by the
 // player toward the MAP's waypoint, shown with the game's arrows (MINIMAP ONLY off, or without the minimap).
 void Update();
@@ -32,6 +35,9 @@ void CentreCityMap();
 void ZoomCityMap(s32 steps);
 // The waypoint at the MAP's middle, moved there, or cleared if it is there; both maps show it until the player reaches it.
 void ToggleCityWaypoint();
+// The pause menu's JOBS: the waypoint at a job's phone, or cleared if it is there already; true if set. WaypointAt: it is.
+bool ToggleJobWaypoint(f32 x, f32 y);
+bool WaypointAt(f32 x, f32 y);
 // By touch: the MAP dragged by dx, dy screen pixels, or zoomed by a factor (in above 1) keeping the place at x, y there.
 void PanCityMap(f32 dx, f32 dy);
 void PinchCityMap(f32 factor, f32 x, f32 y);
@@ -43,11 +49,23 @@ bool MinimapRect(f32* pRect);
 // in, zoom out and back to the player (pButtons: their row's left, top, right, bottom, for touch). True when the right
 // button asks to go back.
 bool DrawCityBase(f32 left, f32 top, f32 right, f32 bottom, f32 ui, const f32* pButtons);
+// The MODERN pause menu takes the mouse itself: its input for the next DrawCityBase, the frame's x and y, the left
+// clicks and the wheel since the last; and whether held keys and the sticks move the map (not while it only shows it).
+void FeedCityInput(bool keys, f32 x, f32 y, s32 leftClicks, s32 wheel);
 void DrawCityMarkers();
 // The MAP's key, what the level has: entry i's name in English (a gang's in the game's language), NULL past the last,
 // and its icon centred at (x, y). Built as the MAP opens.
 const wchar_t* LegendName(s32 i);
 void DrawLegendIcon(s32 i, f32 x, f32 y, f32 ui);
+// CARS' car page: the whole city fitted in that screen rectangle, darker, the areas (left, top, right, bottom in blocks
+// and a share above 0) tinted green, from faint at the least share to bright at the most, the places (x, y in blocks)
+// as yellow lamps, the districts' names and the player, at the HUD scale ui. False if the map is not ready.
+bool DrawCarMap(f32 left, f32 top, f32 right, f32 bottom, f32 ui, const f32 (*pAreas)[5], s32 areas, const f32 (*pPlaces)[2],
+                s32 places);
+// A car model's sprite centred at (x, y), its length that many screen pixels; across: lying left to right, else nose
+// up as in the style. In a remap of the car_remaps palette, or its own colours if below 0; with the icon of the gang of
+// that arrow colour on its roof if not below 0.
+void DrawCarSprite(s32 model, f32 x, f32 y, f32 length, bool across, s32 remap = -1, s32 gangIcon = -1);
 // A black panel beside the map, for the page's texts.
 void DrawShade(f32 left, f32 top, f32 right, f32 bottom);
 } // namespace PortMinimap

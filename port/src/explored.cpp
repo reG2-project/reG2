@@ -1,5 +1,7 @@
 #include "explored.hpp"
 #include "saves.hpp"
+#include "settings.hpp"
+#include "winmain.hpp"
 #include <math.h>
 #include <string.h>
 
@@ -37,8 +39,17 @@ void Mark(f32 x, f32 y, f32 across)
     }
 }
 
+bool Whole()
+{
+    return PortSettings::WholeMap() && !IsNetworkGame();
+}
+
 bool IsExplored(f32 x, f32 y)
 {
+    if (Whole())
+    {
+        return true;
+    }
     const s32 cx = Cell(x), cy = Cell(y);
     return (sBits[(cy * kCells + cx) / 8] >> (cx % 8)) & 1;
 }

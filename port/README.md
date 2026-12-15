@@ -225,6 +225,58 @@ buttons: PlayStation's symbols on a PlayStation pad, otherwise Xbox's pictures w
 printed on the pad (a Nintendo pad's bottom button is B), from SDL's pad type and button labels.
 The bottom right corner shows the player's position in the map's blocks (X, Y and Z, his car's in one).
 
+DISPLAY's PAUSE MENU (`port_pause_menu`, SDL builds; not in a network game, nor where the MAP has a screen of its own)
+is MODERN at first (`pause_modern.cpp`): the game stays behind a dark shade, PAUSED (the game's own word) at the top
+with the district's name in yellow and, on the right, the player's place and ON FOOT or IN A CAR. The menu's lines are
+a column on the left; beside them a panel shows what the chosen line opens, at once: the MAP for RESUME, RETRY and MAP
+(its key in a strip under it, the zoom buttons in its corner; the mouse moves and zooms it there, the keys once MAP is
+chosen), PROGRESS, JOBS, CARS, MESSAGES (the mission transcript), or the pages of SETTINGS (GAME, GRAPHICS, DISPLAY, SOUND,
+CONTROLS) or of CHEATS (PLAYER, STREETS, KILL FRENZIES, MONEY AND RESPECT) under tabs, dim until Enter or a click opens them. Q and E, Page Up and Down or the pad's LB and RB change
+the tab, the mouse clicks one. PROGRESS shows the money against the city's target, the jobs, the kill frenzies and the
+GTA2 tokens with a bar each, the lives, multiplier and wanted level, each gang's icon and name with its jobs done and
+the respect for the player on a bar from its middle, and the crimes as the city's end lists them, in the game's words
+(`carjack`, `car_cst`, `run_ovr`, `murder`, `cop_kl` but in French, `gng_kl`). The pages' settings take effect at once:
+CAMERA ZOOM shows behind the shade. CLASSIC keeps the list of before.
+JOBS (`port/src/jobs.cpp`) lists every gang job of the district, read from its script as it runs, a tab per gang with
+its logo and the player's respect with it: the jobs to take now, those not open yet with what opens them (the respect
+wanted, or the job before it: a gang phone's thread, THREAD_DECLARE4 then PHONE_TEMPLATE or DO_EASY_PHONE, names the
+gang, the respect, the first job and the one after it), and those done. The titles are each job's script's first
+DISPLAY_MESSAGE of type 0, as RETRY takes it. Enter or a click on a job to take puts the waypoint on its phone nearest
+the player (the MAP's, with its arrow) and resumes the game; again, it takes it off.
+CARS (`port/src/cars.cpp`) lists the cars of the district played by name, each with its sprite in its traffic colours
+(a gang's car in the gang's, with its logo on the roof), read from the game's own data as the traffic picks them
+(`CarManager::SelectTrafficCarModel`, `DistributeCarsByRating`): in the district's traffic (once in how many of its
+class at most, from the zones' shares), parked by its script (PARKED_CAR_DECSET), a gang's car (SET_GANG_INFO), the
+police's. Under SPECIAL CARS, those the district's jobs ask for (IS_CHAR_IN_MODEL, CHECK_CAR_MODEL, SET_MODEL_WANTED)
+that are neither in its traffic nor parked, with how they come: the ambulance to the dead, the fire engine to fires,
+the SWAT van, the FBI and the army at wanted levels 4, 5 and 6, or the job itself. Enter opens a car's page: the
+districts it is found in (the others read once from their files, as the .seq names them), the city with where it
+comes up in the traffic, brighter where more often, and the places it is parked; Enter there puts the waypoint at
+the nearest. Left and Right go a page of the list, or a car on a car's page. In a car, the header names it.
+
+CHEATS (on the pause menu and the main menu's OPTIONS; not in a network game, nor in a replay, which plays as recorded):
+GOD MODE (`port_god_mode`, nothing hurts the player: the RSJABBER cheat's invulnerability), ALL WEAPONS
+(`port_all_weapons`: the GODOFGTA cheat's weapons, their ammo kept full), FRENZY TIME and FRENZY TARGETS
+(`port_frenzy_time`, `port_frenzy_targets`: a kill frenzy's time X1, X1.5, X2, X3 and how many it asks for X1, X0.75,
+X0.5, X0.25, rounded up). A frenzy is START_BASIC_KF, START_BONUS and DO_BASIC_KF one after the other; the second's
+bonus rule is what passes or fails it, with its own time in ticks, and the third only shows a timer and counter. Both
+are scaled, so the timer runs out with the rule. The jobs' and bonus levels' bonuses are left as they are.
+The original's other cheat codes (`Frontend::HandleCheatCode`, typed as the player's name) are rows named by what they
+do, under PLAYER and STREETS (`port/src/cheats.cpp`), switched at any time of a single player game: KEEP WEAPONS
+(`port_keep_weapons`, ARSESTAR), ENDLESS AMMO (`port_endless_ammo`: OFF, ELECTROGUN, FLAMETHROWER, BOTH; VOLTFEST and
+FLAMEON, the ammo given back as it was when switched off), DOUBLE DAMAGE and INVISIBILITY (`port_double_damage`,
+`port_invisibility`, SCHURULZ and HUNSRUS: the power-up held, its time stopped), NO LOSS IF BUSTED (`port_jail_card`,
+the code 0x45118: a jail card held and never used up), FREE CAR SHOPS (`port_free_shopping`, EATSOUP), ONLY ELVISES,
+MUGGERS EVERYWHERE, NAKED PEDS (`port_only_elvis`, `port_muggers`, `port_naked_peds`; LASVEGAS, BUCKFAST, NEKKID) and
+MINI CARS (`port_mini_cars`, FISHFLAP), and the port's WHOLE MAP (`port_whole_map`: the MAP and the minimap as if the
+player had been everywhere, the places found kept as they are). A code typed in the main menu still works: the setting
+adds to it and switching it off leaves the code's on. In the main menu only, OPEN ALL CITIES opens the three cities
+for the player chosen on PLAY (UKGAMER, GINGERRR, TUMYFROG), shown as how many are open (1/3 to 3/3).
+In a game, MONEY AND RESPECT (a page of CHEATS) changes the player's at once, where CUTIE1, SEGARULZ, IAMDAVEJ,
+DANISGOD and MADEMAN set them as a level starts: MONEY ($0 to $9,999,999, in steps that grow), LIVES (0 to 99),
+MULTIPLIER (1 to 99), WANTED LEVEL (0 to 6 cop heads; the original has no code for it) and RESPECT for each of the
+level's gangs, named and ordered as the HUD's bars (-100 to 100 in tens).
+
 Saves are kept per city, in `player/`:
 
 - A church save goes to `plyslotN.svg`, as in the original, and to a copy for its city.

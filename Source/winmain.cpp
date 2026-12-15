@@ -67,6 +67,7 @@
 #if defined(GTA2_PORT)
 // Port: AUTOSAVE, the places explored, the frame loop, the MINIMAP, the settings menu, RETRY JOBS and INFINITE LIVES.
 #include "../port/src/autosave.hpp"
+#include "../port/src/cheats.hpp"
 #include "../port/src/explored.hpp"
 #include "../port/src/frame_loop.hpp"
 #include "../port/src/minimap.hpp"
@@ -999,6 +1000,10 @@ EXPORT void __stdcall InitializeGame()
     }
     else
     {
+#if defined(GTA2_PORT)
+        // Port: the CHEATS' flags before the level's first peds and cars (cheats.hpp).
+        PortCheats::BeforeGame();
+#endif
         gGame_0x40 = new Game(1, 0);
     }
 
@@ -1560,6 +1565,7 @@ static bool PortRunGameFrame()
             {
                 PortAutosave::AfterStep();
                 PortRetry::AfterStep();
+                PortCheats::AfterStep();
             }
             sbForceGameUpdate = false;
             sbInputsPending = true;
