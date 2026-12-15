@@ -237,7 +237,12 @@ Saves are kept per city, in `player/`:
   the window save nothing.
 - RETRY JOBS (`port_retry`) keeps a checkpoint taken as a job or a kill frenzy starts. After a failure,
   the pause menu offers RETRY JOB or RETRY FRENZY (RESTART while it runs), with the job's name, the
-  money then and how long ago. Passing it, a church save or a new game deletes the checkpoint.
+  money then and how long ago. Passing it, a church save or a new game deletes the checkpoint. A job whose
+  script never adds to the passed jobs takes no checkpoint: Downtown's tutorial alone (`wil_tra`), so its free car,
+  gun and $20000 are not had twice.
+- A phone a script kills stays dead in any save, the blue ones too: the original kept that for the gangs' phones only
+  (bits in the save), so Downtown's tutorial phone, the one blue phone a script kills, rang again after a load and its
+  job quit as soon as it was answered. Blue phones take the bits the gangs' phones leave free from the top.
 - FRENZY RESPAWN (`port_kf_respawn`): a failed kill frenzy is no longer marked started in the save, and a new skull
   and its trigger are back at once; standing on the skull starts it again. A vehicle frenzy's old vehicle locks the
   player out once he leaves it and despawns as traffic does, and a new one is parked with its trigger the first time no

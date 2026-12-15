@@ -118,6 +118,41 @@ bool JobScriptRunning()
     return false;
 }
 
+// Whether a job's script, preloaded as the level starts (ScriptManager::LoadMissionScript), adds to the passed jobs.
+// Every job in the three cities does; Downtown's tutorial (wil_tra) alone does not: no job to retry (its car, its gun
+// and its $20000 again).
+bool CountsAsJob(const char_type* pName)
+{
+    ScriptManager* pScripts = gScriptManager;
+    const str_table_entry* pEntry = pScripts->mbPreloadMissionScripts ? pScripts->StrEntryByString(pName) : NULL;
+    const u32 mission = pEntry ? static_cast<u16>(pEntry->mZoneIdx) : 0;
+    if (!pEntry || !pScripts->mPassedFlag || mission >= GTA2_COUNTOF(pScripts->mMissionScriptDataLen))
+    {
+        return true;
+    }
+    const u16* pPointers = reinterpret_cast<const u16*>(&pScripts->mMissionBasePointers[3072 * mission]);
+    const u8* pData = &pScripts->mMissionScriptData[20000 * mission];
+    const u32 length = pScripts->mMissionScriptDataLen[mission];
+    for (u32 i = 0; i < kJobBasePointers; i++)
+    {
+        const u32 at = pPointers[i] - pPointers[0];
+        if (!pPointers[i] || pPointers[i] < pPointers[0] || at + sizeof(SCR_TWO_PARAMS) > length)
+        {
+            continue;
+        }
+        const SCR_TWO_PARAMS* pCmd = reinterpret_cast<const SCR_TWO_PARAMS*>(pData + at);
+        const SCR_POINTER* pCounter = pCmd->mType == SCRCMD_INCREMENT ?
+            static_cast<const SCR_POINTER*>(pScripts->GetBasePointer(pCmd->mUnsigned1)) :
+            NULL;
+        if (pCounter && &pCounter->mCounter == pScripts->mPassedFlag)
+        {
+            return true;
+        }
+    }
+    Log("no job to retry: its script never adds to the passed jobs");
+    return false;
+}
+
 s32 PassedCount(PortSaves::Checkpoint kind)
 {
     const s32* pCounter = kind == PortSaves::kBeforeJob ? gScriptManager->mPassedFlag : gScriptManager->mSecretsPassed;
@@ -305,11 +340,10 @@ void Start()
     }
 }
 
-void BeforeStart(PortSaves::Checkpoint kind, const SCR_CMD_HEADER* pCmd)
+void BeforeStart(PortSaves::Checkpoint kind, const char_type* pJob)
 {
-    // The script launches the Downtown tutorial itself before any job is passed: it is no job to retry.
     if (!Enabled() || !gScriptManager->mMissionFlag || *gScriptManager->mMissionFlag || gScriptManager->IsKillFrenzyActive() ||
-        (pCmd && pCmd->mType == SCRCMD_LAUNCH_MISSION && !PassedCount(kind)))
+        (pJob && !CountsAsJob(pJob)))
     {
         return;
     }
