@@ -83,7 +83,12 @@ cannot update it.
   Quitting the game ends its process (`GameActivity`), so the next start loads the game afresh.
 - **Input**: touch controls (`src/touch_controls.cpp`) drive a virtual SDL gamepad, as the web page's do; a gamepad,
   keyboard or mouse works as on a computer, and using one hides the touch controls while they are on AUTO. Back is
-  Escape. DISPLAY's TOUCH SCREEN group sets the controls (AUTO, ON, OFF), their SIZE and OPACITY.
+  Escape. DISPLAY's TOUCH SCREEN group sets the controls (AUTO, ON, OFF), their SIZE and OPACITY, and TOUCH LOOK
+  (`port_touch_look`, off at first; `src/touch_look.cpp`): in a game, a finger put down where no control is drags the
+  view, the ground under it following it, the player kept on the screen; let go, the view comes back. That is the right
+  half off its buttons on foot (with TWIN STICK it is the aim's) and in a vehicle, or anywhere while the controls are
+  hidden; the left half stays the stick's. Not in a replay or a network game, where the view decides where traffic
+  appears.
 - **Display**: full screen in landscape, at the display's resolution and fastest refresh rate, under the camera
   cutout; the HUD keeps to a 16:9 area on wider screens. No 3D sound (no OpenAL Soft in the APK).
 

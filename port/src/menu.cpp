@@ -6,6 +6,10 @@
 #include "InputRecorder_67F8B0.hpp"
 #include "KeyboardLayout.hpp"
 #include "input.hpp"
+#include "Gang.hpp"
+#include "cars.hpp"
+#include "jobs.hpp"
+#include "minimap.hpp"
 #include "prompts.hpp"
 #include "registry.hpp"
 #include "settings.hpp"
@@ -55,6 +59,7 @@ enum Page
     kGraphicsPage,
     kDisplayPage,
     kSoundPage,
+    kCheatsPage,
     kControlsPage,
     kStatsPage,
     kTranscriptPage,
@@ -63,6 +68,9 @@ enum Page
     kLoadPage,
     kQuitPage,
     kPlayersPage,
+    kMoneyPage, // MONEY AND RESPECT, under CHEATS in a game
+    kJobsPage,  // JOBS, MODERN's
+    kCarsPage,  // CARS, MODERN's
     kNumPages,
 };
 
@@ -83,6 +91,9 @@ enum Kind
     kReady,
     kVoteYes,
     kVoteNo,
+    // MODERN's column: SETTINGS and CHEATS, opening the page or tab open last.
+    kSettings,
+    kCheats,
 };
 
 struct Item
@@ -94,8 +105,9 @@ struct Item
 };
 
 const s32 kMaxItems = 21;
-const wchar_t* const kTitles[kNumPages] = {L"OPTIONS", L"GAME", L"GRAPHICS", L"DISPLAY", L"SOUND", L"CONTROLS", L"STATISTICS",
-                                           L"MISSION TRANSCRIPT", L"MAP", L"LOAD GAME", L"LOAD GAME", L"QUIT GAME", L"PLAYERS"};
+const wchar_t* const kTitles[kNumPages] = {L"OPTIONS", L"GAME", L"GRAPHICS", L"DISPLAY", L"SOUND", L"CHEATS", L"CONTROLS", L"STATISTICS",
+                                           L"MISSION TRANSCRIPT", L"MAP", L"LOAD GAME", L"LOAD GAME", L"QUIT GAME", L"PLAYERS",
+                                           L"MONEY AND RESPECT", L"JOBS", L"CARS"};
 
 // The game's 12 controls; SCORES: held, a network game's scoreboard (compat/src/pad.cpp), its pad input Back; then the
 // radio's, which the pause menu takes (StationKey).
@@ -173,6 +185,12 @@ PortSaves::JobName sRetryJob;
 s32 sStatRows;
 f32 sTranscript = -1; // MISSION TRANSCRIPT's height, -1 if not offered
 bool sMap;             // MAP offered
+bool sJobs;            // JOBS offered
+s32 sJobsTab;          // its gang tab
+s32 sJobsChosen = -1;  // its job chosen
+bool sCars;            // CARS offered
+s32 sCarsChosen;       // its car chosen
+bool sCarOpen;         // the chosen car's page open
 // The station RADIO shows, NULL without the line.
 const wchar_t* sRadio;
 // QUIT GAME's choices offered, and why SAVE AND QUIT is greyed, NULL if it is not.
@@ -185,6 +203,16 @@ wchar_t sVote[kTextLength];
 s32 sColumn; // a Column
 s32 sCapturing = -1; // control waiting for a key or pad input
 bool sDragging; // a slider's knob, with the left button held
+// MODERN (pause_modern.cpp): the SETTINGS page open last, kept from one pause to the next; drawing the panel, a page not
+// open in it (no line chosen) and without hints.
+const Page kSettingsPages[] = {kGamePage, kGraphicsPage, kDisplayPage, kSoundPage, kControlsPage};
+Page sSettingsPage = kGamePage;
+s32 sCheatsTab;
+bool sPreview;
+bool sModernPanel;
+bool sModernTabs; // the hints' row has the tabs' keys
+f32 sPanelBottom; // the layout's lowest in the MODERN menu's panel, 0 before it was drawn
+f32 sHintsRight;  // the MODERN menu's hints' right end in the layout; 0 none
 #if !defined(GTA2_PORT_SDL)
 char_type sPrevKeys[256];
 #endif
@@ -207,7 +235,7 @@ s32 SettingsPage(Item* pItems, const PortSettings::Id* pIds, s32 count)
         {
             pTitle = PortSettings::Name(pIds[i]);
         }
-        else
+        else if (PortSettings::Shown(pIds[i]) && n < kMaxItems - 1)
         {
             pItems[n++] = Item{kSetting, pIds[i], false, pTitle};
             pTitle = NULL;
@@ -215,6 +243,52 @@ s32 SettingsPage(Item* pItems, const PortSettings::Id* pIds, s32 count)
     }
     pItems[n++] = Item{kBack, 0, true};
     return n;
+}
+
+// Only with the MAP in the menu: not in a network game, and not where the MAP has its own screen (PortHudScreen).
+bool IsModern()
+{
+    return port_GameRunning() && !sNetwork && sMap && PortSettings::ModernPauseMenu();
+}
+
+bool IsSettingsPage(Page page)
+{
+    for (Page settings : kSettingsPages)
+    {
+        if (page == settings)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// CHEATS' groups: where each starts in its settings; with MONEY AND RESPECT, a tab after them while there is a player.
+s32 CheatGroups(s32* pStarts)
+{
+    s32 n = 0;
+    for (s32 i = 0; i < PortSettings::kNumCheatsSettings && n < kMaxTabs - 1; i++)
+    {
+        if (PortSettings::IsGroup(PortSettings::kCheatsSettings[i]))
+        {
+            pStarts[n++] = i;
+        }
+    }
+    return n;
+}
+
+bool MoneyTab()
+{
+    return PortSettings::Shown(PortSettings::kMoney);
+}
+
+// The page CHEATS opens: its tab open last, its first while MONEY AND RESPECT is not there.
+Page CheatsPage()
+{
+    s32 starts[kMaxTabs];
+    const s32 groups = CheatGroups(starts);
+    sCheatsTab = sCheatsTab > groups || (sCheatsTab == groups && !MoneyTab()) ? 0 : sCheatsTab;
+    return sCheatsTab == groups ? kMoneyPage : kCheatsPage;
 }
 
 s32 Items(Page page, Item* pItems)
@@ -257,6 +331,14 @@ s32 Items(Page page, Item* pItems)
             {
                 pItems[n++] = Item{kGoTo, kStatsPage, false};
             }
+            if (inGame && sJobs)
+            {
+                pItems[n++] = Item{kGoTo, kJobsPage, false};
+            }
+            if (inGame && sCars)
+            {
+                pItems[n++] = Item{kGoTo, kCarsPage, false};
+            }
             if (inGame && sTranscript >= 0)
             {
                 pItems[n++] = Item{kGoTo, kTranscriptPage, false};
@@ -265,9 +347,20 @@ s32 Items(Page page, Item* pItems)
             {
                 pItems[n++] = Item{kGoTo, kLoadPage, false};
             }
+            if (IsModern())
+            {
+                pItems[n++] = Item{kSettings, 0, true};
+                pItems[n++] = Item{kCheats, 0, false};
+                pItems[n++] = Item{kQuit, 0, true};
+                break;
+            }
             for (s32 page = sNetwork ? kGraphicsPage : kGamePage; page <= kControlsPage; page++)
             {
-                pItems[n++] = Item{kGoTo, page, inGame && (page == kGamePage || (sNetwork && page == kGraphicsPage))};
+                // No CHEATS in a network game, as the game's own cheats there (ClearDebugFlags).
+                if (page != kCheatsPage || !sNetwork)
+                {
+                    pItems[n++] = Item{kGoTo, page, inGame && (page == kGamePage || (sNetwork && page == kGraphicsPage))};
+                }
             }
             pItems[n++] = Item{inGame ? kQuit : kBack, 0, true};
             break;
@@ -279,10 +372,30 @@ s32 Items(Page page, Item* pItems)
             return SettingsPage(pItems, PortSettings::kDisplaySettings, PortSettings::kNumDisplaySettings);
         case kSoundPage:
             return SettingsPage(pItems, PortSettings::kSoundSettings, PortSettings::kNumSoundSettings);
+        case kCheatsPage:
+            // MODERN: the group of its tab, which names it.
+            if (IsModern())
+            {
+                s32 starts[kMaxTabs];
+                const s32 groups = CheatGroups(starts);
+                const s32 group = sCheatsTab < groups ? sCheatsTab : 0;
+                const s32 end = group + 1 < groups ? starts[group + 1] : PortSettings::kNumCheatsSettings;
+                return SettingsPage(pItems, PortSettings::kCheatsSettings + starts[group] + 1, end - starts[group] - 1);
+            }
+            // MONEY AND RESPECT over the cheats while there is a player to change.
+            if (PortSettings::Shown(PortSettings::kMoney))
+            {
+                pItems[n++] = Item{kGoTo, kMoneyPage, false};
+            }
+            return n + SettingsPage(pItems + n, PortSettings::kCheatsSettings, PortSettings::kNumCheatsSettings);
+        case kMoneyPage:
+            return SettingsPage(pItems, PortSettings::kMoneySettings, PortSettings::kNumMoneySettings);
         case kStatsPage:
         case kTranscriptPage:
         case kPlayersPage:
         case kMapPage:
+        case kJobsPage:
+        case kCarsPage:
             pItems[n++] = Item{kBack, 0, false};
             break;
         case kSavesPage:
@@ -333,7 +446,20 @@ const wchar_t* EnglishName(const Item& item)
     switch (item.mKind)
     {
         case kGoTo:
+            // MODERN's column, the pages beside it.
+            if (IsModern() && item.mArg == kStatsPage)
+            {
+                return L"PROGRESS";
+            }
+            if (IsModern() && item.mArg == kTranscriptPage)
+            {
+                return L"MESSAGES";
+            }
             return kTitles[item.mArg];
+        case kSettings:
+            return L"SETTINGS";
+        case kCheats:
+            return L"CHEATS";
         case kSetting:
             return PortSettings::Name(static_cast<PortSettings::Id>(item.mArg));
         case kBinding:
@@ -395,6 +521,11 @@ const wchar_t* ItemName(const Item& item)
     {
         PortSettings::Format(sName, kTextLength, Translate(L"BEFORE: %ls"), title);
         FitText(sName, sSaveNameWidth);
+        return sName;
+    }
+    // A gang's RESPECT by the gang's name.
+    if (item.mKind == kSetting && PortSettings::GangName(static_cast<PortSettings::Id>(item.mArg), sName, kTextLength))
+    {
         return sName;
     }
 #if defined(GTA2_PORT_SDL)
@@ -640,7 +771,7 @@ Result Back()
     {
         return kClosed;
     }
-    sPage = kMainPage;
+    sPage = sPage == kMoneyPage && !IsModern() ? kCheatsPage : kMainPage;
     return kWentBack;
 }
 
@@ -680,7 +811,8 @@ s16 MenuFont()
     return gFrontendScoreFont;
 }
 
-const u16 kRedRemap = 4;
+// The remap a selected text takes (PlainText draws in others).
+u16 sRemap = kRedRemap;
 const f32 kDashWidth = 7;
 const f32 kDashY = 8;
 
@@ -703,7 +835,7 @@ f32 TextAt(const wchar_t* pText, f32 x, f32 y, s16 font, bool selected, bool dim
         if (n && draw)
         {
             DrawString(run, Fx(sLeft + (x + width) * sScale), Fx(sTop + y * sScale), font, Fx(sScale),
-                       selected ? palette_types_enum::font_remaps_8 : palette_types_enum::sprites_2, selected ? kRedRemap : 0,
+                       selected ? palette_types_enum::font_remaps_8 : palette_types_enum::sprites_2, selected ? sRemap : 0,
                        dim ? 1 : 0, dim ? 12 : 0);
         }
         width += n ? Frontend::GetMaxTextWidth(run, font) : 0;
@@ -1110,6 +1242,13 @@ const f32 kSaveSpace = 4;
 const f32 kTabsStep = 46;
 const f32 kHeadingsStep = 20;
 
+// The controls page's lines a heading lower in the MODERN menu's panel, its tabs right above them: their columns' names
+// went over the tabs.
+f32 HeadingsRoom(bool controls)
+{
+    return controls && IsModern() && sPanelBottom > 0 ? kHeadingsStep : 0;
+}
+
 f32 Height(const Item& item, f32 lineStep)
 {
     wchar_t texts[kMaxTexts][kTextLength];
@@ -1249,14 +1388,14 @@ void GetLayout(Layout* pLayout)
         const PortSettings::Id id = static_cast<PortSettings::Id>(pItems[i].mArg);
         help = help || (pItems[i].mKind == kSetting && (PortSettings::Help(id) || PortSettings::Requirement(id) != PortSettings::kCount));
     }
-    const f32 lowest = port_GameRunning() ? kHintsY - kLineStep : kHintsY;
+    const f32 lowest = IsModern() && sPanelBottom > 0 ? sPanelBottom : (port_GameRunning() ? kHintsY - kLineStep : kHintsY);
     // The controls page closer, its last line above the frontend's left logo.
     for (f32 step = controls ? kLineStep - 1 : kLineStep;; step--)
     {
         pLayout->mLineStep = step;
         // BACK under the statistics, the briefs or NO MESSAGES YET; the saves under the tabs, BACK under NO SAVE; LOAD GAME's
         // choices under its two lines.
-        f32 y = ListTop() + (sPage == kStatsPage ? sStatRows * kStatStep + kGapStep - kLineStep : 0);
+        f32 y = ListTop() + HeadingsRoom(controls) + (sPage == kStatsPage ? sStatRows * kStatStep + kGapStep - kLineStep : 0);
         y += sPage == kTranscriptPage ? Max(sTranscript, kLineStep) + kGapStep - kLineStep : 0;
         y += sPage == kLoadPage ? kLineStep + kGapStep : 0;
         y += saves ? (count == 1 ? kTabsStep - kHeadingsStep + kGapStep : kTabsStep) : 0;
@@ -1360,7 +1499,7 @@ f32 HintAt(const Hint& hint, f32 x, f32 y, bool draw)
 void DrawHintRow(const Hint* pHints, s32 count, f32 y)
 {
     const f32 kLeft = 70;
-    const f32 kRight = 550;
+    const f32 kRight = sHintsRight > 550 ? sHintsRight : 550;
     f32 width = 0;
     for (s32 i = 0; i < count; i++)
     {
@@ -1369,14 +1508,26 @@ void DrawHintRow(const Hint* pHints, s32 count, f32 y)
     f32 gap = 40;
     f32 x = kRight - width - gap * (count - 1);
     x = x > 120 ? 120 : (x < kLeft ? kLeft : x);
-    if (count > 1 && x + width + gap > kRight)
+    if (count > 1 && x + width + gap * (count - 1) > kRight)
     {
-        gap = kRight - x - width > 10 ? kRight - x - width : 10;
+        const f32 room = (kRight - x - width) / (count - 1);
+        gap = room > 10 ? room : 10;
     }
     for (s32 i = 0; i < count; i++)
     {
         x += HintAt(pHints[i], x, y, true) + gap;
     }
+}
+
+// CARS' car page: there is a place to send the waypoint (PortCars::Target), parked or in the traffic here.
+bool CarHasTarget()
+{
+    if (sCarsChosen < 0 || sCarsChosen >= PortCars::Count())
+    {
+        return false;
+    }
+    const PortCars::Car& car = PortCars::Get(sCarsChosen);
+    return car.mParked > 0 || car.mBest > 0;
 }
 
 // The keys, or the pad's buttons once the pad was used last. Back on the pause menu's main page resumes the game.
@@ -1400,10 +1551,12 @@ void DrawHints(f32 y)
     }
 #endif
     const Hint kNavigate[] = {
-        {{touch ? kNoGlyph : (pad ? PortPrompts::kPadSouth : PortPrompts::kKeyEnter), kNoGlyph}, touch ? L"OK" : L"ENTER", L"SELECT"},
+        {{touch ? kNoGlyph : (pad ? PortPrompts::kPadSouth : PortPrompts::kKeyEnter), kNoGlyph}, touch ? L"OK" : L"ENTER",
+         sPage == kJobsPage ? L"WAYPOINT" : (sPage == kCarsPage ? (!sCarOpen ? L"OPEN" : (CarHasTarget() ? L"WAYPOINT" : L"")) : L"SELECT")},
         {{touch ? kNoGlyph : (pad ? PortPrompts::kPadEast : PortPrompts::kKeyEscape), kNoGlyph}, touch ? L"BACK" : L"ESC",
          resume ? L"RESUME" : (touch ? L"" : L"BACK")},
-        {{pad ? PortPrompts::kPadLeftShoulder : cityGlyphs[0], pad ? PortPrompts::kPadRightShoulder : cityGlyphs[1]}, cityKeys, L"CITY"}};
+        {{pad ? PortPrompts::kPadLeftShoulder : cityGlyphs[0], pad ? PortPrompts::kPadRightShoulder : cityGlyphs[1]}, cityKeys,
+         sPage == kSavesPage ? L"CITY" : (sPage == kJobsPage ? L"GANGS" : (sPage == kCarsPage ? (sCarOpen ? L"CARS" : L"PAGE") : L"TAB"))}};
     // Capture: B cancels on the keyboard columns, Back on the pad column (B can be bound there); Delete
     // clears a second key or a pad input.
     const bool padColumn = sColumn == kPadColumn;
@@ -1411,8 +1564,15 @@ void DrawHints(f32 y)
     const Hint kCapture[] = {{{cancel, kNoGlyph}, pad && padColumn ? L"BACK" : L"ESC", L"CANCEL"},
                              {{PortPrompts::kKeyDelete, kNoGlyph}, L"DEL", L"CLEAR"}};
     const bool capturing = sCapturing >= 0;
-    const s32 count = capturing && sColumn == kKeyColumn ? 1 : (!capturing && sPage == kSavesPage && !touch ? 3 : 2);
-    DrawHintRow(capturing ? kCapture : kNavigate, count, y);
+    const bool tabs = (sPage == kSavesPage || sPage == kCarsPage || sModernTabs) && !touch;
+    if (capturing)
+    {
+        DrawHintRow(kCapture, sColumn == kKeyColumn ? 1 : 2, y);
+        return;
+    }
+    // Enter's, unless it does nothing here (a car's page with nowhere to send the waypoint).
+    const s32 skip = kNavigate[0].mLabel[0] ? 0 : 1;
+    DrawHintRow(kNavigate + skip, (tabs ? 3 : 2) - skip, y);
 }
 
 // The saves page's tabs, centred on a row: where each starts and its width.
@@ -1565,6 +1725,9 @@ void Open()
     sStatRows = 0;
     sTranscript = -1;
     sMap = false;
+    sJobs = false;
+    sCars = false;
+    sCarOpen = false;
     sNumSaves = 0;
     sQuitChoices = false;
     sQuitBlocked = NULL;
@@ -1600,6 +1763,237 @@ void OfferMap()
     sMap = true;
 }
 
+namespace
+{
+// JOBS' gang tab within the gangs; its job chosen, kept if still one to take, else its first to take.
+void FixJobsChoice()
+{
+    const s32 gangs = PortJobs::GangCount();
+    sJobsTab = sJobsTab >= gangs ? gangs - 1 : sJobsTab;
+    sJobsTab = sJobsTab < 0 ? 0 : sJobsTab;
+    Gang* pGang = PortJobs::GangAt(sJobsTab);
+    s32 first = PortJobs::kNoJob;
+    for (s32 j = 0; j < PortJobs::Count(); j++)
+    {
+        const PortJobs::Job& job = PortJobs::Get(j);
+        if (job.mpGang == pGang && job.mState == PortJobs::kAvailable)
+        {
+            if (j == sJobsChosen)
+            {
+                return;
+            }
+            first = first == PortJobs::kNoJob ? j : first;
+        }
+    }
+    sJobsChosen = first;
+}
+
+// Up or down JOBS' jobs to take, round.
+Result StepJob(s32 step)
+{
+    Gang* pGang = PortJobs::GangAt(sJobsTab);
+    s32 jobs[64];
+    s32 n = 0, at = -1;
+    for (s32 j = 0; j < PortJobs::Count() && n < 64; j++)
+    {
+        const PortJobs::Job& job = PortJobs::Get(j);
+        if (job.mpGang == pGang && job.mState == PortJobs::kAvailable)
+        {
+            at = j == sJobsChosen ? n : at;
+            jobs[n++] = j;
+        }
+    }
+    if (n < 2)
+    {
+        return kNothing;
+    }
+    sJobsChosen = jobs[((at < 0 ? 0 : at) + step + n) % n];
+    return step < 0 ? kMovedUp : kMovedDown;
+}
+
+// The job chosen taken: the waypoint at its phone and the game on, or the waypoint taken off.
+Result TakeJob()
+{
+    f32 x, y;
+    if (sJobsChosen == PortJobs::kNoJob || !PortJobs::PhonePos(sJobsChosen, &x, &y))
+    {
+        return kNothing;
+    }
+#if defined(GTA2_PORT_SDL)
+    return PortMinimap::ToggleJobWaypoint(x, y) ? kClosed : kWentBack;
+#else
+    return kNothing;
+#endif
+}
+
+Result JobsInput(Input input)
+{
+    switch (input)
+    {
+        case kUp:
+        case kDown:
+            return StepJob(input == kUp ? -1 : 1);
+        case kLeft:
+        case kRight:
+            return ChangePanelTab(0, input == kLeft ? -1 : 1);
+        case kSelect:
+            return TakeJob();
+        default:
+            return kNothing;
+    }
+}
+
+// JOBS shows in the panel: its page open, or the main page's line chosen.
+bool JobsShown()
+{
+    if (sPage == kJobsPage)
+    {
+        return true;
+    }
+    if (sPage != kMainPage || !sJobs)
+    {
+        return false;
+    }
+    Item items[kMaxItems];
+    const s32 count = Items(kMainPage, items);
+    const s32 chosen = sSelected[kMainPage];
+    return chosen >= 0 && chosen < count && items[chosen].mKind == kGoTo && items[chosen].mArg == kJobsPage;
+}
+} // namespace
+
+void OfferJobs()
+{
+    sJobs = IsModern() && PortJobs::Refresh();
+    FixJobsChoice();
+}
+
+s32 JobsTab()
+{
+    return sJobsTab;
+}
+
+s32 JobsChosen()
+{
+    return sJobsChosen;
+}
+
+Result PointJob(s32 job, bool click)
+{
+    if (sPage != kJobsPage || job < 0 || job >= PortJobs::Count() || PortJobs::Get(job).mState != PortJobs::kAvailable)
+    {
+        return kNothing;
+    }
+    const bool moved = job != sJobsChosen;
+    sJobsChosen = job;
+    return click ? TakeJob() : (moved ? kMovedDown : kNothing);
+}
+
+namespace
+{
+// CARS' lines a page (left and right on its list).
+const s32 kCarsPageStep = 10;
+
+s32 Clamp(s32 v, s32 low, s32 high)
+{
+    return v < low ? low : (v > high ? high : v);
+}
+
+// CARS: up or down the list, round; left and right a page of it, or on a car's page the car before or after.
+Result StepCar(s32 step, bool wrap)
+{
+    const s32 n = PortCars::Count();
+    if (n < 2)
+    {
+        return kNothing;
+    }
+    s32 to = sCarsChosen + step;
+    to = wrap ? (to % n + n) % n : Clamp(to, 0, n - 1);
+    if (to == sCarsChosen)
+    {
+        return kNothing;
+    }
+    sCarsChosen = to;
+    return step < 0 ? kMovedUp : kMovedDown;
+}
+
+Result CarsInput(Input input)
+{
+    switch (input)
+    {
+        case kUp:
+        case kDown:
+            return StepCar(input == kUp ? -1 : 1, true);
+        case kLeft:
+        case kRight:
+            return StepCar((input == kLeft ? -1 : 1) * (sCarOpen ? 1 : kCarsPageStep), sCarOpen);
+        case kSelect:
+            if (sCarOpen)
+            {
+                // The waypoint where to look for it, and the game on; or the waypoint taken off.
+                f32 x, y;
+                if (!PortCars::Target(sCarsChosen, &x, &y))
+                {
+                    return kNothing;
+                }
+#if defined(GTA2_PORT_SDL)
+                return PortMinimap::ToggleJobWaypoint(x, y) ? kClosed : kWentBack;
+#else
+                return kNothing;
+#endif
+            }
+            sCarOpen = true;
+            return kEntered;
+        case kCancel:
+            if (sCarOpen)
+            {
+                sCarOpen = false;
+                return kWentBack;
+            }
+            return Back();
+        default:
+            return kNothing;
+    }
+}
+} // namespace
+
+void OfferCars()
+{
+    sCars = IsModern() && PortCars::Refresh();
+    sCarsChosen = Clamp(sCarsChosen, 0, PortCars::Count() > 0 ? PortCars::Count() - 1 : 0);
+    sCarOpen = false;
+}
+
+s32 CarsChosen()
+{
+    return sCarsChosen;
+}
+
+bool CarOpen()
+{
+    return sPage == kCarsPage && sCarOpen;
+}
+
+bool OnCars()
+{
+    return sPage == kCarsPage;
+}
+
+Result PointCar(s32 car, bool click)
+{
+    if (sPage != kCarsPage || sCarOpen || car < 0 || car >= PortCars::Count())
+    {
+        return kNothing;
+    }
+    const bool moved = car != sCarsChosen;
+    sCarsChosen = car;
+    if (click)
+    {
+        sCarOpen = true;
+        return kEntered;
+    }
+    return moved ? kMovedDown : kNothing;
+}
+
 bool OnMap()
 {
     return sPage == kMapPage;
@@ -1617,6 +2011,21 @@ f32 ScreenText(const wchar_t* pEnglish, f32 x, f32 y, f32 scale, bool small, boo
     sTop = y;
     sScale = scale;
     const f32 width = TextAt(Translate(pEnglish), 0, 0, small ? gFrontendFont6 : MenuFont(), false, false, draw);
+    sLeft = left;
+    sTop = top;
+    sScale = oldScale;
+    return width * scale;
+}
+
+f32 PlainText(const wchar_t* pText, f32 x, f32 y, f32 scale, s16 font, u16 remap, bool dim, bool draw)
+{
+    const f32 left = sLeft, top = sTop, oldScale = sScale;
+    sLeft = x;
+    sTop = y;
+    sScale = scale;
+    sRemap = remap;
+    const f32 width = TextAt(pText, 0, 0, font ? font : MenuFont(), remap != 0, dim, draw);
+    sRemap = kRedRemap;
     sLeft = left;
     sTop = top;
     sScale = oldScale;
@@ -1741,6 +2150,14 @@ void Close()
 
 Result HandleInput(Input input)
 {
+    if (sPage == kJobsPage && input != kCancel && sCapturing < 0)
+    {
+        return JobsInput(input);
+    }
+    if (sPage == kCarsPage && sCapturing < 0)
+    {
+        return CarsInput(input);
+    }
     Item items[kMaxItems];
     const s32 count = Items(sPage, items);
     s32& selected = sSelected[sPage];
@@ -1790,6 +2207,12 @@ Result HandleInput(Input input)
             {
                 case kGoTo:
                     GoTo(static_cast<Page>(item.mArg));
+                    return kEntered;
+                case kSettings:
+                    GoTo(sSettingsPage);
+                    return kEntered;
+                case kCheats:
+                    GoTo(CheatsPage());
                     return kEntered;
                 case kSetting:
                     if (!IsEnabled(item))
@@ -1903,15 +2326,12 @@ Result UpdateCapture()
     return kEntered;
 }
 
-Result HandleMouse(f32 scale, f32 left, f32 top)
+namespace
+{
+// The mouse's input at the frame's x and y, with the layout at that scale and place.
+Result PointAt(f32 frameX, f32 frameY, bool moved, s32 leftClicks, s32 rightClicks, s32 wheel, f32 scale, f32 left, f32 top)
 {
 #if defined(GTA2_PORT_SDL)
-    float frameX;
-    float frameY;
-    int leftClicks;
-    int rightClicks;
-    int wheel;
-    const bool moved = port_TakeMouse(&frameX, &frameY, &leftClicks, &rightClicks, &wheel);
     sRoom = Max(0, left / scale - 10);
     if (sCapturing >= 0)
     {
@@ -1988,6 +2408,34 @@ Result HandleMouse(f32 scale, f32 left, f32 top)
     }
     return kNothing;
 #else
+    (void)frameX;
+    (void)frameY;
+    (void)moved;
+    (void)leftClicks;
+    (void)rightClicks;
+    (void)wheel;
+    (void)scale;
+    (void)left;
+    (void)top;
+    return kNothing;
+#endif
+}
+} // namespace
+
+Result HandleMouse(f32 scale, f32 left, f32 top)
+{
+#if defined(GTA2_PORT_SDL)
+    float frameX;
+    float frameY;
+    int leftClicks;
+    int rightClicks;
+    int wheel;
+    const bool moved = port_TakeMouse(&frameX, &frameY, &leftClicks, &rightClicks, &wheel);
+    return PointAt(frameX, frameY, moved, leftClicks, rightClicks, wheel, scale, left, top);
+#else
+    (void)scale;
+    (void)left;
+    (void)top;
     return kNothing;
 #endif
 }
@@ -2023,7 +2471,7 @@ void Draw(f32 scale, f32 left, f32 top, bool panel)
     }
     for (s32 c = 0; c < layout.mColumns && layout.mControls; c++)
     {
-        Text(Translate(kColumnNames[c]), layout.mColumnX[c], ListTop() - 20, normal);
+        Text(Translate(kColumnNames[c]), layout.mColumnX[c], ListTop() - kHeadingsStep + HeadingsRoom(true), normal);
     }
     if (sPage == kSavesPage)
     {
@@ -2044,8 +2492,8 @@ void Draw(f32 scale, f32 left, f32 top, bool panel)
     {
         const Item& item = layout.mItems[i];
         const f32 y = layout.mY[i];
-        const bool selected = i == sSelected[sPage];
-        const bool dim = !IsEnabled(item);
+        const bool selected = !sPreview && i == sSelected[sPage];
+        const bool dim = !IsEnabled(item) || sPreview;
         ItemValues(item, texts);
         if (item.mTitle)
         {
@@ -2104,7 +2552,10 @@ void Draw(f32 scale, f32 left, f32 top, bool panel)
             Sprite(kArrowSprite, valueX + Width(texts[0], normal) + kArrowGap, y + 6);
         }
     }
-    DrawHints(hintsY);
+    if (!sModernPanel)
+    {
+        DrawHints(hintsY);
+    }
 }
 
 void DrawChoiceHints()
@@ -2128,5 +2579,338 @@ f32 DrawHintGlyph(PortPrompts::Glyph glyph, f32 x, f32 y)
     sLeft = 0;
     sTop = 0;
     return GlyphAt(glyph, x, y, true, false, kListGlyphHeight) + 6;
+}
+
+bool Modern()
+{
+    return IsModern();
+}
+
+namespace
+{
+// The main page's line that opens that page.
+bool Opens(const Item& item, Page page)
+{
+    switch (item.mKind)
+    {
+        case kGoTo:
+            return item.mArg == page || (item.mArg == kLoadPage && page == kSavesPage);
+        case kSettings:
+            return IsSettingsPage(page);
+        case kCheats:
+            return page == kCheatsPage || page == kMoneyPage;
+        case kQuit:
+            return page == kQuitPage;
+        default:
+            return false;
+    }
+}
+
+bool IsListPage(Page page)
+{
+    return IsSettingsPage(page) || page == kCheatsPage || page == kMoneyPage || page == kSavesPage || page == kLoadPage ||
+        page == kQuitPage;
+}
+
+Item ChosenLine()
+{
+    Item items[kMaxItems];
+    const s32 count = Items(kMainPage, items);
+    const s32 chosen = sSelected[kMainPage];
+    return chosen >= 0 && chosen < count ? items[chosen] : Item{kResume, 0, false};
+}
+
+// The page the panel's list shows: the one open, or the one a chosen SETTINGS or CHEATS line opens; kNumPages if none.
+Page ListPage()
+{
+    if (IsListPage(sPage))
+    {
+        return sPage;
+    }
+    if (sPage == kMainPage)
+    {
+        const Item item = ChosenLine();
+        if (item.mKind == kSettings)
+        {
+            return sSettingsPage;
+        }
+        if (item.mKind == kCheats)
+        {
+            return CheatsPage();
+        }
+    }
+    return kNumPages;
+}
+
+// The MAP's keys or buttons, for the page that moves it.
+void DrawMapHints(f32 y)
+{
+    using PortPrompts::kNoGlyph;
+    const bool pad = PadMode();
+    PortPrompts::Glyph zoom[2] = {kNoGlyph, kNoGlyph};
+    wchar_t zoomKeys[8];
+    swprintf(zoomKeys, L"%lc %lc", KeyCap(DIK_Q), KeyCap(DIK_E));
+#if defined(GTA2_PORT_SDL)
+    zoom[0] = PortPrompts::Letter(KeyCap(DIK_Q));
+    zoom[1] = PortPrompts::Letter(KeyCap(DIK_E));
+#endif
+    const Hint kKeys[] = {{{PortPrompts::kKeyLeft, PortPrompts::kKeyRight}, L"ARROWS", L"MOVE"},
+                          {{zoom[0], zoom[1]}, zoomKeys, L"ZOOM"},
+                          {{PortPrompts::kKeyEnter, kNoGlyph}, L"ENTER", L"WAYPOINT"},
+                          {{kNoGlyph, kNoGlyph}, L"SPACE", L"BACK TO YOU"},
+                          {{PortPrompts::kKeyEscape, kNoGlyph}, L"ESC", L"BACK"}};
+    const Hint kButtons[] = {{{PortPrompts::kPadLeftStick, kNoGlyph}, L"L", L"MOVE"},
+                             {{PortPrompts::kPadRightStick, kNoGlyph}, L"R", L"ZOOM"},
+                             {{PortPrompts::kPadSouth, kNoGlyph}, L"A", L"WAYPOINT"},
+                             {{PortPrompts::kPadWest, kNoGlyph}, L"X", L"BACK TO YOU"},
+                             {{PortPrompts::kPadEast, kNoGlyph}, L"B", L"BACK"}};
+    DrawHintRow(pad ? kButtons : kKeys, 5, y);
+}
+} // namespace
+
+Panel ShownPanel()
+{
+    Page page = sPage;
+    if (page == kMainPage)
+    {
+        const Item item = ChosenLine();
+        if (item.mKind == kSettings || item.mKind == kCheats)
+        {
+            return kListPanel;
+        }
+        const bool own = item.mKind == kGoTo && (item.mArg == kStatsPage || item.mArg == kTranscriptPage || item.mArg == kJobsPage ||
+                                                   item.mArg == kCarsPage);
+        page = own ? static_cast<Page>(item.mArg) : kMapPage;
+    }
+    switch (page)
+    {
+        case kMapPage:
+            return kMapPanel;
+        case kStatsPage:
+            return kProgressPanel;
+        case kTranscriptPage:
+            return kMessagesPanel;
+        case kJobsPage:
+            return kJobsPanel;
+        case kCarsPage:
+            return kCarsPanel;
+        default:
+            return kListPanel;
+    }
+}
+
+s32 ColumnLines(ColumnLine* pLines)
+{
+    Item items[kMaxItems];
+    const s32 count = Items(kMainPage, items);
+    s32 n = 0;
+    for (; n < count && n < kMaxColumnLines; n++)
+    {
+        const Item& item = items[n];
+        ColumnLine& line = pLines[n];
+        line = ColumnLine{};
+        wcsncpy(line.mName, item.mKind == kRetry ? Translate(EnglishName(item)) : ItemName(item), kColumnText - 1);
+        line.mDim = !IsEnabled(item);
+        line.mGap = item.mGap;
+        if (item.mKind == kRetry)
+        {
+            // The job's title, then the checkpoint's money and age.
+            wchar_t title[kTextLength - 16];
+            s32 row = 0;
+            if (sRetry != PortSaves::kBeforeFrenzy && JobTitle(sRetryJob, title, GTA2_COUNTOF(title)))
+            {
+                wcsncpy(line.mDetails[row++], title, kColumnText - 1);
+            }
+            wchar_t texts[kMaxTexts][kTextLength];
+            const s32 rows = RetryRows(texts);
+            wcsncpy(line.mDetails[row], texts[rows - 1], kColumnText - 1);
+        }
+        else if (item.mKind == kRadio && sRadio)
+        {
+            wcsncpy(line.mDetails[0], sRadio, kColumnText - 1);
+        }
+    }
+    return n;
+}
+
+s32 ColumnChosen()
+{
+    if (sPage == kMainPage)
+    {
+        return sSelected[kMainPage];
+    }
+    Item items[kMaxItems];
+    const s32 count = Items(kMainPage, items);
+    for (s32 i = 0; i < count; i++)
+    {
+        if (Opens(items[i], sPage))
+        {
+            return i;
+        }
+    }
+    return sSelected[kMainPage];
+}
+
+bool ColumnFocused()
+{
+    return sPage == kMainPage;
+}
+
+Result PointColumn(s32 line, bool click)
+{
+    Item items[kMaxItems];
+    const s32 count = Items(kMainPage, items);
+    if (line < 0 || line >= count || sCapturing >= 0)
+    {
+        return kNothing;
+    }
+    if (!click)
+    {
+        sSelected[kMainPage] = sPage == kMainPage ? line : sSelected[kMainPage];
+        return kNothing;
+    }
+    if (sPage != kMainPage && Opens(items[line], sPage))
+    {
+        return kNothing;
+    }
+    sPage = kMainPage;
+    sSelected[kMainPage] = line;
+    return HandleInput(kSelect);
+}
+
+void DrawPanelList(f32 scale, f32 centreX, f32 top, f32 bottom)
+{
+    sPanelBottom = ListTop() + (bottom - top) / scale;
+    const Page open = sPage;
+    const Page shown = ListPage();
+    if (shown == kNumPages)
+    {
+        return;
+    }
+    sPreview = shown != open;
+    sPage = shown;
+    sModernPanel = true;
+    Draw(scale, centreX - 320 * scale, top - ListTop() * scale, false);
+    sModernPanel = false;
+    sPreview = false;
+    sPage = open;
+}
+
+Result PanelMouse(f32 x, f32 y, bool moved, s32 leftClicks, s32 rightClicks, s32 wheel, f32 scale, f32 centreX, f32 top, f32 bottom)
+{
+    sPanelBottom = ListTop() + (bottom - top) / scale;
+    if (!IsListPage(sPage))
+    {
+        return kNothing;
+    }
+    return PointAt(x, y, moved, leftClicks, rightClicks, wheel, scale, centreX - 320 * scale, top - ListTop() * scale);
+}
+
+s32 PanelTabs(const wchar_t** pNames, s32* pOpen)
+{
+    const Page page = ListPage();
+    s32 n = 0;
+    *pOpen = 0;
+    if (JobsShown())
+    {
+        // The gangs' names, as the game's text has them.
+        static wchar_t sNames[kMaxTabs][32];
+        for (; n < PortJobs::GangCount() && n < kMaxTabs; n++)
+        {
+            const wchar_t* pName = PortJobs::GangAt(n)->GetArrowColourText();
+            wcsncpy(sNames[n], pName ? pName : L"?", 31);
+            sNames[n][31] = 0;
+            if (gText_0x14)
+            {
+                gText_0x14->StrToUpper(sNames[n]);
+            }
+            pNames[n] = sNames[n];
+        }
+        *pOpen = sJobsTab;
+        return n;
+    }
+    if (IsSettingsPage(page))
+    {
+        for (Page settings : kSettingsPages)
+        {
+            *pOpen = settings == page ? n : *pOpen;
+            pNames[n++] = Translate(kTitles[settings]);
+        }
+    }
+    else if (page == kCheatsPage || page == kMoneyPage)
+    {
+        s32 starts[kMaxTabs];
+        const s32 groups = CheatGroups(starts);
+        for (s32 g = 0; g < groups; g++)
+        {
+            pNames[n++] = Translate(PortSettings::Name(PortSettings::kCheatsSettings[starts[g]]));
+        }
+        if (MoneyTab())
+        {
+            pNames[n++] = Translate(kTitles[kMoneyPage]);
+        }
+        *pOpen = page == kMoneyPage ? groups : sCheatsTab;
+    }
+    return n;
+}
+
+Result ChangePanelTab(s32 tab, s32 step)
+{
+    const wchar_t* names[kMaxTabs];
+    s32 open;
+    const s32 count = PanelTabs(names, &open);
+    if (!count || sCapturing >= 0)
+    {
+        return kNothing;
+    }
+    tab = step ? ((open + step) % count + count) % count : tab;
+    if (tab < 0 || tab >= count || tab == open)
+    {
+        return kNothing;
+    }
+    // On the main page, the tab the line shows; on the page, the page.
+    const bool onPage = IsListPage(sPage);
+    if (JobsShown())
+    {
+        sJobsTab = tab;
+        FixJobsChoice();
+    }
+    else if (IsSettingsPage(ListPage()))
+    {
+        sSettingsPage = kSettingsPages[tab];
+        if (onPage)
+        {
+            GoTo(sSettingsPage);
+        }
+    }
+    else
+    {
+        sCheatsTab = tab;
+        if (onPage)
+        {
+            GoTo(CheatsPage());
+        }
+    }
+    return (step ? step < 0 : tab < open) ? kLowered : kRaised;
+}
+
+void DrawModernHints(f32 scale, f32 centreX, f32 y, f32 right)
+{
+    sScale = scale;
+    sLeft = centreX - 320 * scale;
+    sTop = 0;
+    sHintsRight = 320 + (right - centreX) / scale;
+    if (sPage == kMapPage)
+    {
+        DrawMapHints(y / scale);
+        sHintsRight = 0;
+        return;
+    }
+    const wchar_t* names[kMaxTabs];
+    s32 open;
+    sModernTabs = PanelTabs(names, &open) > 0;
+    DrawHints(y / scale);
+    sModernTabs = false;
+    sHintsRight = 0;
 }
 } // namespace PortMenu

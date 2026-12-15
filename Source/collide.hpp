@@ -23,7 +23,11 @@ class GridSpriteLink
 };
 GTA2_ASSERT_SIZEOF_ALWAYS(GridSpriteLink, 0x8);
 
+#if defined(GTA2_PORT)
+class GridSpriteLink_Pool : public PoolBasic<GridSpriteLink, kPortGridSpriteLinks>
+#else
 class GridSpriteLink_Pool : public PoolBasic<GridSpriteLink, 4096>
+#endif
 {
   public:
     GridSpriteLink_Pool()
@@ -37,7 +41,11 @@ class GridSpriteLink_Pool : public PoolBasic<GridSpriteLink, 4096>
     }
 };
 
+#if defined(GTA2_PORT)
+class GridCell_Pool : public PoolBasic<GridCell, kPortGridSpriteLinks>
+#else
 class GridCell_Pool : public PoolBasic<GridCell, 6000>
+#endif
 {
   public:
     GridCell_Pool()

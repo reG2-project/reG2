@@ -7,6 +7,8 @@
 // - in the menus, taps reach the game as the mouse; a d-pad, OK (A) and BACK (B); a tap skips the intro;
 // - in a network game's round, SCORES (Back) and CHAT (F10); its results take the menus' d-pad and OK;
 // - typing text brings up the system's on-screen keyboard.
+// - with TOUCH LOOK, a finger in a game where no control is (the right half on foot but with TWIN STICK, and in a
+//   vehicle; anywhere while they are hidden) drags the view (touch_look.hpp).
 #pragma once
 
 union SDL_Event;
@@ -25,4 +27,7 @@ bool Shown();
 float MenuButtonsLeft();
 // The top of the left stick at rest, in frame pixels.
 float LeftStickTop();
+// TOUCH LOOK's finger, put down in a game where no control is (anywhere while they are hidden): its place, 0 to 1 across
+// and down the frame, and which finger it is. False if none.
+bool LookFinger(float* pX, float* pY, int* pId);
 } // namespace PortTouch

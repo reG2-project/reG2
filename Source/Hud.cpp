@@ -1,8 +1,8 @@
 #define FIX16_POINT_ZERO kFpZero_7064C0
 #include "Hud.hpp"
 #if defined(GTA2_PORT)
-// Port: AUTOSAVE, RETRY JOBS, the pause menu, the day and night cycle, the frame loop, TWIN STICK and the MINIMAP on
-// the HUD.
+// Port: AUTOSAVE, RETRY JOBS, the pause menu, the day and night cycle, the frame loop, TWIN STICK, the MINIMAP and
+// SUBTITLES on the HUD.
 #include "../port/src/autosave.hpp"
 #include "../port/src/retry.hpp"
 #include "../port/src/pause_menu.hpp"
@@ -10,6 +10,7 @@
 #include "../port/src/frame_loop.hpp"
 #include "../port/src/twin_stick.hpp"
 #include "../port/src/minimap.hpp"
+#include "../port/src/subtitles.hpp"
 #endif
 #include "hud_message_priority.hpp"
 #include "hud_brief_priority.hpp"
@@ -1137,6 +1138,13 @@ void Hud_Arrow_7C_Array::DrawArrows()
     {
         for (s32 i = 0; i < 17; i++)
         {
+#if defined(GTA2_PORT)
+            // Port: MINIMAP ONLY on TARGET ONLY, the gangs' phones on the minimap alone; the job's targets keep theirs.
+            if (PortMinimap::HidesGangArrows() && mArray[i].mTargets.mGangInfo.mGang)
+            {
+                continue;
+            }
+#endif
             mArray[i].DrawArrow();
         }
     }
@@ -2376,6 +2384,8 @@ void Hud_Brief::DrawBrief()
 #if defined(GTA2_PORT)
         // Port: widescreen HUD, the face and the text span the layout's width, so they stay together, centred.
         PortUiCentred centred;
+        // SUBTITLES' box behind the face and the text, their colours, shadow or outline (subtitles.hpp).
+        PortSubtitles::DrawBox(mStr, 480 - GetLineSpacingFromFontType_5D7700_inlined(gBriefFont) * mNumLines, gBriefFont);
 #endif
         DrawFigureScaled(sprite_types_enum::user_6,
                          mFaceVariant + 3 * mFaceIdx + 16,
@@ -2389,6 +2399,9 @@ void Hud_Brief::DrawBrief()
 
         // u32: converts with the Fix16(u32) constructor, whose out-of-line copy is 0x4926F0
         u32 first_line_ypos = 480 - GetLineSpacingFromFontType_5D7700_inlined(gBriefFont) * mNumLines;
+#if defined(GTA2_PORT)
+        PortSubtitles::DrawText(mStr, first_line_ypos, gBriefFont);
+#else
         DrawStringScaledPalette(mStr, // str
                                 (64), // x
                                 first_line_ypos, // y
@@ -2397,6 +2410,7 @@ void Hud_Brief::DrawBrief()
                                 0, // palette
                                 0, // alpha
                                 0); // alpha_flag
+#endif
     }
 }
 

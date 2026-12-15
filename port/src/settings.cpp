@@ -5,12 +5,18 @@
 #include "Frontend.hpp"
 #include "Function.hpp"
 #include "Game.hpp"
+#include "GameSession.hpp"
+#include "Gang.hpp"
 #include "Globals.hpp"
 #include "Hud.hpp"
+#include "Ped.hpp"
+#include "Player.hpp"
+#include "PlyDat.hpp"
 #include "TextTable.hpp"
 #include "cSampleManager.hpp"
 #include "debug.hpp"
 #include "map_0x370.hpp"
+#include "net_hooks.hpp" // PEDESTRIANS and TRAFFIC: PortPedScale, PortTrafficLimit
 #include "languages.hpp"
 #include "registry.hpp"
 #include "root_sound.hpp"
@@ -53,6 +59,7 @@ const Id kGameSettings[] = {kLanguage, kTextSpeed, kExplodingScores, kBlood,
 #if defined(GTA2_PORT_SDL)
                             kBloodEffects,
 #endif
+                            kPedDensity, kTrafficDensity,
 #if defined(GTA2_UPDATE_CHECK)
                             kUpdateCheck,
 #endif
@@ -71,15 +78,15 @@ const Id kGraphicsSettings[] = {kPreset,
 // On the web the page owns full screen, there are no display modes, the frames follow the browser's and
 // there is no OpenAL for 3D sound.
 #if defined(__EMSCRIPTEN__)
-const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kPauseMenu, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
                                kMinimap, kMinimapSkin, kMinimapOnly};
 #elif defined(__ANDROID__)
 // Android: always full screen at the display's mode, and no OpenAL for 3D sound.
-const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kPauseMenu, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
                                kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly,
-                               kTouchGroup, kTouchControls, kTouchSize, kTouchOpacity};
+                               kTouchGroup, kTouchControls, kTouchSize, kTouchOpacity, kTouchLook};
 #else
-const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kAspectRatio, kVsync, kFrameLimit, kShowFps,
+const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kDisplayMode, kAspectRatio, kPauseMenu, kVsync, kFrameLimit, kShowFps,
                                kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin,
                                kMinimapOnly};
 #endif
@@ -90,20 +97,36 @@ const Id kDisplaySettings[] = {kScreenGroup, kFullScreen, kFrameLimit, kShowFps,
 #endif
 const s32 kNumGraphicsSettings = sizeof(kGraphicsSettings) / sizeof(kGraphicsSettings[0]);
 const s32 kNumDisplaySettings = sizeof(kDisplaySettings) / sizeof(kDisplaySettings[0]);
+// SUBTITLES: the job briefs at the bottom of the screen; the box only with the SDL renderer.
 #if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
-const Id kSoundSettings[] = {kSfxVolume, kMusicVolume};
+const Id kSoundSettings[] = {kSfxVolume, kMusicVolume, kSubtitlesGroup, kSubtitleColour, kHighlightColour, kSubtitleKeyWords, kSubtitleOutline, kSubtitleBox};
+#elif defined(GTA2_PORT_SDL)
+const Id kSoundSettings[] = {kSfxVolume, kMusicVolume, k3dSound, kSubtitlesGroup, kSubtitleColour, kHighlightColour, kSubtitleKeyWords, kSubtitleOutline, kSubtitleBox};
 #else
-const Id kSoundSettings[] = {kSfxVolume, kMusicVolume, k3dSound};
+const Id kSoundSettings[] = {kSfxVolume, kMusicVolume, k3dSound, kSubtitlesGroup, kSubtitleColour, kHighlightColour, kSubtitleKeyWords,
+                             kSubtitleOutline};
 #endif
 const s32 kNumSoundSettings = sizeof(kSoundSettings) / sizeof(kSoundSettings[0]);
+// CHEATS, its groups its tabs in the MODERN pause menu; not in a network game (menu.cpp).
+const Id kCheatsSettings[] = {kPlayerGroup, kGodMode, kAllWeapons, kKeepWeapons, kEndlessAmmo, kDoubleDamage, kInvisibility, kJailCard,
+                              kFreeShopping, kWholeMap, kOpenCities, kStreetsGroup, kOnlyElvis, kMuggers, kNakedPeds, kMiniCars, kFrenziesGroup,
+                              kFrenzyTime, kFrenzyTargets};
+const s32 kNumCheatsSettings = sizeof(kCheatsSettings) / sizeof(kCheatsSettings[0]);
+// MONEY AND RESPECT, under CHEATS in a game: the original's money, lives, multiplier and respect cheats as the values they set,
+// and the wanted level.
+const Id kMoneySettings[] = {kMoney, kLives, kMultiplier, kWanted, kRespectGroup, kRespect1, kRespect2, kRespect3};
+const s32 kNumMoneySettings = sizeof(kMoneySettings) / sizeof(kMoneySettings[0]);
 
 namespace
 {
 const wchar_t* const kNames[kCount] = {L"SOUND EFFECTS", L"MUSIC", L"3D SOUND", L"TEXT SPEED", L"LANGUAGE",
                                        L"FULL SCREEN", L"BRIGHTNESS", L"LIGHTING", L"EXPLODING SCORES", L"FRAME LIMIT",
                                        L"TRUE COLOUR", L"BLOOM", L"PIXEL LIGHTING", L"CAR HEADLIGHTS",
-                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS"};
-const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN"};
+                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"TOUCH LOOK", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS", L"PAUSE MENU", L"GOD MODE", L"ALL WEAPONS", L"KEEP WEAPONS", L"ENDLESS AMMO", L"DOUBLE DAMAGE", L"INVISIBILITY", L"NO LOSS IF BUSTED", L"FREE CAR SHOPS", L"OPEN ALL CITIES", L"ONLY ELVISES", L"MUGGERS EVERYWHERE", L"NAKED PEDS", L"MINI CARS", L"WHOLE MAP", L"FRENZY TIME", L"FRENZY TARGETS", L"MONEY", L"LIVES", L"MULTIPLIER", L"WANTED LEVEL", L"RESPECT", L"RESPECT", L"RESPECT",
+                                       L"TEXT COLOUR", L"HIGHLIGHT COLOUR", L"OUTLINE", L"BACKGROUND", L"KEY WORDS ONLY",
+                                       L"PEDESTRIANS", L"TRAFFIC"};
+const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN",
+                                                             L"PLAYER", L"STREETS", L"KILL FRENZIES", L"RESPECT", L"SUBTITLES"};
 
 struct Language
 {
@@ -124,10 +147,22 @@ const s32 kTextureFilterValues[] = {0, 2, 3, 4};
 const s32 kNumTextureFilters = sizeof(kTextureFilters) / sizeof(kTextureFilters[0]);
 // In the order of PortMinimap's kSkins (minimap.cpp).
 const wchar_t* const kMinimapSkins[] = {L"SCANNER", L"RADAR"};
+// SUBTITLES' colours: the font's own (the original's text) and its 9 remaps (the first, the original's highlight), alike in
+// every city's style.
+const wchar_t* const kSubtitleColours[kNumSubtitleColours / 2] = {L"GOLD", L"TEAL", L"PURPLE", L"GREEN", L"BLUE",
+                                                                  L"ORANGE", L"RED", L"GREY", L"YELLOW", L"PINK"};
+const wchar_t* const kSubtitleOutlines[] = {L"OFF", L"SHADOW", L"OUTLINE"};
+const s32 kNumSubtitleOutlines = sizeof(kSubtitleOutlines) / sizeof(kSubtitleOutlines[0]);
 const s32 kNumMinimapSkins = sizeof(kMinimapSkins) / sizeof(kMinimapSkins[0]);
 // In the order of PortCarCameraMode.
 const wchar_t* const kCarCameras[] = {L"ORIGINAL", L"CENTRED", L"LOCKED"};
 const s32 kNumCarCameras = sizeof(kCarCameras) / sizeof(kCarCameras[0]);
+// FRENZY TIME and FRENZY TARGETS, in percent of the script's; the first shows as ORIGINAL.
+const s32 kFrenzyTimes[] = {100, 150, 200, 300};
+const s32 kFrenzyTargetShares[] = {100, 75, 50, 25};
+const wchar_t* const kFrenzyTimeNames[] = {L"X1", L"X1.5", L"X2", L"X3"};
+const wchar_t* const kFrenzyTargetNames[] = {L"X1", L"X0.75", L"X0.5", L"X0.25"};
+const s32 kNumFrenzySteps = sizeof(kFrenzyTimes) / sizeof(kFrenzyTimes[0]);
 // In the order of port_aspect_ratio's values (video_port.cpp's FitAspect).
 const wchar_t* const kAspectRatios[] = {L"AUTO", L"4:3", L"16:10", L"16:9", L"21:9"};
 const s32 kNumAspectRatios = sizeof(kAspectRatios) / sizeof(kAspectRatios[0]);
@@ -369,6 +404,12 @@ const Translation kTranslations[] = {
     {L"HOW SOLID THE TOUCH CONTROLS ARE DRAWN, IN PERCENT", NULL, "r2_164",
      {L"OPACITE DES COMMANDES TACTILES, EN POURCENT", L"DECKKRAFT DER TOUCH-STEUERUNG IN PROZENT",
       L"OPACITÀ DEI COMANDI TATTILI, IN PERCENTUALE", L"OPACIDAD DE LOS CONTROLES TÁCTILES, EN PORCENTAJE"}},
+    {L"TOUCH LOOK", NULL, "r2_473", {L"VUE TACTILE", L"TOUCH-UMSCHAUEN", L"VISTA TATTILE", L"VISTA TÁCTIL"}},
+    {L"DRAG WHERE NO CONTROL IS TO LOOK AROUND, THE VIEW COMES BACK WHEN YOU LET GO", NULL, "r2_474",
+     {L"GLISSEZ HORS DES COMMANDES POUR REGARDER AUTOUR, LA VUE REVIENT QUAND VOUS LACHEZ",
+      L"AUSSERHALB DER STEUERUNG ZIEHEN ZUM UMSCHAUEN, DIE ANSICHT KEHRT BEIM LOSLASSEN ZURÜCK",
+      L"TRASCINA FUORI DAI COMANDI PER GUARDARTI INTORNO, LA VISTA TORNA QUANDO LASCI",
+      L"ARRASTRA FUERA DE LOS CONTROLES PARA MIRAR ALREDEDOR, LA VISTA VUELVE AL SOLTAR"}},
     {L"DISPLAY MODE", NULL, "r2_166", {L"MODE VIDEO", L"BILDSCHIRMMODUS", L"MODALITÀ VIDEO", L"MODO DE VÍDEO"}},
     {L"DESKTOP", NULL, "r2_167", {L"BUREAU", L"DESKTOP", L"DESKTOP", L"ESCRITORIO"}},
     {L"ASPECT RATIO", NULL, "r2_339", {L"FORMAT D'IMAGE", L"SEITENVERHÄLTNIS", L"PROPORZIONI", L"RELACIÓN DE ASPECTO"}},
@@ -550,6 +591,129 @@ const Translation kTranslations[] = {
     {L"YESTERDAY %d:%02d", NULL, "r2_324", {L"HIER %d:%02d", L"GESTERN %d:%02d", L"IERI %d:%02d", L"AYER %d:%02d"}},
     {L"WHEEL %ls", NULL, "r2_325", {L"MOLETTE %ls", L"RAD %ls", L"ROTELLA %ls", L"RUEDA %ls"}},
     {L"MOUSE %d", NULL, "r2_326", {L"SOURIS %d", L"MAUS %d", L"MOUSE %d", L"RATÓN %d"}},
+    {L"PAUSE MENU", NULL, "r2_346", {L"MENU PAUSE", L"PAUSENMENÜ", L"MENU PAUSA", L"MENÚ DE PAUSA"}},
+    {L"MODERN", NULL, "r2_347", {L"MODERNE", L"MODERN", L"MODERNO", L"MODERNO"}},
+    {L"OVER THE GAME, WITH THE MAP, PROGRESS AND TABS", NULL, "r2_348", {L"PAR-DESSUS LE JEU, AVEC LA CARTE, LA PROGRESSION ET DES ONGLETS", L"ÜBER DEM SPIEL, MIT KARTE, FORTSCHRITT UND REITERN", L"SOPRA IL GIOCO, CON MAPPA, PROGRESSI E SCHEDE", L"SOBRE EL JUEGO, CON MAPA, PROGRESO Y PESTAÑAS"}},
+    {L"THE PAUSE MENU AS A LIST, AS BEFORE", NULL, "r2_349", {L"LE MENU PAUSE EN LISTE, COMME AVANT", L"DAS PAUSENMENÜ ALS LISTE, WIE BISHER", L"IL MENU PAUSA COME ELENCO, COME PRIMA", L"EL MENÚ DE PAUSA COMO LISTA, COMO ANTES"}},
+    {L"PROGRESS", NULL, "r2_350", {L"PROGRESSION", L"FORTSCHRITT", L"PROGRESSI", L"PROGRESO"}},
+    {L"MESSAGES", NULL, "r2_351", {L"MESSAGES", L"NACHRICHTEN", L"MESSAGGI", L"MENSAJES"}},
+    {L"SETTINGS", NULL, "r2_352", {L"REGLAGES", L"EINSTELLUNGEN", L"IMPOSTAZIONI", L"AJUSTES"}},
+    {L"TAB", NULL, "r2_353", {L"ONGLET", L"REITER", L"SCHEDA", L"PESTAÑA"}},
+    {L"MOVE", NULL, "r2_354", {L"DEPLACER", L"BEWEGEN", L"SPOSTA", L"MOVER"}},
+    {L"ZOOM", NULL, "r2_355", {L"ZOOM", L"ZOOM", L"ZOOM", L"ZOOM"}},
+    {L"BACK TO YOU", NULL, "r2_356", {L"REVENIR A VOUS", L"ZURÜCK ZU IHNEN", L"TORNA A TE", L"VOLVER A TI"}},
+    {L"ARROWS", NULL, "r2_357", {L"FLECHES", L"PFEILE", L"FRECCE", L"FLECHAS"}},
+    {L"SPACE", NULL, "r2_358", {L"ESPACE", L"LEERTASTE", L"SPAZIO", L"ESPACIO"}},
+    {L"GTA2 TOKENS", NULL, "r2_359", {L"JETONS GTA2", L"GTA2-MARKEN", L"GETTONI GTA2", L"FICHAS GTA2"}},
+    {L"KILL FRENZIES", NULL, "r2_360", {L"FRENESIES", L"AMOKLÄUFE", L"FRENESIE", L"FRENESÍES"}},
+    {L"LIVES", NULL, "r2_361", {L"VIES", L"LEBEN", L"VITE", L"VIDAS"}},
+    {L"MULTIPLIER", NULL, "r2_362", {L"MULTIPLICATEUR", L"MULTIPLIKATOR", L"MOLTIPLICATORE", L"MULTIPLICADOR"}},
+    {L"WANTED", NULL, "r2_363", {L"RECHERCHE", L"GESUCHT", L"RICERCATO", L"BUSCADO"}},
+    {L"GANGS", NULL, "r2_364", {L"GANGS", L"GANGS", L"BANDE", L"BANDAS"}},
+    {L"IN A CAR", NULL, "r2_365", {L"EN VOITURE", L"IM AUTO", L"IN AUTO", L"EN COCHE"}},
+    {L"ON FOOT", NULL, "r2_366", {L"A PIED", L"ZU FUSS", L"A PIEDI", L"A PIE"}},
+    {L"CHEATS", NULL, "r2_367", {L"TRICHES", L"CHEATS", L"TRUCCHI", L"TRUCOS"}},
+    {L"MONEY AND RESPECT", NULL, "r2_368", {L"ARGENT ET RESPECT", L"GELD UND RESPEKT", L"SOLDI E RISPETTO", L"DINERO Y RESPETO"}},
+    {L"STREETS", NULL, "r2_369", {L"RUES", L"STRASSEN", L"STRADE", L"CALLES"}},
+    {L"RESPECT", NULL, "r2_370", {L"RESPECT", L"RESPEKT", L"RISPETTO", L"RESPETO"}},
+    {L"GOD MODE", NULL, "r2_371", {L"MODE DIEU", L"GOTTMODUS", L"MODALITÀ DIO", L"MODO DIOS"}},
+    {L"ALL WEAPONS", NULL, "r2_372", {L"TOUTES LES ARMES", L"ALLE WAFFEN", L"TUTTE LE ARMI", L"TODAS LAS ARMAS"}},
+    {L"KEEP WEAPONS", NULL, "r2_373", {L"GARDER LES ARMES", L"WAFFEN BEHALTEN", L"TIENI LE ARMI", L"CONSERVAR ARMAS"}},
+    {L"ENDLESS AMMO", NULL, "r2_374", {L"MUNITIONS INFINIES", L"ENDLOSE MUNITION", L"MUNIZIONI INFINITE", L"MUNICIÓN INFINITA"}},
+    {L"DOUBLE DAMAGE", NULL, "r2_375", {L"DEGATS DOUBLES", L"DOPPELTER SCHADEN", L"DANNI DOPPI", L"DOBLE DAÑO"}},
+    {L"INVISIBILITY", NULL, "r2_376", {L"INVISIBILITE", L"UNSICHTBARKEIT", L"INVISIBILITÀ", L"INVISIBILIDAD"}},
+    {L"NO LOSS IF BUSTED", NULL, "r2_377", {L"ARRETE SANS PERTE", L"VERHAFTET OHNE VERLUST", L"ARRESTO SENZA PERDITE", L"ARRESTO SIN PÉRDIDAS"}},
+    {L"FREE CAR SHOPS", NULL, "r2_378", {L"GARAGES GRATUITS", L"GRATIS-WERKSTÄTTEN", L"OFFICINE GRATIS", L"TALLERES GRATIS"}},
+    {L"OPEN ALL CITIES", NULL, "r2_379", {L"OUVRIR TOUTES LES VILLES", L"ALLE STÄDTE ÖFFNEN", L"APRI TUTTE LE CITTÀ", L"ABRIR TODAS LAS CIUDADES"}},
+    {L"ONLY ELVISES", NULL, "r2_380", {L"QUE DES ELVIS", L"NUR ELVISSE", L"SOLO ELVIS", L"SOLO ELVIS"}},
+    {L"MUGGERS EVERYWHERE", NULL, "r2_381", {L"VOLEURS PARTOUT", L"ÜBERALL RÄUBER", L"RAPINATORI OVUNQUE", L"ATRACADORES EN TODAS PARTES"}},
+    {L"NAKED PEDS", NULL, "r2_382", {L"PIETONS NUS", L"NACKTE PASSANTEN", L"PEDONI NUDI", L"PEATONES DESNUDOS"}},
+    {L"MINI CARS", NULL, "r2_383", {L"MINI VOITURES", L"MINI-AUTOS", L"MINI AUTO", L"MINICOCHES"}},
+    {L"WHOLE MAP", NULL, "r2_384", {L"CARTE ENTIERE", L"GANZE KARTE", L"MAPPA INTERA", L"MAPA COMPLETO"}},
+    {L"FRENZY TIME", NULL, "r2_385", {L"TEMPS DES FRENESIES", L"AMOKLAUF-ZEIT", L"TEMPO FRENESIE", L"TIEMPO DE FRENESÍES"}},
+    {L"FRENZY TARGETS", NULL, "r2_386", {L"CIBLES DES FRENESIES", L"AMOKLAUF-ZIELE", L"BERSAGLI FRENESIE", L"OBJETIVOS DE FRENESÍES"}},
+    {L"WANTED LEVEL", NULL, "r2_387", {L"NIVEAU DE RECHERCHE", L"FAHNDUNGSSTUFE", L"LIVELLO RICERCATO", L"NIVEL DE BÚSQUEDA"}},
+    {L"ELECTROGUN", NULL, "r2_388", {L"ELECTROFUSIL", L"ELEKTROGEWEHR", L"ELETTROFUCILE", L"ELECTROARMA"}},
+    {L"FLAMETHROWER", NULL, "r2_389", {L"LANCE-FLAMMES", L"FLAMMENWERFER", L"LANCIAFIAMME", L"LANZALLAMAS"}},
+    {L"BOTH", NULL, "r2_390", {L"LES DEUX", L"BEIDE", L"ENTRAMBI", L"AMBOS"}},
+    {L"NOTHING HURTS YOU", NULL, "r2_391", {L"RIEN NE VOUS BLESSE", L"NICHTS VERLETZT DICH", L"NIENTE TI FERISCE", L"NADA TE HACE DAÑO"}},
+    {L"EVERY WEAPON, ITS AMMO KEPT FULL", NULL, "r2_392", {L"TOUTES LES ARMES, MUNITIONS TOUJOURS PLEINES", L"ALLE WAFFEN, MUNITION IMMER VOLL", L"OGNI ARMA, MUNIZIONI SEMPRE PIENE", L"TODAS LAS ARMAS, MUNICIÓN SIEMPRE LLENA"}},
+    {L"A KILL FRENZY'S TIME, TIMES THE ORIGINAL'S", NULL, "r2_393", {L"LE TEMPS D'UNE FRENESIE, FOIS CELUI DE L'ORIGINAL", L"DIE ZEIT EINES AMOKLAUFS, MAL DIE DES ORIGINALS", L"IL TEMPO DI UNA FRENESIA, PER QUELLO DELL'ORIGINALE", L"EL TIEMPO DE UN FRENESÍ, POR EL DEL ORIGINAL"}},
+    {L"HOW MANY A KILL FRENZY ASKS FOR, TIMES THE ORIGINAL'S", NULL, "r2_394", {L"CE QU'UNE FRENESIE DEMANDE, FOIS CE QUE DEMANDE L'ORIGINAL", L"WIE VIELE EIN AMOKLAUF VERLANGT, MAL DIE DES ORIGINALS", L"QUANTI NE CHIEDE UNA FRENESIA, PER QUELLI DELL'ORIGINALE", L"CUÁNTOS PIDE UN FRENESÍ, POR LOS DEL ORIGINAL"}},
+    {L"DEAD OR BUSTED, YOU KEEP YOUR WEAPONS AND POWER-UPS", NULL, "r2_395", {L"MORT OU ARRETE, VOUS GARDEZ ARMES ET BONUS", L"TOT ODER VERHAFTET, DU BEHÄLTST WAFFEN UND EXTRAS", L"MORTO O ARRESTATO, TIENI ARMI E POTENZIAMENTI", L"MUERTO O ARRESTADO, CONSERVAS ARMAS Y MEJORAS"}},
+    {L"THE ELECTROGUN, THE FLAMETHROWER OR BOTH NEVER RUN OUT", NULL, "r2_396", {L"L'ELECTROFUSIL, LE LANCE-FLAMMES OU LES DEUX NE S'EPUISENT JAMAIS", L"ELEKTROGEWEHR, FLAMMENWERFER ODER BEIDE GEHEN NIE LEER", L"L'ELETTROFUCILE, IL LANCIAFIAMME O ENTRAMBI NON SI SCARICANO MAI", L"LA ELECTROARMA, EL LANZALLAMAS O AMBOS NUNCA SE AGOTAN"}},
+    {L"THE DOUBLE DAMAGE POWER-UP, FOR AS LONG AS THIS IS ON", NULL, "r2_397", {L"LE BONUS DEGATS DOUBLES, TANT QUE CECI EST ACTIVE", L"DAS EXTRA DOPPELTER SCHADEN, SOLANGE DIES AN IST", L"IL POTENZIAMENTO DANNI DOPPI, FINCHÉ È ATTIVO", L"LA MEJORA DOBLE DAÑO, MIENTRAS ESTÉ ACTIVADO"}},
+    {L"THE INVISIBILITY POWER-UP, FOR AS LONG AS THIS IS ON", NULL, "r2_398", {L"LE BONUS INVISIBILITE, TANT QUE CECI EST ACTIVE", L"DAS EXTRA UNSICHTBARKEIT, SOLANGE DIES AN IST", L"IL POTENZIAMENTO INVISIBILITÀ, FINCHÉ È ATTIVO", L"LA MEJORA INVISIBILIDAD, MIENTRAS ESTÉ ACTIVADO"}},
+    {L"BUSTED, YOU KEEP WEAPONS, POWER-UPS AND MULTIPLIER", NULL, "r2_399", {L"ARRETE, VOUS GARDEZ ARMES, BONUS ET MULTIPLICATEUR", L"VERHAFTET BEHÄLTST DU WAFFEN, EXTRAS UND MULTIPLIKATOR", L"ARRESTATO, TIENI ARMI, POTENZIAMENTI E MOLTIPLICATORE", L"ARRESTADO, CONSERVAS ARMAS, MEJORAS Y MULTIPLICADOR"}},
+    {L"RESPRAYS, NEW PLATES AND CAR WEAPONS COST NOTHING", NULL, "r2_400", {L"PEINTURE, PLAQUES ET ARMES DE VOITURE GRATUITES", L"LACKIEREN, NEUE KENNZEICHEN UND AUTOWAFFEN KOSTENLOS", L"VERNICIATURA, TARGHE E ARMI PER AUTO GRATIS", L"PINTURA, MATRÍCULAS Y ARMAS DE COCHE GRATIS"}},
+    {L"EVERY CITY AND BONUS LEVEL, FOR THE LAST PLAYER CHOSEN", NULL, "r2_401", {L"CHAQUE VILLE ET NIVEAU BONUS, POUR LE DERNIER JOUEUR CHOISI", L"JEDE STADT UND BONUSSTUFE, FÜR DEN ZULETZT GEWÄHLTEN SPIELER", L"OGNI CITTÀ E LIVELLO BONUS, PER L'ULTIMO GIOCATORE SCELTO", L"CADA CIUDAD Y NIVEL EXTRA, PARA EL ÚLTIMO JUGADOR ELEGIDO"}},
+    {L"EVERY NEW PEDESTRIAN IS AN ELVIS", NULL, "r2_402", {L"CHAQUE NOUVEAU PIETON EST UN ELVIS", L"JEDER NEUE PASSANT IST EIN ELVIS", L"OGNI NUOVO PEDONE È UN ELVIS", L"CADA NUEVO PEATÓN ES UN ELVIS"}},
+    {L"HALF THE NEW PEDESTRIANS ARE MUGGERS", NULL, "r2_403", {L"LA MOITIE DES NOUVEAUX PIETONS SONT DES VOLEURS", L"DIE HÄLFTE DER NEUEN PASSANTEN SIND RÄUBER", L"METÀ DEI NUOVI PEDONI SONO RAPINATORI", L"LA MITAD DE LOS NUEVOS PEATONES SON ATRACADORES"}},
+    {L"NEW PEDESTRIANS WEAR NOTHING", NULL, "r2_404", {L"LES NOUVEAUX PIETONS NE PORTENT RIEN", L"NEUE PASSANTEN TRAGEN NICHTS", L"I NUOVI PEDONI NON INDOSSANO NULLA", L"LOS NUEVOS PEATONES NO LLEVAN NADA"}},
+    {L"NEW CARS ARE HALF THE SIZE", NULL, "r2_405", {L"LES NOUVELLES VOITURES SONT DEUX FOIS PLUS PETITES", L"NEUE AUTOS SIND HALB SO GROSS", L"LE NUOVE AUTO SONO GRANDI LA METÀ", L"LOS NUEVOS COCHES SON LA MITAD DE GRANDES"}},
+    {L"THE MAP AND MINIMAP SHOW EVERY PLACE, AS IF EXPLORED", NULL, "r2_406", {L"LA CARTE ET LA MINI-CARTE MONTRENT TOUT, COMME EXPLORE", L"KARTE UND MINIKARTE ZEIGEN ALLES, WIE ERKUNDET", L"MAPPA E MINIMAPPA MOSTRANO TUTTO, COME ESPLORATO", L"EL MAPA Y EL MINIMAPA LO MUESTRAN TODO, COMO EXPLORADO"}},
+    {L"AFTER", NULL, "r2_407", {L"APRÈS", L"NACH", L"DOPO", L"DESPUÉS DE"}},
+    {L"OR", NULL, "r2_408", {L"OU", L"ODER", L"O", L"O"}},
+    {L"AVAILABLE", NULL, "r2_409", {L"DISPONIBLES", L"VERFÜGBAR", L"DISPONIBILI", L"DISPONIBLES"}},
+    {L"NOT YET", NULL, "r2_410", {L"PAS ENCORE", L"NOCH NICHT", L"NON ANCORA", L"AÚN NO"}},
+    {L"COMPLETE", NULL, "r2_411", {L"TERMINÉES", L"ERLEDIGT", L"COMPLETATE", L"COMPLETADAS"}},
+    {L"NO JOBS", NULL, "r2_412", {L"AUCUNE MISSION", L"KEINE AUFTRÄGE", L"NESSUNA MISSIONE", L"NO HAY MISIONES"}},
+    {L"TARGET ONLY", NULL, "r2_413", {L"CIBLES SEULES", L"NUR ZIELE", L"SOLO BERSAGLI", L"SOLO OBJETIVOS"}},
+    {L"NO ARROWS TO THE GANGS' PHONES: ONLY TO THE JOB'S TARGETS AND THE JOB CHOSEN IN JOBS", NULL, "r2_414", {L"PAS DE FLECHES VERS LES TELEPHONES DES GANGS : SEULEMENT VERS LES CIBLES ET LA MISSION CHOISIE DANS MISSIONS", L"KEINE PFEILE ZU DEN TELEFONEN DER GANGS: NUR ZU DEN ZIELEN UND DEM IN AUFTRÄGE GEWÄHLTEN AUFTRAG", L"NESSUNA FRECCIA AI TELEFONI DELLE GANG: SOLO AI BERSAGLI E ALLA MISSIONE SCELTA IN MISSIONI", L"SIN FLECHAS A LOS TELÉFONOS DE LAS BANDAS: SOLO A LOS OBJETIVOS Y A LA MISIÓN ELEGIDA EN MISIONES"}},
+    {L"CARS", NULL, "r2_415", {L"VÉHICULES", L"FAHRZEUGE", L"VEICOLI", L"VEHÍCULOS"}},
+    {L"OPEN", NULL, "r2_416", {L"OUVRIR", L"ÖFFNEN", L"APRI", L"ABRIR"}},
+    {L"PAGE", NULL, "r2_417", {L"PAGE", L"SEITE", L"PAGINA", L"PÁGINA"}},
+    {L"IN TRAFFIC", NULL, "r2_418", {L"EN CIRCULATION", L"IM VERKEHR", L"NEL TRAFFICO", L"EN EL TRÁFICO"}},
+    {L"SPECIAL CARS", NULL, "r2_419", {L"VÉHICULES SPÉCIAUX", L"SONDERFAHRZEUGE", L"VEICOLI SPECIALI", L"VEHÍCULOS ESPECIALES"}},
+    {L"COMES TO THE DEAD", NULL, "r2_420", {L"VIENT POUR LES MORTS", L"KOMMT ZU DEN TOTEN", L"ARRIVA PER I MORTI", L"ACUDE A LOS MUERTOS"}},
+    {L"COMES TO FIRES", NULL, "r2_421", {L"VIENT AUX INCENDIES", L"KOMMT ZU BRÄNDEN", L"ARRIVA AGLI INCENDI", L"ACUDE A LOS INCENDIOS"}},
+    {L"COMES AT WANTED LEVEL 4", NULL, "r2_422", {L"VIENT AU NIVEAU DE RECHERCHE 4", L"KOMMT AB FAHNDUNGSSTUFE 4", L"ARRIVA AL LIVELLO DI RICERCA 4", L"ACUDE CON NIVEL DE BÚSQUEDA 4"}},
+    {L"COMES AT WANTED LEVEL 5", NULL, "r2_423", {L"VIENT AU NIVEAU DE RECHERCHE 5", L"KOMMT AB FAHNDUNGSSTUFE 5", L"ARRIVA AL LIVELLO DI RICERCA 5", L"ACUDE CON NIVEL DE BÚSQUEDA 5"}},
+    {L"COMES AT WANTED LEVEL 6", NULL, "r2_424", {L"VIENT AU NIVEAU DE RECHERCHE 6", L"KOMMT AB FAHNDUNGSSTUFE 6", L"ARRIVA AL LIVELLO DI RICERCA 6", L"ACUDE CON NIVEL DE BÚSQUEDA 6"}},
+    {L"THE JOB BRINGS IT", NULL, "r2_425", {L"LA MISSION LA FOURNIT", L"DER JOB BRINGT ES", L"LA MISSIONE LO FORNISCE", L"LA MISIÓN LO TRAE"}},
+    {L"GANG CAR", NULL, "r2_426", {L"VÉHICULE DE GANG", L"GANGFAHRZEUG", L"VEICOLO DELLA GANG", L"VEHÍCULO DE BANDA"}},
+    {L"POLICE", NULL, "r2_427", {L"POLICE", L"POLIZEI", L"POLIZIA", L"POLICÍA"}},
+    {L"PARKED", NULL, "r2_428", {L"GARÉE", L"GEPARKT", L"PARCHEGGIATA", L"APARCADO"}},
+    {L"IN THIS DISTRICT", NULL, "r2_429", {L"DANS CE QUARTIER", L"IN DIESEM BEZIRK", L"IN QUESTO DISTRETTO", L"EN ESTE DISTRITO"}},
+    {L"NOT IN TRAFFIC", NULL, "r2_430", {L"HORS CIRCULATION", L"NICHT IM VERKEHR", L"NON NEL TRAFFICO", L"FUERA DEL TRÁFICO"}},
+    {L"IN TRAFFIC NEAR YOU", NULL, "r2_431", {L"EN CIRCULATION PRÈS DE VOUS", L"IM VERKEHR IN DEINER NÄHE", L"NEL TRAFFICO VICINO A TE", L"EN EL TRÁFICO CERCA DE TI"}},
+    {L"BAD CARS", NULL, "r2_432", {L"MAUVAISES VOITURES", L"SCHLECHTE AUTOS", L"AUTO SCADENTI", L"COCHES MALOS"}},
+    {L"AVERAGE CARS", NULL, "r2_433", {L"VOITURES MOYENNES", L"MITTLERE AUTOS", L"AUTO MEDIE", L"COCHES NORMALES"}},
+    {L"GOOD CARS", NULL, "r2_434", {L"BONNES VOITURES", L"GUTE AUTOS", L"AUTO BUONE", L"COCHES BUENOS"}},
+    {L"MOST OFTEN", NULL, "r2_435", {L"AU PLUS SOUVENT", L"AM HÄUFIGSTEN", L"PIÙ SPESSO", L"MÁS A MENUDO"}},
+    {L"OFF THE STREETS FOR NOW", NULL, "r2_436", {L"RETIRÉE DES RUES POUR L'INSTANT", L"VORERST NICHT AUF DEN STRASSEN", L"PER ORA FUORI DALLE STRADE", L"FUERA DE LAS CALLES POR AHORA"}},
+    {L"POLICE CAR", NULL, "r2_437", {L"VOITURE DE POLICE", L"POLIZEIAUTO", L"AUTO DELLA POLIZIA", L"COCHE DE POLICÍA"}},
+    {L"FOUND IN", NULL, "r2_438", {L"SE TROUVE À", L"ZU FINDEN IN", L"SI TROVA IN", L"SE ENCUENTRA EN"}},
+    {L"TEXT COLOUR", NULL, "r2_439", {L"COULEUR DU TEXTE", L"TEXTFARBE", L"COLORE TESTO", L"COLOR DEL TEXTO"}},
+    {L"HIGHLIGHT COLOUR", NULL, "r2_440", {L"COULEUR DES MOTS CLES", L"HERVORHEBUNG", L"COLORE EVIDENZIATO", L"COLOR DE RESALTADO"}},
+    {L"OUTLINE", NULL, "r2_441", {L"CONTOUR", L"KONTUR", L"CONTORNO", L"CONTORNO"}},
+    {L"BACKGROUND", NULL, "r2_442", {L"FOND", L"HINTERGRUND", L"SFONDO", L"FONDO"}},
+    {L"KEY WORDS ONLY", NULL, "r2_443", {L"MOTS CLES SEULS", L"NUR SCHLÜSSELWÖRTER", L"SOLO PAROLE CHIAVE", L"SOLO PALABRAS CLAVE"}},
+    {L"SUBTITLES", NULL, "r2_444", {L"SOUS-TITRES", L"UNTERTITEL", L"SOTTOTITOLI", L"SUBTÍTULOS"}},
+    {L"GOLD", NULL, "r2_445", {L"OR", L"GOLD", L"ORO", L"ORO"}},
+    {L"TEAL", NULL, "r2_446", {L"TURQUOISE", L"TÜRKIS", L"VERDE ACQUA", L"TURQUESA"}},
+    {L"PURPLE", NULL, "r2_447", {L"VIOLET", L"LILA", L"VIOLA", L"MORADO"}},
+    {L"GREEN", NULL, "r2_448", {L"VERT", L"GRÜN", L"VERDE", L"VERDE"}},
+    {L"BLUE", NULL, "r2_449", {L"BLEU", L"BLAU", L"BLU", L"AZUL"}},
+    {L"ORANGE", NULL, "r2_450", {L"ORANGE", L"ORANGE", L"ARANCIONE", L"NARANJA"}},
+    {L"RED", NULL, "r2_451", {L"ROUGE", L"ROT", L"ROSSO", L"ROJO"}},
+    {L"GREY", NULL, "r2_452", {L"GRIS", L"GRAU", L"GRIGIO", L"GRIS"}},
+    {L"YELLOW", NULL, "r2_453", {L"JAUNE", L"GELB", L"GIALLO", L"AMARILLO"}},
+    {L"PINK", NULL, "r2_454", {L"ROSE", L"ROSA", L"ROSA", L"ROSA"}},
+    {L"SHADOW", NULL, "r2_455", {L"OMBRE", L"SCHATTEN", L"OMBRA", L"SOMBRA"}},
+    {L"BRIGHT %ls", NULL, "r2_456", {L"%ls VIF", L"HELLES %ls", L"%ls VIVO", L"%ls VIVO"}},
+    {L"THE COLOUR OF THE JOB BRIEFS AT THE BOTTOM OF THE SCREEN", NULL, "r2_457", {L"LA COULEUR DES MISSIONS EN BAS DE L'ECRAN", L"DIE FARBE DER AUFTRÄGE UNTEN IM BILD", L"IL COLORE DEGLI INCARICHI IN BASSO", L"EL COLOR DE LOS ENCARGOS ABAJO EN LA PANTALLA"}},
+    {L"THE COLOUR OF THE WORDS THE BRIEFS HIGHLIGHT", NULL, "r2_458", {L"LA COULEUR DES MOTS MIS EN VALEUR", L"DIE FARBE DER HERVORGEHOBENEN WÖRTER", L"IL COLORE DELLE PAROLE EVIDENZIATE", L"EL COLOR DE LAS PALABRAS RESALTADAS"}},
+    {L"THE BRIEFS' LETTERS AS IN 1999", NULL, "r2_459", {L"LES LETTRES COMME EN 1999", L"DIE BUCHSTABEN WIE 1999", L"LE LETTERE COME NEL 1999", L"LAS LETRAS COMO EN 1999"}},
+    {L"A DARK SHADOW UNDER THE BRIEFS' LETTERS", NULL, "r2_460", {L"UNE OMBRE SOMBRE SOUS LES LETTRES", L"EIN DUNKLER SCHATTEN UNTER DEN BUCHSTABEN", L"UN'OMBRA SCURA SOTTO LE LETTERE", L"UNA SOMBRA OSCURA BAJO LAS LETRAS"}},
+    {L"A DARK OUTLINE AROUND THE BRIEFS' LETTERS", NULL, "r2_461", {L"UN CONTOUR SOMBRE AUTOUR DES LETTRES", L"EINE DUNKLE KONTUR UM DIE BUCHSTABEN", L"UN CONTORNO SCURO INTORNO ALLE LETTERE", L"UN CONTORNO OSCURO ALREDEDOR DE LAS LETRAS"}},
+    {L"A DARK BOX BEHIND THE BRIEFS, FOR BRIGHT STREETS", NULL, "r2_462", {L"UN FOND SOMBRE DERRIERE LES MISSIONS", L"EIN DUNKLER KASTEN HINTER DEN AUFTRÄGEN", L"UN RIQUADRO SCURO DIETRO GLI INCARICHI", L"UN RECUADRO OSCURO TRAS LOS ENCARGOS"}},
+    {L"THE HIGHLIGHT COLOUR FOR KEY WORDS ONLY, IN EVERY BRIEF", NULL, "r2_463", {L"LA COULEUR DES MOTS CLES POUR EUX SEULS, DANS CHAQUE MISSION", L"DIE HERVORHEBUNG NUR FÜR SCHLÜSSELWÖRTER, IN JEDEM AUFTRAG", L"IL COLORE EVIDENZIATO SOLO PER LE PAROLE CHIAVE, IN OGNI INCARICO", L"EL COLOR DE RESALTADO SOLO PARA LAS PALABRAS CLAVE, EN CADA ENCARGO"}},
+    {L"AS IN 1999: SOME BRIEFS HIGHLIGHTED WHOLE BUT THEIR KEY WORDS", NULL, "r2_464", {L"COMME EN 1999: DES MISSIONS EN SURBRILLANCE SAUF LEURS MOTS CLES", L"WIE 1999: MANCHE AUFTRÄGE GANZ HERVORGEHOBEN, AUSSER DEN SCHLÜSSELWÖRTERN", L"COME NEL 1999: ALCUNI INCARICHI EVIDENZIATI INTERI TRANNE LE PAROLE CHIAVE", L"COMO EN 1999: ALGUNOS ENCARGOS RESALTADOS ENTEROS SALVO SUS PALABRAS CLAVE"}},
+    {L"PEDESTRIANS", NULL, "r2_465", {L"PIETONS", L"FUSSGÄNGER", L"PEDONI", L"PEATONES"}},
+    {L"TRAFFIC", NULL, "r2_466", {L"CIRCULATION", L"VERKEHR", L"TRAFFICO", L"TRÁFICO"}},
+    {L"PEOPLE IN THE STREETS, TIMES THE ORIGINAL'S. NOT IN A NETWORK GAME", NULL, "r2_467", {L"GENS DANS LES RUES, FOIS CEUX DE L'ORIGINAL. PAS EN RESEAU", L"LEUTE AUF DEN STRASSEN, MAL DIE DES ORIGINALS. NICHT IM NETZWERK", L"GENTE PER STRADA, VOLTE QUELLA DELL'ORIGINALE. NON IN RETE", L"GENTE EN LA CALLE, VECES LA DEL ORIGINAL. NO EN RED"}},
+    {L"CARS ON THE ROADS, TIMES THE ORIGINAL'S. NOT IN A NETWORK GAME", NULL, "r2_468", {L"VOITURES SUR LES ROUTES, FOIS CELLES DE L'ORIGINAL. PAS EN RESEAU", L"AUTOS AUF DEN STRASSEN, MAL DIE DES ORIGINALS. NICHT IM NETZWERK", L"AUTO PER STRADA, VOLTE QUELLE DELL'ORIGINALE. NON IN RETE", L"COCHES EN LA CALLE, VECES LOS DEL ORIGINAL. NO EN RED"}},
 };
 const s32 kNumTranslations = sizeof(kTranslations) / sizeof(kTranslations[0]);
 
@@ -667,6 +831,8 @@ const char* ScreenName(Id id)
             return "touch_size";
         case kTouchOpacity:
             return "touch_opacity";
+        case kTouchLook:
+            return "port_touch_look";
         case kLightEffects:
             return "light_effects";
         case kTextureFilter:
@@ -713,12 +879,58 @@ const char* ScreenName(Id id)
             return "port_gun_effects";
         case kBloodEffects:
             return "port_blood_effects";
+        case kPauseMenu:
+            return "port_pause_menu";
+        case kGodMode:
+            return "port_god_mode";
+        case kAllWeapons:
+            return "port_all_weapons";
+        case kKeepWeapons:
+            return "port_keep_weapons";
+        case kEndlessAmmo:
+            return "port_endless_ammo";
+        case kDoubleDamage:
+            return "port_double_damage";
+        case kInvisibility:
+            return "port_invisibility";
+        case kJailCard:
+            return "port_jail_card";
+        case kFreeShopping:
+            return "port_free_shopping";
+        case kOnlyElvis:
+            return "port_only_elvis";
+        case kMuggers:
+            return "port_muggers";
+        case kNakedPeds:
+            return "port_naked_peds";
+        case kMiniCars:
+            return "port_mini_cars";
+        case kWholeMap:
+            return "port_whole_map";
+        case kFrenzyTime:
+            return "port_frenzy_time";
+        case kFrenzyTargets:
+            return "port_frenzy_targets";
         case kMinimap:
             return "port_minimap";
         case kMinimapOnly:
             return "port_minimap_only";
         case kMinimapSkin:
             return "port_minimap_skin";
+        case kSubtitleColour:
+            return "port_subtitle_colour";
+        case kHighlightColour:
+            return "port_highlight_colour";
+        case kSubtitleOutline:
+            return "port_subtitle_outline";
+        case kSubtitleBox:
+            return "port_subtitle_box";
+        case kSubtitleKeyWords:
+            return "port_subtitle_key_words";
+        case kPedDensity:
+            return "port_ped_density";
+        case kTrafficDensity:
+            return "port_traffic_density";
         case kCarCamera:
             return "port_car_camera";
         case kCarZoom:
@@ -752,6 +964,20 @@ s32 ScreenDefault(Id id)
     {
         return 60;
     }
+    // The original's highlight: the font's first remap.
+    if (id == kHighlightColour)
+    {
+        return 2;
+    }
+    // The briefs wrapped whole in '#' with their key words in the text colour read better turned round.
+    if (id == kSubtitleKeyWords)
+    {
+        return 1;
+    }
+    if (id == kPedDensity || id == kTrafficDensity)
+    {
+        return kMinDensity;
+    }
 #if defined(GTA2_PORT_SDL)
     if (id == kHudScale)
     {
@@ -774,7 +1000,7 @@ s32 ScreenDefault(Id id)
     {
         return 18;
     }
-    if (id == kVibration)
+    if (id == kVibration || id == kPauseMenu)
     {
         return 1;
     }
@@ -899,6 +1125,7 @@ const s32 kMaxTouchSize = 200;
 const s32 kMinTouchOpacity = 10;
 const s32 kMaxTouchOpacity = 100;
 const wchar_t* const kTouchModes[] = {L"AUTO", L"ON", L"OFF"};
+const wchar_t* const kMinimapArrowModes[] = {L"OFF", L"ON", L"TARGET ONLY"};
 s32 sHudScale = -1;
 s32 sSafeArea = -1;
 s32 sTwinStick = -1;
@@ -1356,6 +1583,11 @@ f32 TouchOpacity()
     return Clamp(Screen(kTouchOpacity), kMinTouchOpacity, kMaxTouchOpacity) / 10 * 10 / 100.0f;
 }
 
+bool TouchLook()
+{
+    return Screen(kTouchLook) != 0;
+}
+
 f32 SafeArea()
 {
     return SafeAreaPercent() / 100.0f;
@@ -1459,9 +1691,62 @@ bool Minimap()
     return Screen(kMinimap) != 0;
 }
 
+s32 MinimapArrows()
+{
+    return Clamp(Screen(kMinimapOnly), 0, 2);
+}
+
 bool MinimapOnly()
 {
-    return Screen(kMinimapOnly) != 0;
+    return MinimapArrows() == 1;
+}
+
+bool ModernPauseMenu()
+{
+#if defined(GTA2_PORT_SDL)
+    return Screen(kPauseMenu) != 0;
+#else
+    return false;
+#endif
+}
+
+s32 SubtitleColour()
+{
+    return Clamp(Screen(kSubtitleColour), 0, kNumSubtitleColours - 1);
+}
+
+s32 HighlightColour()
+{
+    return Clamp(Screen(kHighlightColour), 0, kNumSubtitleColours - 1);
+}
+
+s32 SubtitleOutline()
+{
+    return Clamp(Screen(kSubtitleOutline), 0, kNumSubtitleOutlines - 1);
+}
+
+bool SubtitleKeyWords()
+{
+    return Screen(kSubtitleKeyWords) != 0;
+}
+
+s32 PedDensity()
+{
+    return Clamp(Screen(kPedDensity), kMinDensity, kMaxDensity);
+}
+
+s32 TrafficDensity()
+{
+    return Clamp(Screen(kTrafficDensity), kMinDensity, kMaxDensity);
+}
+
+bool SubtitleBox()
+{
+#if defined(GTA2_PORT_SDL)
+    return Screen(kSubtitleBox) != 0;
+#else
+    return false;
+#endif
 }
 
 s32 MinimapSkin()
@@ -1487,6 +1772,186 @@ bool InfiniteLives()
 void ApplyInfiniteLives(bool demo)
 {
     gDo_infinite_lives = (InfiniteLives() && !demo) || gRegistry.Debug_Setting_Exists("do_infinite_lives");
+}
+
+bool GodMode()
+{
+    return Screen(kGodMode) != 0;
+}
+
+bool AllWeapons()
+{
+    return Screen(kAllWeapons) != 0;
+}
+
+bool KeepWeapons()
+{
+    return Screen(kKeepWeapons) != 0;
+}
+
+s32 EndlessAmmo()
+{
+    return Clamp(Screen(kEndlessAmmo), 0, 3);
+}
+
+bool DoubleDamage()
+{
+    return Screen(kDoubleDamage) != 0;
+}
+
+bool Invisibility()
+{
+    return Screen(kInvisibility) != 0;
+}
+
+bool JailCard()
+{
+    return Screen(kJailCard) != 0;
+}
+
+bool FreeShopping()
+{
+    return Screen(kFreeShopping) != 0;
+}
+
+bool OnlyElvis()
+{
+    return Screen(kOnlyElvis) != 0;
+}
+
+bool Muggers()
+{
+    return Screen(kMuggers) != 0;
+}
+
+bool NakedPeds()
+{
+    return Screen(kNakedPeds) != 0;
+}
+
+bool MiniCars()
+{
+    return Screen(kMiniCars) != 0;
+}
+
+bool WholeMap()
+{
+    return Screen(kWholeMap) != 0;
+}
+
+namespace
+{
+// MONEY AND RESPECT's player: the local one of a single player game but a replay, NULL otherwise.
+Player* EditedPlayer()
+{
+    Player* pPlayer = gGame_0x40 && port_GameRunning() && !IsNetworkGame() && !PortSaves::Replaying() ? gGame_0x40->mLocalPlayer : NULL;
+    return pPlayer && pPlayer->mPlayerPed ? pPlayer : NULL;
+}
+
+// The level's gangs in the HUD's order (Hud_GangRespectBars), the first of RESPECT's three for kRespect1.
+Gang* RespectGang(Id id)
+{
+    if (id < kRespect1 || id > kRespect3 || !gGangPool_CA8)
+    {
+        return NULL;
+    }
+    s32 n = id - kRespect1;
+    for (s32 i = 0; i < GTA2_COUNTOF_S(gGangPool_CA8->mGangList); i++)
+    {
+        Gang* pGang = &gGangPool_CA8->mGangList[i];
+        if (pGang->mUsed && pGang->HasKillRespectChange() && !n--)
+        {
+            return pGang;
+        }
+    }
+    return NULL;
+}
+
+// MONEY's steps, the original's cheats' 200,000 and 9,999,999 among them.
+const s32 kMoneySteps[] = {0, 1000, 5000, 10000, 25000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000, 9999999};
+const s32 kNumMoneySteps = sizeof(kMoneySteps) / sizeof(kMoneySteps[0]);
+
+// WANTED LEVEL's points for each number of stars (Ped::get_wanted_star_count).
+const s16 kWantedPoints[] = {cop_level_ped_enum::cop_0_stars, cop_level_ped_enum::cop_1_stars, cop_level_ped_enum::cop_2_stars,
+                             cop_level_ped_enum::cop_3_stars, cop_level_ped_enum::cop_4_stars, cop_level_ped_enum::cop_5_stars,
+                             cop_level_ped_enum::cop_6_stars};
+const s32 kMaxStars = 6;
+
+// OPEN ALL CITIES' player: the one the frontend's PLAY page opens with (plyrslot, Frontend.cpp).
+u8 CitiesSlot()
+{
+    const s32 slot = static_cast<s32>(gRegistry.Get_Player_Setting("plyrslot"));
+    return static_cast<u8>(Clamp(slot, 0, GTA2_COUNTOF_S(gPlyDat->mPlyrStats) - 1));
+}
+
+// The main cities open for that player, of the three.
+s32 OpenCities()
+{
+    if (!gPlyDat)
+    {
+        return 0;
+    }
+    const PlySlot& slot = gPlyDat->mPlyrStats[CitiesSlot()];
+    s32 open = 0;
+    for (s32 i = 0; i < 3; i++)
+    {
+        open += slot.mPlyrStageStats[i][0].mIsStageUnlocked != 0;
+    }
+    return open;
+}
+} // namespace
+
+bool Shown(Id id)
+{
+    switch (id)
+    {
+        case kOpenCities:
+            return !port_GameRunning() && gPlyDat;
+        case kMoney:
+        case kLives:
+        case kMultiplier:
+        case kWanted:
+            return EditedPlayer() != NULL;
+        case kRespect1:
+        case kRespect2:
+        case kRespect3:
+            return EditedPlayer() && RespectGang(id);
+        default:
+            return true;
+    }
+}
+
+bool GangName(Id id, wchar_t* pOut, s32 size)
+{
+    const Gang* pGang = RespectGang(id);
+    if (!pGang || size < 4)
+    {
+        return false;
+    }
+    char key[16];
+    snprintf(key, sizeof(key), "ganga%d", pGang->mArrowColour);
+    if (gText_0x14 && gText_0x14->KeyExists(key))
+    {
+        wcsncpy(pOut, gText_0x14->Find(key), size - 1);
+        pOut[size - 1] = 0;
+        gText_0x14->StrToUpper(pOut);
+    }
+    else
+    {
+        wcscpy(pOut, pGang->GetNameWide());
+    }
+    return pOut[0] != 0;
+}
+
+s32 FrenzyTimePercent()
+{
+    return IsNetworkGame() || PortSaves::Replaying() ? 100 : kFrenzyTimes[Clamp(Screen(kFrenzyTime), 0, kNumFrenzySteps - 1)];
+}
+
+s32 FrenzyTargetPercent()
+{
+    return IsNetworkGame() || PortSaves::Replaying() ? 100
+                                                      : kFrenzyTargetShares[Clamp(Screen(kFrenzyTargets), 0, kNumFrenzySteps - 1)];
 }
 
 const wchar_t* Help(Id id)
@@ -1522,6 +1987,9 @@ const wchar_t* Help(Id id)
             return L"THE TOUCH CONTROLS' SIZE, IN PERCENT";
         case kTouchOpacity:
             return L"HOW SOLID THE TOUCH CONTROLS ARE DRAWN, IN PERCENT";
+        case kTouchLook:
+            return Screen(id) ? L"DRAG WHERE NO CONTROL IS TO LOOK AROUND, THE VIEW COMES BACK WHEN YOU LET GO"
+                              : L"THE VIEW STAYS ON THE PLAYER";
         case kControls:
             return TwinStick() ? L"ON FOOT: WALK, AND AIM WITH THE MOUSE OR RIGHT STICK"
                                : L"ON FOOT: THE ORIGINAL'S TANK CONTROLS";
@@ -1550,10 +2018,64 @@ const wchar_t* Help(Id id)
         case kMinimap:
             return L"A MAP OF THE STREETS AROUND YOU, WITH JOBS AND TARGETS";
         case kMinimapOnly:
-            return Screen(id) ? L"THE GAME'S ARROWS HIDDEN: PHONES AND TARGETS ON THE MINIMAP ONLY"
-                              : L"THE GAME'S ARROWS AS ALWAYS, WITH THE MINIMAP";
+            return MinimapArrows() == 1   ? L"THE GAME'S ARROWS HIDDEN: PHONES AND TARGETS ON THE MINIMAP ONLY"
+                : MinimapArrows() == 2 ? L"NO ARROWS TO THE GANGS' PHONES: ONLY TO THE JOB'S TARGETS AND THE JOB CHOSEN IN JOBS"
+                                       : L"THE GAME'S ARROWS AS ALWAYS, WITH THE MINIMAP";
+        case kGodMode:
+            return L"NOTHING HURTS YOU";
+        case kAllWeapons:
+            return L"EVERY WEAPON, ITS AMMO KEPT FULL";
+        case kFrenzyTime:
+            return L"A KILL FRENZY'S TIME, TIMES THE ORIGINAL'S";
+        case kFrenzyTargets:
+            return L"HOW MANY A KILL FRENZY ASKS FOR, TIMES THE ORIGINAL'S";
+        case kKeepWeapons:
+            return L"DEAD OR BUSTED, YOU KEEP YOUR WEAPONS AND POWER-UPS";
+        case kEndlessAmmo:
+            return L"THE ELECTROGUN, THE FLAMETHROWER OR BOTH NEVER RUN OUT";
+        case kDoubleDamage:
+            return L"THE DOUBLE DAMAGE POWER-UP, FOR AS LONG AS THIS IS ON";
+        case kInvisibility:
+            return L"THE INVISIBILITY POWER-UP, FOR AS LONG AS THIS IS ON";
+        case kJailCard:
+            return L"BUSTED, YOU KEEP WEAPONS, POWER-UPS AND MULTIPLIER";
+        case kFreeShopping:
+            return L"RESPRAYS, NEW PLATES AND CAR WEAPONS COST NOTHING";
+        case kOpenCities:
+            return L"EVERY CITY AND BONUS LEVEL, FOR THE LAST PLAYER CHOSEN";
+        case kOnlyElvis:
+            return L"EVERY NEW PEDESTRIAN IS AN ELVIS";
+        case kMuggers:
+            return L"HALF THE NEW PEDESTRIANS ARE MUGGERS";
+        case kNakedPeds:
+            return L"NEW PEDESTRIANS WEAR NOTHING";
+        case kMiniCars:
+            return L"NEW CARS ARE HALF THE SIZE";
+        case kWholeMap:
+            return L"THE MAP AND MINIMAP SHOW EVERY PLACE, AS IF EXPLORED";
+        case kPauseMenu:
+            return Screen(id) ? L"OVER THE GAME, WITH THE MAP, PROGRESS AND TABS" : L"THE PAUSE MENU AS A LIST, AS BEFORE";
         case kMinimapSkin:
             return MinimapSkin() ? L"A PLAIN ROUND RADAR, AS IN GTA3" : L"A POLICE SCANNER IN THE STYLE OF THE HUD";
+        case kSubtitleColour:
+            return L"THE COLOUR OF THE JOB BRIEFS AT THE BOTTOM OF THE SCREEN";
+        case kHighlightColour:
+            return L"THE COLOUR OF THE WORDS THE BRIEFS HIGHLIGHT";
+        case kSubtitleOutline:
+        {
+            static const wchar_t* const kHelp[] = {L"THE BRIEFS' LETTERS AS IN 1999", L"A DARK SHADOW UNDER THE BRIEFS' LETTERS",
+                                                   L"A DARK OUTLINE AROUND THE BRIEFS' LETTERS"};
+            return kHelp[SubtitleOutline()];
+        }
+        case kSubtitleBox:
+            return L"A DARK BOX BEHIND THE BRIEFS, FOR BRIGHT STREETS";
+        case kSubtitleKeyWords:
+            return Screen(id) ? L"THE HIGHLIGHT COLOUR FOR KEY WORDS ONLY, IN EVERY BRIEF"
+                              : L"AS IN 1999: SOME BRIEFS HIGHLIGHTED WHOLE BUT THEIR KEY WORDS";
+        case kPedDensity:
+            return L"PEOPLE IN THE STREETS, TIMES THE ORIGINAL'S. NOT IN A NETWORK GAME";
+        case kTrafficDensity:
+            return L"CARS ON THE ROADS, TIMES THE ORIGINAL'S. NOT IN A NETWORK GAME";
         case kCarZoom:
             return L"IN A CAR, CAMERA ZOOM PLUS THESE STEPS: BELOW 0 SEES FURTHER";
         case kCarCamera:
@@ -1661,6 +2183,45 @@ bool Range(Id id, s32* pMin, s32* pMax, s32* pValue)
             *pMax = 10;
             *pValue = VolumeStep(gRegistry.Get_Sound_Setting(id == kSfxVolume ? "SFXVol" : "CDVol", 127));
             return true;
+        case kLives:
+        case kMultiplier:
+        case kWanted:
+        case kRespect1:
+        case kRespect2:
+        case kRespect3:
+        {
+            const Player* pPlayer = EditedPlayer();
+            if (!pPlayer)
+            {
+                return false;
+            }
+            if (id == kLives || id == kMultiplier)
+            {
+                *pMin = id == kLives ? 0 : 1;
+                *pMax = 99;
+                *pValue = (id == kLives ? pPlayer->mLives : pPlayer->mMultipliers).get_value();
+            }
+            else if (id == kWanted)
+            {
+                *pMin = 0;
+                *pMax = kMaxStars;
+                *pValue = pPlayer->mPlayerPed->get_wanted_star_count();
+            }
+            else
+            {
+                // In tens, -100 to 100.
+                const Gang* pGang = RespectGang(id);
+                if (!pGang)
+                {
+                    return false;
+                }
+                const s32 respect = pGang->GetRespectForPlayer(pPlayer->get_idx());
+                *pMin = -10;
+                *pMax = 10;
+                *pValue = (respect < 0 ? respect - 5 : respect + 5) / 10;
+            }
+            return true;
+        }
         case kBrightness:
             *pMin = 1;
             *pMax = 20;
@@ -1828,8 +2389,107 @@ void Value(Id id, wchar_t* pOut)
         case kMinimapSkin:
             Format(pOut, kValueLength, L"%ls", Translate(kMinimapSkins[MinimapSkin()]));
             break;
+        case kPauseMenu:
+            Format(pOut, kValueLength, L"%ls", Translate(Screen(id) ? L"MODERN" : L"CLASSIC"));
+            break;
+        case kPedDensity:
+        case kTrafficDensity:
+        {
+            const s32 density = id == kPedDensity ? PedDensity() : TrafficDensity();
+            if (density == kMinDensity)
+            {
+                Format(pOut, kValueLength, L"%ls", Translate(L"ORIGINAL"));
+            }
+            else if (density % 4)
+            {
+                // In quarters: X1.25, X1.5, X1.75
+                Format(pOut, kValueLength, L"X%d.%d", density / 4, density % 4 == 2 ? 5 : density % 4 * 25);
+            }
+            else
+            {
+                Format(pOut, kValueLength, L"X%d", density / 4);
+            }
+            break;
+        }
+        case kFrenzyTime:
+        case kFrenzyTargets:
+        {
+            const s32 step = Clamp(Screen(id), 0, kNumFrenzySteps - 1);
+            if (step == 0)
+            {
+                wcscpy(pOut, Translate(L"ORIGINAL"));
+            }
+            else
+            {
+                wcscpy(pOut, id == kFrenzyTime ? kFrenzyTimeNames[step] : kFrenzyTargetNames[step]);
+            }
+            break;
+        }
+        case kEndlessAmmo:
+        {
+            static const wchar_t* const kAmmoNames[] = {L"OFF", L"ELECTROGUN", L"FLAMETHROWER", L"BOTH"};
+            wcscpy(pOut, Translate(kAmmoNames[EndlessAmmo()]));
+            break;
+        }
+        case kOpenCities:
+            swprintf(pOut, L"%d/3", OpenCities());
+            break;
+        case kMoney:
+        case kLives:
+        case kMultiplier:
+        case kWanted:
+        case kRespect1:
+        case kRespect2:
+        case kRespect3:
+        {
+            const Player* pPlayer = EditedPlayer();
+            const Gang* pGang = RespectGang(id);
+            if (!pPlayer)
+            {
+                break;
+            }
+            if (id == kMoney)
+            {
+                const s32 money = pPlayer->mScores.mMoney.get_value();
+                swprintf(pOut, money < 0 ? L"-$%d" : L"$%d", money < 0 ? -money : money);
+            }
+            else if (id == kLives || id == kMultiplier)
+            {
+                swprintf(pOut, L"%d", (id == kLives ? pPlayer->mLives : pPlayer->mMultipliers).get_value());
+            }
+            else if (id == kWanted)
+            {
+                swprintf(pOut, L"%d", pPlayer->mPlayerPed->get_wanted_star_count());
+            }
+            else if (pGang)
+            {
+                swprintf(pOut, L"%d", pGang->GetRespectForPlayer(pPlayer->get_idx()));
+            }
+            break;
+        }
+        case kSubtitleColour:
+        case kHighlightColour:
+        {
+            const s32 colour = id == kSubtitleColour ? SubtitleColour() : HighlightColour();
+            const wchar_t* pName = Translate(kSubtitleColours[colour / 2]);
+            if (colour % 2)
+            {
+                Format(pOut, kValueLength, Translate(L"BRIGHT %ls"), pName);
+            }
+            else
+            {
+                Format(pOut, kValueLength, L"%ls", pName);
+            }
+            break;
+        }
+        case kSubtitleOutline:
+            Format(pOut, kValueLength, L"%ls", Translate(kSubtitleOutlines[SubtitleOutline()]));
+            break;
         case kTouchControls:
             Format(pOut, kValueLength, L"%ls", Translate(kTouchModes[TouchControls()]));
+            break;
+        case kMinimapOnly:
+            Format(pOut, kValueLength, L"%ls", Translate(kMinimapArrowModes[MinimapArrows()]));
             break;
         case kTouchSize:
         case kTouchOpacity:
@@ -2010,6 +2670,7 @@ void Change(Id id, s32 delta)
         case kLightEffects:
         case kClock:
         case kAimCamera:
+        case kTouchLook:
         case kStrafeAnimation:
         case kCrosshair:
         case kVibration:
@@ -2022,8 +2683,110 @@ void Change(Id id, s32 delta)
         case kGunEffects:
         case kBloodEffects:
         case kMinimap:
-        case kMinimapOnly:
+        case kPauseMenu:
+        case kGodMode:
+        case kAllWeapons:
+        case kKeepWeapons:
+        case kDoubleDamage:
+        case kInvisibility:
+        case kJailCard:
+        case kFreeShopping:
+        case kOnlyElvis:
+        case kMuggers:
+        case kNakedPeds:
+        case kMiniCars:
+        case kWholeMap:
             gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);
+            break;
+        case kFrenzyTime:
+        case kFrenzyTargets:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(Clamp(Screen(id), 0, kNumFrenzySteps - 1) + delta, kNumFrenzySteps));
+            break;
+        case kEndlessAmmo:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(EndlessAmmo() + delta, 4));
+            break;
+        case kOpenCities:
+            // TUMYFROG's, for the player the PLAY page shows; it lays its stages out again as it opens (Frontend::UpdateMenuForCurrPlayer).
+            if (gPlyDat && !inGame)
+            {
+                gGameSession.SetPlySlotIdx(static_cast<char_type>(CitiesSlot()));
+                gPlyDat->UnlockAllStages();
+            }
+            break;
+        case kMoney:
+        case kLives:
+        case kMultiplier:
+        case kWanted:
+        case kRespect1:
+        case kRespect2:
+        case kRespect3:
+        {
+            Player* pPlayer = EditedPlayer();
+            if (!pPlayer)
+            {
+                break;
+            }
+            if (id == kMoney)
+            {
+                // The next step up or down from the money there is.
+                const s32 money = pPlayer->mScores.mMoney.get_value();
+                s32 target = delta > 0 ? kMoneySteps[kNumMoneySteps - 1] : kMoneySteps[0];
+                for (s32 i = 0; i < kNumMoneySteps; i++)
+                {
+                    const s32 step = kMoneySteps[delta > 0 ? i : kNumMoneySteps - 1 - i];
+                    if (delta > 0 ? step > money : step < money)
+                    {
+                        target = step;
+                        break;
+                    }
+                }
+                pPlayer->mScores.SetMoney(target);
+                break;
+            }
+            s32 min;
+            s32 max;
+            s32 value;
+            if (!Range(id, &min, &max, &value))
+            {
+                break;
+            }
+            value = Clamp(value + delta, min, max);
+            if (id == kLives)
+            {
+                pPlayer->mLives.SetValueClamped(value);
+            }
+            else if (id == kMultiplier)
+            {
+                pPlayer->mMultipliers.SetValueClamped(value);
+            }
+            else if (id == kWanted)
+            {
+                pPlayer->mPlayerPed->mWantedPoints = kWantedPoints[value];
+            }
+            else
+            {
+                RespectGang(id)->SetRespect(pPlayer->get_idx(), static_cast<char_type>(value * 10));
+            }
+            break;
+        }
+        case kSubtitleBox:
+        case kSubtitleKeyWords:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);
+            break;
+        case kPedDensity:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(PedDensity() + delta, kMinDensity, kMaxDensity));
+            break;
+        case kTrafficDensity:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(TrafficDensity() + delta, kMinDensity, kMaxDensity));
+            break;
+        case kSubtitleColour:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(SubtitleColour() + delta, kNumSubtitleColours));
+            break;
+        case kHighlightColour:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(HighlightColour() + delta, kNumSubtitleColours));
+            break;
+        case kSubtitleOutline:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(SubtitleOutline() + delta, kNumSubtitleOutlines));
             break;
         case kInfiniteLives:
             gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);
@@ -2119,6 +2882,9 @@ void Change(Id id, s32 delta)
         case kTouchControls:
             gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(TouchControls() + delta, 3));
             break;
+        case kMinimapOnly:
+            gRegistry.Set_Screen_Setting(ScreenName(id), Wrap(MinimapArrows() + delta, 3));
+            break;
         case kTouchSize:
             gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(Clamp(Screen(id), kMinTouchSize, kMaxTouchSize) / 10 * 10 + delta * 10,
                                                                kMinTouchSize, kMaxTouchSize));
@@ -2170,6 +2936,35 @@ Fix16 PortCameraZoom(Fix16 zoom)
 void PortSetNetworkCameraZoom(s32 step)
 {
     PortSettings::sNetworkZoomFactor = PortSettings::ZoomFactor(step);
+}
+
+// PEDESTRIANS and TRAFFIC: what spawns must be what it was on a network game's other ends and as a replay was recorded.
+s32 PortPedScale()
+{
+    if (bStartNetworkGame || PortSaves::Replaying())
+    {
+        return 256;
+    }
+    return static_cast<s32>(PortSettings::PedDensity() * 64 * PortViewScale() + 0.5f);
+}
+
+s32 PortTrafficScale()
+{
+    return bStartNetworkGame || PortSaves::Replaying() ? 256 : PortSettings::TrafficDensity() * 64;
+}
+
+// A trace of Downtown's traffic at 960x544, the original's 16 cars at CAMERA ZOOM 0 and -6 (a view 4.1 times as large):
+// about the same share of them in the view, 0.29 and 0.27, so as many more in the view as the limit's more. With the
+// limit scaled, -6 had 9.5 cars in the view to 0's 2.2, as dense; and no more at X2, where a try spawns every time.
+s32 PortTrafficLimit()
+{
+    const s32 limit = gPortTrafficCap * gPortSpawnPlayers;
+    if (bStartNetworkGame || PortSaves::Replaying())
+    {
+        return limit;
+    }
+    const s32 scaled = static_cast<s32>(limit * PortSettings::TrafficDensity() * 0.25f * PortViewScale() + 0.5f);
+    return scaled < limit ? limit : (scaled > kPortMaxTraffic ? kPortMaxTraffic : scaled);
 }
 
 // The camera decides where traffic spawns: a network game's ends and a replay's recording must have the same.

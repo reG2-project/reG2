@@ -72,6 +72,7 @@
 #include "winmain.hpp"
 #if defined(GTA2_PORT)
 // Port: save checks (PortSaves::IsValid).
+#include "../port/src/cheats.hpp"
 #include "../port/src/saves.hpp"
 // Port: VIBRATION for explosions (ShakeCamerasAtPos).
 #include "../port/src/rumble.hpp"
@@ -1384,6 +1385,7 @@ Game::~Game()
     // the next game's first logic step, before Game::Draw sets it again.
     gViewCamera = NULL;
     PortTwinStick::FreeSplits();
+    PortCheats::Reset();
 #endif
 
     GTA2_DELETE_AND_NULL(gpRng);

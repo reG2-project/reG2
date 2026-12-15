@@ -211,6 +211,7 @@ enum FingerKind
     kMouseFinger,
     kMapFinger,
     kBlocked, // in a game on no control: kept from the game's mouse
+    kLookFinger, // in a game on no control with TOUCH LOOK on: drags the view (touch_look.cpp)
 };
 
 struct Finger
@@ -654,6 +655,24 @@ void SetUsed(bool touch)
     }
 }
 
+// A finger put down in a game on no control: TOUCH LOOK's drag if it is on and no other finger drags the view; else kept
+// from the game's mouse.
+FingerKind FreeFinger()
+{
+    if (!PortSettings::TouchLook())
+    {
+        return kBlocked;
+    }
+    for (const Finger& o : sFingers)
+    {
+        if (o.mKind == kLookFinger)
+        {
+            return kBlocked;
+        }
+    }
+    return kLookFinger;
+}
+
 void StartFinger(const SDL_TouchFingerEvent& t)
 {
     Finger* pFree = NULL;
@@ -726,7 +745,10 @@ void StartFinger(const SDL_TouchFingerEvent& t)
                 sSticks[stick] = {true, x, y, 0, 0, 0};
                 return;
             }
-            f.mKind = kBlocked;
+            // The left half while its stick is held stays the stick's.
+            f.mKind = stick < 0 ? FreeFinger() : kBlocked;
+            f.mX = x;
+            f.mY = y;
             return;
         }
     }
@@ -744,7 +766,10 @@ void StartFinger(const SDL_TouchFingerEvent& t)
     }
     else
     {
-        f.mKind = kBlocked;
+        // The controls hidden (OFF, or a gamepad or keyboard in use): the whole screen is free.
+        f.mKind = FreeFinger();
+        f.mX = x;
+        f.mY = y;
     }
 }
 
@@ -771,6 +796,10 @@ void MoveFinger(const SDL_TouchFingerEvent& t)
             break;
         case kMapFinger:
             MapMove(*pF, t, x, y);
+            break;
+        case kLookFinger:
+            pF->mX = x;
+            pF->mY = y;
             break;
         default:
             break;
@@ -1517,6 +1546,24 @@ f32 LeftStickTop()
     f32 x, y;
     StickHome(0, &x, &y);
     return y - kStickRadius * sLayout.mUnit;
+}
+
+bool LookFinger(float* pX, float* pY, int* pId)
+{
+    for (s32 i = 0; i < kMaxFingers; i++)
+    {
+        const Finger& f = sFingers[i];
+        if (f.mKind == kLookFinger)
+        {
+            int frameW = 640, frameH = 480;
+            port_FrameSize(&frameW, &frameH);
+            *pX = f.mX / static_cast<f32>(frameW);
+            *pY = f.mY / static_cast<f32>(frameH);
+            *pId = static_cast<int>(f.mId);
+            return true;
+        }
+    }
+    return false;
 }
 
 void Draw()
