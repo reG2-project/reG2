@@ -182,6 +182,9 @@ void DrawGlow(const View& v, f32 x, f32 y, f32 size, f32 r, f32 g, f32 b);
 
 // The peds attacking the player, the gangs that hate them, and the law (minimap_threats.cpp).
 void DrawThreats(const View& v);
+// A sprite of the player's style as the HUD draws them, centred at (x, y), its longer side width screen pixels, turned by
+// angle (Ang16, 1440 a turn), see-through below alpha 1.
+void DrawSprite(s32 type, s16 sprite, s32 paletteType, s16 remap, f32 x, f32 y, f32 width, f32 alpha, s32 angle = 0);
 // A gang's icon from the respect meters, size HUD pixels wide.
 void DrawGangIcon(const View& v, s32 arrowColour, f32 x, f32 y, f32 size);
 // A phone's badge: the arrow's colour 1 yellow, 2 red, 3 green, else a gang's information phone.

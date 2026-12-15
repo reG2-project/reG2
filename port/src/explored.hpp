@@ -15,6 +15,9 @@ void Start(const char_type* pSaveName);
 // Every cell the square across blocks wide centred on (x, y), in blocks, touches: the minimap's view.
 void Mark(f32 x, f32 y, f32 across);
 bool IsExplored(f32 x, f32 y);
+// The CHEATS' WHOLE MAP is on, but in a network game: every cell explored while it is, the marks still kept and saved as
+// they are.
+bool Whole();
 // kBytes, as saved.
 const u8* Bits();
 } // namespace PortExplored
