@@ -1,7 +1,7 @@
 // The log: SDL's log lines kept in memory, written to reG2.log (a network server's: reG2-server.log, so a client
 // beside it keeps its own) only for a crash or an error box, in $RECOMPLAUNCHER_DATA, else next to the executable
 // when that folder is writable, else in the per-user folder.
-// $GTA2_LOG_FILE: every line written to that file as it comes.
+// $GTA2_LOG_FILE: every line written to that file as it comes. Lines stop at kMaxBytes (a crash's report still goes).
 #include "port_platform.hpp"
 #include "../../src/build_id.hpp"
 #include <stdio.h>
@@ -38,6 +38,7 @@ const char kEol[] = "\n";
 
 const size_t kFirstLines = 200;
 const size_t kLastLines = 300;
+const size_t kMaxBytes = 8 << 20;
 
 struct State
 {
@@ -47,6 +48,7 @@ struct State
     size_t mDropped = 0;
     File mFile = NoFile();
     std::string mPath;
+    size_t mWritten = 0; // by WriteLine
 };
 
 // Built on first use: the log starts in a constructor that may run before this file's.
@@ -116,7 +118,15 @@ void Write(const char* text, size_t size)
 
 void WriteLine(const std::string& line)
 {
-    Write(line.data(), line.size());
+    State& s = S();
+    if (s.mWritten > kMaxBytes)
+    {
+        return;
+    }
+    static const std::string kFull = "(the log is full: no more lines)";
+    s.mWritten += line.size() + sizeof(kEol) - 1;
+    const std::string& text = s.mWritten > kMaxBytes ? kFull : line;
+    Write(text.data(), text.size());
     Write(kEol, sizeof(kEol) - 1);
 }
 

@@ -10,6 +10,8 @@ namespace net
 // neither, every map of data/, net::OneOfEachMap) and what a vote chooses from (the rotation, else every map there is);
 // sc.game.players in: --players (0: NET_MAX_PLAYERS), the slots of every map; false: an error, printed
 bool SetUpMaps(const std::string& map, const std::string& maps, ServerConfig& sc);
+// Every playable map of data/, once each (net::OneOfEachMap), by name
+std::vector<MapFiles> DataMaps();
 // The name players know a map by: data/<name>.mmp's Description without its " 6player" ("Face Off" for mp5-6p), as
 // the original lobby listed them; <name> without one
 std::string MapTitle(const std::string& name);

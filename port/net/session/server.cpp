@@ -2,11 +2,13 @@
 // every player's input for the next tick, and send each client a snapshot of its area as a delta to the newest one
 // it has acknowledged.
 #include "server.hpp"
+#include "upnp.hpp"
 #include "env.hpp"
 #include "../core/crc32.hpp"
 #include "../maps.hpp"
 #include <algorithm>
 #include <chrono>
+#include <ctype.h>
 #include <math.h>
 #include <random>
 #include <stdio.h>
@@ -17,8 +19,9 @@
 namespace
 {
 const uint32_t kArenaPeer = ~0u; // an arena bot's slot (no transport peer has it)
-const int kHelloWaitMs = 10000;
+const int kHelloWaitMs = 4000;
 const int kDesertedWaitMs = 100;
+const int kTakeOverMs = 2000; // a rejoin takes its slot from a connection only once it has sent no command this long
 const int kComeBackSec = 40; // a client tries to reconnect for 30 s (client.cpp, kGiveUpMs) after its own timeout
 
 long long NowMs()
@@ -178,7 +181,15 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     }
     else
     {
-        mTransport.reset(CreateServerTransport(config.port, (uint32_t)config.slots + 4, error));
+        for (int i = 0; i < std::max(1, config.portTries) && !mTransport; i++)
+        {
+            mConfig.port = (uint16_t)(config.port + i);
+            mTransport.reset(CreateServerTransport(mConfig.port, (uint32_t)config.slots + 4, error));
+        }
+        if (!mTransport && config.portTries > 1)
+        {
+            *error = "can't listen on ports " + std::to_string(config.port) + " to " + std::to_string(mConfig.port);
+        }
     }
     if (!mTransport)
     {
@@ -238,7 +249,13 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     mPrint.gmp = engine::DataFileCrc(mConfig.game.gmp);
     mPrint.sty = engine::DataFileCrc(mConfig.game.sty);
     mPrint.scr = engine::DataFileCrc(mConfig.game.scr);
-    printf("net: server on port %u, %d player slots, %s, reG2 %s\n", config.port, config.slots, config.game.scr.c_str(), config.build.c_str());
+    printf("net: server on port %u, %d player slots, %s, reG2 %s%s%s\n", mConfig.port, config.slots, config.game.scr.c_str(), config.build.c_str(),
+           config.title.empty() ? "" : ", ", config.title.c_str());
+    if (!mReplay)
+    {
+        mListing.Start(mTransport.get(), mConfig.coordinator);
+    }
+    UpdateListing();
     return true;
 }
 
@@ -266,6 +283,35 @@ std::string net::Server::Refusal(const Hello& hello, bool read) const
         return "your data/nyc.gci differs from the server's";
     }
     return "";
+}
+
+// --password, any case: none given, a wrong one, or too many wrong ones from the peer's IP (PasswordTries)
+net::Reject::Kind net::Server::CheckPassword(uint32_t peer, const Hello& hello, std::string* refusal)
+{
+    if (mConfig.password.empty())
+    {
+        return Reject::kOther;
+    }
+    const uint32_t ip = mTransport->PeerHost(peer);
+    if (mWrongPasswords.Locked(ip, NowMs()))
+    {
+        *refusal = "too many wrong passwords, try again in a minute";
+        return Reject::kWrongPassword;
+    }
+    if (hello.password.size() == mConfig.password.size() &&
+        std::equal(hello.password.begin(), hello.password.end(), mConfig.password.begin(),
+                   [](char a, char b) { return toupper((unsigned char)a) == toupper((unsigned char)b); }))
+    {
+        return Reject::kOther;
+    }
+    if (hello.password.empty())
+    {
+        *refusal = "this game needs a password";
+        return Reject::kPasswordNeeded;
+    }
+    mWrongPasswords.Wrong(ip, NowMs());
+    *refusal = "wrong password";
+    return Reject::kWrongPassword;
 }
 
 // A slot whose person dropped lately: kept for a reconnect
@@ -382,12 +428,14 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
     Hello hello;
     BitWriter w;
     const bool read = ReadHello(r, hello);
-    const std::string refusal = Refusal(hello, read);
+    std::string refusal = Refusal(hello, read);
+    const Reject::Kind kind = refusal.empty() ? CheckPassword(peer, hello, &refusal) : Reject::kOther;
     bool refused = true;
     if (!refusal.empty())
     {
         Reject reject;
         reject.reason = refusal;
+        reject.kind = kind;
         WriteReject(w, reject);
         printf("net: turned away a client: %s\n", Printable(refusal).c_str());
     }
@@ -429,6 +477,13 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
             WriteReject(w, reject);
             printf("net: turned away a client: %s\n", reject.reason.c_str());
         }
+        else if (back >= 0 && mSlots[back].used && (long long)mSlots[back].silent * mConfig.game.tickMs < kTakeOverMs)
+        {
+            Reject reject;
+            reject.reason = "your old connection is still in";
+            WriteReject(w, reject);
+            printf("net: turned away a client: %s\n", reject.reason.c_str());
+        }
         else
         {
             refused = false;
@@ -437,7 +492,7 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
                 MakeRoom(room);
             }
             Slot& s = mSlots[slot];
-            const bool stillIn = back >= 0 && s.used; // its old connection hasn't timed out: dropped, the player stays
+            const bool stillIn = back >= 0 && s.used; // its old connection, silent, hasn't timed out: dropped, the player stays
             if (stillIn)
             {
                 mTransport->Disconnect(s.peer);
@@ -542,8 +597,7 @@ void net::Server::OnCommands(int slot, BitReader& r)
 
 void net::Server::AnswerPing(const TransportEvent& e)
 {
-    std::vector<uint8_t> pong = e.data;
-    pong[0] = kMsgPong;
+    const std::vector<uint8_t> pong = PongFor(e.data);
     mTransport->Send(e.peer, kChannelUnreliable, pong.data(), pong.size(), false);
     BitReader r(e.data.data(), e.data.size());
     r.Bits(8 + 32);
@@ -919,7 +973,7 @@ void net::Server::PollTransport()
     {
         OnEvent(e);
     }
-    // A connection holds a slot of the host's: one that says no hello in 10 s is dropped (a client says it at once)
+    // A connection holds a slot of the host's: one that says no hello in 4 s is dropped (a client says it at once)
     const long long now = NowMs();
     for (auto it = mHelloWait.begin(); it != mHelloWait.end();)
     {
@@ -945,6 +999,8 @@ void net::Server::Idle()
     {
         return;
     }
+    UpdateStatus();
+    mListing.Update(mListingInfo);
     // Nobody connected and no arena bot: the game stands still (no step, its tick kept) until the network has news
     bool waited = false;
     if (Deserted())
@@ -979,6 +1035,43 @@ void net::Server::Idle()
             mPending.push_back(e);
         }
     }
+}
+
+// Every frame, also while nobody plays: the router's port for the heartbeats, and the status line
+void net::Server::UpdateStatus()
+{
+    mListing.SetPublicPort(mConfig.publicPort ? mConfig.publicPort : UpnpPort());
+    // One line whenever it changes, for the game that started this server (port/net/host.cpp) to read
+    std::string upnpAddress;
+    const char* upnp = UpnpState(&upnpAddress);
+    const std::string publicAddress = mListing.PublicAddress();
+    char status[192];
+    snprintf(status, sizeof(status), "status: port=%u upnp=%s public=%s coordinator=%s", mConfig.port, *upnp ? upnp : "off",
+             publicAddress.empty() ? "-" : publicAddress.c_str(), mListing.State());
+    if (mStatusLine != status)
+    {
+        mStatusLine = status;
+        printf("%s\n", status);
+    }
+}
+
+void net::Server::UpdateListing()
+{
+    ListingInfo& info = mListingInfo;
+    info.name = FoldAccents(mConfig.title);
+    info.name = info.name.find_first_not_of(" ") == std::string::npos ? "Unnamed server" : info.name;
+    info.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
+    info.build = mConfig.build;
+    info.max = (int)mSlots.size();
+    info.gameType = mConfig.game.gameType;
+    info.hidden = !mConfig.listed;
+    info.password = !mConfig.password.empty();
+    info.players = 0;
+    for (const Slot& s : mSlots)
+    {
+        info.players += s.used && !s.bot && s.peer != kArenaPeer;
+    }
+    mListing.Update(info);
 }
 
 bool net::Server::Deserted() const
@@ -1186,6 +1279,10 @@ void net::Server::OnCommand(int slot, BitReader& r)
         ReportSent(slot, text);
         return;
     }
+    if (!mSlots[slot].commands.Take(NowMs()))
+    {
+        return;
+    }
     printf("net: player %d (%s): %s\n", slot, mSlots[slot].name.c_str(), Printable(text).c_str());
     RoundActions actions;
     mRounds.Command(mTick, slot, text, mRoundPlayers, actions);
@@ -1354,6 +1451,7 @@ void net::Server::Shutdown()
     Reject reject;
     reject.reason = "the server closed";
     WriteReject(w, reject);
+    mListing.Goodbye();
     int left = 0;
     for (const Slot& s : mSlots)
     {
@@ -1436,6 +1534,7 @@ void net::Server::Frame()
     StartGameOnce();
     PollTransport();
     RecallArenaBots();
+    UpdateListing();
     mProbe.Tests(mTick, (int)mSlots.size());
     Snapshot world;
     engine::Capture(world);

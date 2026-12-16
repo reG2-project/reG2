@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <string.h>
 #if defined(GTA2_UPDATE_CHECK)
+#include "http.hpp"
 #include "naett.h"
 #include "registry.hpp"
 #include <SDL3/SDL.h>
@@ -170,19 +171,11 @@ void StartUpdateCheck()
     {
         SDL_SetAtomicInt(&sLatest, -1);
         sFetchDay = today;
-#if defined(SDL_PLATFORM_ANDROID)
-        // naett's Android client is Java's, reached through the app's VM.
-        JavaVM* pVm = NULL;
-        JNIEnv* pEnv = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
-        if (!pEnv || pEnv->GetJavaVM(&pVm) != JNI_OK || !pVm)
+        if (!port_HttpInit())
         {
             SDL_SetAtomicInt(&sLatest, 0);
             return;
         }
-        naettInit(pVm);
-#else
-        naettInit(NULL);
-#endif
         SDL_DetachThread(SDL_CreateThread(FetchLatest, "update check", NULL));
     }
 }

@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <set>
 #include <thread>
 #include <vector>
 
@@ -90,6 +91,147 @@ void Losses(int lossPercent, int lossBurst, double* pRate, double* pBurst)
     *pRate = 100.0 * lost / n;
     *pBurst = runs ? (double)lost / runs : 0;
     delete t;
+}
+
+// A server's intercept that loses every datagram acking its verify (sequence 1 on channel 0xFF, acks come first)
+int ENET_CALLBACK DropVerifyAcks(ENetHost* host, ENetEvent*)
+{
+    const enet_uint8* p = host->receivedData;
+    const enet_uint8* end = p + host->receivedDataLength;
+    if (host->receivedDataLength < 2)
+    {
+        return 0;
+    }
+    p += ENET_NET_TO_HOST_16(*(const enet_uint16*)p) & ENET_PROTOCOL_HEADER_FLAG_SENT_TIME ? 4 : 2;
+    for (; p + sizeof(ENetProtocolAcknowledge) <= end; p += sizeof(ENetProtocolAcknowledge))
+    {
+        const ENetProtocolAcknowledge* ack = (const ENetProtocolAcknowledge*)p;
+        if ((ack->header.command & ENET_PROTOCOL_COMMAND_MASK) != ENET_PROTOCOL_COMMAND_ACKNOWLEDGE)
+        {
+            break;
+        }
+        if (ack->header.channelID == 0xFF && ENET_NET_TO_HOST_16(ack->receivedReliableSequenceNumber) == 1)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+// A host that never completes its connects: drops all it gets, noting the peers the server verified
+std::set<int> gVerified;
+int ENET_CALLBACK NeverComplete(ENetHost* host, ENetEvent*)
+{
+    if (host->receivedDataLength >= 2)
+    {
+        gVerified.insert(ENET_NET_TO_HOST_16(*(const enet_uint16*)host->receivedData) & ENET_PROTOCOL_MAXIMUM_PEER_ID);
+    }
+    return 1;
+}
+
+ENetHost* HostAt(uint32_t ip)
+{
+    ENetAddress a;
+    a.host = ip;
+    a.port = 0;
+    ENetHost* h = enet_host_create(&a, 4, net::kChannelCount, 0, 0);
+    CHECK(h);
+    return h;
+}
+
+// One peer from <ip> connects to the server at <to> and says a word, for up to <ms>: true once the server got it
+bool JoinFrom(uint32_t ip, const ENetAddress& to, net::Transport* server, int ms, ENetHost** pHost)
+{
+    ENetHost* h = HostAt(ip);
+    ENetPeer* peer = enet_host_connect(h, &to, net::kChannelCount, 0);
+    *pHost = h;
+    for (int i = 0; i < ms; i++)
+    {
+        ENetEvent ev;
+        while (enet_host_service(h, &ev, 0) > 0)
+        {
+            if (ev.type == ENET_EVENT_TYPE_CONNECT)
+            {
+                enet_peer_send(peer, net::kChannelReliable, enet_packet_create("hi", 2, ENET_PACKET_FLAG_RELIABLE));
+                enet_host_flush(h);
+            }
+        }
+        net::TransportEvent e;
+        while (server->Poll(e))
+        {
+            if (e.type == net::TransportEvent::kReceive)
+            {
+                return true;
+            }
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    return false;
+}
+
+// A server's peers from one IP (not the loopback's, which has no limit): six heard from, at most two not heard from
+// yet, and a connect never completed freed after a few seconds
+void TestPeersPerIP(uint16_t port)
+{
+    const uint32_t lan = net::LocalAddressToward(net::RawAddress{ENET_HOST_TO_NET_32(0xC0000201), 9}); // TEST-NET-1
+    if (!lan)
+    {
+        printf("no address but the loopback: peers per IP not tested\n");
+        return;
+    }
+    std::string error;
+    net::Transport* server = net::CreateServerTransport(port, 4, &error);
+    CHECK(server);
+    ENetAddress to;
+    to.host = lan;
+    to.port = port;
+    std::vector<ENetHost*> hosts(7);
+    for (int i = 0; i < 6; i++)
+    {
+        CHECK(JoinFrom(lan, to, server, 2000, &hosts[i]));
+    }
+    CHECK(!JoinFrom(lan, to, server, 1000, &hosts[6]));
+    for (ENetHost* h : hosts)
+    {
+        for (ENetPeer* p = h->peers; p < h->peers + h->peerCount; p++)
+        {
+            if (p->state != ENET_PEER_STATE_DISCONNECTED)
+            {
+                enet_peer_disconnect_now(p, 0);
+            }
+        }
+        enet_host_destroy(h);
+    }
+    net::TransportEvent e;
+    for (int i = 0; i < 200; i++)
+    {
+        while (server->Poll(e))
+        {
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    ENetHost* half = HostAt(lan);
+    half->intercept = NeverComplete;
+    for (int i = 0; i < 3; i++)
+    {
+        enet_host_connect(half, &to, net::kChannelCount, 0);
+    }
+    for (int i = 0; i < 300; i++)
+    {
+        ENetEvent ev;
+        enet_host_service(half, &ev, 0);
+        while (server->Poll(e))
+        {
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    enet_host_destroy(half);
+    CHECK(gVerified.size() == 2);
+    const auto start = std::chrono::steady_clock::now();
+    ENetHost* joiner = NULL;
+    CHECK(JoinFrom(lan, to, server, 8000, &joiner) && std::chrono::steady_clock::now() - start > std::chrono::milliseconds(2000));
+    enet_host_destroy(joiner);
+    delete server;
 }
 } // namespace
 
@@ -183,6 +325,44 @@ int main()
     }
     CHECK(failed);
     delete lone;
+    // The verify's acks all lost: the client's message completes the connection (it was refused until an ack came)
+    {
+        ENetAddress address;
+        address.host = ENET_HOST_ANY;
+        address.port = port + 2;
+        ENetHost* raw = enet_host_create(&address, 1, net::kChannelCount, 0, 0);
+        CHECK(raw);
+        raw->intercept = DropVerifyAcks;
+        net::Transport* joiner = net::CreateClientTransport("127.0.0.1", port + 2, &error);
+        CHECK(joiner);
+        bool connected = false, received = false;
+        for (int i = 0; i < 3000 && !received; i++)
+        {
+            while (joiner->Poll(e))
+            {
+                if (e.type == net::TransportEvent::kConnect)
+                {
+                    CHECK(joiner->Send(0, net::kChannelReliable, hello, sizeof(hello), true));
+                    joiner->Flush();
+                }
+            }
+            ENetEvent ev;
+            while (enet_host_service(raw, &ev, 0) > 0)
+            {
+                connected |= ev.type == ENET_EVENT_TYPE_CONNECT;
+                received |= ev.type == ENET_EVENT_TYPE_RECEIVE && ev.packet->dataLength == sizeof(hello);
+                if (ev.type == ENET_EVENT_TYPE_RECEIVE)
+                {
+                    enet_packet_destroy(ev.packet);
+                }
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        CHECK(connected && received);
+        delete joiner;
+        enet_host_destroy(raw);
+    }
+    TestPeersPerIP(port + 3);
     // The conditioner: independent losses come one at a time, bursts at the same mean rate in runs of about N
     double rate = 0, burst = 0;
     Losses(10, 0, &rate, &burst);

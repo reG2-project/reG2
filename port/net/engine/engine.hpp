@@ -227,6 +227,8 @@ void AddChatLine(const std::string& line);
 void SetNetPanel(const std::vector<std::string>& lines);
 // One line drawn large in the middle of the frame (the game's message font) until changed; empty: none
 void SetNetBanner(const std::string& text);
+// Our hosted game's lines at the bottom left ('\n' between them), how players reach it, until changed; "": none
+void SetHostLines(const std::string& lines);
 // The next map, a game of <players> with this machine's as <localPlayer>: this one ends after the netcode's <endTick>
 // (<tick> now) and that one starts at once, without the frontend (winmain.cpp, gPortNextNetworkGame); KeepMapChange
 // every frame until then. GameGeneration counts the games, for the session to start over when it changes

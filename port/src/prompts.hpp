@@ -32,7 +32,7 @@ enum Glyph
     kKeyRight,
     kKeyBackspace,
     kKeyA, // to kKeyA + 25 for Z
-    kDiscord = kKeyA + 26, // Discord's logo, for the network page's invite
+    kDiscord = kKeyA + 26, // Discord's logo
 };
 
 // False without the pictures (the DirectX build): the hints are then texts.

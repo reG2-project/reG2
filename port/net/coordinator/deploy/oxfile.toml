@@ -1,0 +1,18 @@
+# /home/webapps/oxfile.toml: the services oxmgr keeps running as webapps. Apply: sudo -u webapps oxmgr apply ~/oxfile.toml
+version = 1
+
+[defaults]
+restart_delay_secs = 5
+stop_signal = "SIGTERM"
+stop_timeout_secs = 10
+unified_logs = true
+log_date_format = "%Y-%m-%d %H:%M:%S"
+
+[[apps]]
+name = "reg2-coordinator"
+command = "node src/main.ts --udp :27900 --probe :27901 --http 127.0.0.1:27900"
+cwd = "/home/webapps/reg2-coordinator"
+restart_policy = "always"
+crash_restart_limit = 0
+max_memory_mb = 512
+env = { NODE_ENV = "production" }

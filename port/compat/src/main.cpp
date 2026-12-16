@@ -238,7 +238,7 @@ int main(int argc, char** argv)
         }
         i += taken > 0 ? taken : 0;
     }
-    const int net = NetMain_Init(args); // --server, --connect (port/docs/netcode.md)
+    const int net = NetMain_Init(argv[0], args); // --server, --connect (port/docs/netcode.md)
     if (net < 0)
     {
         port_LogExit(1);

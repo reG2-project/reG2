@@ -21,6 +21,7 @@ namespace
 wchar_t gStatusCorner[256], gStatusCentre[64];
 wchar_t gBanner[64];
 int gWarning; // SetNetWarning's level
+wchar_t gHostLines[2][96];
 } // namespace
 
 namespace
@@ -71,6 +72,18 @@ void net::engine::AddChatLine(const std::string& line)
     ChatLine chat{std::vector<wchar_t>(line.size() + 1, 0), NowMs() + 10000};
     Widen(line, chat.text.data(), chat.text.size());
     gChatLines.push_back(chat);
+}
+
+void net::engine::SetHostLines(const std::string& lines)
+{
+    std::string upper = lines;
+    for (char& c : upper)
+    {
+        c = (char)toupper((unsigned char)c);
+    }
+    const size_t end = upper.find('\n');
+    Widen(upper.substr(0, end), gHostLines[0], sizeof(gHostLines[0]) / sizeof(gHostLines[0][0]));
+    Widen(end == std::string::npos ? "" : upper.substr(end + 1), gHostLines[1], sizeof(gHostLines[1]) / sizeof(gHostLines[1][0]));
 }
 
 void net::engine::SetNetPanel(const std::vector<std::string>& lines)
@@ -281,6 +294,14 @@ void net::engine::DrawOverlay()
                      gChatLines.end());
     const s32 chatLine = GetLineSpacingFromFontType(gStyleTextFont);
     s32 chatY = h - chatLine;
+    for (int i = 1; i >= 0; i--)
+    {
+        if (gHostLines[i][0])
+        {
+            DrawStringScaledPalette(gHostLines[i], 8, chatY, gStyleTextFont, palette_types_enum::font_remaps_8, 7, 0, 0); // yellow
+            chatY -= chatLine;
+        }
+    }
     for (Player* p = gGame_0x40 ? gGame_0x40->IterateFirstPlayer() : NULL; p; p = gGame_0x40->IterateNextPlayer())
     {
         chatY -= p->mIsChatting ? chatLine : 0;

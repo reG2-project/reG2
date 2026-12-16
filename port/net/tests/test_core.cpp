@@ -3,8 +3,10 @@
 #include "../core/bitstream.hpp"
 #include "../core/car_order.hpp"
 #include "../core/crc32.hpp"
+#include "../core/list_json.hpp"
 #include "../core/map_players.hpp"
 #include "../core/protocol.hpp"
+#include "../core/rate_limit.hpp"
 #include "../core/snapshot.hpp"
 #include "../core/spawn_spots.hpp"
 #include "../../src/cd_scripts.hpp"
@@ -239,6 +241,34 @@ void TestDelta()
         net::Snapshot got;
         net::ReadDelta(r, s, a, got);
     }
+    // Ids that wrap around 2^32 back to one taken: refused (the entities must stay sorted and unique)
+    net::BitWriter wrap;
+    wrap.VarU(3);
+    for (uint32_t gap : {5u, 0xFFFFFFFFu, 1u})
+    {
+        wrap.VarU(gap);
+        wrap.Bits(1, 2); // a new entity
+        wrap.VarU(0);
+        wrap.Bits(0, (int)s.types[0].fields.size()); // its fields, all 0
+    }
+    net::BitReader wr(wrap.Data().data(), wrap.ByteCount());
+    net::Snapshot wrapped;
+    CHECK(!net::ReadDelta(wr, s, empty, wrapped));
+
+    // A baseline at the entity cap takes no more: a hostile server can't grow the client's snapshots without end
+    net::Snapshot full, more;
+    for (uint32_t id = 1; id <= net::kMaxEntities; id++)
+    {
+        full.entities.push_back(Entity(id, 0, s));
+    }
+    RoundTrip(s, empty, full);
+    more = full;
+    more.entities.push_back(Entity((uint32_t)net::kMaxEntities + 1, 0, s));
+    net::BitWriter mw;
+    net::WriteDelta(mw, s, full, more);
+    net::BitReader mr(mw.Data().data(), mw.ByteCount());
+    net::Snapshot got;
+    CHECK(!net::ReadDelta(mr, s, full, got));
 }
 
 void TestMessages()
@@ -285,6 +315,18 @@ void TestMessages()
         CHECK(mr.Bits(8) == net::kMsgWelcome);
         CHECK(net::ReadWelcome(mr, got) == (players <= net::kMaxPlayers));
     }
+    // A game type or a step out of range is refused: the game assumes 1-3, and a 1 ms step would run it at 1000 Hz
+    w.players = 6;
+    for (int k = 0; k < 4; k++)
+    {
+        net::Welcome bad = w;
+        bad.gameType = k == 0 ? 0 : k == 1 ? 4 : 1;
+        bad.tickMs = (uint16_t)(k == 2 ? net::kMinTickMs - 1 : k == 3 ? net::kMaxTickMs + 1 : 33);
+        net::BitWriter bw2;
+        net::WriteWelcome(bw2, bad);
+        net::BitReader br2(bw2.Data().data(), bw2.ByteCount());
+        CHECK(br2.Bits(8) == net::kMsgWelcome && !net::ReadWelcome(br2, got));
+    }
 
     net::Hello hello;
     hello.build = "0.1.0-dev 1a2b3c4d5e";
@@ -303,6 +345,19 @@ void TestMessages()
     net::WriteHello(hw3, hello);
     net::BitReader hr3(hw3.Data().data(), hw3.ByteCount());
     CHECK(hr3.Bits(8) == net::kMsgHello && net::ReadHello(hr3, hgot) && hgot.bot && hgot.token == hello.token);
+    CHECK(hgot.password.empty());
+    hello.password = "SECRET";
+    net::BitWriter hw4;
+    net::WriteHello(hw4, hello);
+    net::BitReader hr4(hw4.Data().data(), hw4.ByteCount());
+    CHECK(hr4.Bits(8) == net::kMsgHello && net::ReadHello(hr4, hgot) && hgot.bot && hgot.password == "SECRET");
+    net::Reject reject, rgot;
+    reject.reason = "wrong password";
+    reject.kind = net::Reject::kWrongPassword;
+    net::BitWriter rw;
+    net::WriteReject(rw, reject);
+    net::BitReader rr(rw.Data().data(), rw.ByteCount());
+    CHECK(rr.Bits(8) == net::kMsgReject && net::ReadReject(rr, rgot) && rgot.reason == reject.reason && rgot.kind == reject.kind);
 
     // A command and a notice: a line of text each, cut at 120 characters
     for (net::MsgType type : {net::kMsgCommand, net::kMsgNotice})
@@ -330,6 +385,13 @@ void TestMessages()
     net::Pings pgot;
     CHECK(pr.Bits(8) == net::kMsgPings && net::ReadPings(pr, pgot) && pgot.ms[0] == net::kPingBot && pgot.ms[1] == 37 &&
           pgot.ms[2] == net::kPingNone && pgot.ms[net::kMaxPlayers - 1] == net::kPingMax);
+
+    // A pong is the ping's bytes back, never more than a ping has
+    std::vector<uint8_t> ping(2000, 0xAB);
+    ping[0] = net::kMsgPing;
+    const std::vector<uint8_t> pong = net::PongFor(ping);
+    CHECK(pong.size() == net::kPingBytes && pong[0] == net::kMsgPong && pong[1] == 0xAB);
+    CHECK(net::PongFor(std::vector<uint8_t>(1, net::kMsgPing)).size() == 1 && net::PongFor(std::vector<uint8_t>()).empty());
 
     net::MapChange mc;
     mc.gmp = "MP1-comp.gmp";
@@ -400,6 +462,42 @@ void TestMessages()
 }
 
 // zlib's CRC-32, in one go or in pieces
+// Five wrong passwords lock an IP until a minute after the first, by the clock; a full table drops its oldest entry
+void TestPasswordTries()
+{
+    net::PasswordTries tries;
+    for (int i = 0; i < net::PasswordTries::kTries; i++)
+    {
+        CHECK(!tries.Locked(1, 1000 + i));
+        tries.Wrong(1, 1000 + i);
+    }
+    CHECK(tries.Locked(1, 1000 + net::PasswordTries::kMinuteMs - 1) && !tries.Locked(2, 2000));
+    CHECK(!tries.Locked(1, 1000 + net::PasswordTries::kMinuteMs));
+    for (int i = 0; i < net::PasswordTries::kTries; i++)
+    {
+        tries.Wrong(7, 5000);
+    }
+    for (uint32_t ip = 100; ip < 100 + net::PasswordTries::kMaxIPs; ip++)
+    {
+        CHECK(!tries.Locked(ip, 6000));
+        tries.Wrong(ip, 6000);
+    }
+    CHECK(!tries.Locked(7, 6000) && !tries.Locked(99999, 6000)); // 7, the oldest, made room
+}
+
+// A burst of commands, then one per interval
+void TestCommandBudget()
+{
+    net::CommandBudget budget;
+    for (int i = 0; i < net::CommandBudget::kBurst; i++)
+    {
+        CHECK(budget.Take(1000));
+    }
+    CHECK(!budget.Take(1000) && !budget.Take(1000 + net::CommandBudget::kEveryMs - 1));
+    CHECK(budget.Take(1000 + net::CommandBudget::kEveryMs) && !budget.Take(1000 + net::CommandBudget::kEveryMs));
+    CHECK(budget.Take(100000) && budget.Take(100000));
+}
+
 void TestCrc()
 {
     CHECK(net::Crc32("123456789", 9) == 0xCBF43926u);
@@ -420,6 +518,9 @@ void TestNames()
     CHECK(net::PlayerName("", {"PLAYER", "PLAYER 2"}) == "PLAYER 3");
     CHECK(net::PlayerName("ABCDEFGHIJKLMNO", {"abcdefghijklmno"}) == "ABCDEFGHIJKLM 2");
     CHECK(net::PlayerName("bob", {"alice"}) == "bob");
+    CHECK(net::PlayerName("J\xc3\xa9r\xc3\xb4me\x1b[2J", none) == "Jerome[2J");
+    CHECK(net::FoldAccents("\xc3\x86sop \xc5\x81\xc3\xb3" "d\xc5\xba stra\xc3\x9f\x65") == "AEsop Lodz strasse");
+    CHECK(net::FoldAccents("a\xe2\x82\xac\xf0\x9f\x98\x80\xc3\xd7\xc3\x97" "b") == "ab");
 }
 
 // File names from the network: a bare name in data/ with its extension, nothing that could be a path
@@ -817,6 +918,70 @@ void TestCdScripts()
     }
 }
 
+// The coordinator's answers, and every truncation and corruption of them: refused, never read past their end (ASan)
+void TestListJson()
+{
+    const std::string list = "[{\"name\": \"Sunday \\\"game\\\"\", \"map\": \"downtown-6p\", \"players\": 3, \"max\": 6, "
+                             "\"version\": \"v0.9.0-abc1234\", \"address\": \"203.0.113.5:27920\", "
+                             "\"region\": \"\", \"password\": true, \"mode\": \"tag\"},\n {\"name\":\"B\",\"password\":false}]";
+    std::vector<net::ListedGame> games;
+    CHECK(net::ParseListedGames(list, &games) && games.size() == 2);
+    CHECK(games[0].name == "Sunday \"game\"" && games[0].map == "downtown-6p" && games[0].players == 3 && games[0].max == 6);
+    CHECK(games[0].address == "203.0.113.5:27920" && games[0].password && !games[1].password);
+    CHECK(games[0].mode == "tag" && games[1].mode.empty());
+    CHECK(net::ParseListedGames("[]", &games) && games.empty());
+    CHECK(net::ParseListedGames(" [ ] ", &games) && games.empty());
+    CHECK(games[0].version == "v0.9.0-abc1234");
+    // A value of another type is tolerated: a number or a literal kept as text, an object or an array as nothing
+    CHECK(net::ParseListedGames("[{\"map\": 1e300, \"name\": true, \"address\": null, \"version\": [1], \"mode\": {}, \"players\": \"3\", "
+                                "\"max\": 6.9, \"password\": \"true\"}]",
+                                &games));
+    const net::ListedGame& g = games[0];
+    CHECK(g.map == "1e+300" && g.name == "true" && g.address == "null" && g.version.empty() && g.mode.empty() && g.players == 3 && g.max == 6 &&
+          g.password);
+    for (size_t n = 0; n < list.size(); n++)
+    {
+        // Each truncation in a buffer of its own size, so reading past its end is caught
+        const std::string cut = list.substr(0, n);
+        CHECK(!net::ParseListedGames(cut, &games));
+    }
+    const char* bad[] = {"", "[", "[{", "[{\"", "[{\"a\"", "[{\"a\":", "[{\"a\":\"", "[{\"a\":1", "[{\"a\":1,", "{", "<html>",
+                         "[1]", "[{\"a\\", "[{\"a\":\"\\u12"};
+    for (const char* b : bad)
+    {
+        CHECK(!net::ParseListedGames(b, &games));
+    }
+    // A hostile list: 4 MB of games, a long name, control and high bytes. 256 games and 64 printable bytes are kept
+    std::string flood = "[";
+    while (flood.size() < (4u << 20))
+    {
+        flood += "{},";
+    }
+    flood += "{}]";
+    CHECK(net::ParseListedGames(flood, &games) && games.size() == 256);
+    // One game of 4 MB of values would take 40 times that in nodes: refused
+    std::string deep = "[{\"tags\": [";
+    while (deep.size() < (4u << 20))
+    {
+        deep += "1,";
+    }
+    deep += "1]}]";
+    CHECK(!net::ParseListedGames(deep, &games));
+    CHECK(net::ParseListedGames("[{\"name\":\"" + std::string(100000, 'W') + "\",\"map\":\"a\x01\x1b\xff\\u0007b\"}]", &games));
+    CHECK(games.size() == 1 && games[0].name == std::string(64, 'W') && games[0].map == "a????b");
+    // Fields a later coordinator may add, objects and arrays, are skipped
+    CHECK(net::ParseListedGames("[{\"tags\": [\"a]\", {\"b\": [1, {}]}], \"name\": \"N\", \"extra\": {\"x\": \"}\"}, \"max\": 4}]", &games));
+    CHECK(games.size() == 1 && games[0].name == "N" && games[0].max == 4);
+    CHECK(!net::ParseListedGames("[{\"tags\": [1, 2}", &games) && !net::ParseListedGames("[{\"tags\": {\"a\": \"}", &games));
+    for (int i = 0; i < 20000; i++)
+    {
+        std::string noisy = list;
+        noisy[Rand() % noisy.size()] = (char)(Rand() % 128);
+        noisy.resize(Rand() % (noisy.size() + 1));
+        net::ParseListedGames(noisy, &games);
+    }
+}
+
 int main()
 {
     TestBits();
@@ -829,6 +994,8 @@ int main()
     printf("snapshot parts ok\n");
     fflush(stdout);
     TestMessages();
+    TestPasswordTries();
+    TestCommandBudget();
     TestCrc();
     TestNames();
     TestFileNames();
@@ -838,6 +1005,7 @@ int main()
     TestSpawnSpots();
     TestCarOrder();
     TestCdScripts();
+    TestListJson();
     printf("messages ok\n");
     printf("net core tests passed\n");
     return 0;

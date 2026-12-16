@@ -8,6 +8,7 @@
 #   "-DCMAKE_CXX_FLAGS=-fsanitize=address -fno-omit-frame-pointer -mllvm -asan-globals=0" "-DCMAKE_C_FLAGS=-fsanitize=address"
 #   "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -fsanitize=address" (the game's globals overlap by design: not checked)
 # Logs: $BUILD/net_fuzz/<seed>_{server,client}.log. Exit 1 on a crash.
+export GTA2_COORDINATOR=${GTA2_COORDINATOR:-off} # test servers stay off the public list
 for v in BUILD GAME CLIENT; do
   eval "p=\${$v:-}"
   case $p in "" | /*) ;; *) eval "$v=\$PWD/\$p" ;; esac

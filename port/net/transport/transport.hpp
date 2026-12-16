@@ -3,6 +3,7 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -23,6 +24,19 @@ struct TransportEvent
     std::vector<uint8_t> data;
 };
 
+const uint8_t kRawMagic[4] = {0xFF, 'R', 'G', '2'}; // ENet would read peer id 0xF52 from it, beyond any it gives
+
+struct RawAddress // IPv4, the host in network order (as ENet's)
+{
+    uint32_t host = 0;
+    uint16_t port = 0;
+};
+// Our address the system sends to <to> from (a UDP connect sends nothing), in network order; 0 if unknown or loopback
+uint32_t LocalAddressToward(const RawAddress& to);
+// A datagram on a server host's socket that starts with kRawMagic, outside ENet's protocol: the coordinator's and the
+// server list's (session/listing.hpp)
+using RawHandler = std::function<void(const uint8_t* data, size_t size, const RawAddress& from)>;
+
 class Transport
 {
   public:
@@ -41,6 +55,18 @@ class Transport
     virtual void Flush() = 0;
     virtual void Disconnect(uint32_t peer) = 0;
     virtual uint32_t RoundTripMs(uint32_t peer) const = 0;
+    // A server host's datagrams outside ENet (RawHandler), taken while it polls, and sent at once
+    virtual void SetRawHandler(const RawHandler& handler)
+    {
+    }
+    virtual void SendRaw(const RawAddress& to, const void* data, size_t size)
+    {
+    }
+    // A peer's IPv4 address, in network order; 0 if unknown
+    virtual uint32_t PeerHost(uint32_t peer) const
+    {
+        return 0;
+    }
 };
 
 // The largest packet a host sends or takes (64 KB): ENet drops a bigger one it receives, and a peer's data waiting to be

@@ -122,8 +122,9 @@ bool ReadMmp(const std::string& name, net::engine::NetworkGame& g, bool required
     return true;
 }
 
-// Every playable map of data/, once each (net::OneOfEachMap), by name
-std::vector<net::MapFiles> DataMaps()
+} // namespace
+
+std::vector<net::MapFiles> net::DataMaps()
 {
     std::vector<net::MapFiles> all;
     std::vector<net::MapChoice> choices;
@@ -148,8 +149,6 @@ std::vector<net::MapFiles> DataMaps()
     }
     return maps;
 }
-} // namespace
-
 bool net::Playable(const std::string& name, const std::string& gmp, const char* then)
 {
     FILE* f = fopen(("data/" + gmp).c_str(), "rb"); // the port's: whatever the case, as the game opens it

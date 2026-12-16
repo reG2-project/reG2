@@ -43,10 +43,49 @@ static bool SameName(const std::string& a, const std::string& b)
     return true;
 }
 
+std::string net::FoldAccents(const std::string& utf8)
+{
+    // U+00C0 to U+017F, '?' for the few that aren't one letter
+    static const char kLatin[] = "AAAAAA?CEEEEIIIIDNOOOOO?OUUUUY??aaaaaa?ceeeeiiiidnooooo?ouuuuy?yAaAaAaCcCcCcCcDdDdEeEeEeEeEeGgGgGgGgHhHhIiIiIiIiIi"
+                                 "??JjKkkLlLlLlLlLlNnNnNnnNnOoOoOo??RrRrRrSsSsSsSsTtTtTtUuUuUuUuUuUuWwYyYZzZzZzs";
+    static const struct
+    {
+        unsigned code;
+        const char* text;
+    } kTwoLetters[] = {{0xC6, "AE"}, {0xDE, "TH"}, {0xDF, "ss"}, {0xE6, "ae"}, {0xFE, "th"}, {0x132, "IJ"}, {0x133, "ij"}, {0x152, "OE"}, {0x153, "oe"}};
+    std::string out;
+    for (size_t i = 0; i < utf8.size(); i++)
+    {
+        const unsigned char c = (unsigned char)utf8[i];
+        if (c < 0x80)
+        {
+            out += (char)c;
+            continue;
+        }
+        const size_t length = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : c >= 0xC0 ? 2 : 1;
+        if (length == 2 && i + 1 < utf8.size() && ((unsigned char)utf8[i + 1] & 0xC0) == 0x80)
+        {
+            const unsigned code = (c & 0x1F) << 6 | ((unsigned char)utf8[i + 1] & 0x3F);
+            const char letter = code >= 0xC0 && code < 0x180 ? kLatin[code - 0xC0] : 0;
+            const char* text = letter && letter != '?' ? NULL : "";
+            for (const auto& two : kTwoLetters)
+            {
+                text = two.code == code ? two.text : text;
+            }
+            out += text ? text : std::string(1, letter);
+        }
+        while (length > 1 && i + 1 < utf8.size() && ((unsigned char)utf8[i + 1] & 0xC0) == 0x80)
+        {
+            i++;
+        }
+    }
+    return out;
+}
+
 std::string net::PlayerName(const std::string& asked, const std::vector<std::string>& taken)
 {
     std::string base;
-    for (char c : asked)
+    for (char c : FoldAccents(asked))
     {
         if (c >= ' ' && c <= '~' && base.size() < kMaxName && !(c == ' ' && base.empty()))
         {
@@ -146,6 +185,7 @@ void net::WriteHello(BitWriter& w, const Hello& m)
     w.Bits(m.session, 32);
     w.Bits(m.token, 32);
     w.Bits(m.bot, 1);
+    WriteString(w, m.password);
 }
 
 bool net::ReadHello(BitReader& r, Hello& m)
@@ -159,7 +199,8 @@ bool net::ReadHello(BitReader& r, Hello& m)
         m.token = r.Bits(32);
     }
     m.bot = r.BitsLeft() >= 1 && r.Bits(1);
-    return ok && !r.Overflow();
+    const bool password = r.BitsLeft() < 8 || ReadString(r, m.password);
+    return ok && password && !r.Overflow();
 }
 
 static void WritePrint(net::BitWriter& w, const net::MapPrint& p)
@@ -229,18 +270,22 @@ bool net::ReadWelcome(BitReader& r, Welcome& m)
     }
     m.token = r.Bits(32);
     m.game = (uint16_t)r.Bits(16);
-    return ok && !r.Overflow() && m.slot < m.players && m.players <= kMaxPlayers && m.zoom <= 5;
+    return ok && !r.Overflow() && m.slot < m.players && m.players <= kMaxPlayers && m.zoom <= 5 && m.gameType >= 1 && m.gameType <= 3 &&
+           m.tickMs >= kMinTickMs && m.tickMs <= kMaxTickMs;
 }
 
 void net::WriteReject(BitWriter& w, const Reject& m)
 {
     w.Bits(kMsgReject, 8);
     WriteString(w, m.reason);
+    w.Bits(m.kind, 8);
 }
 
 bool net::ReadReject(BitReader& r, Reject& m)
 {
-    return ReadString(r, m.reason) && !r.Overflow();
+    const bool ok = ReadString(r, m.reason);
+    m.kind = r.BitsLeft() >= 8 ? (uint8_t)r.Bits(8) : (uint8_t)Reject::kOther;
+    return ok && !r.Overflow();
 }
 
 void net::WriteText(BitWriter& w, MsgType type, const std::string& text)
@@ -270,6 +315,16 @@ void net::WritePings(BitWriter& w, const Pings& m)
             }
         }
     }
+}
+
+std::vector<uint8_t> net::PongFor(const std::vector<uint8_t>& ping)
+{
+    std::vector<uint8_t> pong(ping.begin(), ping.begin() + std::min(ping.size(), kPingBytes));
+    if (!pong.empty())
+    {
+        pong[0] = kMsgPong;
+    }
+    return pong;
 }
 
 bool net::ReadPings(BitReader& r, Pings& m)

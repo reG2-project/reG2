@@ -36,10 +36,10 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 
 | | Options |
 |---|---|
-| Server | `--port` (27920), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
+| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list: the coordinator at `https://playreg2.duckdns.org`, or `GTA2_COORDINATOR`), `--password <text>` (asked of every player, any case), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (people in for a round to start: 2, 1 with bots on the server), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
-| Client | `--connect host[:port]`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
+| Client | `--connect host[:port]`, `--password`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
 | Either end | `--lag ms`, `--jitter ms`, `--loss %`, `--lossburst N`, `--spike ms:on:every`: a link conditioner on this end's sends (losses in bursts of N on average; ms more delay for `on` s every `every` s); `--mtu N`: the link's MTU (IP packets, 1280 by default, which fits the VPNs people play over: Tailscale 1280, WireGuard 1420, Hamachi 1404; 1428 the most) |
 | Any | `--data <folder>` (the game folder, or its `data/`: else `GTA2_DIR`...), `--help` |
 
@@ -121,24 +121,56 @@ freeware's (`port/src/cd_scripts.cpp`, one table of the five files).
 
 Hosting is running a server; the host plays as a client of it like everyone else. Both ends need the same reG2 build
 (version and commit: the 32 and 64-bit builds of one commit play together, whatever the system) and the same game data:
-a join is turned away otherwise, with what differs on the network page (and printed with `--connect`).
+a join is turned away otherwise, with what differs on the multiplayer page (and printed with `--connect`).
 
-1. **The host** starts a server: `./reg2 --server --map downtown-6p` (`--players`, `--maps` and the rest above). It has no
-   window and prints its log; on Windows, where nothing shows it, add `--window` (closing the window ends it) or end it
-   in the Task Manager. The menu can't start one yet. Then it joins it like the others, at `127.0.0.1`. From the same
-   folder too: a server writes its own log (`reG2-server.log`) and never writes gta2_registry.ini, the client's settings.
-2. **Its network**: the server listens on **UDP 27920** (`--port` for another). Over the internet the host's router
-   forwards that port to the host's machine (port forwarding, in the router's settings: UDP, 27920, to the machine's
-   LAN address), and its firewall lets it in: Windows asks the first time the server starts (allow it on private and,
-   for players from the internet, public networks), Linux firewalls need a rule (`ufw allow 27920/udp`). The address to
-   give the others is the router's public address (what a "what is my IP" page shows); no NAT traversal or UPnP yet.
-3. **The others** join with the network page (start menu, **Multiplayer**: the address, a name, **Join game**) or
-   `./reg2 --connect <address>`, with `:<port>` after the address for another port.
+1. **The host** picks **HOST A GAME** on the multiplayer page, as Counter-Strike: Source's Create Server: the
+   visibility (PUBLIC: on the server list once players can reach it, `--public`; PRIVATE: not listed, joined by
+   address or on the LAN), an optional PASSWORD (`--password`, never saved), the mode (`--gametype`, its default
+   limits), a map (or all of them in turn), the players, the bots and a name, all but the password kept for the next
+   time, then **START**. The game starts a server (itself with `--server --upnp --exit-on-eof`, `port/net/host.cpp`),
+   which takes UDP 27920, or the next free port up to 27929. The page shows its steps (game started, opening your
+   router, checking access from the internet) and then how players reach the game, worded as OpenRA and DDNet do: "On
+   your network at <LAN IP>" always, then "From the internet at <public IP> port <port>" when the coordinator's probe
+   got through, "Not reachable from the internet. Open UDP port <port> on your router and allow the game in your firewall"
+   (or, when UPnP opened the router, "Your router opened its port: allow the game in your firewall") with HOW TO OPEN A PORT (the [hosting help](hosting.md) in the browser) when it didn't, or "No public address (CGNAT
+   or mobile). Another player must host" when the router's own address is private. A public game adds that its public
+   IP shows in the list. Reachable, offline (no coordinator answer: the LAN line only) or after 15 s, the game joins
+   its server at `127.0.0.1`; not reachable, the page waits on PLAY so the host reads why. The server prints `status:
+   port=N upnp=pending|open|private|closed|off public=<ip:port>|- coordinator=pending|none|checking|reachable|unreachable|off`
+   whenever that changes, the only line the game reads for its state. In the warmup the same lines, shorter, stay at
+   the bottom left. Leaving the game ends the server
+   (its players see "the server closed"), and so does the game ending in any way, a crash included: the server ends when
+   its stdin, a pipe from the game, closes. A server can also be started by
+   hand, `./reg2 --server --map downtown-6p` (`--players`, `--maps` and the rest above), and joined like any other;
+   on Windows, where nothing shows it, add `--window` (closing the window ends it). From the same folder too: a server
+   writes its own log (`reG2-server.log`) and never writes gta2_registry.ini, the client's settings.
+2. **Its network**: the host page's server asks the router to forward a public port to it (UPnP, miniupnpc: a one hour
+   lease, renewed, removed when it ends; an IGDv2 router picks a free public port itself, an IGDv1 router that refuses
+   the port, as one sharing its public address does, is asked for random ports, as libtorrent does), and prints `net: upnp: <public address>:<port>` or why not. A router whose own address is private or the provider's shared range (100.64.0.0/10, CGNAT) gives `upnp=private`: the
+   port it opened is not reachable from the internet, so another player must host. Without
+   UPnP, the host forwards the port by hand in the router's settings (UDP, 27920, to the machine's LAN address). The
+   firewall must let it in too: Windows asks the first time the server starts (allow it on private and, for players
+   from the internet, public networks), Linux firewalls need a rule (`ufw allow 27920/udp`). [hosting.md](hosting.md)
+   is the players' version. There is no hole punching nor relay: as in Source or Quake 3, a host players can't reach
+   opens its port, or someone else hosts.
+3. **Every server** heartbeats to the coordinator from its game socket (`session/listing.cpp`, through ENet's
+   `intercept`, which also takes the coordinator's acks and probes; `port/net/coordinator/README.md`), public or
+   private: the acks tell its public address and whether the probe reached it, which it prints (`net: coordinator:
+   reachable from the internet at <ip:port>, listed` or not, or that it had no answer). Its heartbeats name the router's
+   port mapped by UPnP (or `--public-port`), which the coordinator probes and lists, as the heartbeats themselves leave
+   from whatever port the NAT picks; they also carry the game's mode and whether it has a password. Only public and
+   reachable games are listed. After the first ack the next heartbeat goes 3 s later, so the host knows soon. A server
+   that ends sends a goodbye: its listing goes at once. Without an answer the game is hosted all the same.
+   `GTA2_COORDINATOR=off` keeps a server off the coordinator (tests, offline LANs).
+4. **The others** join with the multiplayer page (QUICK PLAY, BROWSE GAMES, JOIN BY ADDRESS), or `./reg2 --connect
+   <address>` (`--password` for a locked game), with `:<port>` after an address for another port. **A password** is
+   checked in the hello (`Server::CheckPassword`, any case): none gives "this game needs a password", a wrong one "wrong
+   password" (the reject carries which), and past 5 wrong ones from an IP in a minute that IP waits a minute.
 
 On a LAN nobody forwards anything: the others join at the host's LAN address (`ip addr`, `ipconfig`: 192.168.x.y), the
 host's firewall still letting UDP 27920 in. A player whose name is taken, empty or longer than 15 characters plays under
-one the server gives ("PLAYER 2"). A server that ends (its window closed, Ctrl-C, a stop signal) tells its players, who
-go back to the network page with "the server closed"; one started again starts a new game, which they join again.
+one the server gives ("PLAYER 2"); accented letters lose their accents (JEROME). A server that ends (its window closed, Ctrl-C, a stop signal) tells its players, who
+go back to the multiplayer page, which says the host ended the game; one started again starts a new game, which they join again.
 
 ### A dedicated server
 
@@ -161,12 +193,27 @@ the port to open, the settings and troubleshooting. The details behind it:
 
 ## Playing
 
-**Joining from the frontend.** The start menu has **Multiplayer**, tagged BETA (`port/net/menu.cpp`, frontend page 13): an address
-(`host[:port]`, empty until one is typed, then the last one), a name and **Join game**, kept in gta2_registry.ini
-(`Network`). The join runs in the background with "Connecting..." and any
-error on the page; welcomed, the frontend boots the network game as it boots a level. `--name` and the link
-conditioner's options apply to a join from the page too. **Play with us on Discord** at the bottom opens the GTA MP
-Discord's invite in the browser, and a line above the address says network play is a work in progress.
+**Joining from the frontend.** The start menu has **Multiplayer**, tagged BETA (`port/net/menu.cpp`, frontend page 13).
+Each time it opens, a notice over the page says multiplayer is early and asks for feedback: OK closes it (so do Esc,
+the pad's B and the right button), DISCORD and GITHUB open the invite and the issues page and leave it open. The page has QUICK PLAY, BROWSE GAMES, JOIN BY ADDRESS, HOST A GAME (not on Android) and the player's NAME, kept in gta2_registry.ini
+(`Network`) with the last address and the host page's settings; a yellow line at the bottom describes the selected
+entry, and PLAY WITH US ON DISCORD under it, the last entry, opens the Discord invite. QUICK PLAY joins, of the games of this build without a password that answered a ping with room, the one with the most players, then
+the lowest ping; with none it shows the list. JOIN BY ADDRESS takes `host[:port]`. A game with a password asks for it
+first (from the list's lock) or when the server answers that it needs one, and again after a wrong one. A join shows its steps
+(reaching the host, joining) and CANCEL; welcomed, the frontend boots the network game as it boots a
+level. `--name` and the link conditioner's options apply to a join from the page too. A failure shows one sentence and
+what to do next: a host that didn't start, a full game, another build, too many wrong passwords, and back from a game,
+the connection lost (RECONNECT) or the host ending the game. The web build's page says online play needs the desktop or
+Android version for now.
+
+**The server list.** BROWSE GAMES fetches the coordinator's `GET /servers` (`server_list.cpp`, in the background through
+the system's HTTP client with naett), as Counter-Strike: Source's Internet tab: only games players can reach, and only
+this build's (another build's can't be joined; a join by address still says so). It shows six at a time, scrolled
+with up and down or the wheel: a lock for a password, the name and players, then the map, the mode and the ping of an
+info query to it (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second
+apart), coloured green, yellow or red; "?" when it can't be measured. FULL takes the ping's place, dims the row and
+puts it last. F5 fetches again. An empty list, or one the coordinator didn't give, offers HOST A GAME, JOIN BY ADDRESS
+and REFRESH (TRY AGAIN). On a touch screen a tap selects a row and a second one joins it.
 
 **The pause menu.** Escape (a pad's Start) in a network game is the client's: it opens single player's pause menu
 (`port/src/pause_menu.cpp`, not while a chat line is typed) over the game going on. Nothing is paused: the client keeps
@@ -174,7 +221,7 @@ receiving and simulating, and sends no controls while the menu shows, so its pla
 the game nor the server. It has RESUME, READY or NOT READY in a warmup (`/ready`), VOTE YES and VOTE NO under an open
 vote's question (`/yes`, `/no`), PLAYERS (the scoreboard, below, with "Esc: back"), GRAPHICS, DISPLAY, SOUND and CONTROLS (TWIN STICK and MINIMAP with their settings and ZOOM greyed: they are off in
 a network game), and LEAVE GAME, whose question LEAVE (Enter, Y, a pad's A) or CANCEL (N, Escape) answers. A round's
-fresh game closes it. Leaving leaves the server and goes back to the network page
+fresh game closes it. Leaving leaves the server and goes back to the multiplayer page
 as a single player again. So does a client that lost the server for good, was kicked, or hasn't the next map's files,
 with why on the page; without the map's files a join fails the same way.
 
@@ -203,7 +250,8 @@ both polled between frames). With no snapshot for 0.7 s it shows **Connection in
 last inputs held for 10 ticks (the fire for 5) after the last snapshot, then none. When ENet drops
 the connection (after 5-10 s) it shows **Lost the server, reconnecting** and connects again every 3 s with its slot's
 token (the welcome's): the server gives the slot back with its score and ammo, also while it still has the old
-connection (dropped then, the player stays where it is), else at a restart zone. A game the server went on to
+connection if no command came on it for 2 s (dropped then, the player stays where it is; sooner, the client is told
+to try again), else at a restart zone. A game the server went on to
 meanwhile (a round's fresh game, another map) starts here as a map change does, in the slot the welcome gives (a map
 change may have renumbered it; a dropped player's slot is kept if the map has room after those in, else he joins again as
 a new one). After 30 s it goes back to the
@@ -801,7 +849,16 @@ What a network game trusts, and what it doesn't:
   multiplayer map whose script makes some).
 - **Text** a peer sent goes to the terminal and the log as printable ASCII, anything else a `?` (`Printable`).
 - **The transport**: 64 KB packets at most (ENet's `maximumPacketSize`, 32 MB by default), and a connection that
-  says no hello within 10 s is dropped.
+  says no hello within 4 s is dropped. One IP gets six of a server's peers, at most two of them not heard from yet
+  (connecting, or connected without a hello), and a connect never completed is freed after 3 s. A server has 64 peers
+  more than its players need, so filling them takes many IPs, again every few seconds. A joiner's transport takes packets only from the addresses it connects to, and once
+  connected only from its server.
+- **The coordinator** (its README, `port/net/coordinator/README.md`): heartbeats count only with a cookie proving their
+  source address, and have a rate limit of their own that spoofed packets can't spend; to an unproven source no answer
+  is larger than its request. The game reads the list's JSON with caps (256 games, 64 bytes a string, printable ASCII).
+- **Passwords**: checked by the server in the hello; 5 wrong ones from an IP in a minute and that IP waits a minute.
+  The password crosses the network in the clear, as in Source or Quake 3: it keeps strangers out of a game, it
+  protects nothing else.
 
 ## Bots
 
@@ -950,12 +1007,15 @@ hooks (`port/src/net_hooks.hpp`).
 port/net/
   net_main.cpp    the session's lifetime: a server, a client, a replay, or a join from the frontend
   cmdline.cpp     the command line            maps.cpp   the .mmp files, the rotation, what a vote chooses from
-  menu.cpp        the frontend's network page (game UI, so it includes the game's headers)
+  menu.cpp        the frontend's multiplayer pages (game UI, so it includes the game's headers): join, host, the list
+  host.cpp        the host page's server, a child process, and what it prints
+  server_list.cpp the coordinator's list (HTTP, the browser's fetch on the web), the listed servers' pings
   core/           no game, unit-tested: the bitstream, the protocol, entity states and their delta coding, the
                   round's state, a map's players, the extra players' looks and start blocks
   transport/      the network: an interface, its ENet implementation, a link conditioner for tests
   session/        server.cpp, client.cpp, round_flow.cpp (no game: tested on its own), the bots (bot*.cpp),
-                  recording.cpp, env.cpp (the GTA2_NET_* switches)
+                  recording.cpp, env.cpp (the GTA2_NET_* switches), listing.cpp (the coordinator's heartbeats and
+                  probes, the server list's info query), upnp.cpp
   engine/         the bridge to the game (engine.hpp: what the session sees; internal.hpp: what its files share):
                     netplay.cpp       the game's NetPlay/NetUi for the port: the frame hook, the network game's start
                     snapshot.cpp      a snapshot captured and applied, the game's controls, shared helpers
@@ -974,7 +1034,8 @@ port/net/
   eval/           measurements behind the design (sim_bench.cpp, neteval.cpp)
   tests/          the unit tests (ctest)
   scripts/        the network check, the stress run, the divergence tools, the bots' training
-  enet/           ENet 1.3.18, vendored (MIT)
+  enet/           ENet 1.3.18, vendored (MIT), one change marked "reG2" (protocol.c: the verify's ack implied)
+  miniupnpc/      miniupnpc 2.3.5's client library, vendored (BSD): the port opened on the router (session/upnp.cpp)
 ```
 
 Outside `port/net/`: the hooks (`port/src/net_hooks.hpp`), the random draws' owners and streams (`port/src/rand/`), and
@@ -997,8 +1058,8 @@ The netcode's hooks, declared in `port/src/net_hooks.hpp`; those in `Source/` ar
 | `Game.cpp`, `sound_obj.cpp` | `gPortWorldStill` | the results: nothing runs but the players' tick and the HUD; the world's sounds stop |
 | `Game.cpp` | `gPortDrawOverlay` | drawn last: the status, the round's panel, chat completion |
 | `Car.cpp`, `Char_Pool.cpp` | `PortTrafficLimit()`, `gPortSpawnPlayers` | the spawn limits times the players |
-| `port/src/options_menu.cpp` | `gPortFrontendSetup`, `gPortFrontendInput` | the network page, beside reG2's options |
-| `winmain.cpp` | `gPortNextNetworkGame`, `gPortLeaveNetworkGame`, `gPortNetFrameLoop`, `gPortNoDraw` | a map change goes to the next game; a client that left goes to the network page; a client runs reG2's frame loop; a headless server draws nothing |
+| `port/src/options_menu.cpp` | `gPortFrontendSetup`, `gPortFrontendInput` | the multiplayer page, beside reG2's options |
+| `winmain.cpp` | `gPortNextNetworkGame`, `gPortLeaveNetworkGame`, `gPortNetFrameLoop`, `gPortNoDraw` | a map change goes to the next game; a client that left goes to the multiplayer page; a client runs reG2's frame loop; a headless server draws nothing |
 | `map_0x370.cpp` | a file static in port builds | the restart zones' turn, a function's static in the original: registered from the start, so rolled back and sent |
 | `sprite.cpp` | `gPortSpriteMovedHook` | a sprite moved: the grid check (`GTA2_NET_CHECKGRID`) |
 | `sprite.cpp` | `gPortSpriteFreedHook` | a sprite freed: the stale link check (`GTA2_NET_CHECKSTALE`) |
@@ -1146,6 +1207,7 @@ off by default:
 
 | Variable | Where | Effect |
 |---|---|---|
+| `GTA2_COORDINATOR=<url>` | both | another coordinator than `https://playreg2.duckdns.org`, for tests: the server list from `<url>/servers`, every server's heartbeats over UDP to the same host, at the URL's port or else 27900 (a bare `host[:port]` is `http://host[:port]`); `off` for none |
 | `GTA2_NET_RECORD=<file>\|on\|off` | both | records the session (off by default): `on` to `recordings/session-<n>.rec`, a server's `recordings/server-<n>.rec`, or to `<file>` |
 | `GTA2_NET_DUMPWORLD=<tick>[,<tick>...]` | server | every entity of the world at those ticks, with its fields (live or in a replay) |
 | `GTA2_NET_REPLAYON=<frames>` | replay | the game runs on that many frames after the recording ends, nothing arriving |
@@ -1242,7 +1304,9 @@ own (`single`) and rollback in scenes with explosions (`explode`).
   lock took every shot or none, and firing behind you was impossible while someone near shot at you (checked in solo
   against FBI agents with shotguns, 2026-11-25). The `GTA2_PORT` block at the top of `FindBestTargetPed`'s fallback
   ends it for player peds; removing that block restores the original.
-- **Typing on the network page with a gamepad**: the address and name take the keyboard only.
+- **Hosting from Android**: SDL has no processes there, so the multiplayer page has no HOST A GAME.
+- **Online play from a browser**: no game transport there yet, and a page served over https can't fetch the
+  coordinator's plain HTTP; the web build's multiplayer page says so.
 - **A blast's particles** are drawn only on screen and while the particle pool has room, and they set the debris'
   way: the two ends differ there until the snapshot (it brings the debris). The game's other on-screen tests spawn or
   despawn (traffic, peds, buses, roadblocks): a client runs none of them.
@@ -1271,17 +1335,44 @@ own (`single`) and rollback in scenes with explosions (`explode`).
 
 ### Setting up games (plan)
 
-Both ways players know: **classic** (start a server, open a port, tell friends the address) and **central** (a master
-server lists them). One list, several views: the master's list is a public JSON API that a web app, the game and
-anyone's tools read.
+Players host from the menu and others join from the public list or by address, as in the classic PC games: a listen
+or dedicated server whose port the host opens (UPnP or by hand, as Half-Life, Counter-Strike: Source, Quake 3 or
+OpenRA), a master server that lists the games it can reach, and no relay nor hole punching (decided 2026-12-10, for
+less code to maintain; the hole punching and join codes are kept in the git tag `archive/mp-punch-codes`). WebRTC
+for browsers. The VPS lists games and checks they can be reached; game traffic never goes through it.
 
-1. **Hosting from the menu**: a "Host game" page that starts a server in the background and joins it; the LAN and
-   public address to share; UPnP / NAT-PMP to open the port, and a reachability test; an optional password;
-   `server.ini` for a server's settings.
-2. **The data check** (done: the build, `nyc.gci` and the map's files at the join and at a map change, "Hosting a game").
-3. **The master**: a heartbeat from `--public` servers over their game socket (so the master sees the address after
-   NAT), verified before listing; the web app's list with join links (`gta2://host:port`).
-4. **In the game**: an info query every server answers outside ENet (name, map, players, version: real pings), LAN
-   games by broadcast, recent servers.
-5. **Connectivity**: NAT punch-through through the master, a relay as the last resort.
-6. Admin (kick, ban, map, say), quick play, a server package (a static Linux build, a Dockerfile).
+**Bricks**
+
+| Where | Brick | Role |
+|---|---|---|
+| Game | SDL3 processes | The host page starts the server (the same binary with `--server`) |
+| Game | ENet (as now) | Every connection: LAN, an address, dedicated servers, hosts whose port is open |
+| Game | miniupnpc | Open the host's port on the router (UPnP-IGD; NAT-PMP and PCP add little at home, Godot and OpenCE skip them too) |
+| Game | libdatachannel (WebRTC; datachannel-wasm in a browser) | Browsers |
+| VPS | The coordinator | Public list, reachability probe; WebRTC signalling with the browser transport |
+
+**Hosting** ("Hosting a game"): public or private, a password if wanted. The page tells the host how players reach
+the game (their network, the internet, or what to do), as OpenRA and DDNet do, and links to [hosting.md](hosting.md).
+A host behind CGNAT or mobile data can't be reached: another player hosts, or a dedicated server.
+
+**Joining**: from the list, by address, or on the LAN, always with ENet. The browser transport will add WebRTC with
+the coordinator's signalling.
+
+**Platforms**
+
+| Platform | Host | Join a player's game | Join a dedicated server or LAN |
+|---|---|---|---|
+| Windows, macOS, Linux | Yes | Yes | Yes |
+| Android | Later (a listen server in the process) | Yes | Yes |
+| Web | Later (the server as a second wasm instance in a Worker) | Yes | Yes |
+| 3DS | No | No (no WebRTC) | Yes |
+
+**Steps**
+
+1. Done ("Hosting a game", "Playing"): the host page and its child server, LAN and addresses, UPnP, the data check,
+   the coordinator (list, probe), public and private games, passwords, quick play.
+2. Validate libdatachannel before building on it: it builds on our toolchains (mingw, macOS, Emscripten), and its
+   unreliable channels add no delay under loss (`comfort.sh` at 100 ms with loss; OpenCE saw Firefox's SCTP stall
+   for seconds after a loss). Then `WebRtcTransport` for browsers.
+3. Later: hosting on web and Android, LAN discovery by broadcast, Discord's join button, admin (kick, ban, map,
+   say), a server package (a static Linux build, a Dockerfile), IPv6 (a dual stack ENet such as zpl-c/enet).

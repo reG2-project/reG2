@@ -10,7 +10,7 @@
 
 namespace net
 {
-const uint32_t kProtocolVersion = 52;
+const uint32_t kProtocolVersion = 53;
 const uint16_t kDefaultPort = 27920;
 const size_t kMaxPayload = 1372; // the largest unreliable ENet packet at any link MTU (1428: ENet's mtu 1400)
 // The link's MTU, IP packets (--mtu, 576 to 1428): 1280 by default, the smallest of the VPNs people play LAN games over
@@ -59,7 +59,10 @@ struct Hello
     uint32_t carInfo = 0; // data/nyc.gci's CRC-32 (the cars' physics, every map's)
     uint32_t session = 0, token = 0; // a reconnect: the welcome's, so the server gives the slot back as it was (0: a join)
     bool bot = false; // a bot client (--bot): it plays but doesn't vote
+    std::string password; // the server's --password, if it has one
 };
+
+const int kMinTickMs = 10, kMaxTickMs = 100; // Welcome::tickMs, --tickms
 
 // What a client needs to start the same network game as the server
 struct Welcome
@@ -93,7 +96,14 @@ inline float ViewScale(int zoom)
 
 struct Reject
 {
+    enum Kind
+    {
+        kOther,
+        kPasswordNeeded, // the hello had none
+        kWrongPassword, // or too many wrong ones from this IP lately
+    };
     std::string reason;
+    uint8_t kind = kOther;
 };
 
 struct MapChange
@@ -116,7 +126,9 @@ struct InputCmd
 const uint32_t kKeyDownBit = 0x200000; // a key event's press (Source/input_bits.hpp)
 
 const size_t kMaxName = 15; // the game's player names (Player::mPlayerName)
-// <asked> as a player's name: printable ASCII, at most kMaxName, "PLAYER" if that leaves nothing, and with a number
+// <utf8> with the Latin letters' accents taken off (e for é, ss for ß), other non-ASCII characters dropped
+std::string FoldAccents(const std::string& utf8);
+// <asked> as a player's name: accents folded, printable ASCII, at most kMaxName, "PLAYER" if that leaves nothing, and with a number
 // ("PLAYER 2") if a name in <taken> is the same but for case
 std::string PlayerName(const std::string& asked, const std::vector<std::string>& taken);
 
@@ -158,6 +170,9 @@ struct Pings
     }
 };
 void WritePings(BitWriter& w, const Pings& m);
+// A ping (kMsgPing) is its type, the client's clock (32 bits) and its ping (16): the pong (kMsgPong) is those bytes back
+const size_t kPingBytes = 7;
+std::vector<uint8_t> PongFor(const std::vector<uint8_t>& ping);
 bool ReadPings(BitReader& r, Pings& m);
 void WriteMapChange(BitWriter& w, const MapChange& m);
 bool ReadMapChange(BitReader& r, MapChange& m);

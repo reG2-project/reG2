@@ -20,6 +20,7 @@
 # usage: port/net/scripts/net_check.sh [--quick] [--record] [--save] [arena|live|churn|maps|rounds|soak|throws|peds|shots|replay ...]
 #   --record  new fixtures (recorded sessions) and their logs; --save: the current build's replay logs as the baseline
 # Fixtures and logs: $BUILD/net_check/. Exit 1 if anything failed.
+export GTA2_COORDINATOR=${GTA2_COORDINATOR:-off} # test servers stay off the public list
 for v in BUILD GAME BIN; do # given as relative paths: from here (the games run in $GAME)
   eval "p=\${$v:-}"
   case $p in "" | /*) ;; *) eval "$v=\$PWD/\$p" ;; esac

@@ -1097,6 +1097,15 @@ enet_protocol_handle_incoming_commands (ENetHost * host, ENetEvent * event)
        peer -> incomingDataTotal += host -> receivedDataLength;
     }
     
+    /* reG2: the peer ID and session come from our verify, so this datagram stands for its ack, which may have been
+       lost: upstream refuses the client's commands until a resent verify (500 ms, doubling) is acked */
+    if (peer != NULL && peer -> state == ENET_PEER_STATE_ACKNOWLEDGING_CONNECT)
+    {
+       peer -> earliestTimeout = 0;
+       enet_protocol_remove_sent_reliable_command (peer, 1, 0xFF);
+       enet_protocol_notify_connect (host, peer, event);
+    }
+    
     currentData = host -> receivedData + headerSize;
   
     while (currentData < & host -> receivedData [host -> receivedDataLength])
