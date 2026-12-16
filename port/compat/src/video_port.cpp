@@ -443,6 +443,21 @@ void port_UpdateGameResolution()
         ScreenSet("full_width", w);
         ScreenSet("full_height", h);
     }
+#if defined(__APPLE__)
+    // Desktop full screen on a MacBook with a notch is the area under the notch, less high than the display's mode:
+    // the frame takes the window's own size, or it is drawn smaller with bars at its sides. Not while the window
+    // still has another DISPLAY MODE's size.
+    int fullW = 0;
+    int fullH = 0;
+    SDL_Window* pWindow = port_MainSDLWindow();
+    if (!port_FullscreenMode() && pWindow && (SDL_GetWindowFlags(pWindow) & SDL_WINDOW_FULLSCREEN) &&
+        !SDL_GetWindowFullscreenMode(pWindow) && SDL_GetWindowSize(pWindow, &fullW, &fullH) && fullW > 0 && fullH > 0)
+    {
+        GameSize(fullW, fullH, &w, &h);
+        ScreenSet("full_width", w);
+        ScreenSet("full_height", h);
+    }
+#endif
     int windowW;
     int windowH;
     port_GetWindowSize(&windowW, &windowH);
