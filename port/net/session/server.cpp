@@ -450,6 +450,11 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
         reject.kind = kind;
         WriteReject(w, reject);
         printf("net: turned away a client: %s\n", Printable(refusal).c_str());
+        if (read && hello.carInfo != mCarInfo && hello.build == mConfig.build)
+        {
+            // Which nyc.gci: the same CRC-32 from many players is one modded or other copy going round
+            printf("net: %s's data/nyc.gci is CRC-32 %08x, the server's %08x\n", Printable(hello.name).c_str(), hello.carInfo, mCarInfo);
+        }
     }
     else if (SlotOfPeer(peer) < 0 && mMap < mManifests.size() && hello.map != mManifests[mMap].Id())
     {
