@@ -825,9 +825,10 @@ void AfterRestore(Player* pPlayer)
     {
         pCar->mCarSprite->SetPaletteSprites();
     }
-    // A gang's car gets its icon, as when it spawned: the save does not keep it
+    // A gang's car gets its icon, as when it spawned: the save does not keep it.
+    // Unused gangs keep model 1 and arrow colour 0, whose icon is the kill frenzy's.
     const s8 gang = gGangPool_CA8->FindGangByCarModel(pCar->mCarInfoIdx);
-    if (gang > -1 && pCar != sCarThere)
+    if (gang > -1 && gGangPool_CA8->GangByIdx(gang)->mUsed && pCar != sCarThere)
     {
         pCar->AttachGangIcon(gGangPool_CA8->GangByIdx(gang)->mArrowColour);
     }
