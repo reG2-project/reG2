@@ -5,6 +5,7 @@
 #include "core/player_limit.hpp"
 #include <SDL3/SDL.h>
 #include <ctype.h>
+#include <map>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -174,6 +175,50 @@ bool net::Playable(const std::string& name, const std::string& gmp, const char* 
                 zones < 0 ? "isn't a map" : "has no restart zone", then);
     }
     return false;
+}
+
+bool net::MapManifestOf(const MapFiles& m, MapManifest* out)
+{
+    static std::map<std::string, MapFile> sHashed; // by name: the styles are shared by many maps
+    out->name = m.name;
+    out->title = MapTitle(m.name);
+    out->players = (uint8_t)(m.players > 255 ? 255 : m.players);
+    const std::string* names[kMapFileKinds] = {&m.gmp, &m.sty, &m.scr};
+    for (int kind = 0; kind < kMapFileKinds; kind++)
+    {
+        auto it = sHashed.find(*names[kind]);
+        if (it == sHashed.end())
+        {
+            FILE* f = fopen(("data/" + *names[kind]).c_str(), "rb"); // the port's: whatever the case, as the game opens it
+            if (!f)
+            {
+                fprintf(stderr, "net: can't read data/%s\n", names[kind]->c_str());
+                return false;
+            }
+            MapFile file;
+            file.name = *names[kind];
+            Sha256Hasher h;
+            uint8_t buffer[1 << 16];
+            size_t n;
+            uint64_t size = 0;
+            while ((n = fread(buffer, 1, sizeof(buffer), f)) > 0)
+            {
+                h.Update(buffer, n);
+                size += n;
+            }
+            fclose(f);
+            file.size = size > 0xFFFFFFFFu ? 0xFFFFFFFFu : (uint32_t)size;
+            file.hash = h.Final();
+            it = sHashed.insert(std::make_pair(*names[kind], file)).first;
+        }
+        out->files[kind] = it->second;
+    }
+    const std::string bad = BadManifest(*out);
+    if (!bad.empty())
+    {
+        fprintf(stderr, "net: warning: clients can't download %s: %s\n", m.name.c_str(), bad.c_str());
+    }
+    return true;
 }
 
 int net::MapOwnPlayers(const std::string& name)

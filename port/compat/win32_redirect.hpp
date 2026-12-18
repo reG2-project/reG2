@@ -85,7 +85,14 @@
 #include <io.h>
 #include <stdint.h>
 #include <stdio.h>
+#if defined(__cplusplus)
+#include <cstdio> // before the macros: it #undefs fopen
+#endif
+const char* port_resolve_path(const char* path, char* out); // out: PATH_MAX bytes
 FILE* port_fopen(const char* path, const char* mode);
+// While a network game plays a downloaded map, its data\<name> opens <hostPath> (port/docs/netcode.md, "Map downloads")
+void port_redirect_data(const char* name, const char* hostPath);
+void port_clear_redirects();
 intptr_t port_findfirst(const char* pattern, struct _finddata_t* pData);
 #undef _findfirst
 #define fopen port_fopen

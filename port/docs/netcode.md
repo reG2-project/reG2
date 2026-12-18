@@ -13,7 +13,7 @@ DirectPlay sat (`NetPlay`), and the few changes to `Source/` are port-only hooks
 
 What works: 1-10 players on the game's multiplayer maps, frags, points and tag games, police, traffic, trains and ambient peds,
 joining and leaving mid-game, rounds with warmup, results and votes, map rotations, chat with commands, reconnecting,
-a frontend page to join, bots (scripted and trained), recordings that replay without a server. Protocol 43.
+a frontend page to join, map downloads, bots (scripted and trained), recordings that replay without a server. Protocol 54.
 
 The player limit is `NET_MAX_PLAYERS` (`core/player_limit.hpp`, 10), the port build's `MAX_PLAYERS`; the original and
 the MSVC build have 6. Every map has the server's player slots ("Maps and players"). Each look a script gives a player has
@@ -36,7 +36,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 
 | | Options |
 |---|---|
-| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list: the coordinator at `https://playreg2.duckdns.org`, or `GTA2_COORDINATOR`), `--password <text>` (asked of every player, any case), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
+| Server | `--port` (without it the first free one of 27920 to 27929), `--title <name>`, `--upnp` (the port opened on the router while the server runs), `--exit-on-eof` (ends as on SIGINT when its stdin closes: the host page's server), `--public` (on the server list: the coordinator at `https://playreg2.duckdns.org`, or `GTA2_COORDINATOR`), `--password <text>` (asked of every player, any case), `--public-port N` (the router's port forwarded by hand to this one, when another: the one listed), `--downloads on\|off` (players get the maps' files they lack, on), `--download-rate KB/s` (512, for all downloads together), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (people in for a round to start: 2, 1 with bots on the server), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
 | Client | `--connect host[:port]`, `--password`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
@@ -106,16 +106,126 @@ of its 10 restart zones in 10 looks, a few weapon generators. Its script is ours
 
 ### The 1999 CD's Residential
 
-A client joins only with the server's map files: their CRC-32s must be the same (`SameMap`, `session/client.cpp`).
-The unpatched 1999 CD and the 2004 freeware have the same data but for the Residential scripts, `res-2p.SCR` to
+A client plays only the server's map files: their SHA-256s must be the same ("Map downloads"). The unpatched 1999 CD and the 2004 freeware have the same data but for the Residential scripts, `res-2p.SCR` to
 `res-6p.SCR`: of their ~2250 different bytes, all but 5 are the compiler's junk the game never reads (the string table
 past its size, the declarations' pointer slots, which the game sets before reading, and the unused fields of plain
 `SOUND` and `SET_SHADING_LEV` commands). The 5 are two weapon generators near (192, 110): the CD's two rocket
 launchers of 5 shots are powerups 237 and 235 (of 1 ammo) in the freeware.
 
 So the port makes the CD's scripts the freeware's, in single player too: `ScriptManager::Load` fixes the two
-generators of a script file whose CRC-32 is a CD one, and `DataFileCrc` (`engine/rounds.cpp`) counts it as the
-freeware's (`port/src/cd_scripts.cpp`, one table of the five files).
+generators of a script file whose CRC-32 is a CD one (`port/src/cd_scripts.cpp`, one table of the five files). A map's
+identity is its files' bytes, so a CD player on a freeware server (or the other way) downloads the server's script,
+a few KB, once.
+
+### Map downloads
+
+A player who joins a server whose map they lack, or whose copy differs (another build's `downtown`, a mod with the
+same name), gets the server's files and plays. Nobody waits for them: they join once they have the map. The model is
+Quake 3's and Source's in-band download (`sv_allowDownload`, `sv_allowdownload`): the files come over the game's own
+connection, on a channel of their own, rate-limited by the server. No HTTP mirror (Source's `sv_downloadurl`,
+FastDL): maps are a few MB, and a second server to run is what a host shouldn't need.
+
+**Identity by content.** A map is its three files, the `.gmp`, `.sty` and `.scr` its `.mmp` names: the game loads
+nothing else per map (the language's `.gxt`, `nyc.gci` and `fstyle.sty` are every map's; the sound bank,
+`data/audio/<sty name>.sdt`, is the player's own, none for a style they lack: the game plays without its sounds). A
+**manifest** (`core/map_files.hpp`) lists the map's name, its title and players (from the server's `.mmp`, which a
+client never reads for a server's map), and per file its name, size and SHA-256. Its **id** is the SHA-256 of the
+three files' SHA-256s. The welcome, a map change and every entry of the vote list carry manifests. A server hashes
+the files of the maps it can play at its start (each file once: the 6.5 MB styles are shared; about 0.2 s).
+
+**Where a client finds a file**: in `data/` under the manifest's name if its size and SHA-256 are the manifest's, else
+in the cache, `cache/maps/<sha256>/file` in the game folder (`<sha256>`: 64 hex digits, the file's), else nowhere.
+Downloaded files go only there, under a fixed name: nothing from the network names a path, and `data/` is never
+written. While a network game runs on a cached file, the game's opening of `data\<name>` goes to that file instead
+(`port_redirect_data`, `port/compat/src/crt.cpp`), and only for that game: the player's own file of that name is
+untouched and plays again in single player. Each file is cached once, whatever maps share it. The cache holds 256 MB
+at most: past that, after a download, the least recently used files go (each use touches its directory). The game
+folder is where the cache is on every platform: Android's app storage, the browser's file system on the web (lost
+when the tab closes, as everything the web build writes).
+
+**Joining.** The hello carries the id of the map the client has ready for this server (none at a first join). A
+hello that passes every check but whose id isn't the server's map gets `kMsgMapInfo` (the map's manifest and whether
+the server sends files) instead of a welcome, and no slot: the client isn't in the game, nobody sees it join. The
+client looks for the files; with all of them it says hello again at once, with the id (one round trip more than
+before); else it downloads what it lacks on the download screen, then says hello again. **The download screen**
+is the joining page, full screen as in Source and Quake 3, with the bonus page's payphones (`frontend/2_Bonus1.tga`): "Downloading
+map <title>", a bar, the percent, the MB done and in all, CANCEL; "Checking map <title>" while the map check runs.
+Nothing of the map is drawn: its bytes are unchecked until the hash and the map check pass. A server that sends no files (`--downloads off`) gets a clear refusal: "this game's map X isn't on this
+machine, and the server doesn't send maps". A connection that said a hello but isn't in the game is dropped after
+60 s without a request.
+
+**The transfer** (`kChannelDownload`, a third ENet channel, reliable, so a chunk never holds up the game's reliable
+messages): the client asks for a file by its SHA-256 and an offset (`kMsgFileRequest`), the server answers with up to
+16 KB from there (`kMsgFileChunk`), and the client keeps four requests in flight. The client writes
+`cache/maps/<sha256>/part` as chunks come, in order; a download that stops (a lost connection, a map change, the
+game closed) goes on from the part's size the next time. Once complete, the file's SHA-256 is checked, then the map
+check below, and only then is `part` renamed `file`; a file that fails either is deleted, and the join fails with why.
+A server serves only the files of its own maps, by hash: an unknown hash is answered with an empty chunk, and the
+client gives up on that server.
+
+**Not stalling the others.** The downloading player is not in the game, and a server sends files only to a
+connection without a slot. The server serves chunks from a budget
+filled every tick (`--download-rate`, 512 KB/s for all downloads together, 4 Mbit/s: under a home connection's
+upload; Quake 3's default was 42 KB/s) to at most 4 clients at once, round robin, the others waiting their turn
+(their requests are kept, 8 per client at most). Its work a tick is reading that budget's bytes from files.
+
+**A map change** carries the next map's manifest. A client with the files changes map as before. A client without
+them, or one that reconnects to a map it lacks, takes the first join's path (`Client::RejoinForMap`): it says why
+(`kMsgLeave`) and leaves for the download screen, whose join carries its session and token, so once the map is here
+it is back in its slot (kept for 40 s at a map change) with its score, joining the new game late. There is no
+prefetch during the results: it would be a second download path, beside the snapshots and with the vote's leader
+changing under it, for a case the screen already covers.
+
+**A server's checks on what it sends**: nothing beyond its own maps' files; requests from a connection that passed the
+hello's checks only (build, password, ban); the per-IP peer limits apply to downloaders too ("Security").
+
+**A client's checks on what it gets** (the server is untrusted): a manifest's names are bare names (`BareFileName`),
+each file at most 16 MB and a map 32 MB, a chunk only at the offset asked and within the size announced, the
+file's SHA-256 before use, and the map check below. A cached
+file is checked again at each use (a few ms). A local `data/` file isn't: it is the player's own.
+
+**Map check** (`net::CheckGmp`, `CheckSty`, `CheckScr` in `core/map_check.cpp`, from an audit of the loaders and of
+the code that reads what they load; `tests/test_map_check.cpp`, with the game's files when `GTA2_TEST_DATA` names a
+data folder). Each file is checked alone:
+- `.gmp`: chunks inside the file, each known one once, RGEN at the size its reader reads; DMAP's counts within the
+  loader's limits and its size exact, every column inside the column data with offset <= height <= 8 and its block
+  indices within the blocks, a railway slope with a block above; zone records filling their chunk, at most 100
+  traffic lights, 100 platforms and bus stops and 10 gangs, train platforms numbered from 0 with their entry, exit and
+  stop zones, names as long as the game compares; animations' tiles within the map's 1024 and the style's 992, at
+  least one frame; route segments' junctions within the 545; light and object chunk sizes.
+- `.sty`: every chunk the game reads without a null test; palette, sprite and glyph counts at least the 1999 styles'
+  (the code indexes them with constants) and within PALX and SPRX, 7 fonts; PALX's palettes within PPAL; 992 to 1024
+  tiles; each sprite inside its page and SPRG, car sprites within the 64x128 damage masks; each delta's runs inside its
+  sprite, plain and mirrored; car infos (models 0 to 86 once, their remaps and sprites, at most 4 doors); object infos
+  within ObjectDefinitions' room; RECY's end; SPEC's 9 lists.
+- `.scr`: the size `ScriptManager::Load` reads; room after every command for the largest; string entries filling the
+  table, each name ending inside it; mission names (type 21) as bare file names, at most 31; at most 300 saved
+  counters.
+
+What only shows at run time, or in another file's tables, is bounded in the game's code (port builds): a command index
+past the 6000, an object slot read as a type it wasn't stored as (null, `port/src/ptr_slot.hpp`), bonus, pager,
+trigger, door, gang, weapon and zone indices, mission names that aren't missions, map edits off the map or past the
+spare columns and blocks, a sixth door kind, a 33rd car or 21st phone thread, tile remaps, object kinds without a
+definition, routes past 256 junctions; and a script thread running over 1000 commands in a tick without yielding
+(the original scripts' most is 175, on Industrial). Not covered: null dereferences and pools running out (a script's
+variable of another kind, a car model or string a file lacks, a full thread, frame or light pool). A hostile map can
+still crash the game; the audit found no other way through these files to memory outside their tables, and anything
+it missed stays open.
+
+**A map data error** is one of those bounds firing (`port_MapDataError`, `port/src/map_error.hpp`). None fires on
+the original files: the 3 cities, 67 of their missions started, the 9 bonus levels and the 30 multiplayer maps in
+the 3 game types, each run headless for minutes, fired none. In single player one log line a kind, and the game goes
+on as before. In a network game it ends that map: a client goes back to the multiplayer page with "This server's map
+has an error: <map>" (the details in its log); a server sends its players that reason, as when a host ends the game,
+leaves the map out of its rotation and votes as an unplayable one, and goes on with the next.
+
+**A crash in a network game** (a client's) writes its report as before, then starts the game again with `--data
+<game folder> --crashed`, at the multiplayer page that says so (`port_RelaunchOnCrash`: `execv` in the POSIX signal
+handler, `CreateProcess` in the Windows exception filter; none on Android and the web). Single player keeps its
+crash report as it was.
+
+**Recordings and replays** keep the welcome's manifest; a replay finds the files in `data/` or the cache, and says
+which it lacks otherwise.
 
 ## Hosting a game
 
@@ -207,8 +317,10 @@ the connection lost (RECONNECT) or the host ending the game. The web build's pag
 Android version for now.
 
 **The server list.** BROWSE GAMES fetches the coordinator's `GET /servers` (`server_list.cpp`, in the background through
-the system's HTTP client with naett), as Counter-Strike: Source's Internet tab: only games players can reach, and only
-this build's (another build's can't be joined; a join by address still says so). It shows six at a time, scrolled
+the system's HTTP client with naett), as Counter-Strike: Source's Internet tab: only games players can reach. Another
+build's games are listed after this build's, dimmed, with "Needs <its version>" (the version without the commit) in
+the ping's place; selecting one says the same and joins nothing, and QUICK PLAY leaves them out (a join by address
+still says the builds differ). It shows six at a time, scrolled
 with up and down or the wheel: a lock for a password, the name and players, then the map, the mode and the ping of an
 info query to it (`\xFFRG2` type 5, which every server answers, from its own thread and socket, three tries a second
 apart), coloured green, yellow or red; "?" when it can't be measured. FULL takes the ping's place, dims the row and
@@ -783,17 +895,20 @@ A little-endian bitstream (`core/bitstream.cpp`), never a copy of a struct: clie
 
 | Message | Channel | |
 |---|---|---|
-| `kMsgHello`, `kMsgWelcome`, `kMsgReject` | reliable | the join: the protocol version, the build, the name, `nyc.gci`'s CRC-32 (and a reconnect's session and token); the server's session, the slot, its token and name, the game's settings, the map with its files' CRC-32s (gmp, sty and scr) and the game to take snapshots of, the maps a vote chooses from |
+| `kMsgHello`, `kMsgWelcome`, `kMsgReject` | reliable | the join: the protocol version, the build, the name, `nyc.gci`'s CRC-32, the id of the map the client has ready (and a reconnect's session and token); the server's session, the slot, its token and name, the game's settings, the map's manifest (its files' names, sizes and SHA-256s) and the game to take snapshots of, the maps a vote chooses from (manifests too) |
+| `kMsgMapInfo` | reliable | instead of a welcome, to a hello whose map isn't the server's: its manifest and whether the server sends files |
+| `kMsgFileRequest`, `kMsgFileChunk` | download (reliable) | a map file by its SHA-256 from an offset; up to 16 KB of it ("Map downloads") |
 | `kMsgLeave` | reliable | why a client leaves (its copy of the map differs) |
 | `kMsgCommands` | unreliable | the last few commands (tick and input bits, each delta-coded against the one before; a key press with the character it typed) and the newest snapshot the client has |
 | `kMsgSnapshot`, `kMsgSnapshotPart` | unreliable | server tick, the baseline it is made against, the other players' forwarded controls, entities with field masks and changed fields (`core/snapshot.cpp`) |
-| `kMsgMapChange` | reliable | the next map, after a round, with its files' CRC-32s, the players of its game, the client's slot in it and the server tick the old game ends at |
+| `kMsgMapChange` | reliable | the next map, after a round, its manifest, the players of its game, the client's slot in it and the server tick the old game ends at |
 | `kMsgPing`, `kMsgPong` | unreliable | the client's clock, sent back at once, and its ping |
 | `kMsgPings` | unreliable | once a second, every player's ping for the scoreboard: the one its client reported (ENet's round trip until it has), or a bot |
 | `kMsgCommand`, `kMsgNotice` | reliable | a player's command; a line to show (a vote, a player ready) |
 
-ENet runs with `mtu` the link's MTU less IP and UDP's 28 bytes (`--mtu`, 1280 by default), two channels (never reliable
-data on the snapshot channel: under loss it delayed the snapshots), its throttle off (it dropped snapshots when the
+ENet runs with `mtu` the link's MTU less IP and UDP's 28 bytes (`--mtu`, 1280 by default), three channels (never reliable
+data on the snapshot channel: under loss it delayed the snapshots; the downloads' own, so a chunk never holds up the
+game's reliable messages), its throttle off (it dropped snapshots when the
 round trip rose) and a flush after every tick.
 
 ## Recordings
@@ -828,9 +943,10 @@ What a network game trusts, and what it doesn't:
 
 - **Not encrypted, not authenticated**: ENet sends everything in the clear, and anyone on the path (the same Wi-Fi, a
   LAN party, a VPN) can read the chat and answer as the server. Play with people and networks you trust.
-- **A map pack is like an executable mod**: the game's loaders (GMP, STY, SCR) are the 1999 originals and trust every
-  size, count and offset in their files, so a crafted map can run code on the machine that loads it. Install only map
-  packs from people you trust. A server sends no files: it only names files the player has in `data/`.
+- **Maps**: the game's loaders (GMP, STY, SCR) are the 1999 originals and trust every size, count and offset in their
+  files. A downloaded map never lands in `data/` and passes the map check first, and port builds bound what it can't see ("Map downloads"): a
+  hostile map can still crash or freeze the game. A map pack installed in `data/` is not checked: it is like an
+  executable mod, install only those from people you trust.
 - **The name rule**: a file name from the network (the welcome's and a map change's map, gmp, sty and scr, the vote's
   maps, a recording's) is taken only as a bare name, `[A-Za-z0-9_-]{1,20}` and its extension (`.gmp`, `.sty`, `.scr`;
   none for a map's `.mmp` name), any case; otherwise the join, map change or replay is refused with which name is
@@ -1011,11 +1127,13 @@ port/net/
   host.cpp        the host page's server, a child process, and what it prints
   server_list.cpp the coordinator's list (HTTP, the browser's fetch on the web), the listed servers' pings
   core/           no game, unit-tested: the bitstream, the protocol, entity states and their delta coding, the
-                  round's state, a map's players, the extra players' looks and start blocks
+                  round's state, a map's players, the extra players' looks and start blocks, a map's manifest
+                  and the downloads' plain logic (map_files.cpp, sha256.cpp), the downloaded files' check
   transport/      the network: an interface, its ENet implementation, a link conditioner for tests
   session/        server.cpp, client.cpp, round_flow.cpp (no game: tested on its own), the bots (bot*.cpp),
                   recording.cpp, env.cpp (the GTA2_NET_* switches), listing.cpp (the coordinator's heartbeats and
-                  probes, the server list's info query), upnp.cpp
+                  probes, the server list's info query), upnp.cpp, map_store.cpp and map_fetch.cpp (a client's
+                  map files: data/ or the cache, and their download)
   engine/         the bridge to the game (engine.hpp: what the session sees; internal.hpp: what its files share):
                     netplay.cpp       the game's NetPlay/NetUi for the port: the frame hook, the network game's start
                     snapshot.cpp      a snapshot captured and applied, the game's controls, shared helpers
@@ -1322,8 +1440,8 @@ own (`single`) and rollback in scenes with explosions (`explode`).
   there; normal cars work. To check against a traffic bus, then the original under wine.
 - **The game's results page** instead of the overlay's text; a minimum of players that counts people only.
 - **Modes** beyond the game's frags, points and tag (team deathmatch, CTF) as a mode module, reusing the game's assets.
-- **Hardening**: the game's loaders (GMP, STY, SCR) on a hostile map pack: port-only checks in their write paths
-  first (a sprite delta's apply, `LoadMissionScript`, `LoadStringTbl`), then a validator; rate limits on a server;
+- **Hardening**: what the map check leaves open ("Map downloads": a hostile map's crashes and freezes); rate limits
+  on a server;
   the update check runs `curl` by name, which Windows looks for in the game's folder first (its full path,
   `%SystemRoot%\System32\curl.exe`, would close it); a ped's objectives beyond the ones checked whose target the
   game reads unchecked; a remote player's state against its own objectives.

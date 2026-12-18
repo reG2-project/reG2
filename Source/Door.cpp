@@ -8,6 +8,9 @@
 #include "error.hpp"
 #include "gtx_0x106C.hpp"
 #include "map_0x370.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 DEFINE_GLOBAL(s32, kZero_67BBE0, 0x67BBE0);
 DEFINE_GLOBAL_ARRAY(DoorAnimInfo, gDoorAnimInfo, 5, 0x67BB38);
@@ -213,6 +216,14 @@ void Door::InitSingleNoCheck(u8 door_group, u8 gr_id, u8 x, u8 y, u8 z, s32 faci
     Fix16 trigger_x;
     Fix16 trigger_y;
 
+#if defined(GTA2_PORT)
+    // Port: the script's door kind indexes gDoorAnimInfo[5]
+    if (!(gr_id < GTA2_COUNTOF(gDoorAnimInfo)))
+    {
+        port_MapDataError("Door::InitSingleNoCheck");
+        gr_id = 0;
+    }
+#endif
     AddDoorData(gr_id, x, y, z, facing);
 
     Fix16 door_x = Fix16(x) + kFpHalf_67BA20;

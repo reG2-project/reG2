@@ -50,6 +50,8 @@ const char kUsage[] =
     "                        game isn't listed\n"
     "  --password <text>     players need it to join (32 characters at most; a client's: the one it joins with)\n"
     "  --public-port N       the router's port forwarded to this one, if another: the one listed (UPnP's otherwise)\n"
+    "  --downloads on|off    players get the maps' files they lack from the server (on)\n"
+    "  --download-rate KB/s  for all downloads together, 512\n"
     "  The round flow: --minplayers N (people in for a round to start: 2, 1 with bots; bots never start one alone),\n"
     "  --warmup s (60), --results s (15), --votes start,map,kick,\n"
     "  --rounds on|off (on, off with --arena)\n"
@@ -83,7 +85,8 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
     static const char* const kServerOnly[] = {"--window", "--port", "--map", "--maps", "--minplayers", "--warmup", "--results",
                                               "--votes", "--rounds", "--players", "--gametype", "--fraglimit", "--timelimit",
                                               "--tickms", "--interest", "--traffic", "--police", "--kit", "--zoom", "--packets", "--arena", "--bots", "--seed",
-                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--public-port"};
+                                              "--ticks", "--title", "--upnp", "--exit-on-eof", "--public", "--public-port", "--downloads",
+                                              "--download-rate"};
     std::string serverOption;
     bool fragLimitGiven = false, interestGiven = false;
     for (size_t i = 0; i < args.size(); i++)
@@ -97,6 +100,10 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         if (a == "--server")
         {
             o.server = true;
+        }
+        else if (a == "--crashed")
+        {
+            o.crashed = true;
         }
         else if (a == "--window")
         {
@@ -247,6 +254,14 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         else if (a == "--packets" && more)
         {
             sc.packets = atoi(args[++i].c_str());
+        }
+        else if (a == "--downloads" && more)
+        {
+            sc.downloads = args[++i] != "off";
+        }
+        else if (a == "--download-rate" && more)
+        {
+            sc.downloadRate = (uint32_t)std::max(1, std::min(1 << 20, atoi(args[++i].c_str())));
         }
         else if (a == "--arena" && more)
         {

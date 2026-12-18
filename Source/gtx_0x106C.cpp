@@ -11,6 +11,9 @@
 #include <string.h>
 #include <windows.h>
 #include "enums.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 // Forward declarations: the functions below are in address order
 void __stdcall ClearPixelsOfColourInRow(u8* pData, s32 width, u8 clear_target);
@@ -321,6 +324,14 @@ object_info* gtx_0x106C::get_map_object_info(u16 idx) const
 MATCH_FUNC(0x5AA930)
 void gtx_0x106C::SetTileRemap(u16 tile_idx, s16 tile_val)
 {
+#if defined(GTA2_PORT)
+    // Port: a script's door frames: the 1024 map tiles, shown as one of the style's 992
+    if (tile_idx >= GTA2_COUNTOF(mTile->mTileMapping) || static_cast<u16>(tile_val) >= 992)
+    {
+        port_MapDataError("gtx_0x106C::SetTileRemap");
+        return;
+    }
+#endif
     mTile->mTileMapping[tile_idx] = tile_val;
 }
 

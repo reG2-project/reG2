@@ -1,5 +1,6 @@
 // port/net: the netcode's command line (net_main.cpp), called by port/compat/src/main.cpp before the game starts.
 #pragma once
+#include <stdint.h>
 #include <string>
 #include <vector>
 
@@ -21,4 +22,8 @@ bool NetMenu_Typing(); // a field typed into
 void NetMenu_SetStatus(const std::string& status); // the line under its options
 // The game joined is our host page's server: the warmup shows how players reach it, as it changes
 void NetMenu_SetHost(bool host);
-int NetMenu_JoinStep(); // while joining: 0 reaching the server, 1 connected and waiting for its welcome
+int NetMenu_JoinStep(); // while joining: 0 reaching the server, 1 connected and waiting for its welcome, 2 downloading its map
+// While downloading: the map's title, its bytes so far and in all, and whether its check runs
+void NetMenu_JoinDownload(std::string* title, uint64_t* have, uint64_t* total, bool* checking);
+// A game left to download its next map (Client::RejoinForMap): the join page, its join under way (<error>: it failed)
+void NetMenu_Rejoining(const std::string& address, const std::string& error);

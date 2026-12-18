@@ -8,6 +8,9 @@
 #include "gtx_0x106C.hpp"
 #include "map_0x370.hpp"
 #include "block_face.hpp"
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 DEFINE_STATIC_MEMBER(DoorDataPool*, DoorPool, sDoor10Pool, 0x67BD28);
 
@@ -32,6 +35,14 @@ void DoorData::Init(u8 id, u8 x, u8 y, u8 z, u32 face, u8 bDoFlip)
     this->mZ = z;
 
     this->mFace = face;
+#if defined(GTA2_PORT)
+    // Port: the script's door kind indexes gDoorAnimInfo[5]
+    if (!(id < GTA2_COUNTOF(gDoorAnimInfo)))
+    {
+        port_MapDataError("DoorData::Init");
+        id = 0;
+    }
+#endif
     this->mGrId = id;
     this->mState = door_state::closed_1;
 
@@ -287,6 +298,14 @@ void DoorPool::RegisterDoorInfo(s16 start_frame, s16 end_frame, char_type speed)
         pAnimInfo++;
         idx++;
     } while (idx < 5);
+#if defined(GTA2_PORT)
+    // Port: a script's sixth door kind; gDoorAnimInfo holds 5
+    if (idx == 5)
+    {
+        port_MapDataError("DoorPool::RegisterDoorInfo");
+        return;
+    }
+#endif
 
     pAnimInfo->mStartFrame = start_frame;
     pAnimInfo->mEndFrame = end_frame;

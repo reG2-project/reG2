@@ -160,19 +160,13 @@ std::string net::BadMapName(const std::string& map, const std::string& gmp, cons
 
 std::string net::BadMapName(const Welcome& m)
 {
-    const std::string bad = BadMapName(m.map, m.gmp, m.sty, m.scr);
-    if (!bad.empty())
+    std::string bad = BadManifest(m.map);
+    for (size_t i = 0; bad.empty() && i < m.maps.size(); i++)
     {
-        return bad;
+        bad = BadManifest(m.maps[i]);
+        bad = bad.empty() ? bad : "vote map " + std::to_string(i + 1) + ": " + bad;
     }
-    for (const std::string& name : m.maps)
-    {
-        if (!BareFileName(name, ""))
-        {
-            return "vote map";
-        }
-    }
-    return "";
+    return bad;
 }
 
 void net::WriteHello(BitWriter& w, const Hello& m)
@@ -186,6 +180,7 @@ void net::WriteHello(BitWriter& w, const Hello& m)
     w.Bits(m.token, 32);
     w.Bits(m.bot, 1);
     WriteString(w, m.password);
+    w.Bytes(m.map.b, sizeof(m.map.b));
 }
 
 bool net::ReadHello(BitReader& r, Hello& m)
@@ -200,21 +195,11 @@ bool net::ReadHello(BitReader& r, Hello& m)
     }
     m.bot = r.BitsLeft() >= 1 && r.Bits(1);
     const bool password = r.BitsLeft() < 8 || ReadString(r, m.password);
+    if (r.BitsLeft() >= 8 * sizeof(m.map.b))
+    {
+        r.Bytes(m.map.b, sizeof(m.map.b));
+    }
     return ok && password && !r.Overflow();
-}
-
-static void WritePrint(net::BitWriter& w, const net::MapPrint& p)
-{
-    w.Bits(p.gmp, 32);
-    w.Bits(p.sty, 32);
-    w.Bits(p.scr, 32);
-}
-
-static void ReadPrint(net::BitReader& r, net::MapPrint& p)
-{
-    p.gmp = r.Bits(32);
-    p.sty = r.Bits(32);
-    p.scr = r.Bits(32);
 }
 
 void net::WriteWelcome(BitWriter& w, const Welcome& m)
@@ -232,16 +217,12 @@ void net::WriteWelcome(BitWriter& w, const Welcome& m)
     w.Bits((uint32_t)(m.zoom + 5), 4);
     w.Bits(m.session, 32);
     WriteString(w, m.name);
-    WriteString(w, m.map);
-    WriteString(w, m.gmp);
-    WriteString(w, m.sty);
-    WriteString(w, m.scr);
-    WritePrint(w, m.print);
+    WriteManifest(w, m.map);
     w.VarU(m.serverTick);
     w.Bits((uint32_t)(m.maps.size() < 15 ? m.maps.size() : 15), 4);
     for (size_t i = 0; i < m.maps.size() && i < 15; i++)
     {
-        WriteString(w, m.maps[i]);
+        WriteManifest(w, m.maps[i]);
     }
     w.Bits(m.token, 32);
     w.Bits(m.game, 16);
@@ -260,13 +241,12 @@ bool net::ReadWelcome(BitReader& r, Welcome& m)
     m.kit = (uint8_t)r.Bits(8);
     m.zoom = (int8_t)((int)r.Bits(4) - 5);
     m.session = r.Bits(32);
-    bool ok = ReadString(r, m.name) && ReadString(r, m.map) && ReadString(r, m.gmp) && ReadString(r, m.sty) && ReadString(r, m.scr);
-    ReadPrint(r, m.print);
+    bool ok = ReadString(r, m.name) && ReadManifest(r, m.map);
     m.serverTick = r.VarU();
     m.maps.resize(r.Bits(4));
     for (size_t i = 0; ok && i < m.maps.size(); i++)
     {
-        ok = ReadString(r, m.maps[i]);
+        ok = ReadManifest(r, m.maps[i]);
     }
     m.token = r.Bits(32);
     m.game = (uint16_t)r.Bits(16);
@@ -339,11 +319,7 @@ bool net::ReadPings(BitReader& r, Pings& m)
 void net::WriteMapChange(BitWriter& w, const MapChange& m)
 {
     w.Bits(kMsgMapChange, 8);
-    WriteString(w, m.map);
-    WriteString(w, m.gmp);
-    WriteString(w, m.sty);
-    WriteString(w, m.scr);
-    WritePrint(w, m.print);
+    WriteManifest(w, m.map);
     w.Bits(m.game, 16);
     w.Bits(m.players, BitsFor(kMaxPlayers));
     w.Bits(m.slot, BitsFor(kMaxPlayers));
@@ -352,8 +328,7 @@ void net::WriteMapChange(BitWriter& w, const MapChange& m)
 
 bool net::ReadMapChange(BitReader& r, MapChange& m)
 {
-    const bool ok = ReadString(r, m.map) && ReadString(r, m.gmp) && ReadString(r, m.sty) && ReadString(r, m.scr);
-    ReadPrint(r, m.print);
+    const bool ok = ReadManifest(r, m.map);
     m.game = (uint16_t)r.Bits(16);
     m.players = (uint8_t)r.Bits(BitsFor(kMaxPlayers));
     m.slot = (uint8_t)r.Bits(BitsFor(kMaxPlayers));
@@ -528,4 +503,54 @@ bool net::ReadSnapshotPart(BitReader& r, uint32_t* pTick, int* pIndex, int* pCou
     const size_t left = r.BitsLeft() / 8;
     piece.resize(left);
     return left > 0 && r.Bytes(piece.data(), left);
+}
+
+void net::WriteMapInfo(BitWriter& w, const MapInfo& m)
+{
+    w.Bits(kMsgMapInfo, 8);
+    WriteManifest(w, m.map);
+    w.Bool(m.downloads);
+}
+
+bool net::ReadMapInfo(BitReader& r, MapInfo& m)
+{
+    const bool ok = ReadManifest(r, m.map);
+    m.downloads = r.Bool();
+    return ok && !r.Overflow();
+}
+
+void net::WriteFileRequest(BitWriter& w, const Sha256& hash, uint32_t offset)
+{
+    w.Bits(kMsgFileRequest, 8);
+    w.Bytes(hash.b, sizeof(hash.b));
+    w.VarU(offset);
+}
+
+bool net::ReadFileRequest(BitReader& r, Sha256& hash, uint32_t& offset)
+{
+    r.Bytes(hash.b, sizeof(hash.b));
+    offset = r.VarU();
+    return !r.Overflow();
+}
+
+void net::WriteFileChunk(BitWriter& w, const Sha256& hash, uint32_t offset, const uint8_t* data, uint32_t size)
+{
+    w.Bits(kMsgFileChunk, 8);
+    w.Bytes(hash.b, sizeof(hash.b));
+    w.VarU(offset);
+    w.VarU(size);
+    w.Bytes(data, size);
+}
+
+bool net::ReadFileChunk(BitReader& r, FileChunk& m)
+{
+    r.Bytes(m.hash.b, sizeof(m.hash.b));
+    m.offset = r.VarU();
+    const uint32_t size = r.VarU();
+    if (size > kChunkBytes || r.Overflow())
+    {
+        return false;
+    }
+    m.data.resize(size);
+    return r.Bytes(m.data.data(), size) && !r.Overflow();
 }

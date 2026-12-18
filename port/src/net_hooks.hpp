@@ -18,6 +18,11 @@ struct Frontend;
 // last, the network game's view of the game
 void port_InstallCrashReport();
 extern void (*gPortCrashHook)();
+// A network client's crash: after its report, the game starts again (--data, --crashed) at the multiplayer page, which
+// says so (compat/src/main.cpp, crash_win32.cpp)
+void port_RelaunchOnCrash(bool on);
+// The frontend's first page at the game's start (winmain.cpp); -1: the game's own
+extern s32 gPortFirstFrontendPage;
 // After a sprite moved (Sprite::InvalidateZColAndBBoxes, every setter of its place calls it); NULL but for a check
 // (GTA2_NET_CHECKGRID: one moved off the map)
 extern void (*gPortSpriteMovedHook)(Sprite*);

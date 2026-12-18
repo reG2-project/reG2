@@ -18,9 +18,13 @@
 #endif
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     #include <execinfo.h>
+    #include <limits.h>
     #include <pthread.h>
     #include <signal.h>
     #include <unistd.h>
+    #if defined(__APPLE__)
+        #include <mach-o/dyld.h>
+    #endif
 #endif
 
 void port_RegisterRenderer();
@@ -129,6 +133,35 @@ static void OnCrashReportHung(int)
     _exit(128 + sig);
 }
 
+// The relaunch's program and arguments, made before any crash: the handler only calls execv
+static char sRelaunchProgram[PATH_MAX], sRelaunchFolder[PATH_MAX];
+static char* sRelaunchArgs[5];
+static volatile sig_atomic_t sRelaunch;
+
+void port_RelaunchOnCrash(bool on)
+{
+    sRelaunch = 0;
+#if defined(__APPLE__)
+    uint32_t size = sizeof(sRelaunchProgram);
+    const bool program = on && _NSGetExecutablePath(sRelaunchProgram, &size) == 0;
+#else
+    const ssize_t n = on ? readlink("/proc/self/exe", sRelaunchProgram, sizeof(sRelaunchProgram) - 1) : -1;
+    const bool program = n > 0;
+    sRelaunchProgram[n > 0 ? n : 0] = 0;
+#endif
+    if (!program || !getcwd(sRelaunchFolder, sizeof(sRelaunchFolder)))
+    {
+        return;
+    }
+    static char data[] = "--data", crashed[] = "--crashed";
+    sRelaunchArgs[0] = sRelaunchProgram;
+    sRelaunchArgs[1] = data;
+    sRelaunchArgs[2] = sRelaunchFolder;
+    sRelaunchArgs[3] = crashed;
+    sRelaunchArgs[4] = NULL;
+    sRelaunch = 1;
+}
+
 // A crash prints the faulting address and its backtrace to stderr (macOS throttles its crash reports), and the network
 // game's view of the game, then dies as it would have
 static void OnCrash(int sig, siginfo_t* info, void*)
@@ -150,8 +183,22 @@ static void OnCrash(int sig, siginfo_t* info, void*)
         sOnce = true;
         gPortCrashHook();
     }
+    if (sRelaunch)
+    {
+        static const char kLine[] = "reg2: starting again at the multiplayer page\n";
+        write(2, kLine, sizeof(kLine) - 1);
+        alarm(0); // an exec keeps the pending alarm and the blocked signals
+        sigset_t none;
+        sigemptyset(&none);
+        sigprocmask(SIG_SETMASK, &none, NULL);
+        execv(sRelaunchProgram, sRelaunchArgs);
+    }
     signal(sig, SIG_DFL);
     raise(sig);
+}
+#elif !defined(_WIN32)
+void port_RelaunchOnCrash(bool)
+{
 }
 #endif
 

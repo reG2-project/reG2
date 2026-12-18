@@ -7,6 +7,9 @@
 #include "gtx_0x106C.hpp"
 #include "sprite.hpp"
 #include <memory.h>
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 DEFINE_GLOBAL(ObjectDefinitions*, gObjectDefinitions, 0x6FCF00);
 
@@ -1129,6 +1132,14 @@ void ObjectDefinitions::InitDefinitions()
 MATCH_FUNC(0x534360)
 ObjectDefinition* ObjectDefinitions::GetObjectDefinition(s32 idx) const
 {
+#if defined(GTA2_PORT)
+    // Port: the object kind is a map's or a script's number
+    if (static_cast<u32>(idx) >= GTA2_COUNTOF(mDefinitionByIdx))
+    {
+        port_MapDataError("ObjectDefinitions::GetObjectDefinition");
+        return NULL;
+    }
+#endif
     return mDefinitionByIdx[idx];
 }
 

@@ -6,6 +6,7 @@
 #include "env.hpp"
 #include "../core/crc32.hpp"
 #include "../maps.hpp"
+#include "map_store.hpp"
 #include <algorithm>
 #include <chrono>
 #include <ctype.h>
@@ -20,6 +21,7 @@ namespace
 {
 const uint32_t kArenaPeer = ~0u; // an arena bot's slot (no transport peer has it)
 const int kHelloWaitMs = 4000;
+const int kFetcherIdleMs = 60000; // a connection with a map info and no slot, without a file request
 const int kDesertedWaitMs = 100;
 const int kTakeOverMs = 2000; // a rejoin takes its slot from a connection only once it has sent no command this long
 const int kComeBackSec = 40; // a client tries to reconnect for 30 s (client.cpp, kGiveUpMs) after its own timeout
@@ -235,9 +237,22 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     std::vector<std::string> mapNames, titles;
     for (const MapFiles& m : mConfig.voteMaps)
     {
+        MapManifest manifest;
+        if (!MapManifestOf(m, &manifest))
+        {
+            *error = "can't read the files of " + m.name;
+            return false;
+        }
+        mManifests.push_back(manifest);
+        for (const MapFile& f : manifest.files)
+        {
+            mServable[f.hash] = f;
+        }
         mapNames.push_back(m.name);
-        titles.push_back(MapTitle(m.name));
+        titles.push_back(manifest.title);
     }
+    // A tick's share of --download-rate, for the clients downloading at once (4 at most)
+    mChunks.Configure(mConfig.downloads ? (uint32_t)((uint64_t)mConfig.downloadRate * 1024 * mConfig.game.tickMs / 1000) : 0, 4);
     mMap = (size_t)(mConfig.currentMap >= 0 ? mConfig.currentMap : 0);
     mRounds.Start(mConfig.rules, mapNames, mConfig.currentMap);
     mRounds.Seed(start.secret[0]);
@@ -246,9 +261,6 @@ bool net::Server::Start(const ServerConfig& config, std::string* error)
     mProbe.Start();
     mSession = mRandom() | 1; // never 0: a welcome's session is always set
     mCarInfo = engine::DataFileCrc("nyc.gci");
-    mPrint.gmp = engine::DataFileCrc(mConfig.game.gmp);
-    mPrint.sty = engine::DataFileCrc(mConfig.game.sty);
-    mPrint.scr = engine::DataFileCrc(mConfig.game.scr);
     printf("net: server on port %u, %d player slots, %s, reG2 %s%s%s\n", mConfig.port, config.slots, config.game.scr.c_str(), config.build.c_str(),
            config.title.empty() ? "" : ", ", config.title.c_str());
     if (!mReplay)
@@ -438,9 +450,26 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
         reject.kind = kind;
         WriteReject(w, reject);
         printf("net: turned away a client: %s\n", Printable(refusal).c_str());
+        if (read && hello.carInfo != mCarInfo && hello.build == mConfig.build)
+        {
+            // Which nyc.gci: the same CRC-32 from many players is one modded or other copy going round
+            printf("net: %s's data/nyc.gci is CRC-32 %08x, the server's %08x\n", Printable(hello.name).c_str(), hello.carInfo, mCarInfo);
+        }
+    }
+    else if (SlotOfPeer(peer) < 0 && mMap < mManifests.size() && hello.map != mManifests[mMap].Id())
+    {
+        // Not the map we play: its manifest first, and no slot until the client has it (netcode.md, "Map downloads")
+        MapInfo info;
+        info.map = mManifests[mMap];
+        info.downloads = mConfig.downloads;
+        WriteMapInfo(w, info);
+        refused = false;
+        mFetchers[peer] = NowMs();
+        printf("net: a client hasn't %s ready: its map info\n", info.map.name.c_str());
     }
     else if (SlotOfPeer(peer) < 0)
     {
+        mFetchers.erase(peer);
         std::vector<std::string> taken;
         for (const Slot& s : mSlots)
         {
@@ -517,13 +546,9 @@ void net::Server::OnHello(uint32_t peer, BitReader& r)
             welcome.zoom = (int8_t)mConfig.game.zoom;
             welcome.session = mSession;
             welcome.name = name;
-            welcome.map = mMap < mConfig.voteMaps.size() ? mConfig.voteMaps[mMap].name : "";
-            welcome.gmp = mConfig.game.gmp;
-            welcome.sty = mConfig.game.sty;
-            welcome.scr = mConfig.game.scr;
-            welcome.print = mPrint;
+            welcome.map = mManifests[mMap];
             welcome.serverTick = mTick;
-            welcome.maps = mRounds.Maps();
+            welcome.maps = mManifests;
             welcome.token = token;
             welcome.game = (uint16_t)(engine::MapChangePending() ? engine::GameGeneration() + 1 : engine::GameGeneration());
             WriteWelcome(w, welcome);
@@ -595,6 +620,50 @@ void net::Server::OnCommands(int slot, BitReader& r)
     }
 }
 
+// A download's request, from a connection that had a map info (a player in the game has its map)
+void net::Server::OnFileRequest(uint32_t peer, BitReader& r)
+{
+    Sha256 hash;
+    uint32_t offset = 0;
+    auto fetcher = mFetchers.find(peer);
+    if (!ReadFileRequest(r, hash, offset) || fetcher == mFetchers.end())
+    {
+        return;
+    }
+    fetcher->second = NowMs();
+    if (!mConfig.downloads || !mServable.count(hash))
+    {
+        BitWriter w;
+        WriteFileChunk(w, hash, offset, NULL, 0);
+        mTransport->Send(peer, kChannelDownload, w.Data().data(), w.ByteCount(), true);
+        return;
+    }
+    mChunks.Request(peer, hash, offset);
+}
+
+void net::Server::SendChunks()
+{
+    const std::vector<ChunkTurns::Send> sends = mChunks.Tick([this](const Sha256& hash) {
+        auto it = mServable.find(hash);
+        return it == mServable.end() ? 0u : it->second.size;
+    });
+    std::vector<uint8_t> data;
+    for (const ChunkTurns::Send& s : sends)
+    {
+        data.resize(s.length);
+        const MapFile& f = mServable[s.hash];
+        FILE* file = s.length ? fopen(("data/" + f.name).c_str(), "rb") : NULL;
+        const bool read = file && fseek(file, (long)s.offset, SEEK_SET) == 0 && fread(data.data(), 1, s.length, file) == s.length;
+        if (file)
+        {
+            fclose(file);
+        }
+        BitWriter w;
+        WriteFileChunk(w, s.hash, s.offset, data.data(), read ? s.length : 0);
+        mTransport->Send(s.peer, kChannelDownload, w.Data().data(), w.ByteCount(), true);
+    }
+}
+
 void net::Server::AnswerPing(const TransportEvent& e)
 {
     const std::vector<uint8_t> pong = PongFor(e.data);
@@ -648,6 +717,11 @@ void net::Server::OnReceive(const TransportEvent& e)
     if (type == kMsgPing) // polled in a frame, not between them (Idle): late by that much
     {
         AnswerPing(e);
+        return;
+    }
+    if (type == kMsgFileRequest && e.channel == kChannelDownload)
+    {
+        OnFileRequest(e.peer, r);
         return;
     }
     const int slot = SlotOfPeer(e.peer);
@@ -988,6 +1062,20 @@ void net::Server::PollTransport()
             ++it;
         }
     }
+    for (auto it = mFetchers.begin(); it != mFetchers.end();)
+    {
+        if (now - it->second > kFetcherIdleMs)
+        {
+            printf("net: dropped a connection that asked for no map file in %d s\n", kFetcherIdleMs / 1000);
+            mTransport->Disconnect(it->first);
+            mChunks.Forget(it->first);
+            it = mFetchers.erase(it);
+        }
+        else
+        {
+            ++it;
+        }
+    }
 }
 
 // Between frames: a client's ping goes back at once (its round trip is then the network's alone, not our tick's
@@ -1076,7 +1164,7 @@ void net::Server::UpdateListing()
 
 bool net::Server::Deserted() const
 {
-    if (!mStarted || !mPending.empty() || !mHelloWait.empty() || mArena.Count())
+    if (!mStarted || !mPending.empty() || !mHelloWait.empty() || !mFetchers.empty() || mArena.Count())
     {
         return false;
     }
@@ -1107,6 +1195,8 @@ void net::Server::OnEvent(const TransportEvent& e)
     else if (e.type == TransportEvent::kDisconnect)
     {
         mHelloWait.erase(e.peer);
+        mFetchers.erase(e.peer);
+        mChunks.Forget(e.peer);
         const int slot = SlotOfPeer(e.peer);
         if (slot >= 0)
         {
@@ -1371,7 +1461,7 @@ void net::Server::ChangeToMap(int map)
     // Its files may have changed since the start: one without a restart zone would end the game here and on the clients
     const size_t n = mConfig.voteMaps.size();
     size_t pick = (size_t)map;
-    while (!Playable(mConfig.voteMaps[pick].name, mConfig.voteMaps[pick].gmp, "the next playable map instead"))
+    while (mBadMaps.count(pick) || !Playable(mConfig.voteMaps[pick].name, mConfig.voteMaps[pick].gmp, "the next playable map instead"))
     {
         pick = (pick + 1) % n;
         if (pick == (size_t)map)
@@ -1412,16 +1502,9 @@ void net::Server::ChangeToMap(int map)
     mConfig.game.gmp = m.gmp; // for the welcome of those joining
     mConfig.game.sty = m.sty;
     mConfig.game.scr = m.scr;
-    mPrint.gmp = engine::DataFileCrc(m.gmp);
-    mPrint.sty = engine::DataFileCrc(m.sty);
-    mPrint.scr = engine::DataFileCrc(m.scr);
     printf("net: tick %u (%lld ms), the next map: %s\n", mTick, NowMs(), m.name.c_str());
     MapChange change;
-    change.map = m.name;
-    change.print = mPrint;
-    change.gmp = m.gmp;
-    change.sty = m.sty;
-    change.scr = m.scr;
+    change.map = mManifests[mMap];
     change.game = (uint16_t)(engine::GameGeneration() + 1);
     change.players = (uint8_t)mSlots.size();
     // A fresh game of the round flow's (its countdown next) comes after its results: a quarter second for the clients to
@@ -1531,6 +1614,28 @@ void net::Server::Frame()
         StartOver();
     }
     engine::GuardPeds();
+    const std::string mapError = TakeMapError();
+    if (!mapError.empty() && !engine::MapChangePending() && !mReplay)
+    {
+        // Its data beyond what the game handles: the game ends for its players as when a host ends it, and the map is
+        // left out of the rotation and the votes, as an unplayable one
+        const std::string name = mConfig.voteMaps[mMap].name;
+        printf("net: tick %u, map data error on %s: %s; the map is left out\n", mTick, name.c_str(), Printable(mapError).c_str());
+        mBadMaps.insert(mMap);
+        Reject reject;
+        reject.reason = "map error: " + mManifests[mMap].title;
+        BitWriter w;
+        WriteReject(w, reject);
+        for (const Slot& s : mSlots)
+        {
+            if (s.used && s.peer != kArenaPeer)
+            {
+                mTransport->Send(s.peer, kChannelReliable, w.Data().data(), w.ByteCount(), true);
+                mTransport->Disconnect(s.peer); // once the reject is through
+            }
+        }
+        ChangeToMap((int)((mMap + 1) % mConfig.voteMaps.size()));
+    }
     StartGameOnce();
     PollTransport();
     RecallArenaBots();
@@ -1575,6 +1680,7 @@ void net::Server::Frame()
     {
         SendPings();
     }
+    SendChunks();
     mTransport->Flush();
     if (mTick % 300 == 0)
     {

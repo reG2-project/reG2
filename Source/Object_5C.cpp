@@ -31,6 +31,7 @@
 #include "block_face.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/net_hooks.hpp" // gPortObjectMade
+#include "../port/src/map_error.hpp" // port_MapDataError
 
 // Room for the Object_3C and Object_8 that an object of this behaviour needs, besides those it has, and <reserve> more
 static bool PortRoomForBehavior(s32 behavior, bool has3C, bool has8, s32 reserve = 0)
@@ -3410,6 +3411,12 @@ Object* Object_5C::CreateObject(s32 object_type, Fix16 xpos, Fix16 ypos, Fix16 z
 
     ObjectDefinition* pDefinition = gObjectDefinitions->GetObjectDefinition(object_type);
 #if defined(GTA2_PORT)
+    // A map's or a script's object kind the style doesn't define
+    if (!pDefinition)
+    {
+        port_MapDataError("Object_5C::CreateObject");
+        return NULL;
+    }
     // Shots, debris and effects leave a reserve for the scripts' objects and the peds' bodies (knocked down)
     const bool essential = PortPool::gEssential || object_type == objects::ped_pushed_110;
     if (!gObject_2C_Pool->PortRoom(essential ? 1 : 33) || !PortRoomForBehavior(pDefinition->mBehaviorType, false, false, essential ? 0 : 16) ||

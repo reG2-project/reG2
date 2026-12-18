@@ -10,6 +10,9 @@
 #include "Hud.hpp"
 #include "Frontend.hpp"
 #include <cstdio>
+#if defined(GTA2_PORT)
+#include "../port/src/map_error.hpp" // port_MapDataError
+#endif
 
 // Forward declarations: the functions below are in address order
 static inline void WorldToScreen_RouteFinder_40CFC0(Camera* pCam, Fix16 x, Fix16 y, Fix16 z, Fix16* pOutX, Fix16* pOutY);
@@ -1018,6 +1021,19 @@ s16 RouteFinder::StoreRoute()
         return -1;
     }
 
+#if defined(GTA2_PORT)
+    // Port: a route of more junctions than JunctionRoute holds is none (a map's RGEN can make one)
+    u16 depth = 0;
+    for (RouteSearchNode* p = &mNodes[m545Count - 1]; p; p = p->mpParent)
+    {
+        depth++;
+    }
+    if (depth >= GTA2_COUNTOF(mRoutes[0].mJunctions))
+    {
+        port_MapDataError("RouteFinder::StoreRoute");
+        return -1;
+    }
+#endif
     RouteSearchNode* pNode = &mNodes[m545Count - 1];
     s16 route_idx = GetFreeRouteIdx();
     if (route_idx == -1)
@@ -1057,6 +1073,19 @@ s16 RouteFinder::StoreRouteReversed()
         return -1;
     }
 
+#if defined(GTA2_PORT)
+    // Port: a route of more junctions than JunctionRoute holds is none (a map's RGEN can make one)
+    u16 depth = 0;
+    for (RouteSearchNode* p = &mNodes[m545Count - 1]; p; p = p->mpParent)
+    {
+        depth++;
+    }
+    if (depth >= GTA2_COUNTOF(mRoutes[0].mJunctions))
+    {
+        port_MapDataError("RouteFinder::StoreRouteReversed");
+        return -1;
+    }
+#endif
     RouteSearchNode* pNode = &mNodes[m545Count - 1];
     s16 route_idx = GetFreeRouteIdx();
     if (route_idx == -1)

@@ -3,6 +3,7 @@
 #pragma once
 #include <vector>
 #include "bitstream.hpp"
+#include "map_files.hpp"
 #include "player_limit.hpp"
 #include <math.h>
 #include <stdint.h>
@@ -10,7 +11,7 @@
 
 namespace net
 {
-const uint32_t kProtocolVersion = 53;
+const uint32_t kProtocolVersion = 54;
 const uint16_t kDefaultPort = 27920;
 const size_t kMaxPayload = 1372; // the largest unreliable ENet packet at any link MTU (1428: ENet's mtu 1400)
 // The link's MTU, IP packets (--mtu, 576 to 1428): 1280 by default, the smallest of the VPNs people play LAN games over
@@ -21,7 +22,8 @@ int LinkMtu();
 size_t MaxPayload();
 const uint8_t kChannelUnreliable = 0; // snapshots, commands
 const uint8_t kChannelReliable = 1; // join, events, chat
-const int kChannelCount = 2;
+const uint8_t kChannelDownload = 2; // map files (kMsgFileRequest, kMsgFileChunk), reliable
+const int kChannelCount = 3;
 // A command's input: the controls in the low 12 bits, a key event (its DirectInput code and the key-down bit, for the
 // chat) above them (Source/input_bits.hpp)
 const uint32_t kKeyEventBits = 0x3FF000;
@@ -42,12 +44,9 @@ enum MsgType : uint8_t
     kMsgNotice = 11, // server -> client, reliable: a line to show (a vote started or decided, a player ready...)
     kMsgLeave = 12, // client -> server, reliable, then disconnect: why it leaves (its copy of the map differs...)
     kMsgPings = 13, // server -> client, unreliable, once a second: every player's ping, for the scoreboard
-};
-
-// CRC-32s of a map's files (core/crc32.hpp): a client with other files would play another game
-struct MapPrint
-{
-    uint32_t gmp = 0, sty = 0, scr = 0;
+    kMsgMapInfo = 14, // server -> client, reliable: the map to have before a welcome (the hello named another)
+    kMsgFileRequest = 15, // client -> server, download channel: a map file's bytes from an offset
+    kMsgFileChunk = 16, // server -> client, download channel: those bytes (none: it doesn't send that file)
 };
 
 // The build first after the version, so that a server of any version can say what it runs and what the client does
@@ -60,6 +59,7 @@ struct Hello
     uint32_t session = 0, token = 0; // a reconnect: the welcome's, so the server gives the slot back as it was (0: a join)
     bool bot = false; // a bot client (--bot): it plays but doesn't vote
     std::string password; // the server's --password, if it has one
+    Sha256 map; // the id of the map this client has ready (MapManifest::Id): another than the server's gets kMsgMapInfo
 };
 
 const int kMinTickMs = 10, kMaxTickMs = 100; // Welcome::tickMs, --tickms
@@ -79,11 +79,9 @@ struct Welcome
     int8_t zoom = -1; // every player's camera zoom step (-5 to 5, the CAMERA ZOOM setting's; 0 the original's)
     uint32_t session = 0; // the server's run, drawn at its start: a client back after a drop finds another one if it restarted
     std::string name; // the player's name, as the server has it (another than the hello's if that was taken)
-    std::string map; // the map's name (data/<map>.mmp)
-    std::string gmp, sty, scr; // file names in data/
-    MapPrint print; // the server's copy of gmp, sty and scr
+    MapManifest map;
     uint32_t serverTick = 0;
-    std::vector<std::string> maps; // the maps a vote can choose, by number (the round's state in the world entity counts them)
+    std::vector<MapManifest> maps; // the maps a vote can choose, by number (the round's state in the world entity counts them)
     uint32_t token = 0; // this slot's: a reconnect's hello shows it to have the slot back with its score
     uint16_t game = 0; // the server's game to take snapshots of (its snapshots' world.game): the next one during a map change
 };
@@ -108,9 +106,7 @@ struct Reject
 
 struct MapChange
 {
-    std::string map; // the map's name (data/<map>.mmp)
-    std::string gmp, sty, scr; // file names in data/
-    MapPrint print; // the server's copy of gmp, sty and scr
+    MapManifest map;
     uint16_t game = 0; // the server's game on it (its snapshots' world.game)
     uint8_t players = 0; // that game's (the map's, at most the server's slots)
     uint8_t slot = 0; // the client's player index in it: the slots are renumbered from 0 (netcode.md, "Maps and players")
@@ -136,13 +132,26 @@ std::string PlayerName(const std::string& asked, const std::vector<std::string>&
 // escape sequences
 std::string Printable(const std::string& s);
 
+struct MapInfo
+{
+    MapManifest map;
+    bool downloads = true; // the server sends its maps' files (--downloads)
+};
+
+struct FileChunk
+{
+    Sha256 hash;
+    uint32_t offset = 0;
+    std::vector<uint8_t> data; // kChunkBytes at most
+};
+
 // A file name a server sends or a map's .mmp gives: only a bare name in data/, [A-Za-z0-9_-]{1,20} then <ext> (".gmp",
 // any case; "" for a map's name, whose .mmp the client opens), so that nothing from the network names a path
 const size_t kMaxFileName = 20;
 bool BareFileName(const std::string& name, const char* ext);
 // The map's name and its files' ("" if all are bare names, else the first that isn't: "map", "gmp", "sty", "scr")
 std::string BadMapName(const std::string& map, const std::string& gmp, const std::string& sty, const std::string& scr);
-// A welcome's: its map's, then the maps a vote chooses from ("vote map")
+// A welcome's manifests (BadManifest): its map's, then the maps a vote chooses from
 std::string BadMapName(const Welcome& m);
 
 void WriteHello(BitWriter& w, const Hello& m);
@@ -176,6 +185,12 @@ std::vector<uint8_t> PongFor(const std::vector<uint8_t>& ping);
 bool ReadPings(BitReader& r, Pings& m);
 void WriteMapChange(BitWriter& w, const MapChange& m);
 bool ReadMapChange(BitReader& r, MapChange& m);
+void WriteMapInfo(BitWriter& w, const MapInfo& m);
+bool ReadMapInfo(BitReader& r, MapInfo& m);
+void WriteFileRequest(BitWriter& w, const Sha256& hash, uint32_t offset);
+bool ReadFileRequest(BitReader& r, Sha256& hash, uint32_t& offset);
+void WriteFileChunk(BitWriter& w, const Sha256& hash, uint32_t offset, const uint8_t* data, uint32_t size);
+bool ReadFileChunk(BitReader& r, FileChunk& m);
 
 // Commands: the newest snapshot tick the client has, then up to kMaxCmdsPerPacket commands for consecutive ticks,
 // oldest first

@@ -61,6 +61,7 @@
 #include "../port/src/retry.hpp"
 #include "../port/src/saves.hpp"
 #include "../port/src/net_hooks.hpp" // a network client's level start (gPortScriptCommandRuns)
+#include "../port/src/map_error.hpp" // port_MapDataError
 #endif
 // Back to force inline
 #define INLINE_MODE __forceinline
@@ -870,7 +871,12 @@ void ScriptThread::Handle_THREAD_DECLARE4(SCR_THREAD* pCmd, s16* pThreadIdx)
     SCR_POINTER* pCharPointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(pCmd->mCharVarIdx));
     SCR_POINTER* pPhonePointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(pCmd->mCarOrPhoneIdx));
 
+#if defined(GTA2_PORT_64BIT)
+    // Port: 64-bit, the phone read as the object it is: a slot reads only as the type it was stored as (ptr_slot.hpp).
+    if (pCharPointer->mChar && pPhonePointer->mObj)
+#else
     if (pCharPointer->mChar && pPhonePointer->mCar)
+#endif
     {
         pPhonePointer->mObj->PoolGiveAndMarkDone();
         gScriptManager->AddPhoneThread(pCharPointer->mChar->get_id(), pPhonePointer->mObj->mId, *pThreadIdx);
@@ -1765,6 +1771,16 @@ void ScriptThread::Handle_STOP_THREAD()
     s16 threadId;
 
     s32 opcode_idx = pThread->mType;
+#if defined(GTA2_PORT)
+    // Port: a script's STOP_THREAD of a variable that isn't a thread, or one stopped already
+    if ((opcode_idx != SCRCMD_THREAD_ID && (opcode_idx <= SCRCMD_THREAD_DECLARE1 || opcode_idx > SCRCMD_THREAD_DECLARE5)) ||
+        !static_cast<ScriptThread*>(pThread->mScriptThread))
+    {
+        port_MapDataError("ScriptThread::Handle_STOP_THREAD");
+        ScriptThread::Next(gBasePtr);
+        return;
+    }
+#endif
     if (opcode_idx != SCRCMD_THREAD_ID)
     {
         if (opcode_idx > SCRCMD_THREAD_DECLARE1 && opcode_idx <= SCRCMD_THREAD_DECLARE5)
@@ -7687,12 +7703,25 @@ bool ScriptThread::PoolUpdate()
 
     ScriptThread::MissionFailOnDeathOrArrest();
 
+#if defined(GTA2_PORT)
+    // Port: a thread that never yields is a map data error (the original scripts' most: 175 commands a tick, on
+    // Industrial); a network game stops it there
+    s32 port_commands = 0;
+#define PORT_WATCHDOG() \
+    if (++port_commands > 1000 && port_MapDataError("a script thread ran over 1000 commands in a tick")) \
+    { \
+        break; \
+    }
+#else
+#define PORT_WATCHDOG()
+#endif
     if (pCmd->mType == SCRCMD_START_EXEC)
     {
         do
         {
             ScriptThread::PreExecOpCode();
             gScriptManager->GetBasePointer(mNextCmd);
+            PORT_WATCHDOG()
         } while (mExecFlag > 0); //  execute opcodes in the same frame until an ENDEXEC
     }
     else //  It isn't an EXEC opcode
@@ -7716,7 +7745,9 @@ bool ScriptThread::PoolUpdate()
                 {
                     break;
                 }
+                PORT_WATCHDOG()
             }
+#undef PORT_WATCHDOG
         }
         else
         {
@@ -7758,6 +7789,16 @@ void ScriptThread::launch_mission(SCR_CMD_HEADER* pCmd, const char_type* pMissio
     // crash). The original's scripts never launch two at once.
     if (!PortRetry::CanLaunchJob())
     {
+        ScriptThread::Next(pCmd);
+        return;
+    }
+    // Port: a name that isn't one of the script's missions launches nothing; LoadMissionScript indexes its 31
+    // missions' arrays by the string's mZoneIdx, a zone's index or -1 on other strings.
+    const str_table_entry* pMission = gScriptManager->StrEntryByString(pMissionName);
+    if (!pMission || static_cast<u8>(pMission->mType) != 21 ||
+        static_cast<u16>(pMission->mZoneIdx) >= GTA2_COUNTOF(gScriptManager->mMissionBasePtrIdx))
+    {
+        port_MapDataError("ScriptThread::launch_mission");
         ScriptThread::Next(pCmd);
         return;
     }

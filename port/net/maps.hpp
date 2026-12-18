@@ -21,4 +21,7 @@ bool Playable(const std::string& name, const std::string& gmp, const char* then)
 // The players data/<name>.mmp is made for (net::MapPlayers), 0 unreadable: what players see in the map list, as
 // every map has the server's slots
 int MapOwnPlayers(const std::string& name);
+// <m> as clients identify it: its files' sizes and SHA-256s (each file read once), its title and players; false: a file
+// can't be read (printed); one past the download caps is a warning
+bool MapManifestOf(const MapFiles& m, MapManifest* out);
 } // namespace net

@@ -60,13 +60,15 @@ void net::Client::Welcomed(const Welcome& welcome, engine::NetworkGame* pGame)
     mToken = welcome.token;
     mServerGame = welcome.game; // during a map change's pause, the next game: the old one's snapshots aren't for us
     mConfig.name = welcome.name; // a reconnect asks for it: the server keeps our slot under it
-    mMaps = welcome.maps;
+    mVoteMaps = welcome.maps;
+    mMaps.clear();
     mMapTitles.clear();
     mMapPlayers.clear();
-    for (const std::string& m : mMaps)
+    for (const MapManifest& m : mVoteMaps)
     {
-        mMapTitles.push_back(MapTitle(m)); // every client has the maps (the data check)
-        mMapPlayers.push_back(MapOwnPlayers(m));
+        mMaps.push_back(m.name);
+        mMapTitles.push_back(Printable(m.title.empty() ? m.name : m.title)); // the server's .mmp's
+        mMapPlayers.push_back(m.players);
     }
     mConnected = true;
     pGame->players = welcome.players;
@@ -82,11 +84,12 @@ void net::Client::Welcomed(const Welcome& welcome, engine::NetworkGame* pGame)
     pGame->police = welcome.police;
     pGame->kit = welcome.kit;
     pGame->zoom = welcome.zoom;
-    pGame->gmp = welcome.gmp;
-    pGame->sty = welcome.sty;
-    pGame->scr = welcome.scr;
-    mScr = welcome.scr;
-    mMapTitle = MapTitle(welcome.map);
+    pGame->gmp = welcome.map.files[kMapGmp].name;
+    pGame->sty = welcome.map.files[kMapSty].name;
+    pGame->scr = welcome.map.files[kMapScr].name;
+    mMapId = welcome.map.Id();
+    mReadyMap = mMapId;
+    mMapTitle = Printable(welcome.map.title.empty() ? welcome.map.name : welcome.map.title);
     mProbe.Start();
 }
 
@@ -101,6 +104,22 @@ static bool PlayableMap(const std::string& map, const std::string& gmp, std::str
     return false;
 }
 
+// <m>'s files found here (data/ or the cache) and the game's to open for its game, else <error> says what lacks
+static bool UseMap(const net::MapManifest& m, std::string* error)
+{
+    std::string paths[net::kMapFileKinds];
+    std::vector<net::FileFetch::Want> lacking;
+    std::string damaged;
+    if (!net::FindMapFiles(m, paths, &lacking, &damaged))
+    {
+        *error = "no map " + net::Printable(m.name) + " here as the server has it (data/" + net::Printable(m.files[0].name) + ", " +
+                 net::Printable(m.files[1].name) + ", " + net::Printable(m.files[2].name) + ")";
+        return false;
+    }
+    net::UseMapFiles(&m, paths);
+    return PlayableMap(m.name, m.files[net::kMapGmp].name, error);
+}
+
 bool net::Client::StartReplay(const char* path, engine::NetworkGame* pGame, std::string* error)
 {
     Welcome welcome;
@@ -109,18 +128,21 @@ bool net::Client::StartReplay(const char* path, engine::NetworkGame* pGame, std:
     {
         return false;
     }
-    if (!PlainNames(BadMapName(welcome), "the recording", error) || !PlayableMap(welcome.map, welcome.gmp, error))
+    if (!PlainNames(BadMapName(welcome), "the recording", error) || !UseMap(welcome.map, error))
     {
         return false;
     }
     Welcomed(welcome, pGame);
-    printf("net: replaying %s as player %d of %d, %s\n", path, mSlot, welcome.players, welcome.scr.c_str());
+    printf("net: replaying %s as player %d of %d, %s\n", path, mSlot, welcome.players, welcome.map.name.c_str());
     return true;
 }
 
 bool net::Client::BeginConnect(const ClientConfig& config, std::string* error)
 {
     mConfig = config;
+    mSession = config.session;
+    mToken = config.token;
+    mReadyMap = config.readyMap;
     mTransport.reset(NewTransport(error));
     if (!mTransport)
     {
@@ -163,23 +185,44 @@ int net::Client::PollConnect(engine::NetworkGame* pGame, std::string* error)
         }
         if (e.type == TransportEvent::kConnect && !mHelloSent)
         {
-            Hello hello;
-            hello.build = mConfig.build;
-            hello.name = mConfig.name;
-            hello.carInfo = engine::DataFileCrc("nyc.gci");
-            hello.bot = !mConfig.bot.empty() && !Env().botVoteMap2;
-            hello.password = mConfig.password;
-            BitWriter w;
-            WriteHello(w, hello);
-            mTransport->Send(0, kChannelReliable, w.Data().data(), w.ByteCount(), true);
-            mTransport->Flush();
+            SendHello();
             mHelloSent = true;
             mJoinWaitMs = NowMs(); // and longer for the welcome: under loss the hello and the welcome may be resent
         }
         else if (e.type == TransportEvent::kReceive && mHelloSent && e.channel == kChannelReliable)
         {
-            return OnWelcome(e, pGame, error) ? 1 : -1;
+            const int result = OnWelcome(e, pGame, error);
+            if (result)
+            {
+                return result;
+            }
         }
+        else if (e.type == TransportEvent::kReceive && e.channel == kChannelDownload)
+        {
+            OnDownload(e);
+        }
+    }
+    // Downloading the server's map: the hello again once it is here, with the id of what we have ready
+    if (mFetch.Active())
+    {
+        mFetch.Pump(mTransport.get());
+        mTransport->Flush();
+        mJoinWaitMs = NowMs();
+        return 0;
+    }
+    if (!mFetch.Error().empty())
+    {
+        *error = mFetch.Error();
+        SendLeave(*error);
+        Leave();
+        return -1;
+    }
+    if (mFetchThenHello && mFetch.Ready())
+    {
+        mFetchThenHello = false;
+        mReadyMap = mFetch.Map().Id();
+        SendHello();
+        mJoinWaitMs = NowMs();
     }
     if (NowMs() - mJoinWaitMs > (mHelloSent ? 10000 : 6000))
     {
@@ -203,36 +246,57 @@ bool net::Client::Connect(const ClientConfig& config, engine::NetworkGame* pGame
     return result > 0;
 }
 
-// A map this machine lacks ends the game with its fatal error at the first file it opens: <error> names it instead
-static bool HaveMap(const std::string& gmp, const std::string& sty, const std::string& scr, std::string* error)
+void net::Client::SendHello()
 {
-    const std::string missing = net::engine::MissingMapFile(gmp, sty, scr);
-    if (missing.empty())
-    {
-        return true;
-    }
-    const std::string name = scr.substr(0, scr.rfind('.'));
-    *error = "no map " + name + " here (data/" + missing + ")";
-    return false;
+    Hello hello;
+    hello.build = mConfig.build;
+    hello.name = mConfig.name;
+    hello.carInfo = engine::DataFileCrc("nyc.gci");
+    hello.bot = !mConfig.bot.empty() && !Env().botVoteMap2;
+    hello.password = mConfig.password;
+    hello.session = mSession; // a reconnect: the server gives us our slot back by them, with its score
+    hello.token = mToken;
+    hello.map = mReadyMap;
+    BitWriter w;
+    WriteHello(w, hello);
+    mTransport->Send(0, kChannelReliable, w.Data().data(), w.ByteCount(), true);
+    mTransport->Flush();
 }
 
-// The same map as the server's: its files as the server has them, else <error> says which differs
-static bool SameMap(const std::string& map, const std::string& gmp, const std::string& sty, const std::string& scr, const net::MapPrint& print,
-                    std::string* error)
+// The server's map to have before it welcomes us: found here, or downloaded first (MapFetch); false: neither can be
+bool net::Client::OnMapInfo(BitReader& r, std::string* error)
 {
-    const std::string* differs = net::engine::DataFileCrc(gmp) != print.gmp   ? &gmp
-                                 : net::engine::DataFileCrc(sty) != print.sty ? &sty
-                                 : net::engine::DataFileCrc(scr) != print.scr ? &scr
-                                                                              : NULL;
-    if (!differs)
+    MapInfo info;
+    if (!ReadMapInfo(r, info))
     {
-        return true;
+        *error = "a map info we don't understand";
+        return false;
     }
-    *error = "your copy of " + map + " differs from the server's (data/" + *differs + ")";
-    return false;
+    if (!mFetch.Start(info.map))
+    {
+        *error = mFetch.Error();
+        return false;
+    }
+    if (!mFetch.Ready() && !info.downloads)
+    {
+        mFetch.Stop();
+        *error = "this game's map " + Printable(info.map.name) + " isn't on this machine as the server has it, and the server doesn't send maps";
+        return false;
+    }
+    mFetchThenHello = true; // once Ready
+    return true;
 }
 
-bool net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame, std::string* error)
+void net::Client::OnDownload(const TransportEvent& e)
+{
+    BitReader r(e.data.data(), e.data.size());
+    if (r.Bits(8) == kMsgFileChunk)
+    {
+        mFetch.OnChunk(r);
+    }
+}
+
+int net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame, std::string* error)
 {
     BitReader r(e.data.data(), e.data.size());
     const uint32_t type = r.Bits(8);
@@ -242,20 +306,33 @@ bool net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame,
         ReadReject(r, reject);
         *error = Printable(reject.reason);
         mRejectKind = reject.kind;
-        return false;
+        return -1;
+    }
+    if (type == kMsgMapInfo)
+    {
+        if (OnMapInfo(r, error))
+        {
+            return 0;
+        }
+        SendLeave(*error);
+        Leave();
+        return -1;
+    }
+    if (type != kMsgWelcome)
+    {
+        return 0; // anything else before the welcome: ignored
     }
     Welcome welcome;
-    if (type != kMsgWelcome || !ReadWelcome(r, welcome) || welcome.version != kProtocolVersion)
+    if (!ReadWelcome(r, welcome) || welcome.version != kProtocolVersion)
     {
         *error = "a welcome we don't understand";
-        return false;
+        return -1;
     }
-    if (!PlainNames(BadMapName(welcome), "the server", error) || !HaveMap(welcome.gmp, welcome.sty, welcome.scr, error) || !SameMap(welcome.map, welcome.gmp, welcome.sty, welcome.scr, welcome.print, error) ||
-        !PlayableMap(welcome.map, welcome.gmp, error))
+    if (!PlainNames(BadMapName(welcome), "the server", error) || !UseMap(welcome.map, error))
     {
         SendLeave(*error);
         Leave();
-        return false;
+        return -1;
     }
     Welcomed(welcome, pGame);
     // GTA2_NET_RECORD=on (recordings/session-<n>.rec) or <file>; off by default
@@ -274,8 +351,8 @@ bool net::Client::OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame,
             printf("net: recording to %s (F12 or the key under Esc marks a moment)\n", path.c_str());
         }
     }
-    printf("net: joined %s as player %d of %d, %s\n", Where().c_str(), mSlot, welcome.players, welcome.scr.c_str());
-    return true;
+    printf("net: joined %s as player %d of %d, %s\n", Where().c_str(), mSlot, welcome.players, welcome.map.name.c_str());
+    return 1;
 }
 
 void net::Client::OnSnapshotPart(BitReader& r)
@@ -795,7 +872,7 @@ bool net::Client::TakeEvents(std::vector<TransportEvent>& events, uint32_t* pRec
     TransportEvent e;
     while (mTransport && mTransport->Poll(e))
     {
-        if (!TakePong(e))
+        if (!TakePong(e) && !TakeDownload(e))
         {
             events.push_back(e);
         }
@@ -810,11 +887,22 @@ void net::Client::Idle()
     TransportEvent e;
     while (!mReplay && mTransport && mTransport->Poll(e))
     {
-        if (!TakePong(e))
+        if (!TakePong(e) && !TakeDownload(e))
         {
             mPending.push_back(e);
         }
     }
+}
+
+// A map file's chunk: written at once, and never recorded (a replay has no use for megabytes of map)
+bool net::Client::TakeDownload(const TransportEvent& e)
+{
+    if (e.type != TransportEvent::kReceive || e.channel != kChannelDownload)
+    {
+        return false;
+    }
+    OnDownload(e);
+    return true;
 }
 
 bool net::Client::TakePong(const TransportEvent& e)
@@ -1034,6 +1122,25 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
             {
                 Rejoined(welcome);
             }
+            else if (type == kMsgMapInfo && !mConnected)
+            {
+                std::string error;
+                if (!OnMapInfo(r, &error))
+                {
+                    printf("net: frame %u, %s\n", mFrame, Printable(error).c_str());
+                    SendLeave(error);
+                    LeaveToMenu(error.c_str());
+                    return;
+                }
+                if (!mFetch.Ready())
+                {
+                    RejoinForMap();
+                    return;
+                }
+                mFetchThenHello = false;
+                mReadyMap = mFetch.Map().Id();
+                SendHello();
+            }
             else if (type == kMsgNotice)
             {
                 std::string text;
@@ -1046,8 +1153,9 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
             else if (type == kMsgReject && mConnected && ReadReject(r, reject))
             {
                 printf("net: frame %u, the server put us out: %s\n", mFrame, Printable(reject.reason).c_str());
-                const bool shown = reject.reason == "kicked by vote" || reject.reason == "the server closed" || reject.reason == "a player took your slot";
-                LeaveToMenu(shown ? reject.reason.c_str() : "the server put us out");
+                const bool shown = reject.reason == "kicked by vote" || reject.reason == "the server closed" || reject.reason == "a player took your slot" ||
+                                   reject.reason.compare(0, 11, "map error: ") == 0;
+                LeaveToMenu(shown ? Printable(reject.reason).c_str() : "the server put us out");
             }
             else if (type == kMsgReject && !mConnected && ReadReject(r, reject))
             {
@@ -1062,18 +1170,7 @@ void net::Client::HandleEvents(const std::vector<TransportEvent>& events)
         }
         else if (e.type == TransportEvent::kConnect && !mConnected && mTransport)
         {
-            Hello hello;
-            hello.build = mConfig.build;
-            hello.name = mConfig.name;
-            hello.carInfo = engine::DataFileCrc("nyc.gci");
-            hello.bot = !mConfig.bot.empty() && !Env().botVoteMap2;
-            hello.password = mConfig.password;
-            hello.session = mSession; // the server gives us our slot back by them, with its score
-            hello.token = mToken;
-            BitWriter w;
-            WriteHello(w, hello);
-            mTransport->Send(0, kChannelReliable, w.Data().data(), w.ByteCount(), true);
-            mTransport->Flush();
+            SendHello();
         }
         else if (e.type == TransportEvent::kDisconnect)
         {
@@ -1096,33 +1193,42 @@ void net::Client::OnMapChange(BitReader& r)
     MapChange m;
     if (ReadMapChange(r, m))
     {
+        std::string paths[kMapFileKinds];
+        if (BadManifest(m.map).empty() && !FindMapFiles(m.map, paths, NULL, NULL))
+        {
+            printf("net: frame %u, the next map %s isn't here yet\n", mFrame, Printable(m.map.name).c_str());
+            RejoinForMap();
+            return;
+        }
         // Not synced, our ticks don't run: at once
         const uint32_t end = mSynced ? std::min(m.endTick, mTick + kMaxMapChangePause) : 0;
-        ChangeGame(m.map, m.gmp, m.sty, m.scr, m.print, m.game, m.players, m.slot, end);
+        ChangeGame(m.map, m.game, m.players, m.slot, end);
     }
 }
 
-bool net::Client::ChangeGame(const std::string& map, const std::string& gmp, const std::string& sty, const std::string& scr, const MapPrint& print,
-                             int game, int players, int slot, uint32_t endTick)
+bool net::Client::ChangeGame(const MapManifest& map, int game, int players, int slot, uint32_t endTick)
 {
     std::string missing;
     if (players <= slot)
     {
         missing = "the server's next game has " + std::to_string(players) + " players, not enough for us (player " + std::to_string(slot) + ")";
     }
-    if (!missing.empty() || !PlainNames(BadMapName(map, gmp, sty, scr), "the server", &missing) || !HaveMap(gmp, sty, scr, &missing) || !SameMap(map, gmp, sty, scr, print, &missing) ||
-        !PlayableMap(map, gmp, &missing))
+    if (!missing.empty() || !PlainNames(BadManifest(map), "the server", &missing) || !UseMap(map, &missing))
     {
         printf("net: frame %u, %s\n", mFrame, missing.c_str());
         SendLeave(missing);
         LeaveToMenu(missing.c_str());
         return false;
     }
-    printf("net: frame %u, tick %u (%lld ms), the next map: %s%s\n", mFrame, mTick, NowMs(), scr.c_str(), slot != mSlot ? (", as player " + std::to_string(slot)).c_str() : "");
+    const std::string& gmp = map.files[kMapGmp].name;
+    const std::string& sty = map.files[kMapSty].name;
+    const std::string& scr = map.files[kMapScr].name;
+    printf("net: frame %u, tick %u (%lld ms), the next map: %s%s\n", mFrame, mTick, NowMs(), map.name.c_str(), slot != mSlot ? (", as player " + std::to_string(slot)).c_str() : "");
     engine::ChangeMap(gmp, sty, scr, players, slot, mTick, endTick);
     mNextSlot = slot;
-    mScr = scr;
-    mMapTitle = MapTitle(map);
+    mMapId = map.Id();
+    mReadyMap = mMapId;
+    mMapTitle = Printable(map.title.empty() ? map.name : map.title);
     mServerGame = game; // from now on: the old game's snapshots would put its things into the next map's
     return true;
 }
@@ -1419,6 +1525,20 @@ void net::Client::SendCommands()
     }
 }
 
+// A map we lack, at a change or a reconnect: the join page downloads it, then joins again in our slot with its score
+// (the session and token), as a first join does (netcode.md, "Map downloads")
+void net::Client::RejoinForMap()
+{
+    printf("net: frame %u, downloading the map on the join page, then back in\n", mFrame);
+    SendLeave("downloading the map");
+    mRejoin = mConfig;
+    mRejoin.session = mSession;
+    mRejoin.token = mToken;
+    mRejoin.readyMap = mMapId;
+    mRejoining = true;
+    LeaveToMenu("downloading the map");
+}
+
 void net::Client::Reconnect()
 {
     const long long now = NowMs();
@@ -1452,14 +1572,14 @@ void net::Client::Rejoined(const Welcome& welcome)
     }
     // The server's game went on to another (a round's fresh game, another map) while we were away: that one here too,
     // in the slot it has us in (a map change renumbers them)
-    const bool otherGame = welcome.scr != mScr || (mServerGame >= 0 && welcome.game != mServerGame);
+    const bool otherGame = welcome.map.Id() != mMapId || (mServerGame >= 0 && welcome.game != mServerGame);
     if (welcome.version != kProtocolVersion || (!otherGame && welcome.slot != mNextSlot))
     {
         printf("net: frame %u, the server has us back as player %d, not %d: start the game again to play on\n", mFrame, welcome.slot, mNextSlot);
         LeaveToMenu("the server has us back as another player");
         return;
     }
-    if (otherGame && !ChangeGame(welcome.map, welcome.gmp, welcome.sty, welcome.scr, welcome.print, welcome.game, welcome.players, welcome.slot, 0))
+    if (otherGame && !ChangeGame(welcome.map, welcome.game, welcome.players, welcome.slot, 0))
     {
         return;
     }
@@ -1672,6 +1792,14 @@ void net::Client::Step()
         KeepChatLines();
         mProbe.Say(mFrame, mConnected, [this](const std::string& command) { SendCommand(command); });
         BotRound();
+    }
+    const std::string mapError = TakeMapError();
+    if (!mapError.empty() && !mLeft)
+    {
+        printf("net: frame %u, map data error: %s\n", mFrame, Printable(mapError).c_str());
+        SendLeave("this server's map has an error: " + mapError);
+        LeaveToMenu(("map error: " + mMapTitle).c_str());
+        return;
     }
     if (!mConnected)
     {

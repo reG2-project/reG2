@@ -1,5 +1,5 @@
 // port/net transport over ENet 1.3.18 (port/3rdParty/enet), with the settings the probe found (port/docs/netcode.md,
-// "Wire format"): the link's MTU (--mtu), two channels (unreliable and reliable never mixed), no packet throttle, a flush per
+// "Wire format"): the link's MTU (--mtu), three channels (unreliable and reliable never mixed, downloads apart), no packet throttle, a flush per
 // tick, and unreliable packets capped at MaxPayload() so ENet never fragments them.
 #include "transport.hpp"
 #include "../core/player_limit.hpp"

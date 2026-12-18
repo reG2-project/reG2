@@ -556,6 +556,33 @@ Screen Build(const MenuPage& page)
                 s.text = Step(0, "Finding a game");
                 s.hint = "Looks for the public game with the most players and room left.";
             }
+            else if (joining == 2)
+            {
+                // The download screen, as Source's and Quake 3's: the map, a bar, the percent and the MB
+                std::string title;
+                uint64_t have = 0, total = 0;
+                bool checking = false;
+                NetMenu_JoinDownload(&title, &have, &total, &checking);
+                const int percent = total ? (int)(have * 100 / total) : 0;
+                char mb[64];
+                if (total < 1048576) // under a MB: KB, else a small map shows 0.0 of 0.1
+                {
+                    snprintf(mb, sizeof(mb), "%d%%   %d KB of %d KB", percent, (int)((have + 512) / 1024), (int)((total + 512) / 1024));
+                }
+                else
+                {
+                    snprintf(mb, sizeof(mb), "%d%%   %.1f of %.1f MB", percent, have / 1048576.0, total / 1048576.0);
+                }
+                s.title = (checking ? "Checking map " : "Downloading map ") + title;
+                s.text = "=" + std::to_string(percent) + "\n" + mb + "\n";
+                static std::string sLogged;
+                const std::string logged = s.title + " " + std::to_string(percent / 10);
+                if (logged != sLogged)
+                {
+                    sLogged = logged;
+                    SDL_Log("Network page: %s, %s", s.title.c_str(), mb);
+                }
+            }
             else
             {
                 s.title = "Joining " + Title(gTarget);
@@ -609,7 +636,7 @@ std::vector<std::string> TextLines(const std::string& text)
 
 s32 LineHeight(const std::string& line)
 {
-    return strchr("+>-", line[0]) ? 18 : kSmallStep;
+    return strchr("+>-=", line[0]) ? 18 : kSmallStep;
 }
 
 // The options where they go this frame, after the text and the page's own drawing
@@ -790,6 +817,12 @@ void Fail(const std::string& title, const std::string& text, const std::vector<i
     SDL_Log("Network page: %s: %s", title.c_str(), text.c_str());
 }
 
+// Another build's game: the version it needs, without the commit ("0.2.0 1a2b3c4d5e" needs 0.2.0)
+std::string NeedsVersion(const net::ListedGame& g)
+{
+    return "Needs " + net::Printable(g.version.substr(0, g.version.find(' ')));
+}
+
 void OtherVersion(const std::string& title)
 {
     Fail("Joining " + title, "This game runs a different build: both players need the same one.", {kBack});
@@ -858,7 +891,7 @@ void JoinListed(const net::ListedGame& g)
     gTarget = t;
     if (!g.sameBuild)
     {
-        OtherVersion(Title(t));
+        Fail("Joining " + Title(t), NeedsVersion(g) + ".", {kBrowse, kBack});
     }
     else if (g.max > 0 && g.players >= g.max)
     {
@@ -1427,7 +1460,11 @@ void Type(Frontend* pFrontend, const bool* pressed)
 void Picture(Frontend* pFrontend)
 {
     const u16 option = pFrontend->mMenuPagesArray[MENUPAGE_START_MENU].mCurrentOptionIdx;
-    if (pFrontend->mCurrentPageIdx == kPage || (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU && option == 2))
+    if (pFrontend->mCurrentPageIdx == kPage && gPage == kProgressPage && gJoining && NetMenu_JoinStep() == 2)
+    {
+        pFrontend->mMenuScreen = BonusAC_3; // the download screen: the bonus page's payphones (frontend/2_Bonus1.tga)
+    }
+    else if (pFrontend->mCurrentPageIdx == kPage || (pFrontend->mCurrentPageIdx == MENUPAGE_START_MENU && option == 2))
     {
         pFrontend->mMenuScreen = Options_0;
     }
@@ -1662,7 +1699,7 @@ void DrawList(Frontend* pFrontend)
         }
         Normal(name + (name.size() < whole.size() ? ".." : ""), nameLeft, y, font);
         const bool full = g.max > 0 && g.players >= g.max;
-        const std::string state = !g.sameBuild ? "Other version" : full ? "Full" : g.pingMs < 0 ? "?" : std::to_string(g.pingMs) + " ms";
+        const std::string state = !g.sameBuild ? NeedsVersion(g) : full ? "Full" : g.pingMs < 0 ? "?" : std::to_string(g.pingMs) + " ms";
         const s32 stateLeft = right - Width(state, gFrontendFont7) - (below ? Width(players, gFrontendFont7) + 10 : 0);
         if (below)
         {
@@ -1800,7 +1837,14 @@ void DrawPage(Frontend* pFrontend)
     s32 y = kTopY - lift;
     for (const std::string& line : TextLines(s.text))
     {
-        if (strchr("+>-", line[0]))
+        if (line[0] == '=')
+        {
+            // A progress bar: "=<percent>"
+            const f32 right = (f32)Right(), fill = kLeft + (right - kLeft) * std::min(100, std::max(0, atoi(line.c_str() + 1))) / 100.0f;
+            Rect((f32)kLeft, y + 3.0f, right, y + 15.0f, 0x404040);
+            Rect((f32)kLeft, y + 3.0f, fill, y + 15.0f, 0x30C030);
+        }
+        else if (strchr("+>-", line[0]))
         {
             // A step: a green mark done, a blinking yellow one under way, a dim one to come
             const u32 mark = line[0] == '+' ? 0x30C030 : line[0] == '>' ? ((gBlink / 10) % 2 ? 0xE0C000 : 0x806000) : 0x404040;
@@ -1935,6 +1979,15 @@ void NetMenu_SetStatus(const std::string& why)
     {
         Fail(title, "The host ended the game.", {kBrowse, kBackToMain});
     }
+    else if (why.compare(0, 11, "map error: ") == 0)
+    {
+        SDL_Log("Network page: left the game: %s", why.c_str());
+        Fail(title, "This server's map has an error: " + why.substr(11) + ".", {kBrowse, kBackToMain});
+    }
+    else if (why == "the game crashed")
+    {
+        Fail("Multiplayer", "The game crashed. The details are in its log.", {kBackToMain});
+    }
     else if (why == "your game stopped")
     {
         Fail(title, "Your game stopped.", {kRetryHost, kBackToMain});
@@ -1947,6 +2000,19 @@ void NetMenu_SetStatus(const std::string& why)
         SDL_Log("Network page: left the game: %s", why.c_str());
         Fail(title, why == "lost the server" ? "Connection lost." : own ? Upper(why.substr(0, 1)) + why.substr(1) + "." : "Couldn't join this game.",
              {kReconnect, kBackToMain});
+    }
+}
+
+void NetMenu_Rejoining(const std::string& address, const std::string& error)
+{
+    SDL_Log("Network page: rejoining %s once its map is here", address.c_str());
+    gEditing = -1;
+    gTarget.address = address; // its title kept, if the game had one
+    gPage = kProgressPage;
+    gJoining = error.empty();
+    if (!gJoining)
+    {
+        JoinFailed(error);
     }
 }
 

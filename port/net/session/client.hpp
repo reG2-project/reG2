@@ -7,6 +7,7 @@
 #include "../dev/client_probe.hpp"
 #include "bot.hpp"
 #include "link_warning.hpp"
+#include "map_fetch.hpp"
 #include "pacing.hpp"
 #include "recording.hpp"
 #include "round_flow.hpp"
@@ -26,6 +27,8 @@ struct ClientConfig
     std::string name; // empty: the server gives one (PlayerName)
     std::string bot; // a bot brain plays instead of the controls ("simple"); empty: a person
     LinkShape link; // the link conditioner (tests)
+    uint32_t session = 0, token = 0; // a rejoin's (Client::RejoinForMap): the slot back, with its score
+    Sha256 readyMap; // a rejoin's: the map it had ready
 };
 
 // Corrections of what is shown, for the log
@@ -76,6 +79,10 @@ class Client
     void Leave(); // tells the server at once (a quit, a signal), not by its timeout seconds later
     const std::string& LeftWhy() const { return mLeftWhy; } // why we went back to the menu ("": the player left)
     bool HelloSent() const { return mHelloSent; } // connected, the server's welcome awaited
+    MapFetch::State Download() const { return mFetch.Progress(); } // the server's map, while it downloads
+    // Left to download the map on the join page (RejoinForMap): the config that joins again, in our slot
+    bool Rejoining() const { return mRejoining; }
+    const ClientConfig& RejoinConfig() const { return mRejoin; }
     uint8_t RejectKind() const { return mRejectKind; } // PollConnect's -1 by the server's refusal: why (Reject::Kind)
     // Our hosted game's lines under the warmup: how players reach it ("" for none)
     void SetHostLines(const std::string& lines)
@@ -127,7 +134,12 @@ class Client
     void Step(); // the frame's work: what arrived, the input, the snapshot, the commands
     int InView(float x, float y) const; // 0: within the local player's view and a block, 1: beyond
     void Welcomed(const Welcome& welcome, engine::NetworkGame* pGame);
-    bool OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame, std::string* error);
+    int OnWelcome(const TransportEvent& e, engine::NetworkGame* pGame, std::string* error); // PollConnect's result
+    void SendHello();
+    bool OnMapInfo(BitReader& r, std::string* error);
+    void OnDownload(const TransportEvent& e);
+    bool TakeDownload(const TransportEvent& e); // a download's chunk: taken out of the frame's events
+    void RejoinForMap();
     void OnSnapshot(BitReader& r);
     void ReportBadEntities(const SnapshotHeader& h, const Snapshot& base, const Snapshot& snap, const DeltaCheck& check);
     void OnSnapshotPart(BitReader& r);
@@ -142,10 +154,9 @@ class Client
     void FastForward(int ticks); // the ticks a jump forward skips, run at once, saved
     void AnnounceRound();
     void OnMapChange(BitReader& r);
-    // The server's game on <scr> (number <game>, of <players>, ours <slot>): this one ends after our <endTick> and that
+    // The server's game on <map> (number <game>, of <players>, ours <slot>): this one ends after our <endTick> and that
     // one starts; false, and we left to the menu, if this machine hasn't the map's files as the server has them
-    bool ChangeGame(const std::string& map, const std::string& gmp, const std::string& sty, const std::string& scr, const MapPrint& print,
-                    int game, int players, int slot, uint32_t endTick);
+    bool ChangeGame(const MapManifest& map, int game, int players, int slot, uint32_t endTick);
     void StartOver(); // a new game (the next map): synced again from its first snapshot
     void Resync(const Snapshot& snap);
     void Reconcile(const Snapshot& snap);
@@ -245,7 +256,12 @@ class Client
     long long mLostMs = 0; // when it dropped
     bool mHelloSent = false; // joining: connected, waiting for the welcome
     long long mJoinWaitMs = 0; // joining: since when we wait (6 s for the connection, 10 for the welcome)
-    std::string mScr; // the map's script (a rejoin must find the same)
+    Sha256 mMapId; // the game's map (MapManifest::Id): a rejoin to another changes map
+    Sha256 mReadyMap; // the map we have ready for the server, the hello's
+    MapFetch mFetch;
+    bool mFetchThenHello = false; // the server's map info came: the hello again once mFetch has it
+    bool mRejoining = false;
+    ClientConfig mRejoin;
     uint32_t mSession = 0; // the server's run (a rejoin must find the same: a restarted server has another game)
     uint32_t mToken = 0; // our slot's (the welcome's): a rejoin's hello shows it to have the slot back as it was
     std::unique_ptr<engine::NavMap> mNavMap; // built once the game has its map
@@ -260,7 +276,8 @@ class Client
     int mServerGame = -1; // the server's game we take snapshots of (the welcome's, the next after a map change)
     uint32_t mMarkFrame = 0;
     bool mLeft = false; // left the server (the pause menu's LEAVE GAME, a kick, a lost server)
-    std::vector<std::string> mMaps; // what a map vote chooses from (the welcome's)
+    std::vector<MapManifest> mVoteMaps; // what a map vote chooses from (the welcome's)
+    std::vector<std::string> mMaps; // their names
     std::vector<std::string> mMapTitles; // their names as players know them (MapTitle)
     std::vector<int> mMapPlayers; // the players each is made for (MapOwnPlayers), shown with it
     std::string mMapTitle; // the map being played's (MapTitle)

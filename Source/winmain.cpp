@@ -2470,6 +2470,10 @@ s32 __stdcall GameWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lp
     {
         state = MENUPAGE_PARENTAL_CONTROL;
     }
+#if defined(GTA2_PORT)
+    // Port: a network game that crashed starts the game again at the multiplayer page (port/src/net_hooks.hpp)
+    state = gPortFirstFrontendPage >= 0 ? gPortFirstFrontendPage : state;
+#endif
 
     if (bStartNetworkGame)
     {

@@ -7,6 +7,7 @@
 #include "server_list.hpp"
 #include "port/src/build_id.hpp"
 #include "port/src/net_hooks.hpp"
+#include "port/src/map_error.hpp"
 #include "engine/dev/dev.hpp"
 #include "session/client.hpp"
 #include "session/server.hpp"
@@ -315,6 +316,7 @@ void NetworkSetup(bool server)
     PortRand::SetSoundSeparate(true); // sound draws its own random numbers: a resimulation without sound draws the same
     PortRand::SetParticleSeparate(true); // and particles: a resimulation makes the flames it made before
     net::engine::SetRandOwners(!server); // and each entity and server service its own: the same wherever it runs
+    gPortMapErrorHook = net::NoteMapError; // a map data error ends that map (port/docs/netcode.md, "Map check")
     if (!server)
     {
         gPortDrawOverlay = net::engine::DrawOverlay; // the ping, an outage, and (GTA2_NET_MARKER) where the newest snapshot has us
@@ -342,6 +344,7 @@ void StartClientGame(const net::engine::NetworkGame& game)
     net::engine::SetFrameHook(OnFrame, NULL);
     gPortNetAfterTickHook = AfterTick;
     gPortNetFrameLoop = true; // frames at the display's rate, interpolated between the ticks
+    port_RelaunchOnCrash(true);
 }
 
 net::ClientConfig gMenuConfig; // the command line's client options (--name, --lag...), for a join from the frontend
@@ -360,8 +363,13 @@ int LeaveNetworkGame()
         gClient->Leave(); // its game ended another way: off the server too, and back to the network page
     }
     NetMenu_SetStatus(gClient ? gClient->LeftWhy() : "");
-    net::StopHost();
-    gHostGame = false;
+    const bool rejoin = gClient && gClient->Rejoining();
+    const net::ClientConfig rejoinConfig = rejoin ? gClient->RejoinConfig() : net::ClientConfig();
+    if (!rejoin)
+    {
+        net::StopHost();
+        gHostGame = false;
+    }
     delete gClient; // it left the server already
     gClient = NULL;
     gPortIdleHook = NULL;
@@ -375,7 +383,18 @@ int LeaveNetworkGame()
     PortRand::SetSoundSeparate(false);
     PortRand::SetParticleSeparate(false);
     net::engine::StopNetworkGame();
+    net::UseMapFiles(NULL, NULL); // the player's own data/ again
+    gPortMapErrorHook = NULL;
+    net::TakeMapError();
+    port_RelaunchOnCrash(false);
     printf("net: back to the frontend\n");
+    if (rejoin)
+    {
+        // The map we lack: the join page downloads it, then we are back in our slot
+        std::string error;
+        gClient = new net::Client();
+        NetMenu_Rejoining(rejoinConfig.host + ":" + std::to_string(rejoinConfig.port), gClient->BeginConnect(rejoinConfig, &error) ? "" : error);
+    }
     return NetMenu_Page();
 }
 
@@ -430,7 +449,16 @@ void NetMenu_SetHost(bool host)
 
 int NetMenu_JoinStep()
 {
-    return gClient && gClient->HelloSent() ? 1 : 0;
+    return !gClient ? 0 : gClient->Download().active ? 2 : gClient->HelloSent() ? 1 : 0;
+}
+
+void NetMenu_JoinDownload(std::string* title, uint64_t* have, uint64_t* total, bool* checking)
+{
+    const net::MapFetch::State s = gClient ? gClient->Download() : net::MapFetch::State();
+    *title = s.title;
+    *have = s.have;
+    *total = s.total;
+    *checking = s.checking;
 }
 
 int NetMenu_RejectKind()
@@ -500,6 +528,11 @@ int NetMain_Init(const char* program, std::vector<std::string>& args)
     {
         gMenuConfig = cc; // the frontend's network page may join a server later (port/net/menu.cpp)
         NetMenu_Install();
+        if (o.crashed)
+        {
+            NetMenu_SetStatus("the game crashed");
+            gPortFirstFrontendPage = NetMenu_Page();
+        }
         return 0;
     }
     NetworkSetup(o.server);
