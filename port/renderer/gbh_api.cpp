@@ -397,6 +397,27 @@ static void AddSynth(STexture* pTexture, const Vert* pW)
     }
 }
 
+// The previous frame's signs, as lights of this frame (gbh_ResetLights).
+void AddNeonLights()
+{
+    const s32 prev = gSynthCur ^ 1;
+    for (s32 i = 0; gNeonOn && i < gNumSynth[prev] && gNumLights < 256; i++)
+    {
+        const SynthLight& s = gSynth[prev][i];
+        const f32 k = 0.64f / std::max(1.0f, sqrtf(s.area));
+        LightInternal& l = gLights[gNumLights++];
+        l.mFlags = 0x10000;
+        l.mBrightness = gLightScale;
+        l.mX = s.x, l.mY = s.y, l.mZ = s.z;
+        l.mR = s.r * k, l.mG = s.g * k, l.mB = s.b * k;
+        l.mRadius = 2.0f + std::min(2.0f, sqrtf(s.area));
+        l.mRadiusSquared = l.mRadius * l.mRadius;
+        l.mInvRadius = 1.0f / l.mRadius;
+        l.mDx = l.mDy = l.mWidth = l.mBeam = 0.0f;
+        l.mCeiling = 1e6f;
+    }
+}
+
 void UploadLights()
 {
     static RLight sLights[256];
@@ -414,21 +435,6 @@ void UploadLights()
         o.ceiling = l.mCeiling;
         o.r = l.mR * l.mBrightness, o.g = l.mG * l.mBrightness, o.b = l.mB * l.mBrightness;
         o.dx = l.mDx, o.dy = l.mDy, o.width = l.mWidth, o.beam = l.mBeam;
-    }
-    if (gNeonOn)
-    {
-        const s32 prev = gSynthCur ^ 1;
-        for (s32 i = 0; i < gNumSynth[prev] && n < 256; i++)
-        {
-            const SynthLight& s = gSynth[prev][i];
-            const f32 k = 0.64f / std::max(1.0f, sqrtf(s.area));
-            RLight& o = sLights[n++];
-            o.x = s.x, o.y = s.y, o.z = s.z;
-            o.radius = 2.0f + std::min(2.0f, sqrtf(s.area));
-            o.ceiling = 1e6f;
-            o.r = s.r * k, o.g = s.g * k, o.b = s.b * k;
-            o.dx = o.dy = o.width = o.beam = 0.0f;
-        }
     }
     gRenderer->SetLights(sLights, n, gAmbient, 1.0f - gLightScale);
     gLightsDirty = false;
@@ -1397,6 +1403,7 @@ GBH_EXPORT void GTA2_CC gbh_ResetLights()
     gSynthCur ^= 1;
     gNumSynth[gSynthCur] = 0;
     gNumLights = 0;
+    AddNeonLights();
     gLightsDirty = true;
     gLightsVersion++;
 }
