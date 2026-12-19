@@ -80,8 +80,12 @@ other names are forgotten. Slot N is the map's N-th `PLAYER_PED` while there is 
 its `kMsgMapChange` and takes it with the new game (its local player); the server moves each slot's token, name,
 commands, ready flag, votes and map choice with it, and holds every input through the pause.
 
-A player's look is the remap its `PLAYER_PED` gives the ped, and the HUD tells players apart by it (the digits' colour,
-the arrow's). For a map of its own, give each player a different one of these 10:
+A player's look is the remap its `PLAYER_PED` gives the ped on the server's first map, and the HUD tells players apart
+by it (the digits' colour, the arrow's, the name's in the kill notices, the scoreboard and the round's results). At a map change each player
+keeps its look (`KeepLooks`, `engine/slots.cpp`): the server puts it on the new map's ped at boot, a player whose map
+look is someone's kept one gets a free one, and the clients take it from the player's `look` in the snapshots and
+colour their HUD again. For
+a map of its own, give each player a different one of these 10:
 
 | Remap | Look | HUD digits | Arrow |
 |---|---|---|---|
@@ -1026,6 +1030,7 @@ The netcode's hooks, declared in `port/src/net_hooks.hpp`; those in `Source/` ar
 | `Hud.cpp` | `gPortDrawNetStandings` | a client's rank and score at the top left, in place of the list of the other players and the game's frags or tag time counter |
 | `Hud.cpp` | `PortDrawPlayerNames` (`port/src/player_names.cpp`) | the names over the other players: centred over the ped (its car in one) where the frame draws it, by the drawn camera, at three quarters of the HUD's text size. The original's are placed by the game camera, which the frame doesn't draw between steps, and by the HUD's layout, whose edge anchors move them on wide screens |
 | `Hud.cpp` | `PortHudTextPalette` (`port/src/player_looks.hpp`) | the names over the players and the tag times in the port's looks' colours (the fonts have 9 remaps) |
+| `Hud.cpp` | `PortColourKillNames` | the kill notice's names in their players' colours (`PortFontRemap`), the rest in white (the original's red is the Russian look's) |
 | `Player.cpp`, `Hud.cpp` | `PortLookOf` (`port/src/player_looks.hpp`) | each look's HUD colour and arrow from one table, three more looks than the original's |
 | `Player.cpp` | `gPortKillCamTicks`, `gPortDeathViewPed` | the kill cam: a player wasted by another has a longer death countdown (`Player::Wasted`), whose end its view spends on the killer (`Player::Service`, camera mode 2) |
 | `Player.cpp` | `gPortCorpseKept` | a wasted player's corpse stays at its respawn as a dead pedestrian (`Player::Wasted`), freed off screen as the others |

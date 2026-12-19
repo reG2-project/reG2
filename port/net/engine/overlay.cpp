@@ -9,6 +9,7 @@
 #include "Source/Player.hpp"
 #include "Source/enums.hpp"
 #include "Source/gtx_0x106C.hpp"
+#include "port/src/player_looks.hpp"
 #include <algorithm>
 #include <ctype.h>
 #include <chrono>
@@ -25,6 +26,9 @@ int gWarning; // SetNetWarning's level
 
 namespace
 {
+const wchar_t kNameMark = 1; // PanelName's cell: the mark, then the slot + 1, then the name
+s32 gPanelWidest; // the widest line or table DrawCentredWrapped and DrawTable laid out since it was set to 0
+
 void Widen(const std::string& text, wchar_t* out, size_t size)
 {
     size_t n = 0;
@@ -71,6 +75,11 @@ void net::engine::AddChatLine(const std::string& line)
     ChatLine chat{std::vector<wchar_t>(line.size() + 1, 0), NowMs() + 10000};
     Widen(line, chat.text.data(), chat.text.size());
     gChatLines.push_back(chat);
+}
+
+std::string net::engine::PanelName(int slot)
+{
+    return std::string(1, (char)kNameMark) + (char)(slot + 1) + PlayerName(slot);
 }
 
 void net::engine::SetNetPanel(const std::vector<std::string>& lines)
@@ -131,7 +140,7 @@ void DrawWarning(s32 right, s32 y)
 
 // <text> centred at <y>, wrapped at spaces to fit <w> less a margin; the y under it. No std::wstring, whose
 // traits assume a 4-byte wchar_t (the port has -fshort-wchar)
-s32 DrawCentredWrapped(const wchar_t* text, s32 w, s32 y, s32 lineHeight)
+s32 DrawCentredWrapped(const wchar_t* text, s32 w, s32 y, s32 lineHeight, bool draw = true)
 {
     std::vector<wchar_t> line(1, 0); // 0-terminated
     size_t lineEnd = 0; // the last fitting word's end
@@ -145,7 +154,11 @@ s32 DrawCentredWrapped(const wchar_t* text, s32 w, s32 y, s32 lineHeight)
                 std::vector<wchar_t> rest(line.begin() + lineEnd + 1, line.end());
                 line.resize(lineEnd);
                 line.push_back(0);
-                DrawStringScaled(line.data(), (w - Frontend::GetMaxTextWidth(line.data(), gStyleTextFont)) / 2, y, gStyleTextFont);
+                gPanelWidest = std::max(gPanelWidest, Frontend::GetMaxTextWidth(line.data(), gStyleTextFont));
+                if (draw)
+                {
+                    DrawStringScaled(line.data(), (w - Frontend::GetMaxTextWidth(line.data(), gStyleTextFont)) / 2, y, gStyleTextFont);
+                }
                 y += lineHeight;
                 line = rest;
             }
@@ -159,7 +172,11 @@ s32 DrawCentredWrapped(const wchar_t* text, s32 w, s32 y, s32 lineHeight)
     }
     if (line[0])
     {
-        DrawStringScaled(line.data(), (w - Frontend::GetMaxTextWidth(line.data(), gStyleTextFont)) / 2, y, gStyleTextFont);
+        gPanelWidest = std::max(gPanelWidest, Frontend::GetMaxTextWidth(line.data(), gStyleTextFont));
+        if (draw)
+        {
+            DrawStringScaled(line.data(), (w - Frontend::GetMaxTextWidth(line.data(), gStyleTextFont)) / 2, y, gStyleTextFont);
+        }
         y += lineHeight;
     }
     return y;
@@ -192,6 +209,19 @@ std::vector<std::vector<wchar_t>> Cells(const std::vector<wchar_t>& line)
     return cells;
 }
 
+// A cell's font remap: a PanelName's in its player's HUD colour (the mark taken off), else -1 (white, as is a look no
+// font has)
+s32 TakeNameRemap(std::vector<wchar_t>& cell)
+{
+    if (cell.size() < 3 || cell[0] != kNameMark)
+    {
+        return -1;
+    }
+    Player* p = net::engine::GetPlayer((int)cell[1] - 1);
+    cell.erase(cell.begin(), cell.begin() + 2);
+    return p ? PortFontRemap(p->mHudPaletteType, p->mHudPalette) : -1;
+}
+
 bool Numeric(const std::vector<wchar_t>& cell)
 {
     return cell[0] == (wchar_t)'-' ? !cell[1] : cell[0] >= (wchar_t)'0' && cell[0] <= (wchar_t)'9';
@@ -200,14 +230,20 @@ bool Numeric(const std::vector<wchar_t>& cell)
 // gPanel's rows [first, end) as a table centred in <w>: the columns as wide as their widest cell, a column of numbers
 // ("-": none) under its heading right-aligned, the others left-aligned (the font is proportional: spaces can't line them
 // up); the y under it
-s32 DrawTable(size_t first, size_t end, s32 w, s32 y, s32 lineHeight)
+s32 DrawTable(size_t first, size_t end, s32 w, s32 y, s32 lineHeight, bool draw)
 {
     const s32 kGap = 24;
     std::vector<std::vector<std::vector<wchar_t>>> rows;
+    std::vector<std::vector<s32>> remaps;
     std::vector<s32> widths;
     for (size_t i = first; i < end; i++)
     {
         rows.push_back(Cells(gPanel[i]));
+        remaps.emplace_back();
+        for (auto& cell : rows.back())
+        {
+            remaps.back().push_back(TakeNameRemap(cell));
+        }
         for (size_t c = 0; c < rows.back().size(); c++)
         {
             const s32 cw = Frontend::GetMaxTextWidth(rows.back()[c].data(), gStyleTextFont);
@@ -231,13 +267,23 @@ s32 DrawTable(size_t first, size_t end, s32 w, s32 y, s32 lineHeight)
     {
         total += widths[c] + (c && widths[c] ? kGap : 0);
     }
-    for (auto& row : rows)
+    gPanelWidest = std::max(gPanelWidest, total);
+    for (size_t r = 0; r < rows.size(); r++)
     {
+        auto& row = rows[r];
         s32 x = (w - total) / 2;
-        for (size_t c = 0; c < row.size(); c++)
+        for (size_t c = 0; c < row.size() && draw; c++)
         {
             const s32 cw = Frontend::GetMaxTextWidth(row[c].data(), gStyleTextFont);
-            DrawStringScaled(row[c].data(), right[c] ? x + widths[c] - cw : x, y, gStyleTextFont);
+            const s32 cx = right[c] ? x + widths[c] - cw : x;
+            if (remaps[r][c] >= 0)
+            {
+                DrawStringScaledPalette(row[c].data(), cx, y, gStyleTextFont, palette_types_enum::font_remaps_8, remaps[r][c], 0, 0);
+            }
+            else
+            {
+                DrawStringScaled(row[c].data(), cx, y, gStyleTextFont);
+            }
             x += widths[c] + (widths[c] ? kGap : 0);
         }
         y += lineHeight;
@@ -291,24 +337,39 @@ void net::engine::DrawOverlay()
     }
     // The scoreboard instead of the panel, the announcement and the banner, which it would cover
     const bool board = DrawScoreboard();
-    // The panel near the top (the HUD's score and wanted level are above it), the announcement under it
-    const s32 kLine = 16;
-    s32 panelY = 56;
-    for (size_t i = 0; i < gPanel.size() && !board;)
+    // The panel near the top (the HUD's score and wanted level are above it) on the scoreboard's backing, measured first,
+    // centred as one group on wide screens as the scoreboard is; the announcement under it
+    const s32 kLine = 16, kPanelTop = 56, kPanelMargin = 12, kScoreboardWidth = 560;
+    s32 panelY = kPanelTop;
+    gPanelWidest = 0;
     {
-        if (IsTableRow(gPanel[i]))
+        PortUiCentred centred;
+        for (bool draw : {false, true})
         {
-            size_t end = i;
-            while (end < gPanel.size() && IsTableRow(gPanel[end]))
+            if (draw && panelY > kPanelTop)
             {
-                end++;
+                const s32 half = std::max(gPanelWidest + 2 * kPanelMargin, kScoreboardWidth) / 2;
+                // (a line's descenders reach 6 below the next line's y)
+                FillPanel(w / 2 - half, kPanelTop - 6, w / 2 + half, panelY + 12);
             }
-            panelY = DrawTable(i, end, w, panelY, kLine);
-            i = end;
-            continue;
+            panelY = kPanelTop;
+            for (size_t i = 0; i < gPanel.size() && !board;)
+            {
+                if (IsTableRow(gPanel[i]))
+                {
+                    size_t end = i;
+                    while (end < gPanel.size() && IsTableRow(gPanel[end]))
+                    {
+                        end++;
+                    }
+                    panelY = DrawTable(i, end, w, panelY, kLine, draw);
+                    i = end;
+                    continue;
+                }
+                panelY = gPanel[i][0] ? DrawCentredWrapped(gPanel[i].data(), w, panelY, kLine, draw) : panelY + kLine;
+                i++;
+            }
         }
-        panelY = gPanel[i][0] ? DrawCentredWrapped(gPanel[i].data(), w, panelY, kLine) : panelY + kLine;
-        i++;
     }
     if (gAnnouncement[0] && NowMs() < gAnnouncementUntilMs && !MenuOpen() && !board) // the pause menu would hide it
     {

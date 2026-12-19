@@ -517,6 +517,7 @@ void net::engine::CapturePlayer(int i, Snapshot& out)
     e.f[kPlayerInvulnerable] = ped->mInvulnerability;
     const Weapon* weapon = p->GetCurrPlayerWeapon();
     e.f[kPlayerReload] = weapon ? weapon->mReloadTimer : 0;
+    e.f[kPlayerLook] = (u8)ped->mRemap;
     CapturePhases(ped, e, kPlayerPhase);
     out.entities.push_back(e);
 }
@@ -585,6 +586,10 @@ bool net::engine::ApplyPlayer(const EntityState& e)
     ApplyWeapons(p, e);
     ApplyPowerUps(p, ped, e);
     ped->mInvulnerability = (u16)e.f[kPlayerInvulnerable];
+    if ((u8)ped->mRemap != (u8)e.f[kPlayerLook])
+    {
+        SetLook(p, (u8)e.f[kPlayerLook], true); // the server's: the look this player kept from the last game
+    }
     // A guessed fire doesn't use the weapon (ClientPedMayFire): the server's timer keeps another player's shots on its ticks
     if (Weapon* weapon = p->GetCurrPlayerWeapon())
     {

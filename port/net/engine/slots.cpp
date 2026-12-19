@@ -4,7 +4,10 @@
 // as the map script's PLAYER_PED makes one (ScriptThread::Handle_PLAYER_PED) and Player::InitPlayerPed
 // sets it up, but with the slot's own weapons kept: InitPlayerPed would allocate a new set each time.
 #include "internal.hpp"
+#include "../core/spawn_spots.hpp"
 #include "port/src/net_hooks.hpp"
+#include "Source/Hud.hpp"
+#include "port/src/player_looks.hpp"
 #include "Source/Char_Pool.hpp"
 #include "Source/Game.hpp"
 #include "Source/GameSession.hpp"
@@ -32,7 +35,108 @@ void ForgetLooksOfLastGame()
         memset(gRemap, 0, sizeof(gRemap));
     }
 }
+
+// A slot's look + 1 kept from the last game for this one (KeepLooks: a server's), 0: the map's
+u8 gKept[MAX_PLAYERS];
+
+// A slot's look now (-1: none known): its ped's, or the one it left with, or the one it kept from the last game
+int SlotLook(int slot)
+{
+    if (net::engine::SlotInGame(slot))
+    {
+        return (u8)net::engine::GetPlayer(slot)->mPlayerPed->mRemap;
+    }
+    ForgetLooksOfLastGame();
+    if (slot < MAX_PLAYERS && gRemap[slot])
+    {
+        return gRemap[slot] - 1;
+    }
+    return slot < MAX_PLAYERS && gKept[slot] ? gKept[slot] - 1 : -1;
+}
+
 } // namespace
+
+void net::engine::KeepLooks(const std::vector<int>& to)
+{
+    u8 kept[MAX_PLAYERS] = {};
+    for (size_t i = 0; i < to.size() && i < MAX_PLAYERS; i++)
+    {
+        const int look = SlotLook((int)i);
+        if (to[i] >= 0 && to[i] < MAX_PLAYERS && look >= 0)
+        {
+            kept[to[i]] = (u8)(look + 1);
+        }
+    }
+    memcpy(gKept, kept, sizeof(gKept));
+}
+
+void net::engine::PutOnKeptLooks()
+{
+    uint32_t used = 0;
+    for (int i = 0; i < MAX_PLAYERS; i++)
+    {
+        used |= gKept[i] ? 1u << ((gKept[i] - 1) & 31) : 0;
+    }
+    for (int i = 0; i < PlayerCount() && i < MAX_PLAYERS; i++)
+    {
+        Player* p = GetPlayer(i);
+        if (!p || !p->mPlayerPed)
+        {
+            continue;
+        }
+        const u8 now = (u8)p->mPlayerPed->mRemap;
+        u8 look = now;
+        if (gKept[i])
+        {
+            look = (u8)(gKept[i] - 1);
+        }
+        else if ((used | (used >> 6 & 1) << 5 | (used >> 5 & 1) << 6) >> (now & 31) & 1) // 5 and 6 look alike
+        {
+            look = net::FreeLook(&used); // the map's look is a kept one: another player's
+        }
+        else
+        {
+            used |= 1u << (now & 31);
+        }
+        if (look != now)
+        {
+            SetLook(p, look, false); // at the game's boot: the digits are the last game's yet (ShowLook)
+        }
+    }
+}
+
+void net::engine::SetLook(Player* p, u8 look, bool digits)
+{
+    Ped* ped = p->mPlayerPed;
+    ped->mRemap = (char_type)look;
+    if (ped->mGameObject)
+    {
+        ped->SetRemap(look);
+    }
+    ShowLook(p, digits);
+}
+
+void net::engine::ShowLook(Player* p, bool digits)
+{
+    // As Player::InitPlayerPed colours a network player's HUD (the digits only once InitializePlayerState has made
+    // their textures: at the game's boot they are the last game's), and CreatePlayerArrows the arrow at it
+    const PortPlayerLook* look = PortLookOf(p->mPlayerPed->mRemap);
+    const bool coloured = look && look->mHudPalette;
+    p->mHudPaletteType = coloured ? palette_types_enum::user_remaps_7 : palette_types_enum::sprites_2;
+    p->mHudPalette = coloured ? (u16)look->mHudPalette : 0;
+    if (digits && coloured)
+    {
+        p->ColorScoreFromRemap();
+    }
+    for (Hud_Arrow& a : gHud_2B00->mArrows.mArray)
+    {
+        const ArrowTrace& t = a.mTargets.mPrimaryTarget;
+        if (a.mTargets.mGangInfo.mInUse && t.mTargetType == ArrowTargetType::Player_6 && t.mPlayer == p)
+        {
+            a.SetPlayerArrowColour(p->mPlayerPed);
+        }
+    }
+}
 
 bool net::engine::SlotInGame(int slot)
 {
@@ -186,8 +290,8 @@ void net::engine::PutInGame(int slot, bool freshScore)
     }
     const Fix16 x = Fix16(zone->mX + zone->mW / 2), y = Fix16(zone->mY + zone->mH / 2);
     const Fix16 z = gMap_0x370->FindGroundZForCoord(x, y);
-    ForgetLooksOfLastGame();
-    const u8 remap = slot < MAX_PLAYERS && gRemap[slot] ? (u8)(gRemap[slot] - 1) : 0;
+    const int look = SlotLook(slot);
+    const u8 remap = look >= 0 ? (u8)look : 0;
     Ped* ped = gPedManager->SpawnPedAt(x, y, z, remap, Ang16((s16)0, (u8)0));
     if (!ped)
     {

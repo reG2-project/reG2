@@ -1298,6 +1298,7 @@ void net::Server::ChangeToMap(int map)
     const int open = (int)mSlots.size();
     const std::vector<int> to = CompactSlots(taken, kept, open);
     mRounds.Renumber(to);
+    engine::KeepLooks(to); // each player in the next game in the look it has now
     std::vector<Slot> slots((size_t)open);
     for (size_t i = 0; i < mSlots.size(); i++)
     {
