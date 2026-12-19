@@ -211,11 +211,29 @@ int port_SetFrameWidth(bool wide)
     return w;
 }
 
+// The intro's picture is 640x384 between black bars of its own: on a screen wider than the frame (in the ASPECT RATIO's
+// shape where one is set) the frame is cut to the screen's shape, up to 16:9, its middle rows across the whole width.
+// The bars go, and at 16:9 eleven lines of the picture above and below it, more of the logos drawn on the whole frame; a
+// wider screen keeps bars at the sides.
 void port_ShowMovieFrame(const unsigned char* pRgba, int width, int height)
 {
     if (!sVidSystem)
     {
         return;
+    }
+    int windowW = 0;
+    int windowH = 0;
+    SDL_Window* pWindow = port_MainSDLWindow();
+    if (pWindow && SDL_GetWindowSizeInPixels(pWindow, &windowW, &windowH) && windowW > 0 && windowH > 0 && width > 0)
+    {
+        FitAspect(&windowW, &windowH);
+        const double aspect = std::min((double)windowW / windowH, 16.0 / 9.0);
+        const int rows = (int)(width / aspect + 0.5);
+        if (rows > 0 && rows < height)
+        {
+            pRgba += (size_t)((height - rows) / 2) * width * 4;
+            height = rows;
+        }
     }
     sTestFrame++;
     sVidSystem->SetTestFrame(sTestFrame);
