@@ -135,6 +135,7 @@ const char* kSceneFS =
     "uniform int uPerPixel;\n"
     "uniform vec3 uAmbient;\n"
     "vec3 gHaze;\n"
+    "vec3 gLightSum;\n"
     "uniform float uUnlitAmbient;\n"
     "layout(std140) uniform Lights\n"
     "{\n"
@@ -327,7 +328,8 @@ const char* kSceneFS =
     // Ambient occlusion takes the ambient light and a quarter of the lights' (kAoOfLights in gbh_api.cpp). A tinted
     // particle (lit 2, FLAG_TINTED) has its colour multiplied by the ambient light too, takes twice the lights (they
     // light it through, not only its surface) and may be lit up to 3 times its colour (overbright, as Quake 3's).
-    "        c = vec4(min((vShade * vUnlit.rgb * 255.0 * LightSum(vLit > 1.5 ? 1.0 : 0.0) * (vLit > 1.5 ? 2.0 : 1.0) * mix(1.0, ao, 0.25) + uAmbient * ao * (1.0 - (vLit > 1.5 ? 1.0 : uUnlitAmbient) * (1.0 - vUnlit.rgb))) / 255.0, vec3(vLit > 1.5 ? 3.0 : 1.0)), vUnlit.a);\n"
+    "        gLightSum = LightSum(vLit > 1.5 ? 1.0 : 0.0);\n"
+    "        c = vec4(min((vShade * vUnlit.rgb * 255.0 * gLightSum * (vLit > 1.5 ? 2.0 : 1.0) * mix(1.0, ao, 0.25) + uAmbient * ao * (1.0 - (vLit > 1.5 ? 1.0 : uUnlitAmbient) * (1.0 - vUnlit.rgb))) / 255.0, vec3(vLit > 1.5 ? 3.0 : 1.0)), vUnlit.a);\n"
     "    }\n"
     "    else\n"
     "    {\n"
@@ -336,6 +338,19 @@ const char* kSceneFS =
     "    oColor = t * c;\n"
     "    if (uAoDebug != 0 && vAo > 0.0) oColor.rgb = vec3(ao) * t.a;\n"
     "    if (PIXEL_LIT) oColor.rgb += min(gHaze, vec3(0.3)) * t.a;\n"
+    // A neon sign (lit 1.25, NeonSign in gbh_api.cpp): at night its bright saturated texels keep their colour and glow.
+    "    vec3 neonBloom = vec3(0.0);\n"
+    "    if (PIXEL_LIT && vLit > 1.1 && vLit < 1.5)\n"
+    "    {\n"
+    "        float night = 1.0 - clamp(dot(uAmbient, vec3(1.0 / 765.0)), 0.0, 1.0);\n"
+    "        float mx = max(t.r, max(t.g, t.b));\n"
+    "        float sat = (mx - min(t.r, min(t.g, t.b))) / max(mx, 1e-4);\n"
+    // Half the glow alone, all of it with a map light on it: a sign follows the light its level designers set by it.
+    "        float lamp = clamp(dot(gLightSum, vec3(1.0)) * 1.5, 0.0, 1.0);\n"
+    "        float e = smoothstep(0.45, 0.6, sat) * smoothstep(0.42, 0.55, mx) * night * (0.5 + 0.5 * lamp);\n"
+    "        oColor.rgb = mix(oColor.rgb, max(oColor.rgb, t.rgb), e);\n"
+    "        neonBloom = t.rgb * e * 4.0;\n"
+    "    }\n"
     "    oShadow = vec4(0.0, 0.0, 0.0, oColor.a);\n"
     // With a shadow mask, additive draws blend with (1, 1 - alpha): no alpha keeps them additive, and the
     // mask is lightened by their brightness, as a shadow under them would have been.
@@ -344,7 +359,7 @@ const char* kSceneFS =
     "        oShadow.a = max(oColor.r, max(oColor.g, oColor.b));\n"
     "        oColor.a = 0.0;\n"
     "    }\n"
-    "    oBloom = uAdditive != 0 ? oColor : vec4(0.0, 0.0, 0.0, oColor.a);\n"
+    "    oBloom = uAdditive != 0 ? oColor : vec4(neonBloom * t.a, oColor.a);\n"
     "#endif\n"
     "}\n";
 

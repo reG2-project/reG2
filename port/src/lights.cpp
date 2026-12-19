@@ -23,6 +23,7 @@
 
 #if defined(GTA2_PORT_SDL)
 void port_LampLight(f32 dx, f32 dy, f32 width);
+void port_NeonSigns(bool on);
 void port_AddSmokeLight(SLight* pLight);
 #endif
 
@@ -306,6 +307,7 @@ void Submit(s32 min_x, s32 min_y, s32 max_x, s32 max_y)
 {
     const bool headlights = PortSettings::Headlights();
     const bool effects = PortSettings::LightEffects();
+    port_NeonSigns(effects);
     if (!gGtx_0x106C || (!headlights && !effects))
     {
         return;
