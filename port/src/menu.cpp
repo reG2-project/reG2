@@ -93,7 +93,7 @@ struct Item
     const wchar_t* mTitle; // its group's title above it, in English, NULL if none
 };
 
-const s32 kMaxItems = 21;
+const s32 kMaxItems = 22;
 const wchar_t* const kTitles[kNumPages] = {L"OPTIONS", L"GAME", L"GRAPHICS", L"DISPLAY", L"SOUND", L"CONTROLS", L"STATISTICS",
                                            L"MISSION TRANSCRIPT", L"MAP", L"LOAD GAME", L"LOAD GAME", L"QUIT GAME", L"PLAYERS"};
 
@@ -101,10 +101,11 @@ const wchar_t* const kTitles[kNumPages] = {L"OPTIONS", L"GAME", L"GRAPHICS", L"D
 // radio's, which the pause menu takes (StationKey).
 const s32 kScoresControl = 12;
 const s32 kPreviousStationControl = 13;
-const s32 kNumControls = 15;
+const s32 kLockOnControl = 15;
+const s32 kNumControls = 16;
 // The page's order. SPECIAL 3 does nothing in the game: it keeps its bindings but is not shown. The DirectX build has no
 // network game, so no SCORES.
-const s32 kShownControls[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14,
+const s32 kShownControls[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, kLockOnControl, 13, 14,
 #if defined(GTA2_PORT_SDL)
                               kScoresControl
 #endif
@@ -112,11 +113,11 @@ const s32 kShownControls[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14,
 const s32 kNumShownControls = GTA2_COUNTOF_S(kShownControls);
 // As compat/src/pad.cpp's
 const s32 kDefaultControls[kNumControls] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LCONTROL, DIK_RETURN, DIK_SPACE, DIK_Z,
-                                            DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, DIK_TAB, DIK_F1, DIK_F2};
+                                            DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, DIK_TAB, DIK_F1, DIK_F2, DIK_Q};
 const wchar_t* const kControlNames[kNumControls] = {L"FORWARD", L"BACKWARD", L"LEFT", L"RIGHT", L"ATTACK", L"ENTER OR EXIT",
                                                     L"JUMP OR BRAKE", L"PREVIOUS WEAPON", L"NEXT WEAPON", L"HORN OR TAUNT",
                                                     L"LOOK AROUND", L"SPECIAL 3", L"SCORES", L"PREVIOUS STATION",
-                                                    L"NEXT STATION"};
+                                                    L"NEXT STATION", L"LOCK ON"};
 // Pad binding codes (compat/src/pad.cpp): buttons 0 to 11, then the stick and d-pad directions.
 const wchar_t* const kPadButtonNames[12] = {L"A", L"B", L"X", L"Y", L"LB", L"RB", L"BACK", L"START", L"L3", L"R3", L"LT", L"RT"};
 const s32 kPadB = 1;

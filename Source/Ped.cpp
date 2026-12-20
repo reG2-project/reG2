@@ -1593,6 +1593,7 @@ Ang16 Ped::ComputeAimAngle()
     {
 #if defined(GTA2_PORT)
         // Port: TWIN STICK, the machine guns fire where the player faces, without the original's lock on a nearby ped.
+        PortTwinStick::SetLockTarget(this, NULL, Ang16(0));
         if (PortTwinStick::FreeAim(this))
         {
             mTargetFacingAngle = mFacingAngle;
@@ -1610,16 +1611,21 @@ Ang16 Ped::ComputeAimAngle()
             best = FindBestTargetPed_Mode4(3);
         }
 
+#if !defined(GTA2_PORT)
         if (!best)
         {
             best = FindNearestPed_Mode4(3u);
         }
+#endif
 
         // mTargetFacingAngle stored in each arm, as 9.6f does; the 21-byte return tail is jumped to, not copied
         if (best)
         {
             mTargetFacingAngle = Fix16::atan2_fixed(best->mCam.y - mCam.y,
                                                   best->mCam.x - mCam.x);
+#if defined(GTA2_PORT)
+            PortTwinStick::SetLockTarget(this, best, mTargetFacingAngle);
+#endif
         }
         else
         {

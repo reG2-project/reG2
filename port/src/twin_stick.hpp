@@ -35,8 +35,10 @@ bool DrawLegs(const Sprite* pSprite, STexture* pTexture, u32 flags, const Vert* 
 // turns its roof gun toward the aim.
 void AimTurret(Car* pCar);
 // In Ped::ComputeAimAngle: true if the player's machine guns fire where he faces, without the original's
-// lock on a ped in front or on a nearby shooter (Ped::ComputeAimAngle); the lock stays when aiming by touch.
+// lock on a ped in front or on a nearby shooter (Ped::ComputeAimAngle); the lock stays when aiming by touch or holding LOCK ON.
 bool FreeAim(const Ped* pPed);
+// In Ped::ComputeAimAngle, with LOCK ON held: the target found and its angle, for PedControls and DrawReticle to snap to it.
+void SetLockTarget(const Ped* pPed, const Ped* pTarget, Ang16 angle);
 // In Ped::UpdateFacingAngle, a ped standing to shoot: its aim at the player walking on foot leads him, a part of the
 // way his bullets need, as he can walk off his own aim to sidestep them.
 void LeadAim(Ped* pShooter);

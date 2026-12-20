@@ -27,6 +27,7 @@ bool port_TwinStickInput(float* pMoveX, float* pMoveY, float* pAimX, float* pAim
 void port_MousePos(float* pX, float* pY);
 void port_DrawReticle(f32 x, f32 y, f32 size, f32 alpha);
 bool port_LookFurther();
+bool port_LockOnHeld();
 bool port_PadMode();
 SDL_Gamepad* port_ActivePad();
 #endif
@@ -92,6 +93,11 @@ bool sBackward;
 bool sMouse;
 s32 sAim;
 s32 sAimSteps;
+bool sLocked;
+s32 sLockAngle;
+f32 sLockX;
+f32 sLockY;
+f32 sLockZ;
 f32 sPadX; // the pad's reticle on screen from the ped, in pixels
 f32 sPadY;
 f32 sAimDirX; // the last aim's direction in the world, zero before any aim
@@ -630,6 +636,7 @@ void PedControls(Player* pPlayer, Ped* pPed)
 {
     spWalker = NULL;
     sMoving = false;
+    sLocked = false;
     TrackMove(pPed);
 #if defined(GTA2_PORT_SDL)
     if (!pPed || pPed != OnFootPed())
@@ -645,10 +652,27 @@ void PedControls(Player* pPlayer, Ped* pPed)
     const bool moving = mx * mx + my * my > 0.01f;
     const s32 move = moving ? Angle(mx, my) : 0;
     Aim(pPed->GetSprite(), ax, ay);
+    if (port_LockOnHeld())
+    {
+        pPed->ComputeAimAngle();
+        if (sLocked)
+        {
+            sAim = sLockAngle;
+            sAimSteps = kAimSteps;
+            const f32 dx = sLockX - ToF(pPed->mCam.x);
+            const f32 dy = sLockY - ToF(pPed->mCam.y);
+            const f32 m = sqrtf(dx * dx + dy * dy);
+            if (m > 1e-3f)
+            {
+                sAimDirX = dx / m;
+                sAimDirY = dy / m;
+            }
+        }
+    }
     const bool aiming = sAimSteps > 0;
     const s32 rotation = pChar->mRotation.rValue;
     s32 turn = aiming || moving ? Diff(aiming ? sAim : move, rotation) : 0;
-    turn = sMouse ? turn : (turn > kTurnStep ? kTurnStep : (turn < -kTurnStep ? -kTurnStep : turn));
+    turn = sMouse || sLocked ? turn : (turn > kTurnStep ? kTurnStep : (turn < -kTurnStep ? -kTurnStep : turn));
     const bool jumping = pChar->GetCharState() == Char_B4_state::Jumping_15;
     if (jumping && moving && pPlayer->mNowHandBrakeOrJumpPressed && pPlayer->mHandBrakeOrJumpChanged)
     {
@@ -833,6 +857,10 @@ bool FreeAim(const Ped* pPed)
     {
         return false;
     }
+    if (port_LockOnHeld() && pPed == OnFootPed())
+    {
+        return false;
+    }
 #endif
     return pPed == OnFootPed();
 }
@@ -883,6 +911,12 @@ void DrawReticle()
         return;
     }
     f32 x, y;
+    if (sLocked && port_LockOnHeld() && OnFootPed())
+    {
+        PortView::GroundToScreen(sLockX, sLockY, sLockZ, &x, &y);
+        port_DrawReticle(x, y, 18.0f * ToF(gViewCamera->mUiScale), 1.0f);
+        return;
+    }
     if (sMouse)
     {
         port_MousePos(&x, &y);
@@ -894,6 +928,26 @@ void DrawReticle()
         y += sPadY;
     }
     port_DrawReticle(x, y, 18.0f * ToF(gViewCamera->mUiScale), sMouse ? 1.0f : static_cast<f32>(sAimSteps) / kAimSteps);
+#endif
+}
+
+void SetLockTarget(const Ped* pPed, const Ped* pTarget, Ang16 angle)
+{
+    sLocked = false;
+#if defined(GTA2_PORT_SDL)
+    if (!pTarget || !pPed || pPed != OnFootPed() || !port_LockOnHeld())
+    {
+        return;
+    }
+    sLocked = true;
+    sLockAngle = angle.rValue;
+    sLockX = ToF(pTarget->mCam.x);
+    sLockY = ToF(pTarget->mCam.y);
+    sLockZ = ToF(pTarget->mCam.z);
+#else
+    (void)pPed;
+    (void)pTarget;
+    (void)angle;
 #endif
 }
 void AimCamera(Camera* pCamera, Ped* pPed, Fix16& x, Fix16& y)

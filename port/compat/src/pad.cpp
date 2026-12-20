@@ -21,16 +21,17 @@ namespace
 {
 const int kNumControls = 12;
 const int kScoresControl = 12;
-const int kNumBindings = 15;
+const int kLockOnControl = 15;
+const int kNumBindings = 16;
 // As the controls menu's (port/src/menu.cpp)
 const DWORD kDefaultKeys[kNumBindings] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LCONTROL, DIK_RETURN, DIK_SPACE, DIK_Z,
-                                          DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, DIK_TAB, DIK_F1, DIK_F2};
+                                          DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, DIK_TAB, DIK_F1, DIK_F2, DIK_Q};
 // Forward, backward, left, right, attack, enter/exit, jump/handbrake, previous and next weapon,
-// special 1 to 3, scores (Back, fixed: the capture takes Back as cancel), the stations (none).
-const int kDefaultPad[kNumBindings] = {kPadUp, kPadDown, kPadLeft, kPadRight, 0, 3, 1, 4, 5, 2, 10, 11, 6, -1, -1};
+// special 1 to 3, scores (Back, fixed: the capture takes Back as cancel), the stations (none), lock on (LT).
+const int kDefaultPad[kNumBindings] = {kPadUp, kPadDown, kPadLeft, kPadRight, 0, 3, 1, 4, 5, 2, 10, 11, 6, -1, -1, 10};
 // W, S, A, D, F and E by position.
 const int kDefaultAlt[kNumBindings] = {DIK_W, DIK_S, DIK_A, DIK_D, kMouseCode + SDL_BUTTON_LEFT, DIK_F, 0,
-                                       kWheelUpCode, kWheelDownCode, DIK_E, 0, 0, 0, 0, 0};
+                                       kWheelUpCode, kWheelDownCode, DIK_E, 0, 0, 0, 0, 0, 0};
 const Sint16 kThreshold = 24000;
 
 // The bindings that press their keyboard key in game: all but SCORES.
@@ -280,7 +281,10 @@ void Press(int control, bool down)
     {
         sHeldKey[control] = KeyFor(control);
     }
-    port_PushKey(sHeldKey[control], down);
+    if (control != kLockOnControl)
+    {
+        port_PushKey(sHeldKey[control], down);
+    }
 }
 
 void Tap(DWORD dik)
@@ -362,7 +366,7 @@ void port_PadVehicleInput(float* pForward, float* pBackward, float* pSteer)
 // TWIN STICK on foot, with SPECIAL 2 on its default LT: LT looks further instead.
 static bool LtLooks()
 {
-    return port_TwinStick() == 1 && port_GetPadBinding(10) == 10;
+    return port_TwinStick() == 1 && port_GetPadBinding(10) == 10 && port_GetPadBinding(kLockOnControl) != 10;
 }
 
 bool port_LookFurther()
@@ -404,6 +408,11 @@ void port_OpenGamepad()
 bool port_ControlHeld(int control)
 {
     return control >= 0 && control < kNumControls && sHeld[control];
+}
+
+bool port_LockOnHeld()
+{
+    return sHeld[kLockOnControl];
 }
 
 bool port_PadMode()
@@ -796,7 +805,6 @@ void port_UpdatePad()
     {
         l3Free = l3Free && (!Presses(i) || port_GetPadBinding(i) != 8);
     }
-    const bool lt = LtLooks();
     // TWIN STICK in a vehicle with a roof gun: RB fires, so the thumb stays on the aiming stick.
     const bool rbFires = twin == 2 && port_TwinStickAims() && port_GetPadBinding(8) == 5;
     const auto key = [](int control) { return sKeyDown[KeyFor(control)] || AltDown(control); };
@@ -820,7 +828,7 @@ void port_UpdatePad()
         // TWIN STICK on foot: the stick, d-pad and movement second keys move (port_TwinStickInput), RT attacks.
         const int code = port_GetPadBinding(i);
         const bool move = twin == 1 && i < 4;
-        const bool pad = (car ? CarPadDown(i, code, l3Free) : CodeDown(code) && !(twin == 1 && (code == 11 || (code == 10 && lt)))) &&
+        const bool pad = (car ? CarPadDown(i, code, l3Free) : CodeDown(code) && !(twin == 1 && (code == 11 || (i == 10 && code == 10)))) &&
             !(rbFires && code == 5);
         const bool down = !move && (pad || (AltDown(i) && !chatting) || (twin == 1 && i == 4 && CodeDown(11) && !sAccelHeld) || (rbFires && i == 4 && CodeDown(5)));
         // A press begun in a menu, as the A that closes it, is the menu's: its control waits for the next one.

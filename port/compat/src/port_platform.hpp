@@ -123,6 +123,8 @@ void port_UpdatePad();
 bool port_TwinStickInput(float* pMoveX, float* pMoveY, float* pAimX, float* pAimY);
 // AIM CAMERA looks further: left Shift, R3 unless a control is bound to it, or LT on foot (pad.cpp).
 bool port_LookFurther();
+// LOCK ON: the on-foot lock-on control held, its key, second key or pad input (pad.cpp).
+bool port_LockOnHeld();
 
 // The mouse for the menus (mouse.cpp): the position in the game's frame and the clicks and wheel
 // notches since the last call, true if it moved; what the frame leaves is dropped at its end.
