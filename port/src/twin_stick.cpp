@@ -858,7 +858,7 @@ void LeadAim(Ped* pShooter)
     const f32 dx = ToF(pTarget->mCam.x - pShooter->mCam.x);
     const f32 dy = ToF(pTarget->mCam.y - pShooter->mCam.y);
     // The bullets these weapons fire at peds; the part of the lead is drawn anew every kLeadSteps for each shooter.
-    const f32 speed = ToF(gObjectDefinitions->GetObjectDefinition(objects::machine_gun_bullet_254)->mSpeed);
+    const f32 speed = ToF(gObjectDefinitions->GetObjectDefinition(objects::machine_gun_bullet_254)->mSpeed) * PortSettings::ProjectileSpeed();
     u32 hash = (pShooter->mId * 0x9E3779B1u) ^ (static_cast<u32>(gpRng->get_cur_rng()) / kLeadSteps * 0x85EBCA6Bu);
     hash = (hash ^ (hash >> 15)) * 0x2C1B3C6Du;
     const f32 part = kMinLead + (kMaxLead - kMinLead) * ((hash >> 8) & 0xFFFF) / 65535.0f;

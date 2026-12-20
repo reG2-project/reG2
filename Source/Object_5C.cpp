@@ -31,6 +31,24 @@
 #include "block_face.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/net_hooks.hpp" // gPortObjectMade
+#include "../port/src/settings.hpp"
+
+static Fix16 PortScaledProjectileSpeed(Fix16 speed, s32 model)
+{
+    switch (model)
+    {
+        case objects::rocket_bullet_128:
+        case objects::invisible_rocket_159:
+        case objects::shotgun_bullet_192:
+        case objects::invisible_shotgun_bullet_193:
+        case objects::machine_gun_bullet_254:
+        case objects::pistol_bullet_265:
+        case objects::electrobaton_bullet_277:
+            return speed * Fix16(PortSettings::ProjectileSpeed());
+        default:
+            return speed;
+    }
+}
 
 // Room for the Object_3C and Object_8 that an object of this behaviour needs, besides those it has, and <reserve> more
 static bool PortRoomForBehavior(s32 behavior, bool has3C, bool has8, s32 reserve = 0)
@@ -3527,6 +3545,9 @@ Object* Object_5C::CreateObject(s32 object_type, Fix16 xpos, Fix16 ypos, Fix16 z
             pNewObject->mObj3c = pNew3C;
             pNew3C->mObj2cId = pNewObject->mId;
             pNewObject->mObj3c->mSpeed = pNewObject->mDefinition->mSpeed;
+#if defined(GTA2_PORT)
+            pNewObject->mObj3c->mSpeed = PortScaledProjectileSpeed(pNewObject->mObj3c->mSpeed, object_type);
+#endif
             pNewObject->mObj3c->mFriction = pDefinition->mFriction;
             pNewObject->mObj3c->mAngle = rotation;
             pNewObject->mObj3c->mNextDefinitionTimer = pNewObject->mDefinition->mNextDefinitionTimer;
@@ -3542,6 +3563,9 @@ Object* Object_5C::CreateObject(s32 object_type, Fix16 xpos, Fix16 ypos, Fix16 z
             pNewObject->mObj3c = pNew3C;
             pNew3C->mObj2cId = pNewObject->mId;
             pNewObject->mObj3c->mSpeed = pNewObject->mDefinition->mSpeed;
+#if defined(GTA2_PORT)
+            pNewObject->mObj3c->mSpeed = PortScaledProjectileSpeed(pNewObject->mObj3c->mSpeed, object_type);
+#endif
             pNewObject->mObj3c->mFriction = pDefinition->mFriction;
             pNewObject->mObj3c->mZSpeed = kFpZero_6F8E10;
             pNewObject->mObj3c->mZAccel = kFpZero_6F8E10;
