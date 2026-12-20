@@ -39,8 +39,10 @@ void AimTurret(Car* pCar);
 bool FreeAim(const Ped* pPed);
 // In Ped::ComputeAimAngle, with LOCK ON held: the target found and its angle, for PedControls and DrawReticle to snap to it.
 void SetLockTarget(const Ped* pPed, const Ped* pTarget, Ang16 angle);
-// In Ped::ComputeAimAngle and IsThreatToSearchingPed, while LOCK ON searches: the facing it searches around, else facing.
-Ang16 LockSearchFacing(const Ped* pPed, Ang16 facing);
+// In Ped::ComputeAimAngle: true while LOCK ON's directional target search is active.
+bool LockSearchActive(const Ped* pPed);
+// In Ped::ComputeAimAngle: LOCK ON's target, best aligned with the aim stick direction.
+Ped* FindLockTarget(const Ped* pPed);
 // In Ped::UpdateFacingAngle, a ped standing to shoot: its aim at the player walking on foot leads him, a part of the
 // way his bullets need, as he can walk off his own aim to sidestep them.
 void LeadAim(Ped* pShooter);

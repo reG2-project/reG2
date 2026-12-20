@@ -1600,28 +1600,34 @@ Ang16 Ped::ComputeAimAngle()
             return mTargetFacingAngle;
         }
 #endif
+        Ped* best;
 #if defined(GTA2_PORT)
-        Ang16 searchFacing = PortTwinStick::LockSearchFacing(this, this->mFacingAngle);
-#else
-        Ang16 searchFacing = this->mFacingAngle;
+        const bool lockSearch = PortTwinStick::LockSearchActive(this);
+        if (lockSearch)
+        {
+            best = PortTwinStick::FindLockTarget(this);
+        }
+        else
 #endif
-        Ped* best = gThreateningPedsList.FindClosestPedInViewCone(this->mCam.x,
+        {
+            best = gThreateningPedsList.FindClosestPedInViewCone(this->mCam.x,
                                                                   this->mCam.y,
-                                                                  searchFacing,
+                                                                  this->mFacingAngle,
                                                                   kAng16_6784E4);
 
-        if (!best)
-        {
-            gSearchConeHalfAngle = kAng16_6784E4;
-            best = FindBestTargetPed_Mode4(3);
-        }
+            if (!best)
+            {
+                gSearchConeHalfAngle = kAng16_6784E4;
+                best = FindBestTargetPed_Mode4(3);
+            }
 
 #if !defined(GTA2_PORT)
-        if (!best)
-        {
-            best = FindNearestPed_Mode4(3u);
-        }
+            if (!best)
+            {
+                best = FindNearestPed_Mode4(3u);
+            }
 #endif
+        }
 
         // mTargetFacingAngle stored in each arm, as 9.6f does; the 21-byte return tail is jumped to, not copied
         if (best)
@@ -6474,11 +6480,7 @@ bool Ped::IsThreatToSearchingPed()
                 dx = this->mCam.x - pSearcher->get_cam_x();
                 dy = this->mCam.y - pSearcher->get_cam_y();
                 a = Fix16::atan2_fixed(dy, dx);
-#if defined(GTA2_PORT)
-                rel = SubAng16(a, PortTwinStick::LockSearchFacing(gSearchingPed, gSearchingPed->GetRotation()));
-#else
                 rel = SubAng16(a, gSearchingPed->GetRotation());
-#endif
                 range = SubAng16(gDummyPedAng, gSearchConeHalfAngle);
 
                 if (!(rel < gSearchConeHalfAngle))

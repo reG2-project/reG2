@@ -8,7 +8,11 @@
 #include "char.hpp"
 #include "gbh_graphics.hpp"
 #include "gtx_0x106C.hpp"
+#include "Char_Pool.hpp"
 #include "ObjectDefinitions.hpp"
+#include "Ped_List.hpp"
+#include "SpriteGrid.hpp"
+#include "collide.hpp"
 #include "saves.hpp"
 #include "settings.hpp"
 #include "sprite.hpp"
@@ -65,8 +69,13 @@ const f32 kMinLead = 0.4f;
 const f32 kMaxLead = 0.9f;
 const u32 kLeadSteps = 15;
 const f32 kMaxLeadBlocks = 1.5f;
-// A move further than this in one step is a jump in place (a teleport), not a walk.
+// A max a move further than this in one step is a jump in place (a teleport), not a walk.
 const f32 kMaxStepMove = 0.25f;
+// LOCK ON: switching targets picks the best aligned with the aim stick within this half cone (Ang16 4 to a degree)
+// and scans this many tiles around the player, plus the threatening list.
+const s32 kLockSwitchCone = 240;
+const s32 kLockSwitchHysteresis = 16;
+const s32 kLockScanRadius = 8;
 // A walking ped's sprite faces down, its trailing leg the rows above the torso no wider than this.
 const s32 kLegWidth = 5;
 // The hips: this part of the way down from the trailing leg to the frame's bottom.
@@ -97,6 +106,7 @@ bool sLocked;
 s32 sLockAngle;
 bool sLockSearch;
 s32 sLockSearchAngle;
+const Ped* spLockTarget;
 f32 sLockX;
 f32 sLockY;
 f32 sLockZ;
@@ -640,6 +650,12 @@ void PedControls(Player* pPlayer, Ped* pPed)
     sMoving = false;
     sLocked = false;
     sLockSearch = false;
+#if defined(GTA2_PORT_SDL)
+    if (!port_LockOnHeld())
+    {
+        spLockTarget = NULL;
+    }
+#endif
     TrackMove(pPed);
 #if defined(GTA2_PORT_SDL)
     if (!pPed || pPed != OnFootPed())
@@ -952,6 +968,7 @@ void SetLockTarget(const Ped* pPed, const Ped* pTarget, Ang16 angle)
         return;
     }
     sLocked = true;
+    spLockTarget = pTarget;
     sLockAngle = angle.rValue;
     sLockX = ToF(pTarget->mCam.x);
     sLockY = ToF(pTarget->mCam.y);
@@ -963,17 +980,86 @@ void SetLockTarget(const Ped* pPed, const Ped* pTarget, Ang16 angle)
 #endif
 }
 
-Ang16 LockSearchFacing(const Ped* pPed, Ang16 facing)
+bool LockSearchActive(const Ped* pPed)
 {
 #if defined(GTA2_PORT_SDL)
-    if (sLockSearch && port_LockOnHeld() && pPed == OnFootPed())
-    {
-        return Ang16(static_cast<s16>(sLockSearchAngle), 0);
-    }
+    return sLockSearch && port_LockOnHeld() && pPed == OnFootPed();
 #else
     (void)pPed;
+    return false;
 #endif
-    return facing;
+}
+
+Ped* FindLockTarget(const Ped* pPed)
+{
+#if defined(GTA2_PORT_SDL)
+    if (!sLockSearch || !port_LockOnHeld() || !pPed || !gSpriteGrid_1)
+    {
+        return NULL;
+    }
+    s32 bestDiff = 0x7FFFFFFF;
+    f32 bestDist = 0.0f;
+    Ped* pBest = NULL;
+    const auto consider = [&](const Ped* pTarget) {
+        if (!pTarget || pTarget == pPed || !pTarget->IsActive() || pTarget->isDead() ||
+            pTarget->mPedState1 == ped_state_1::immobilized_8 || pTarget->mCar != NULL || !pTarget->mGameObject)
+        {
+            return;
+        }
+        const Fix16 dx = pTarget->mCam.x - pPed->mCam.x;
+        const Fix16 dy = pTarget->mCam.y - pPed->mCam.y;
+        s32 diff = Diff(Fix16::atan2_fixed(dy, dx).rValue, sLockSearchAngle);
+        diff = diff < 0 ? -diff : diff;
+        if (diff > kLockSwitchCone)
+        {
+            return;
+        }
+        if (pTarget == spLockTarget)
+        {
+            diff = diff > kLockSwitchHysteresis ? diff - kLockSwitchHysteresis : 0;
+        }
+        const f32 dist = fabsf(ToF(dx)) + fabsf(ToF(dy));
+        if (!pBest || diff < bestDiff || (diff == bestDiff && dist < bestDist))
+        {
+            pBest = const_cast<Ped*>(pTarget);
+            bestDiff = diff;
+            bestDist = dist;
+        }
+    };
+    const Sprite* pSprite = pPed->GetSprite();
+    const s32 cx = pSprite->mXy.x.ToInt();
+    const s32 cy = pSprite->mXy.y.ToInt();
+    for (s32 y = cy - kLockScanRadius; y <= cy + kLockScanRadius; y++)
+    {
+        if (y < 0 || y > 255)
+        {
+            continue;
+        }
+        for (s32 x = cx - kLockScanRadius; x <= cx + kLockScanRadius; x++)
+        {
+            if (x < 0 || x > 255)
+            {
+                continue;
+            }
+            for (GridSpriteLink* pLink = gSpriteGrid_1->GetCollideListAt(x, y); pLink; pLink = pLink->mpNext)
+            {
+                const Sprite* pLinkSprite = pLink->mpSprite;
+                if (pLinkSprite && pLinkSprite->GetType() == sprite_types_enum::ped_3)
+                {
+                    consider(pLinkSprite->GetPed());
+                }
+            }
+        }
+    }
+    for (PedListNode* pNode = gThreateningPedsList.mpFirstPed; pNode; pNode = pNode->mpNext)
+    {
+        consider(pNode->mCharPed);
+    }
+    return pBest;
+#else
+    (void)pPed;
+    return NULL;
+#endif
 }
 void AimCamera(Camera* pCamera, Ped* pPed, Fix16& x, Fix16& y)
 {
