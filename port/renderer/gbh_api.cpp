@@ -52,6 +52,8 @@ struct TexData
     bool mImage; // 16-bit TGA image, already converted to mPixels
     u32 mEpoch;  // gTextureEpoch of the last conversion
     std::vector<u32> mPixels;
+    s8 mNeon = -1; // NeonTile's answer, -1 until asked
+    f32 mNeonRgb[3] = {0, 0, 0};
 };
 
 struct ImageEntry
@@ -340,6 +342,80 @@ void SyncOptions()
 bool Uploaded(const LightInternal& l)
 {
     return (l.mFlags & 0x30000) == 0x10000;
+}
+
+// LIGHT EFFECTS' neon signs (port_NeonSigns): their texels glow at night, and each sign lights the street in front of it
+// as much as the frame of its animation shows lit (as GTA 2 Recompiled's gbh.c neon_add, dimmer).
+bool gNeonOn;
+
+// The signs drawn in the previous frame, lit in this one: the lights are given before the tiles are drawn.
+struct SynthLight
+{
+    f32 x, y, z, r, g, b, area;
+};
+static SynthLight gSynth[2][96];
+static s32 gNumSynth[2];
+static s32 gSynthCur;
+
+static void AddSynth(STexture* pTexture, const Vert* pW)
+{
+    TexData* pData = Data(pTexture);
+    const f32 ax = pW[1].x - pW[0].x, ay = pW[1].y - pW[0].y, az = pW[1].z - pW[0].z;
+    const f32 bx = pW[3].x - pW[0].x, by = pW[3].y - pW[0].y, bz = pW[3].z - pW[0].z;
+    f32 nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    const f32 len = sqrtf(nx * nx + ny * ny + nz * nz);
+    if (len < 1e-6f)
+    {
+        return;
+    }
+    nx /= len, ny /= len, nz /= len;
+    const f32 cx = (pW[0].x + pW[1].x + pW[2].x + pW[3].x) * 0.25f, cy = (pW[0].y + pW[1].y + pW[2].y + pW[3].y) * 0.25f;
+    const f32 cz = (pW[0].z + pW[1].z + pW[2].z + pW[3].z) * 0.25f;
+    const f32 camX = (gLightArea[0] + gLightArea[2]) * 0.5f, camY = (gLightArea[1] + gLightArea[3]) * 0.5f;
+    if (nz < 0.0f || (fabsf(nz) < 0.5f && nx * (camX - cx) + ny * (camY - cy) < 0.0f))
+    {
+        nx = -nx, ny = -ny, nz = -nz;
+    }
+    const f32 lx = cx + nx * 0.5f, ly = cy + ny * 0.5f, lz = cz + nz * 0.5f;
+    const f32 area = len;
+    SynthLight* pList = gSynth[gSynthCur];
+    for (s32 i = 0; i < gNumSynth[gSynthCur]; i++)
+    {
+        SynthLight& o = pList[i];
+        if (fabsf(o.x - lx) < 1.5f && fabsf(o.y - ly) < 1.5f && fabsf(o.z - lz) < 1.0f)
+        {
+            const f32 w = o.area + area;
+            o.x = (o.x * o.area + lx * area) / w, o.y = (o.y * o.area + ly * area) / w, o.z = (o.z * o.area + lz * area) / w;
+            o.r += pData->mNeonRgb[0] * area, o.g += pData->mNeonRgb[1] * area, o.b += pData->mNeonRgb[2] * area;
+            o.area = w;
+            return;
+        }
+    }
+    if (gNumSynth[gSynthCur] < 96)
+    {
+        pList[gNumSynth[gSynthCur]++] = {lx, ly, lz, pData->mNeonRgb[0] * area, pData->mNeonRgb[1] * area, pData->mNeonRgb[2] * area, area};
+    }
+}
+
+// The previous frame's signs, as lights of this frame (gbh_ResetLights).
+void AddNeonLights()
+{
+    const s32 prev = gSynthCur ^ 1;
+    for (s32 i = 0; gNeonOn && i < gNumSynth[prev] && gNumLights < 256; i++)
+    {
+        const SynthLight& s = gSynth[prev][i];
+        const f32 k = 0.64f / std::max(1.0f, sqrtf(s.area));
+        LightInternal& l = gLights[gNumLights++];
+        l.mFlags = 0x10000;
+        l.mBrightness = gLightScale;
+        l.mX = s.x, l.mY = s.y, l.mZ = s.z;
+        l.mR = s.r * k, l.mG = s.g * k, l.mB = s.b * k;
+        l.mRadius = 2.0f + std::min(2.0f, sqrtf(s.area));
+        l.mRadiusSquared = l.mRadius * l.mRadius;
+        l.mInvRadius = 1.0f / l.mRadius;
+        l.mDx = l.mDy = l.mWidth = l.mBeam = 0.0f;
+        l.mCeiling = 1e6f;
+    }
 }
 
 void UploadLights()
@@ -642,6 +718,67 @@ u32 LightVertex(const Vert& vert, u8 shade, u32 colour, u32 numNear, f32* pAoSha
 }
 
 // D3D ARGB to the renderer's RGBA byte order.
+// A lit sign: a 64x64 tile of bright saturated texels on a dark ground with few mid tones (brick, girders, pipes,
+// road markings have more). The test of GTA 2 Recompiled's gbh.c neon_classify; on the three cities' styles it
+// picks only signs.
+// Set while DrawTileImpl draws a map tile.
+static bool gTileDraw;
+
+static bool NeonTile(STexture* pTexture)
+{
+    TexData* pData = Data(pTexture);
+    if (!pData || pData->mImage || !pTexture->field_14_original_pixel_data_ptr || !pTexture->field_18_pPaltData)
+    {
+        return false;
+    }
+    if (pData->mNeon < 0)
+    {
+        pData->mNeon = 0;
+        if (pTexture->field_E_width == 64 && pTexture->field_10_height == 64)
+        {
+            const u32* pal = ((const PalEntry*)pTexture->field_18_pPaltData)->mRaw;
+            u32 opaque = 0, lit = 0, dark = 0, mid = 0;
+            f32 litMax = 0.0f;
+            for (s32 y = 0; y < 64; y++)
+            {
+                const u8* src = pTexture->field_14_original_pixel_data_ptr + (size_t)y * 256;
+                for (s32 x = 0; x < 64; x++)
+                {
+                    if (!src[x])
+                    {
+                        continue;
+                    }
+                    opaque++;
+                    const u32 c = pal[src[x]];
+                    const f32 r = ((c >> 16) & 0xFF) / 255.0f, g = ((c >> 8) & 0xFF) / 255.0f, b = (c & 0xFF) / 255.0f;
+                    const f32 m = std::max(r, std::max(g, b)), n = std::min(r, std::min(g, b));
+                    if (m < 0.2f)
+                    {
+                        dark++;
+                    }
+                    if (m >= 0.5f && m - n >= 0.55f * m)
+                    {
+                        lit++;
+                        litMax += m;
+                        pData->mNeonRgb[0] += r, pData->mNeonRgb[1] += g, pData->mNeonRgb[2] += b;
+                    }
+                    else if (m >= 0.2f)
+                    {
+                        mid++;
+                    }
+                }
+            }
+            pData->mNeon = opaque >= 256 && lit * 100 >= opaque * 12 && lit * 100 <= opaque * 55 && dark * 4 >= opaque &&
+                mid * 100 <= opaque * 45 && litMax >= 0.6f * lit;
+            for (int k = 0; k < 3; k++)
+            {
+                pData->mNeonRgb[k] /= opaque > 0 ? (f32)opaque : 1.0f;
+            }
+        }
+    }
+    return pData->mNeon != 0;
+}
+
 u32 ArgbToRgba(u32 c)
 {
     return ((c >> 16) & 0xFF) | (c & 0xFF00) | ((c & 0xFF) << 16) | (c & 0xFF000000u);
@@ -894,7 +1031,7 @@ void RenderVerts(u32 flags, STexture* pTexture, Vert* pVerts, s32 count, u32 bas
         {
             rv[i].unlit = ArgbToRgba(unlit[i]);
             rv[i].shade = shade / 255.0f;
-            rv[i].lit = (flags & FLAG_TINTED) ? 2.0f : 1.0f;
+            rv[i].lit = (flags & FLAG_TINTED) ? 2.0f : (gNeonOn && gTileDraw && pTexture && (pTexture->field_D || NeonTile(pTexture)) ? 1.25f : 1.0f);
         }
         else
         {
@@ -915,6 +1052,10 @@ void RenderVerts(u32 flags, STexture* pTexture, Vert* pVerts, s32 count, u32 bas
         rv[i].ao = occluded ? aoShare[i] : 0.0f;
         rv[i].lights[0] = lightList[0];
         rv[i].lights[1] = lightList[1];
+    }
+    if (gNeonOn && gTileDraw && perPixel && count == 4 && NeonTile(pTexture))
+    {
+        AddSynth(pTexture, pVerts + 4);
     }
     RVertex tris[6];
     s32 n = 3;
@@ -1259,7 +1400,10 @@ GBH_EXPORT void GTA2_CC gbh_FreeTexture(STexture* pTexture)
 
 GBH_EXPORT void GTA2_CC gbh_ResetLights()
 {
+    gSynthCur ^= 1;
+    gNumSynth[gSynthCur] = 0;
     gNumLights = 0;
+    AddNeonLights();
     gLightsDirty = true;
     gLightsVersion++;
 }
@@ -1305,6 +1449,12 @@ GBH_EXPORT s32 GTA2_CC gbh_AddLight(SLight* pLight)
 
 // The port's lamps, near the ground: the last light added lights little more than half a block above it (not
 // a bridge over a car), and becomes a beam along (dx, dy) when width > 0, its range the light's radius.
+// LIGHT EFFECTS, from port/src/lights.cpp each frame.
+void port_NeonSigns(bool on)
+{
+    gNeonOn = on;
+}
+
 void port_LampLight(f32 dx, f32 dy, f32 width)
 {
     if (gLightAdded)
@@ -1734,7 +1884,9 @@ static s32 DrawTileImpl(u32 flags, STexture* pTexture, Vert* pData, s32 diffuseC
         pData[i].v = vs[k];
     }
 
+    gTileDraw = true;
     RenderVerts(drawFlags, pTexture, pData, 4, (u32)diffuseColour & 0xFF);
+    gTileDraw = false;
     return 0;
 }
 

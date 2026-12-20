@@ -3,6 +3,10 @@
 #include "Globals.hpp"
 #include "error.hpp"
 #include "gtx_0x106C.hpp"
+#if GTA2_PORT
+#include "TextureCache.hpp"
+#include "gbh_graphics.hpp"
+#endif
 #include "map_0x370.hpp"
 #include <stdio.h>
 #include "enums.hpp"
@@ -21,6 +25,13 @@ void TileAnim::ApplyCurrentFrame()
 {
     if (mPtr != NULL)
     {
+#if GTA2_PORT
+        // The map's animated tiles (neon signs, traffic lights) are marked for the enhanced renderer's neon glow.
+        if (STexture* pTex = gTextureCache_15D8->mTileTextures[mPtr->mTiles[mCurrentFrame] & 0x3FF])
+        {
+            pTex->field_D = 1;
+        }
+#endif
         gGtx_0x106C->SetTileRemap(mBase, mPtr->mTiles[mCurrentFrame]);
         return;
     }
