@@ -95,6 +95,8 @@ s32 sAim;
 s32 sAimSteps;
 bool sLocked;
 s32 sLockAngle;
+bool sLockSearch;
+s32 sLockSearchAngle;
 f32 sLockX;
 f32 sLockY;
 f32 sLockZ;
@@ -637,6 +639,7 @@ void PedControls(Player* pPlayer, Ped* pPed)
     spWalker = NULL;
     sMoving = false;
     sLocked = false;
+    sLockSearch = false;
     TrackMove(pPed);
 #if defined(GTA2_PORT_SDL)
     if (!pPed || pPed != OnFootPed())
@@ -654,9 +657,18 @@ void PedControls(Player* pPlayer, Ped* pPed)
     Aim(pPed->GetSprite(), ax, ay);
     if (port_LockOnHeld())
     {
+        sLockSearch = true;
+        sLockSearchAngle = sAim;
         pPed->ComputeAimAngle();
+        if (!sLocked)
+        {
+            sLockSearch = false;
+            pPed->ComputeAimAngle();
+        }
         if (sLocked)
         {
+            sLockSearch = true;
+            sLockSearchAngle = sLockAngle;
             sAim = sLockAngle;
             sAimSteps = kAimSteps;
             const f32 dx = sLockX - ToF(pPed->mCam.x);
@@ -949,6 +961,19 @@ void SetLockTarget(const Ped* pPed, const Ped* pTarget, Ang16 angle)
     (void)pTarget;
     (void)angle;
 #endif
+}
+
+Ang16 LockSearchFacing(const Ped* pPed, Ang16 facing)
+{
+#if defined(GTA2_PORT_SDL)
+    if (sLockSearch && port_LockOnHeld() && pPed == OnFootPed())
+    {
+        return Ang16(static_cast<s16>(sLockSearchAngle), 0);
+    }
+#else
+    (void)pPed;
+#endif
+    return facing;
 }
 void AimCamera(Camera* pCamera, Ped* pPed, Fix16& x, Fix16& y)
 {

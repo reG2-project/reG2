@@ -1600,9 +1600,14 @@ Ang16 Ped::ComputeAimAngle()
             return mTargetFacingAngle;
         }
 #endif
+#if defined(GTA2_PORT)
+        Ang16 searchFacing = PortTwinStick::LockSearchFacing(this, this->mFacingAngle);
+#else
+        Ang16 searchFacing = this->mFacingAngle;
+#endif
         Ped* best = gThreateningPedsList.FindClosestPedInViewCone(this->mCam.x,
                                                                   this->mCam.y,
-                                                                  this->mFacingAngle,
+                                                                  searchFacing,
                                                                   kAng16_6784E4);
 
         if (!best)
@@ -6469,7 +6474,11 @@ bool Ped::IsThreatToSearchingPed()
                 dx = this->mCam.x - pSearcher->get_cam_x();
                 dy = this->mCam.y - pSearcher->get_cam_y();
                 a = Fix16::atan2_fixed(dy, dx);
+#if defined(GTA2_PORT)
+                rel = SubAng16(a, PortTwinStick::LockSearchFacing(gSearchingPed, gSearchingPed->GetRotation()));
+#else
                 rel = SubAng16(a, gSearchingPed->GetRotation());
+#endif
                 range = SubAng16(gDummyPedAng, gSearchConeHalfAngle);
 
                 if (!(rel < gSearchConeHalfAngle))
