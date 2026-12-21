@@ -200,6 +200,7 @@ std::string SpawnStats(); // for the log: the ambient traffic and peds, the movi
 // A slot's name as the game shows it (over the player, in kill messages): Player::mPlayerName, up to 15
 void SetPlayerName(int slot, const char* name);
 std::string PlayerName(int slot); // as the game shows it
+std::string PanelName(int slot); // for SetNetPanel's tables: drawn in the player's HUD colour (overlay.cpp)
 // The local player's chat line, kept through a restore and its resimulation (which see no key events): what this
 // player types shows at once; the others' comes with the snapshots
 struct LocalChat
@@ -251,6 +252,9 @@ bool SlotInGame(int slot);
 void TakeOutOfGame(int slot);
 void NeverInGame(int slot); // out from the game's start: its ped (the map script's) goes too
 void PutInGame(int slot, bool freshScore);
+// A server's map change: each slot's look kept for the slot <to> renumbers it to, which it has in the next game
+// (to[i] < 0: the slot goes)
+void KeepLooks(const std::vector<int>& to);
 
 // --- Rollback (rollback.cpp): the whole game world and this client's replicas, saved after a tick and restored to
 // resimulate from there ---

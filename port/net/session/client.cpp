@@ -1924,7 +1924,7 @@ void net::Client::ShowRound()
             char clock[16];
             snprintf(clock, sizeof(clock), "%d:%02d", row.tag / 60, row.tag % 60);
             const std::string first = tag ? std::string(clock) + "\t" : points ? "$" + std::to_string(row.points) + "\t" : "";
-            lines.push_back(engine::PlayerName(row.slot) + "\t" + first + std::to_string(row.frags) + "\t" + std::to_string(row.deaths));
+            lines.push_back(engine::PanelName(row.slot) + "\t" + first + std::to_string(row.frags) + "\t" + std::to_string(row.deaths));
         }
         lines.push_back("");
         lines.push_back(r.phase == kPhaseResults ? "The next round in " + std::to_string(r.phaseLeft) + " s" : "The next round: " + mMapTitle);

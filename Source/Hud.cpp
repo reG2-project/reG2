@@ -2751,6 +2751,37 @@ Hud_PickupText::Hud_PickupText()
     mTimer = 0;
 }
 
+#if defined(GTA2_PORT)
+// Port: the font remap of each character of Hud_MpMessage::mStr, -1: the font's own white
+static s8 sMpMessageRemap[101];
+
+// A player's name at the start or the end of <pStr> in its HUD colour, when a font has it (PortFontRemap)
+static void PortColourName(const wchar_t* pStr, Player* pPlayer, bool atEnd)
+{
+    const size_t len = wcslen(pStr), name = wcslen(pPlayer->mPlayerName);
+    const s32 remap = PortFontRemap(pPlayer->mHudPaletteType, pPlayer->mHudPalette);
+    if (remap < 0 || name > len)
+    {
+        return;
+    }
+    memset(sMpMessageRemap + (atEnd ? len - name : 0), remap, name);
+}
+
+// AnnounceKill's names: the killer's first unless it is this player ("you"), the victim's last unless it is this
+// player or the killer (a suicide: the name is first)
+static void PortColourKillNames(const wchar_t* pStr, Player* killer, Player* victim)
+{
+    if (!killer->IsUser())
+    {
+        PortColourName(pStr, killer, false);
+    }
+    if (!victim->IsUser() && victim != killer)
+    {
+        PortColourName(pStr, victim, true);
+    }
+}
+#endif
+
 MATCH_FUNC(0x5d56b0)
 void Hud_MpMessage::CalcTextWidth()
 {
@@ -2764,6 +2795,36 @@ void Hud_MpMessage::CalcTextWidth()
 MATCH_FUNC(0x5d56d0)
 void Hud_MpMessage::Draw()
 {
+#if defined(GTA2_PORT)
+    // Port: a kill notice's names in their players' colours (PortColourKillNames), the rest in the font's own white:
+    // the original's red is a look's colour (the Russian's)
+    if (this->mTimer)
+    {
+        s32 x = (640 - this->mTextWidth) / 2;
+        wchar_t piece[GTA2_COUNTOF(sMpMessageRemap)];
+        for (size_t i = 0; this->mStr[i];)
+        {
+            const s8 remap = sMpMessageRemap[i];
+            size_t n = 0;
+            for (; this->mStr[i + n] && sMpMessageRemap[i + n] == remap; n++)
+            {
+                piece[n] = this->mStr[i + n];
+            }
+            piece[n] = 0;
+            DrawStringScaledPalette(piece,
+                                    static_cast<u32>(x),
+                                    16,
+                                    word_7064D8,
+                                    remap >= 0 ? palette_types_enum::font_remaps_8 : palette_types_enum::sprites_2,
+                                    remap >= 0 ? remap : 0,
+                                    0,
+                                    0);
+            x += Frontend::GetMaxTextWidth(piece, word_7064D8);
+            i += n;
+        }
+    }
+    return;
+#endif
     if (this->mTimer)
     {
         DrawStringScaledPalette(this->mStr,
@@ -2783,6 +2844,9 @@ void Hud_MpMessage::ShowText(const wchar_t* pStr)
     this->mTimer = 120;
     wcscpy(this->mStr, pStr);
     CalcTextWidth();
+#if defined(GTA2_PORT)
+    memset(sMpMessageRemap, -1, sizeof(sMpMessageRemap));
+#endif
 }
 
 MATCH_FUNC(0x5d5760)
@@ -2837,6 +2901,9 @@ void Hud_MpMessage::AnnounceKill(Player* killer, Player* victim)
     }
 
     this->ShowText(tmpBuff);
+#if defined(GTA2_PORT)
+    PortColourKillNames(this->mStr, killer, victim);
+#endif
 }
 
 MATCH_FUNC(0x5d58f0)
