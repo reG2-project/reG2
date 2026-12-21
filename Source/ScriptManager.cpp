@@ -326,6 +326,15 @@ void ScriptManager::RestoreAnsweredPhones()
     {
         if (((1 << bit) & gGameSave.mCarAndScriptData.mFlags) != 0)
         {
+#if defined(GTA2_PORT)
+            // Port: a bit with no phone of this script (a save from another script, or a blue phone's bit in a save of
+            // a build that lists them, SCRCMD_OBJ_DECSET_2D_3D) is skipped, where the original read a NULL pointer.
+            if (mPhoneIds[bit] == 0 || GetBasePointer(mPhoneIds[bit]) == NULL ||
+                static_cast<SCR_POINTER*>(GetBasePointer(mPhoneIds[bit]))->mObj == NULL)
+            {
+                continue;
+            }
+#endif
             SCR_POINTER* pPointer = static_cast<SCR_POINTER*>(GetBasePointer(mPhoneIds[bit]));
             pPointer->mObj->PoolGiveAndQueueObjectType(174);
             gScriptManager->RemovePhoneThreadByObjId(pPointer->mObj->mId);

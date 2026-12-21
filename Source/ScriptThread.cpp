@@ -371,6 +371,28 @@ void ScriptThread::SCRCMD_OBJ_DECSET_2D_3D(SCR_OBJ_DATA* pCmd, SCR_POINTER* pPoi
                 }
             }
         }
+#if defined(GTA2_PORT)
+        // Port: a blue phone a script kills stays dead in a save, as a gang phone does. The original lists gang phones
+        // only (their bits in the save), so Downtown's tutorial phone (wil_tra's SET_PHONE_DEAD, the one blue phone
+        // any script kills) rang again after a load and its job quit at once. Blue phones take the free slots from the
+        // top down: the gang phones keep their bits.
+        else if (pCmd->mObjId == objects::blue_phone_not_ringing_163)
+        {
+            bool listed = false;
+            for (u8 i = 0; i < 0x1Fu && !listed; i++)
+            {
+                listed = gScriptManager->mPhoneIds[i] == pPointer->mCmdThis;
+            }
+            for (s32 i = 0x1E; i >= 0 && !listed; i--)
+            {
+                if (gScriptManager->mPhoneIds[i] == 0)
+                {
+                    gScriptManager->mPhoneIds[i] = pPointer->mCmdThis;
+                    listed = true;
+                }
+            }
+        }
+#endif
     }
 }
 
@@ -7806,7 +7828,7 @@ void ScriptThread::launch_mission(SCR_CMD_HEADER* pCmd, const char_type* pMissio
         return;
     }
     // Port: RETRY JOBS, the checkpoint written as a job is launched, before anything marks it started.
-    PortRetry::BeforeStart(PortSaves::kBeforeJob, pCmd);
+    PortRetry::BeforeStart(PortSaves::kBeforeJob, pMissionName);
 #endif
     u16 cmd_next;
 #if defined(GTA2_PORT)
