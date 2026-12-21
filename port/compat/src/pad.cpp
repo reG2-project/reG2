@@ -25,9 +25,12 @@ const int kNumBindings = 15;
 // As the controls menu's (port/src/menu.cpp)
 const DWORD kDefaultKeys[kNumBindings] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_LCONTROL, DIK_RETURN, DIK_SPACE, DIK_Z,
                                           DIK_X, DIK_C, DIK_LMENU, DIK_RSHIFT, DIK_TAB, DIK_F1, DIK_F2};
-// Forward, backward, left, right, attack, enter/exit, jump/handbrake, previous and next weapon,
-// special 1 to 3, scores (Back, fixed: the capture takes Back as cancel), the stations (none).
-const int kDefaultPad[kNumBindings] = {kPadUp, kPadDown, kPadLeft, kPadRight, 0, 3, 1, 4, 5, 2, 10, 11, 6, -1, -1};
+// Forward, backward, left, right (the left stick, and the d-pad while it is free), attack, enter/exit, jump/handbrake,
+// previous and next weapon, special 1 to 3, scores (Back, fixed: the capture takes Back as cancel), the stations (none).
+const int kDefaultPad[kNumBindings] = {kStickUp, kStickDown, kStickLeft, kStickRight, 0, 3, 1, 4, 5, 2, 10, 11, 6, -1, -1};
+// Saved before this version, a direction's code was the d-pad's and the stick's at once: it is read as the stick's,
+// which also takes the free d-pad (BoundDown), so it works as it did.
+const DWORD kPadBindingsVersion = 1;
 // W, S, A, D, F and E by position.
 const int kDefaultAlt[kNumBindings] = {DIK_W, DIK_S, DIK_A, DIK_D, kMouseCode + SDL_BUTTON_LEFT, DIK_F, 0,
                                        kWheelUpCode, kWheelDownCode, DIK_E, 0, 0, 0, 0, 0};
@@ -157,16 +160,60 @@ bool CodeDown(int code)
         case 11:
             return Axis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > kThreshold / 2;
         case kPadLeft:
-            return Button(SDL_GAMEPAD_BUTTON_DPAD_LEFT) || Axis(SDL_GAMEPAD_AXIS_LEFTX) < -kThreshold;
+            return Button(SDL_GAMEPAD_BUTTON_DPAD_LEFT);
         case kPadRight:
-            return Button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || Axis(SDL_GAMEPAD_AXIS_LEFTX) > kThreshold;
+            return Button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
         case kPadUp:
-            return Button(SDL_GAMEPAD_BUTTON_DPAD_UP) || Axis(SDL_GAMEPAD_AXIS_LEFTY) < -kThreshold;
+            return Button(SDL_GAMEPAD_BUTTON_DPAD_UP);
         case kPadDown:
-            return Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN) || Axis(SDL_GAMEPAD_AXIS_LEFTY) > kThreshold;
+            return Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+        case kStickLeft:
+            return Axis(SDL_GAMEPAD_AXIS_LEFTX) < -kThreshold;
+        case kStickRight:
+            return Axis(SDL_GAMEPAD_AXIS_LEFTX) > kThreshold;
+        case kStickUp:
+            return Axis(SDL_GAMEPAD_AXIS_LEFTY) < -kThreshold;
+        case kStickDown:
+            return Axis(SDL_GAMEPAD_AXIS_LEFTY) > kThreshold;
         default:
             return false;
     }
+}
+
+bool IsStick(int code)
+{
+    return code >= kStickLeft && code <= kStickDown;
+}
+
+// The d-pad's direction a stick direction's control also takes while no control has it.
+int DpadOf(int stick)
+{
+    return stick - kStickLeft + kPadLeft;
+}
+
+bool DpadFree(int dpad)
+{
+    for (int i = 0; i < kNumBindings; i++)
+    {
+        if (port_GetPadBinding(i) == dpad)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// A bound code held: a stick direction's control takes the free d-pad's same direction too, as one code was both before
+// they could be bound apart.
+bool BoundDown(int code)
+{
+    return CodeDown(code) || (IsStick(code) && CodeDown(DpadOf(code)) && DpadFree(DpadOf(code)));
+}
+
+// A menu's direction (a d-pad code): the d-pad's or the stick's, whatever the bindings.
+bool DirDown(int dpad)
+{
+    return CodeDown(dpad) || CodeDown(dpad - kPadLeft + kStickLeft);
 }
 
 bool OpenControlKey(HKEY* phKey)
@@ -303,26 +350,31 @@ float Beyond(Sint16 value, Sint16 deadZone)
     return t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
 }
 
-// In a vehicle: RT accelerates and LT brakes or reverses, as do the d-pad's up and down, and the stick only
-// steers. The triggers' own controls give them up, SPECIAL 2 (the camera pan) to L3 if no control uses it.
+// The free d-pad's direction held (DpadFree): a vehicle's pedals and steering take it.
+bool FreeDpadDown(int dpad)
+{
+    return CodeDown(dpad) && DpadFree(dpad);
+}
+
+// In a vehicle: RT accelerates and LT brakes or reverses, as do the d-pad's up and down while no control has them, and
+// the stick only steers. The triggers' own controls give them up, SPECIAL 2 (the camera pan) to L3 if no control uses it.
 bool CarPadDown(int control, int code, bool l3Free)
 {
     if (control < 2)
     {
-        return Button(control ? SDL_GAMEPAD_BUTTON_DPAD_DOWN : SDL_GAMEPAD_BUTTON_DPAD_UP) ||
+        return FreeDpadDown(control ? kPadDown : kPadUp) ||
             Axis(control ? SDL_GAMEPAD_AXIS_LEFT_TRIGGER : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > kTriggerDeadZone;
     }
-    if (code == kPadLeft || code == kPadRight)
+    if (code == kStickLeft || code == kStickRight)
     {
         const Sint16 x = Axis(SDL_GAMEPAD_AXIS_LEFTX);
-        return Button(code == kPadLeft ? SDL_GAMEPAD_BUTTON_DPAD_LEFT : SDL_GAMEPAD_BUTTON_DPAD_RIGHT) ||
-            (code == kPadLeft ? x < -kStickDeadZone : x > kStickDeadZone);
+        return FreeDpadDown(DpadOf(code)) || (code == kStickLeft ? x < -kStickDeadZone : x > kStickDeadZone);
     }
     if (code == 10 || code == 11)
     {
         return control == 10 && l3Free && CodeDown(8);
     }
-    return CodeDown(code);
+    return BoundDown(code);
 }
 
 // A trigger's or the stick's part of the way, 1 while a key or the d-pad presses the control too.
@@ -347,8 +399,8 @@ bool port_TwinStickInput(float* pMoveX, float* pMoveY, float* pAimX, float* pAim
 {
     Stick(SDL_GAMEPAD_AXIS_LEFTX, SDL_GAMEPAD_AXIS_LEFTY, pMoveX, pMoveY);
     Stick(SDL_GAMEPAD_AXIS_RIGHTX, SDL_GAMEPAD_AXIS_RIGHTY, pAimX, pAimY);
-    *pMoveX += (Button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || AltDown(3)) - (Button(SDL_GAMEPAD_BUTTON_DPAD_LEFT) || AltDown(2));
-    *pMoveY += (Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN) || AltDown(1)) - (Button(SDL_GAMEPAD_BUTTON_DPAD_UP) || AltDown(0));
+    *pMoveX += (FreeDpadDown(kPadRight) || AltDown(3)) - (FreeDpadDown(kPadLeft) || AltDown(2));
+    *pMoveY += (FreeDpadDown(kPadDown) || AltDown(1)) - (FreeDpadDown(kPadUp) || AltDown(0));
     return sMouseAims;
 }
 
@@ -459,9 +511,19 @@ int port_GetPadBinding(int control)
             MigrateBindings();
         }
         sPadRead = true;
+        const bool old = ReadControl("pad_version", 0, 0) < kPadBindingsVersion;
         for (int i = 0; i < kNumBindings; i++)
         {
             sPad[i] = static_cast<int>(ReadControl("pad_%d", i, static_cast<DWORD>(kDefaultPad[i])));
+            if (old && sPad[i] >= kPadLeft && sPad[i] <= kPadDown)
+            {
+                sPad[i] += kStickLeft - kPadLeft;
+                WriteControl("pad_%d", i, static_cast<DWORD>(sPad[i]));
+            }
+        }
+        if (old)
+        {
+            WriteControl("pad_version", 0, kPadBindingsVersion);
         }
     }
     return sPad[control];
@@ -583,10 +645,10 @@ void port_AddPadMenuKeys(BYTE* pKeys)
         bool mDown;
         DWORD mDik;
     } keys[] = {
-        {CodeDown(kPadUp), DIK_UP},
-        {CodeDown(kPadDown), DIK_DOWN},
-        {CodeDown(kPadLeft), DIK_LEFT},
-        {CodeDown(kPadRight), DIK_RIGHT},
+        {DirDown(kPadUp), DIK_UP},
+        {DirDown(kPadDown), DIK_DOWN},
+        {DirDown(kPadLeft), DIK_LEFT},
+        {DirDown(kPadRight), DIK_RIGHT},
         {Button(SDL_GAMEPAD_BUTTON_SOUTH) || Button(SDL_GAMEPAD_BUTTON_START), DIK_RETURN},
         {Button(SDL_GAMEPAD_BUTTON_EAST) || Button(SDL_GAMEPAD_BUTTON_BACK), DIK_ESCAPE},
         {Button(SDL_GAMEPAD_BUTTON_WEST), DIK_DELETE},
@@ -724,13 +786,13 @@ void port_UpdatePad()
     }
     // New presses: the pad is the last device used, as when its events come too late for the input they make (a
     // pad's first press as it connects); and for binding capture (Start stays the pause button).
-    int codes[kNumControls + 4];
+    int codes[kNumControls + 8];
     int n = 0;
     for (int c = 0; c < 12; c++)
     {
         codes[n++] = c;
     }
-    for (int c = kPadLeft; c <= kPadDown; c++)
+    for (int c = kPadLeft; c <= kStickDown; c++)
     {
         codes[n++] = c;
     }
@@ -789,7 +851,7 @@ void port_UpdatePad()
     sAccelHeld = CodeDown(11) && (sAccelHeld || port_Driving() || port_EnteringCar());
     // The vehicle's triggers, unless FORWARD or BACKWARD has a pad input of the player's choice; how far they and the
     // stick press only in single player, as a network game's server gets the input bits alone.
-    const bool car = inGame && !quitShown && port_InVehicle() && port_GetPadBinding(0) == kPadUp && port_GetPadBinding(1) == kPadDown;
+    const bool car = inGame && !quitShown && port_InVehicle() && port_GetPadBinding(0) == kStickUp && port_GetPadBinding(1) == kStickDown;
     const bool analog = car && port_Driving();
     bool l3Free = true;
     for (int i = 0; i < kNumBindings; i++)
@@ -801,10 +863,10 @@ void port_UpdatePad()
     const bool rbFires = twin == 2 && port_TwinStickAims() && port_GetPadBinding(8) == 5;
     const auto key = [](int control) { return sKeyDown[KeyFor(control)] || AltDown(control); };
     const Sint16 x = Axis(SDL_GAMEPAD_AXIS_LEFTX);
-    const bool steerFull = key(2) || key(3) || Button(SDL_GAMEPAD_BUTTON_DPAD_LEFT) || Button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+    const bool steerFull = key(2) || key(3) || FreeDpadDown(kPadLeft) || FreeDpadDown(kPadRight);
     const float steer = CarAnalog(steerFull, x < 0 ? static_cast<Sint16>(-(x + 1)) : x, kStickDeadZone);
-    sCarForward = CarAnalog(!analog || key(0) || Button(SDL_GAMEPAD_BUTTON_DPAD_UP), Axis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER), kTriggerDeadZone);
-    sCarBackward = CarAnalog(!analog || key(1) || Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN), Axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER), kTriggerDeadZone);
+    sCarForward = CarAnalog(!analog || key(0) || FreeDpadDown(kPadUp), Axis(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER), kTriggerDeadZone);
+    sCarBackward = CarAnalog(!analog || key(1) || FreeDpadDown(kPadDown), Axis(SDL_GAMEPAD_AXIS_LEFT_TRIGGER), kTriggerDeadZone);
     // From three fifths of the wheels' turn: less, a car at town speeds slides sideways without turning. A thumb on the
     // touch controls has no spring to hold a stick part way: from two fifths.
     SDL_Gamepad* pActive = port_ActivePad();
@@ -820,7 +882,7 @@ void port_UpdatePad()
         // TWIN STICK on foot: the stick, d-pad and movement second keys move (port_TwinStickInput), RT attacks.
         const int code = port_GetPadBinding(i);
         const bool move = twin == 1 && i < 4;
-        const bool pad = (car ? CarPadDown(i, code, l3Free) : CodeDown(code) && !(twin == 1 && (code == 11 || (code == 10 && lt)))) &&
+        const bool pad = (car ? CarPadDown(i, code, l3Free) : BoundDown(code) && !(twin == 1 && (code == 11 || (code == 10 && lt)))) &&
             !(rbFires && code == 5);
         const bool down = !move && (pad || (AltDown(i) && !chatting) || (twin == 1 && i == 4 && CodeDown(11) && !sAccelHeld) || (rbFires && i == 4 && CodeDown(5)));
         // A press begun in a menu, as the A that closes it, is the menu's: its control waits for the next one.
@@ -862,7 +924,7 @@ void port_UpdatePad()
         const DWORD keys[6] = {DIK_UP, DIK_DOWN, DIK_LEFT, DIK_RIGHT, DIK_PRIOR, DIK_NEXT};
         for (int d = 0; d < 6; d++)
         {
-            const bool down = CodeDown(dirs[d]);
+            const bool down = d < 4 ? DirDown(dirs[d]) : CodeDown(dirs[d]);
             if ((menuTaps || (roundMenu && d < 2)) && down && !sPrevDir[d])
             {
                 Tap(keys[d]);

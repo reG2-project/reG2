@@ -71,10 +71,13 @@ the big message font painted in its colours from shape masks (`src/glyph_paint.c
 between window and full screen, and is no Enter for the game or the menus. Other keys pressed with Left Alt
 (LOOK AROUND by default) act as usual: the original dropped Space, Tab and Enter while it was held. Every gamepad drives the player (only those whose name contains
 `GTA2_GAMEPAD` if set): a button counts on any of them, the sticks are those of the pad used last.
-Bind them in the game's control options (stick and d-pad are the two axes).
-In a vehicle, with FORWARD and BACKWARD on the pad's up and down (the default), RT accelerates, LT brakes
+Bind them in the game's control options. The left stick's and the d-pad's directions are bound apart (STICK UP,
+D-PAD UP...); a control on a stick direction also takes the d-pad's same direction while no control has it, so by
+default both walk, and binding a d-pad direction to another control (a station, say) leaves the stick alone. Bindings
+saved before this (one code for both) are read as the stick's, once (`pad_version`), so they work as they did.
+In a vehicle, with FORWARD and BACKWARD on the stick's up and down (the default), RT accelerates, LT brakes
 or reverses, both as far as they are pressed, the left stick only steers, more gently when pushed part
-way, and the d-pad works as on foot; LOOK AROUND (the camera pan, LT
+way, and the d-pad, the directions no control has, works as on foot; LOOK AROUND (the camera pan, LT
 by default) is then on L3, unless a control uses it.
 The menus, the pause menu too, move with the arrows or WASD by their position (ZQSD on AZERTY), whatever the
 controls, except while a player name is typed.

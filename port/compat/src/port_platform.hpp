@@ -72,13 +72,19 @@ void port_InitTestInput();
 void port_InjectTestInput(unsigned frame);
 
 // The gamepad (pad.cpp). Pad binding codes: 0 to 11 the buttons (A, B, X, Y, LB, RB, Back, Start,
-// left and right stick press, LT, RT), then the four directions of the stick and d-pad.
+// left and right stick press, LT, RT), then the d-pad's four directions and the left stick's, in the same order: each
+// is an input of its own, bound as a button is. A control on a stick direction also takes the d-pad's same direction
+// while no control has that one.
 enum
 {
     kPadLeft = 224,
     kPadRight = 225,
     kPadUp = 226,
     kPadDown = 227,
+    kStickLeft = 228,
+    kStickRight = 229,
+    kStickUp = 230,
+    kStickDown = 231,
 };
 // Second key binding codes: a DIK code, or kMouseCode plus an SDL mouse button, or a wheel notch; 0 none.
 enum

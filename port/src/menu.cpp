@@ -125,6 +125,8 @@ const s32 kPadLeft = 224;
 const s32 kPadRight = 225;
 const s32 kPadUp = 226;
 const s32 kPadDown = 227;
+const s32 kStickLeft = 228;
+const s32 kStickDown = 231;
 // Second key codes (compat/src/port_platform.hpp): a DIK code, a mouse button, a wheel notch.
 const s32 kMouseCode = 0x100;
 const s32 kWheelUpCode = 0x110;
@@ -481,9 +483,10 @@ void KeyName(s32 dik, wchar_t* pOut)
 void PadName(s32 code, wchar_t* pOut)
 {
     static const wchar_t* const kDirections[] = {L"LEFT", L"RIGHT", L"UP", L"DOWN"};
-    if (code >= kPadLeft && code <= kPadDown)
+    if (code >= kPadLeft && code <= kStickDown)
     {
-        PortSettings::Format(pOut, kTextLength, L"%ls", Translate(kDirections[code - kPadLeft]));
+        PortSettings::Format(pOut, kTextLength, L"%ls %ls", Translate(code < kStickLeft ? L"D-PAD" : L"STICK"),
+                             Translate(kDirections[(code - kPadLeft) % 4]));
     }
     else
     {
