@@ -82,8 +82,10 @@ They also take the mouse: pointing selects, a click enters or changes a value, t
 button goes back, the wheel changes a value; the cursor shows while the mouse is in use over a menu.
 Each control has a key, a second key (ALTERNATE: a key, a mouse button or a wheel notch, by default
 WASD by their position (ZQSD on AZERTY) to move, F to enter or exit, E for the horn, the left button to attack
-and the wheel to change weapons; Delete clears it) and a gamepad input. F3 to F12 cannot be bound: they keep their
-own uses (F7 the brief, F9 the zone name, F10 the network chat).
+and the wheel to change weapons) and a gamepad input. Delete clears the selected second key or pad input, from
+the list or while the menu waits for the input, and the pad's X from the list; Escape or Start cancels that wait (B too in the keyboard
+columns, Back in the pad's), and the press stays the wait's: it doesn't also go back from the page. F3 to F12 cannot be
+bound: they keep their own uses (F7 the brief, F9 the zone name, F10 the network chat).
 The original's SPECIAL 1 is HORN OR TAUNT (C by default), SPECIAL 2 is LOOK AROUND, and SPECIAL 3,
 which the game never reads, is not listed but keeps its bindings. Saved bindings keep their keys.
 PREVIOUS STATION and NEXT STATION change the car radio's station as the original's F1 and F2 (their default keys; no

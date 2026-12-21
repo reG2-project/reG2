@@ -121,6 +121,7 @@ const wchar_t* const kControlNames[kNumControls] = {L"FORWARD", L"BACKWARD", L"L
 const wchar_t* const kPadButtonNames[12] = {L"A", L"B", L"X", L"Y", L"LB", L"RB", L"BACK", L"START", L"L3", L"R3", L"LT", L"RT"};
 const s32 kPadB = 1;
 const s32 kPadBack = 6;
+const s32 kPadStart = 7;
 const s32 kPadLeft = 224;
 const s32 kPadRight = 225;
 const s32 kPadUp = 226;
@@ -590,6 +591,30 @@ void Bind(s32 column, s32 control, s32 binding)
     }
     SetBinding(column, control, binding);
     ReloadKeys();
+}
+
+// A second key or pad input to take off the selected line with Delete or the pad's X; never a KEYBOARD key, nor the
+// pad's SCORES (Back, fixed).
+bool Clears(const Item& item)
+{
+#if defined(GTA2_PORT_SDL)
+    return item.mKind == kBinding && sColumn != kKeyColumn && !(item.mArg == kScoresControl && sColumn == kPadColumn) &&
+        GetBinding(sColumn, item.mArg) != (sColumn == kPadColumn ? -1 : 0);
+#else
+    (void)item;
+    return false;
+#endif
+}
+
+Result ClearBinding(const Item& item)
+{
+    if (!Clears(item))
+    {
+        return kNothing;
+    }
+    SetBinding(sColumn, item.mArg, sColumn == kPadColumn ? -1 : 0);
+    ReloadKeys();
+    return kLowered;
 }
 
 void DefaultKeys()
@@ -1410,9 +1435,26 @@ void DrawHints(f32 y)
     const PortPrompts::Glyph cancel = pad ? (padColumn ? PortPrompts::kPadBack : PortPrompts::kPadEast) : PortPrompts::kKeyEscape;
     const Hint kCapture[] = {{{cancel, kNoGlyph}, pad && padColumn ? L"BACK" : L"ESC", L"CANCEL"},
                              {{PortPrompts::kKeyDelete, kNoGlyph}, L"DEL", L"CLEAR"}};
-    const bool capturing = sCapturing >= 0;
-    const s32 count = capturing && sColumn == kKeyColumn ? 1 : (!capturing && sPage == kSavesPage && !touch ? 3 : 2);
-    DrawHintRow(capturing ? kCapture : kNavigate, count, y);
+    if (sCapturing >= 0)
+    {
+        DrawHintRow(kCapture, sColumn == kKeyColumn ? 1 : 2, y);
+        return;
+    }
+    // A bound line of the second key or pad column: Delete, the pad's X, clears it.
+    Item items[kMaxItems];
+    const s32 numItems = Items(sPage, items);
+    Hint hints[3] = {kNavigate[0], kNavigate[1], kNavigate[2]};
+    s32 count = 2;
+    const s32 selected = sSelected[sPage];
+    if (!touch && selected >= 0 && selected < numItems && Clears(items[selected]))
+    {
+        hints[count++] = {{pad ? PortPrompts::kPadWest : PortPrompts::kKeyDelete, kNoGlyph}, L"DEL", L"CLEAR"};
+    }
+    else if (sPage == kSavesPage && !touch)
+    {
+        count++;
+    }
+    DrawHintRow(hints, count, y);
 }
 
 // The saves page's tabs, centred on a row: where each starts and its width.
@@ -1747,6 +1789,8 @@ Result HandleInput(Input input)
     const Item& item = items[selected];
     switch (input)
     {
+        case kClear:
+            return ClearBinding(item);
         case kUp:
             selected = (selected + count - 1) % count;
             return kMovedUp;
@@ -1870,7 +1914,7 @@ Result UpdateCapture()
     {
         return kNothing;
     }
-    // Escape cancels; B cancels on the keyboard columns, Back on the pad column.
+    // Escape and Start cancel; B also on the keyboard columns, Back on the pad column.
 #if defined(GTA2_PORT_SDL)
     const s32 key = port_CapturedKey();
     const s32 pad = port_CapturedPad();
@@ -1879,7 +1923,7 @@ Result UpdateCapture()
     const s32 pad = -1;
 #endif
     const bool padColumn = sColumn == kPadColumn;
-    if (key == DIK_ESCAPE || (!padColumn && pad == kPadB) || (padColumn && pad == kPadBack))
+    if (key == DIK_ESCAPE || pad == kPadStart || (!padColumn && pad == kPadB) || (padColumn && pad == kPadBack))
     {
         sCapturing = -1;
         return kWentBack;

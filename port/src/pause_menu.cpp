@@ -591,7 +591,7 @@ static bool Navigate(s32 action)
     } kInputs[] = {{DIK_UP, PortMenu::kUp},       {DIK_DOWN, PortMenu::kDown},     {DIK_LEFT, PortMenu::kLeft},
                    {DIK_RIGHT, PortMenu::kRight}, {DIK_RETURN, PortMenu::kSelect}, {DIK_ESCAPE, PortMenu::kCancel},
                    {DIK_W, PortMenu::kUp},        {DIK_S, PortMenu::kDown},        {DIK_A, PortMenu::kLeft},
-                   {DIK_D, PortMenu::kRight}};
+                   {DIK_D, PortMenu::kRight},     {DIK_DELETE, PortMenu::kClear}};
     const s32 count = sizeof(kInputs) / sizeof(kInputs[0]);
     s32 i = 0;
     while (i < count && kInputs[i].mDik != action)

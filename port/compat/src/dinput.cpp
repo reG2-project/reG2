@@ -518,6 +518,12 @@ void port_OnInputEvent(const SDL_Event& e)
     {
         return;
     }
+    // A key pressed for a binding is the capture's alone (port_CapturedKey, set above): Escape cancelling it doesn't
+    // also go back from the page.
+    if (down && port_MenuCapturing())
+    {
+        return;
+    }
     if (down)
     {
         // Lower case as typed, where the game's tables give capitals: the chat's font has it, and its commands are

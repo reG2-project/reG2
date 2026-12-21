@@ -743,7 +743,7 @@ void port_UpdatePad()
             sMode = kPadMode;
             sMouseAims = false;
         }
-        if (down && !sPrevCode[code] && code != 7 && sCapturedPad < 0)
+        if (down && !sPrevCode[code] && sCapturedPad < 0)
         {
             sCapturedPad = code;
         }
@@ -833,7 +833,8 @@ void port_UpdatePad()
     const bool menuTaps = quitShown && !port_MenuCapturing();
     if (inGame)
     {
-        if (start && !sPrevStart)
+        // Start cancelling a binding's capture (port_CapturedPad) doesn't also go back from the page.
+        if (start && !sPrevStart && !port_MenuCapturing())
         {
             Tap(DIK_ESCAPE);
         }
