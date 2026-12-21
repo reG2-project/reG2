@@ -3,7 +3,11 @@
 #include <archive.h>
 #include <archive_entry.h>
 #include <ctype.h>
+#if defined(GTA2_BUILTIN_CABINET)
+#include "iscab.hpp"
+#else
 #include <libunshield.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include <map>
@@ -337,6 +341,56 @@ private:
     fs::path mPath;
 };
 
+#if defined(GTA2_BUILTIN_CABINET)
+// InstallShield cabinets (data1.hdr and data*.cab), through the built-in reader (iscab.hpp).
+class CabinetSource : public Source
+{
+public:
+    static std::unique_ptr<Source> Open(const fs::path& hdr)
+    {
+        std::string error;
+        std::unique_ptr<IsCabinet> cab = IsCabinet::Open(PathToUtf8(hdr), &error);
+        if (!cab)
+        {
+            return NULL;
+        }
+        std::unique_ptr<CabinetSource> s(new CabinetSource);
+        for (const IsCabinet::File& f : cab->Files())
+        {
+            std::string path = f.mDirectory;
+            path += (path.empty() ? "" : "/") + f.mName;
+            for (char& c : path)
+            {
+                c = c == '\\' ? '/' : c;
+            }
+            s->mEntries.push_back({path, f.mSize});
+        }
+        s->mCabinet = std::move(cab);
+        return s;
+    }
+
+    bool Extract(const std::map<size_t, fs::path>& wanted, Progress& progress, std::string* pError) override
+    {
+        for (const auto& w : wanted)
+        {
+            progress.SetStatus(PathToUtf8(w.second.filename()));
+            std::error_code ec;
+            fs::create_directories(w.second.parent_path(), ec);
+            std::string error;
+            if (progress.mCancel || !mCabinet->Save(w.first, PathToUtf8(w.second), &error))
+            {
+                *pError = progress.mCancel ? "Cancelled." : "Cannot unpack " + mEntries[w.first].mPath + ": " + error;
+                return false;
+            }
+            progress.mDone += mEntries[w.first].mSize;
+        }
+        return true;
+    }
+
+private:
+    std::unique_ptr<IsCabinet> mCabinet;
+};
+#else
 // InstallShield cabinets (data1.hdr and data*.cab), through unshield.
 class CabinetSource : public Source
 {
@@ -391,6 +445,8 @@ private:
     Unshield* mUnshield = NULL;
     std::vector<int> mIndices;
 };
+
+#endif
 
 std::unique_ptr<Source> OpenSource(const fs::path& path)
 {
