@@ -107,8 +107,9 @@ bool SkipGameParts(FILE* pFile, SaveData* pSave)
     for (s32 i = 0; i < 3 && complete; i++)
     {
         u32 len;
+        // The last byte read, as a seek goes past the end of a file too.
         complete = fread(&len, sizeof(len), 1, pFile) == 1 && len <= limits[i] && len % units[i] == 0 &&
-            fseek(pFile, static_cast<long>(len), SEEK_CUR) == 0;
+            (!len || (fseek(pFile, static_cast<long>(len) - 1, SEEK_CUR) == 0 && fgetc(pFile) != EOF));
     }
     return complete;
 }
@@ -175,6 +176,7 @@ void TempName(const char_type* pFileName, char_type* pOut, size_t size)
 {
     snprintf(pOut, size, "%s.tmp", pFileName);
 }
+} // namespace
 
 bool Move(const char_type* pFrom, const char_type* pTo)
 {
@@ -195,6 +197,8 @@ bool Move(const char_type* pFrom, const char_type* pTo)
 #endif
 }
 
+namespace
+{
 // mUnused50 of an autosave or checkpoint (0 in the original's): the player spawns where he was. mPad4E: 1 if he
 // drove a car; mPad4F: a checkpoint's Checkpoint; a job checkpoint's stats mPadE, mPad81 and mPad8E: its JobName.
 const s32 kExactSpawn = 0x32474552;
@@ -243,7 +247,8 @@ bool Commit(const char_type* pTempName, const char_type* pFileName)
 {
     char_type backup[260];
     BackupName(pFileName, backup, sizeof(backup));
-    const bool backedUp = sWriting == kWritingAutosave && Move(pFileName, backup);
+    // A damaged one does not take the place of the last good one.
+    const bool backedUp = sWriting == kWritingAutosave && IsValid(pFileName) && Move(pFileName, backup);
     const bool ok = Move(pTempName, pFileName);
     if (!ok)
     {

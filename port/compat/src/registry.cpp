@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <SDL3/SDL.h>
 #include "../../src/languages.hpp"
+#include "../../src/saves.hpp"
 #include <algorithm>
 #include <ctype.h>
 #include <stdio.h>
@@ -18,6 +19,7 @@
 namespace
 {
 const char kFileName[] = "gta2_registry.ini";
+const char kTempName[] = "gta2_registry.ini.tmp";
 
 struct Value
 {
@@ -90,8 +92,9 @@ void Save()
         sUnsaved = true;
         return;
     }
-    sUnsaved = false;
-    FILE* f = fopen(kFileName, "w");
+    // Beside the old file, then moved over it once whole: a crash or a full disk on the way would lose every setting.
+    sUnsaved = true;
+    FILE* f = fopen(kTempName, "w");
     if (!f)
     {
         return;
@@ -125,7 +128,12 @@ void Save()
         }
         fprintf(f, "\n");
     }
-    fclose(f);
+    const bool written = !ferror(f);
+    sUnsaved = fclose(f) != 0 || !written || !PortSaves::Move(kTempName, kFileName);
+    if (sUnsaved)
+    {
+        remove(kTempName);
+    }
 }
 
 Key& GetKey(const std::string& path)
@@ -385,9 +393,10 @@ void port_FlushRegistry()
     }
 }
 
-void port_DeferRegistrySaves(bool defer)
+bool port_DeferRegistrySaves(bool defer)
 {
     static bool sAtExit;
+    const bool held = sDeferSaves;
     if (defer && !sAtExit)
     {
         sAtExit = true;
@@ -398,6 +407,7 @@ void port_DeferRegistrySaves(bool defer)
     {
         SaveUnsaved();
     }
+    return held;
 }
 
 extern "C" {

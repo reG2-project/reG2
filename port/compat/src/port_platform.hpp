@@ -57,6 +57,8 @@ bool port_NoMessageBox();
 unsigned port_RegistryGeneration();
 // Writes the changes a menu holds back now, as when the app goes to the background and may be ended there.
 void port_FlushRegistry();
+// While true, the changes are held back; they are written together when it ends. Returns whether they were held before.
+bool port_DeferRegistrySaves(bool defer);
 // The app went to the background (Android): the game paused and the settings written.
 void port_EnterBackground();
 // The app lost the focus a while but stays in view (Android: the shade, Recents): a solo game paused, the settings written.

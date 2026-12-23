@@ -20,6 +20,8 @@ struct Part
     u32 mSize;
 };
 bool Write(const char_type* pFileName, const Part* pParts, s32 count);
+// pFrom, once it is on the disk, in place of pTo: at any moment pTo is the old file or the new one, whole.
+bool Move(const char_type* pFrom, const char_type* pTo);
 // The save failures so far.
 s32 Failures();
 

@@ -38,7 +38,7 @@ int port_CapturedPad();
 bool port_MouseMode();
 bool port_TakeMouse(float* pX, float* pY, int* pLeft, int* pRight, int* pWheel);
 bool port_MouseLeftDown();
-void port_DeferRegistrySaves(bool defer);
+bool port_DeferRegistrySaves(bool defer);
 #endif
 
 namespace PortMenu

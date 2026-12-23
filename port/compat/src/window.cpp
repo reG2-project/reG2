@@ -104,12 +104,17 @@ void Translate(const SDL_Event& e)
             break;
 #endif
         case SDL_EVENT_WINDOW_RESIZED:
+        {
+            // One write for the window's size and the game's; an open menu goes on holding its own back.
+            const bool held = port_DeferRegistrySaves(true);
             if (!sFullscreen && !(SDL_GetWindowFlags(sMainWindow->mSdl) & SDL_WINDOW_FULLSCREEN))
             {
                 port_SaveWindowSize(e.window.data1, e.window.data2);
             }
             port_UpdateGameResolution();
+            port_DeferRegistrySaves(held);
             break;
+        }
         case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
         case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
             port_UpdateGameResolution();
