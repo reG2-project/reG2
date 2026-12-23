@@ -267,6 +267,11 @@ void port_InitTestInput()
     Load();
 }
 
+bool port_OpenURL(const char* pUrl)
+{
+    return !getenv("GTA2_INPUT") && SDL_OpenURL(pUrl);
+}
+
 void port_InjectTestInput(unsigned frame)
 {
     for (auto it = Events().begin(); it != Events().end();)

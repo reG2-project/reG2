@@ -31,6 +31,7 @@ EXTERN_GLOBAL(HINSTANCE, gHInstance);
 void port_DrawPicture(s32 slot, s32 width, s32 height, const u32* pRgba, const f32* pXyuv, const u32* pColours, s32 count, bool nearest);
 unsigned short port_TypedChar(int dik); // compat/src/dinput.cpp: the character a key's last press typed, with shift
 int port_KeyLetter(int dik); // compat/src/dinput.cpp: the letter a key has in the keyboard's layout, 0 for none
+bool port_OpenURL(const char* pUrl); // compat/src/test_input.cpp: SDL_OpenURL, but not with GTA2_INPUT
 EXTERN_GLOBAL(SoundObject, snd1); // the frontend's sound: 1 up, 2 down, 5 enter, 6 back, 7 a key, 8 a deletion
 
 namespace
@@ -579,7 +580,7 @@ bool Input(Frontend* pFrontend)
         else if (option == kDiscord)
         {
             SDL_Log("Network page: opening %s", kDiscordUrl);
-            gStatus = SDL_OpenURL(kDiscordUrl) ? "opening discord in your browser" : "couldn't open a browser";
+            gStatus = port_OpenURL(kDiscordUrl) ? "opening discord in your browser" : "couldn't open a browser";
         }
         else if (gAddress.empty() || gName.empty())
         {

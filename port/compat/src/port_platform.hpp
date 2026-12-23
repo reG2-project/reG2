@@ -70,6 +70,8 @@ void port_RecoverGLContext();
 // Scripted key presses and exit (GTA2_INPUT, GTA2_EXIT_AT), checked as the message loop pumps.
 void port_InitTestInput();
 void port_InjectTestInput(unsigned frame);
+// SDL_OpenURL, but not with GTA2_INPUT: a run nobody watches opens no browser.
+bool port_OpenURL(const char* pUrl);
 
 // The gamepad (pad.cpp). Pad binding codes: 0 to 11 the buttons (A, B, X, Y, LB, RB, Back, Start,
 // left and right stick press, LT, RT), then the four directions of the stick and d-pad.
