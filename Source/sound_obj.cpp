@@ -3816,6 +3816,8 @@ bool sound_obj::LoadStyle(const char_type* pStyleName)
     if (mbSoundInitialized)
     {
 #if defined(GTA2_PORT)
+        // Port: the channels stop first, as they play from the memory the new bank is read into.
+        ClearActivateSamples();
         // Port: the bank's load in the log, for a game without sound to tell why
         const char_type* pName = GetFileName(pStyleName);
         const bool bLoaded = gSampManager.LoadWavSdtData(pName);
@@ -3924,6 +3926,11 @@ bool sound_obj::Set3DSound(char_type b3dSound)
     {
         if (b3dSound != mB3dSound)
         {
+#if defined(GTA2_PORT)
+            // Port: the list of playing sounds is cleared, as the switch frees every channel: a loop still listed as
+            // playing would not be started again.
+            ClearActivateSamples();
+#endif
             if (b3dSound)
             {
                 if (gSampManager.Init3DProvider(&mSampCount))
@@ -4790,6 +4797,13 @@ void sound_obj::ClearActivateSamples()
 {
     for (u8 i = 0; i < mnActiveSamples; i++)
     {
+#if defined(GTA2_PORT)
+        // Port: the channel stops too, else a loop the list no longer knows plays on.
+        if (mbSoundInitialized)
+        {
+            mB3dSound ? gSampManager.StopChannel3D(i) : gSampManager.StopChannel(i);
+        }
+#endif
         mActiveSamples[i].mEntityIndex = 0;
         mActiveSamples[i].mSampleIndex = 0;
         mActiveSamples[i].mSampIdx = 321;

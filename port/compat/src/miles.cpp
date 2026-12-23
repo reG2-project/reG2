@@ -885,11 +885,23 @@ DXDEC S32 AILCALL AIL_waveOutOpen(HDIGDRIVER FAR* drvr, LPHWAVEOUT FAR*, S32, LP
     return 0;
 }
 
+static bool ResumeDevice()
+{
+    if (SDL_AudioStreamDevicePaused(sDevice))
+    {
+        // What was stopped during the pause would fade out now, all at once: a crackle.
+        LOCK;
+        DropFading();
+        sMixedUntil = 0;
+    }
+    return SDL_ResumeAudioStreamDevice(sDevice);
+}
+
 void port_PauseAudio(bool pause)
 {
     if (sDevice)
     {
-        pause ? SDL_PauseAudioStreamDevice(sDevice) : SDL_ResumeAudioStreamDevice(sDevice);
+        pause ? SDL_PauseAudioStreamDevice(sDevice) : ResumeDevice();
     }
 }
 
@@ -931,7 +943,7 @@ DXDEC S32 AILCALL AIL_digital_handle_reacquire(HDIGDRIVER)
 {
     if (sDriver)
     {
-        SDL_ResumeAudioStreamDevice(sDriver->mDevice);
+        ResumeDevice();
     }
     return 1;
 }
