@@ -3,6 +3,9 @@
 #include "CarChaseTaskTable.hpp"
 #include "Ped.hpp"
 #include "PedGroup.hpp"
+#if defined(GTA2_PORT)
+#include "Camera.hpp" // PortReplaying
+#endif
 
 DEFINE_GLOBAL(EmergencyCrewPool*, gEmergencyCrewPool, 0x706280);
 DEFINE_GLOBAL_INIT(Fix16, kFpFour_706148, Fix16(4), 0x706148);
@@ -125,6 +128,17 @@ bool EmergencyCrew::ReplaceLeaderIfNeeded()
             Ped* pLeaderPed = this->mPed;
             if (pLeaderPed->mCar)
             {
+#if defined(GTA2_PORT)
+                // Port: this one takes over. RemovePed takes the first member, who can be in the burning car as well: he lived on
+                // in the wreck, as the crew's leader.
+                if (idx > 0 && !PortReplaying()) // a demo plays as recorded
+                {
+                    pGroup->mPedList[idx] = pGroup->mPedList[0];
+                    pGroup->mPedList[idx]->set_ped_group_id(idx);
+                    pGroup->mPedList[0] = pPedAtIdx;
+                    pPedAtIdx->set_ped_group_id(0);
+                }
+#endif
                 RemovePed(pLeaderPed);
             }
             else
@@ -303,6 +317,12 @@ void EmergencyCrew::UpdateStateMachine()
                 }
             }
 
+#if defined(GTA2_PORT)
+            if (mPed && mPed->mCar)
+            {
+                mPed = NULL; // Port: he dies with the car, below, and nobody is to take his place there (ReplaceLeaderIfNeeded)
+            }
+#endif
             if (mGroup)
             {
                 if (mGroup->PurgeMembersInCars())
@@ -323,10 +343,18 @@ void EmergencyCrew::UpdateStateMachine()
                     }
                     else
                     {
+#if defined(GTA2_PORT)
+                        // Port: the last member, not the empty place after him
+                        --mGroup->mCount36;
+                        --mGroup->mCount34;
+                        mGroup->add_ped_leader(mGroup->mPedList[mGroup->mCount34]);
+                        mGroup->mPedList[mGroup->mCount34] = NULL;
+#else
                         mGroup->mPedLeader = mGroup->mPedList[mGroup->mCount34];
                         mGroup->mPedList[mGroup->mCount34] = NULL;
                         --mGroup->mCount36;
                         --mGroup->mCount34;
+#endif
                         mPed = mGroup->mPedLeader;
                         mGroup->ResetGroupObjectives();
                         mPhase = crew_phase::on_foot_0;

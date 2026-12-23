@@ -1775,6 +1775,20 @@ void PoliceCrew::Service()
                     pGroup->RemovePed(pNewLeader);
                     mSubObj->mGroup->add_ped_leader(pNewLeader);
                     mSubObj->mPed = pNewLeader;
+#if defined(GTA2_PORT)
+                    // Port: he drives from now on, so one still in the car gets out first. He stayed in the passenger's seat,
+                    // with nobody at the wheel.
+                    if (!PortReplaying()) // a demo plays as recorded
+                    {
+                        pNewLeader->set_enter_car_as_passenger(0);
+                        if (pNewLeader->mCar)
+                        {
+                            pNewLeader->SetObjective2(objectives_enum::no_obj_0);
+                            pNewLeader->SetObjective(objectives_enum::leave_car_36);
+                            pNewLeader->SetTargetObjectiveCar(pNewLeader->mCar);
+                        }
+                    }
+#endif
                 }
             }
         }

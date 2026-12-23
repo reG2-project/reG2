@@ -2317,9 +2317,28 @@ void Car::DoBrakeAndHandbrake()
     pCarPhysics->mIsCoasting = false;
 }
 
+#if defined(GTA2_PORT)
+// Port: a car's chase ends when its driver is pulled out or removed. He stayed in the table, and another pursuer who found
+// him there read his car, which he no longer had: a crash (CarAI::UpdateStateMachine).
+void Car::PortChaserLeaves(Ped* pPed)
+{
+    if (mpChaseTask && mpChaseTask->mpDriver == pPed)
+    {
+        gCarChaseTaskTable->FreeEntry(mpChaseTask);
+        mpChaseTask = NULL;
+    }
+}
+#endif
+
 MATCH_FUNC(0x43a9a0)
 void Car::SetDriver(Ped* pNewDriver)
 {
+#if defined(GTA2_PORT)
+    if (pNewDriver != mDriver)
+    {
+        PortChaserLeaves(mDriver);
+    }
+#endif
     char_type hand_brake_on;
     if (!pNewDriver)
     {

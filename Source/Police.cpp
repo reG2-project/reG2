@@ -99,6 +99,13 @@ bool Police::TryReplaceCrewLeaderOnDeath(Ped* pPed)
         {
             if (pCrew->mSubObj->mPed == pPed)
             {
+#if defined(GTA2_PORT)
+                if (!PortReplaying()) // a demo plays as recorded, here and below
+                {
+                    // Port: a patrol car's crew doesn't know its group (SpawnCrewInCar), so that nobody took over
+                    pCrew->mSubObj->mGroup = pPed->mPedGroup;
+                }
+#endif
                 bool bLeaderReplaced = pCrew->mSubObj->ReplaceLeaderIfNeeded();
                 EmergencyCrew* pEmergencyCrew = pCrew->mSubObj;
                 if (pCrew->mSubObj->mGroup)
@@ -107,6 +114,14 @@ bool Police::TryReplaceCrewLeaderOnDeath(Ped* pPed)
                 }
                 if (bLeaderReplaced)
                 {
+#if defined(GTA2_PORT)
+                    if (!PortReplaying())
+                    {
+                        // Port: on foot, he can't go on with a driver's orders: he waited in a car the crew no longer had
+                        pEmergencyCrew->mPed->SetObjective2(objectives_enum::no_obj_0);
+                        pEmergencyCrew->mPed->SetObjective(objectives_enum::no_obj_0);
+                    }
+#endif
                     return true;
                 }
                 else
@@ -117,6 +132,14 @@ bool Police::TryReplaceCrewLeaderOnDeath(Ped* pPed)
             }
             else
             {
+#if defined(GTA2_PORT)
+                // Port: on to his own crew. The original stops here, at the first one: a leader changed places with his partner
+                // (RemovePed), who then went on dying in his stead.
+                if (!PortReplaying() && (!pPed->mPedGroup || pPed->IsGroupLeader()))
+                {
+                    continue;
+                }
+#endif
                 if (pPed->mPedGroup)
                 {
                     pPed->mPedGroup->RemovePed(pPed);

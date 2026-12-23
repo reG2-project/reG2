@@ -59,7 +59,11 @@ void PedGroup::ClearGroupData()
 
     for (s32 i = 0; i < 9; ++i)
     {
+#if defined(GTA2_PORT)
+        if (mPedList[i] != NULL && mPedList[i]->mPedGroup == this) // Port: not one who is in another group by now (RemovePed)
+#else
         if (mPedList[i] != NULL)
+#endif
         {
             mPedList[i]->ClearGroupAndGroupIdx();
         }
@@ -130,6 +134,11 @@ bool PedGroup::PurgeMembersInCars()
     mCount36 = mCount34;
     if (mPedLeader->mCar != NULL)
     {
+#if defined(GTA2_PORT)
+        // Port: out of the group first, here and below. Kill() took each out itself, and whoever took over from the leader or
+        // got a dead member's place in the list was lost.
+        mPedLeader->ClearGroupAndGroupIdx();
+#endif
         mPedLeader->Kill();
         mPedLeader = NULL;
     }
@@ -139,6 +148,9 @@ bool PedGroup::PurgeMembersInCars()
     {
         if (mPedList[ped_idx]->mCar != NULL)
         {
+#if defined(GTA2_PORT)
+            mPedList[ped_idx]->ClearGroupAndGroupIdx();
+#endif
             mPedList[ped_idx]->Kill();
             mPedList[ped_idx] = NULL;
         }
@@ -164,8 +176,15 @@ bool PedGroup::PurgeMembersInCars()
     ped_idx = 0;
     while (mPedList[ped_idx] != NULL)
     {
+#if defined(GTA2_PORT)
+        mPedList[ped_idx]->set_ped_group_id(ped_idx);
+#endif
         ped_idx++;
     }
+#if defined(GTA2_PORT)
+    mCount34 = ped_idx;
+    mCount36 = ped_idx;
+#endif
 
     if (ped_idx == 0)
     {
@@ -436,7 +455,11 @@ void PedGroup::PromoteMemberToLeader(u8 idx)
     {
         pLeader->mGameObject->mpPed = pLeader;
     }
+#if defined(GTA2_PORT)
+    else if (!pLeader->get_enter_car_as_passenger() && pLeader->mCar && pLeader->mCar->mDriver != pLeader) // Port: he can have no car
+#else
     else if (!pLeader->get_enter_car_as_passenger() && pLeader->mCar->mDriver != pLeader)
+#endif
     {
         pLeader->set_enter_car_as_passenger(1);
     }
@@ -447,6 +470,24 @@ void PedGroup::PromoteMemberToLeader(u8 idx)
     mPedList[idx]->mpWeapon = memberWeapon2;
 
     Ped* pMember = mPedList[idx];
+#if defined(GTA2_PORT)
+    // Port: so did their seats. The car of a member who took over listed the dead leader instead, or whoever had his place
+    // in the pool next: he died with that car, and the new leader stayed behind when it was removed.
+    Car* pMembersCar = pLeader->mCar;
+    Car* pLeadersCar = pMember->mCar;
+    if (pMembersCar)
+    {
+        pMembersCar->mPassengersList.RemovePed_471240(pMember);
+        if (pMembersCar->mDriver != pLeader) // else he takes the wheel over
+        {
+            pMembersCar->mPassengersList.AddPedToFrontIfMissing(pLeader);
+        }
+    }
+    if (pLeadersCar && pLeadersCar != pMembersCar && pLeadersCar->mDriver == pLeader)
+    {
+        pLeadersCar->SetDriver(pMember);
+    }
+#endif
     if (pMember->mGameObject && pMember->get_occupation() == ped_ocupation_enum::paramedic_23)
     {
         pMember->mGameObject->mpPed = pMember;
@@ -464,12 +505,18 @@ void PedGroup::PromoteMemberToLeader(u8 idx)
             mPedList[idx]->ClearGroupAndGroupIdx();
             mPedList[idx] = mPedList[mCount34 - 1];
             mPedList[idx]->mGroupIdx = idx;
+#if defined(GTA2_PORT)
+            mPedList[mCount34 - 1] = NULL; // Port: else he was listed twice, and stayed so once he was gone
+#endif
         }
         else
         {
             mPedList[idx]->mPedGroup = NULL;
             mPedList[idx] = NULL;
         }
+#if defined(GTA2_PORT)
+        if (mCount34) // Port: a paramedic can be listed past the count (RemovePed); 0 went round to 255 members
+#endif
         mCount34--;
         mPedLeader->mGroupIdx = 99;
     }
@@ -507,6 +554,13 @@ void PedGroup::RemovePed(Ped* pPed)
             }
 
             Ped* pNewLeader = mPedList[0];
+#if defined(GTA2_PORT)
+            // Port: only a dead paramedic stays listed past the count, and whoever had his place in the pool by now took over
+            if (!mCount34 && pNewLeader && pNewLeader->get_occupation() != ped_ocupation_enum::paramedic_23)
+            {
+                pNewLeader = NULL;
+            }
+#endif
             if (pNewLeader && !pNewLeader->isDead())
             {
                 PromoteMemberToLeader(0);
@@ -567,6 +621,13 @@ void PedGroup::RemovePed(Ped* pPed)
 MATCH_FUNC(0x4c9b10)
 void PedGroup::add_ped_leader(Ped* pLeader)
 {
+#if defined(GTA2_PORT)
+    // Port: the dead leader he takes over from is out (PoliceCrew::Service): the group ended when that one's body was gone
+    if (mPedLeader && mPedLeader != pLeader && mPedLeader->mPedGroup == this)
+    {
+        mPedLeader->ClearGroupAndGroupIdx();
+    }
+#endif
     mPedLeader = pLeader;
     mPedLeader->set_ped_group(this);
     mPedLeader->set_ped_group_id(99);
