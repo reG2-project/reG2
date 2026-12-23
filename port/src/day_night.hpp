@@ -10,6 +10,8 @@ namespace PortDayNight
 void Start(const char_type* pSaveName);
 // START TIME changed: the level goes on from it.
 void ForgetSavedHour();
+// CYCLE LENGTH is about to change: the level goes on from the hour it has, at the new pace.
+void KeepHour();
 // The time of day in minutes from midnight, as saved.
 u16 Minute();
 

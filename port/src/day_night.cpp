@@ -34,15 +34,18 @@ f32 SmoothStep(f32 from, f32 to, f32 x)
     return t * t * (3.0f - 2.0f * t);
 }
 
-// The hour the level started at, in minutes from midnight; -1 for START TIME.
+// The hour the level started at, in minutes from midnight; -1 for START TIME. After KeepHour, the hour at sSavedTick.
 s32 sSavedMinute = -1;
+u32 sSavedTick;
 
 // The time of day in [0, 1).
 f32 DayFraction(u32* pMinute = NULL)
 {
     const u32 dayTicks = PortSettings::DayLength() * kTicksPerMinute;
     const u32 startMinute = sSavedMinute >= 0 ? sSavedMinute : PortSettings::StartTime() * 60;
-    const u32 tick = (static_cast<u32>(gpRng->get_cur_rng()) + startMinute * dayTicks / 1440) % dayTicks;
+    // Rounded up, the first tick has the start's minute and not the one before.
+    const u32 startTick = (startMinute * dayTicks + 1439) / 1440;
+    const u32 tick = (static_cast<u32>(gpRng->get_cur_rng()) - sSavedTick + startTick) % dayTicks;
     if (pMinute)
     {
         *pMinute = tick * 1440 / dayTicks;
@@ -89,7 +92,7 @@ void SetDay(f32 day)
 
 void Start(const char_type* pSaveName)
 {
-    sSavedMinute = -1;
+    ForgetSavedHour();
     struct
     {
         u8 mExplored[PortExplored::kBytes];
@@ -107,6 +110,16 @@ void Start(const char_type* pSaveName)
 void ForgetSavedHour()
 {
     sSavedMinute = -1;
+    sSavedTick = 0;
+}
+
+void KeepHour()
+{
+    if (gpRng)
+    {
+        sSavedMinute = Minute();
+        sSavedTick = static_cast<u32>(gpRng->get_cur_rng());
+    }
 }
 
 u16 Minute()

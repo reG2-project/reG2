@@ -2138,6 +2138,7 @@ void Change(Id id, s32 delta)
             Init_FrameRateLightingAndExplodingScores();
             break;
         case kDayLength:
+            PortDayNight::KeepHour();
             gRegistry.Set_Screen_Setting(ScreenName(id), Clamp(DayLength() + delta, kMinDayLength, kMaxDayLength));
             break;
         case kStartTime:
