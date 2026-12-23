@@ -226,7 +226,8 @@ void net::engine::SetCarPhysics(Car* car, const EntityState& e)
     {
         car->SetupCarPhysicsAndSpriteBindingWithTrailer();
     }
-    if (CarPhysics* m = car->mPhysics)
+    // A train's stays where ApplyTrain put it, on the rails: its place here would take it off them
+    if (CarPhysics* m = car->mPhysics; m && !car->IsTrainModel())
     {
         ApplyMembers(m, kPhysics, kPhysicsCount, e, kCarPhysics);
     }

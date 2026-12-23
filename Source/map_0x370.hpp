@@ -507,19 +507,28 @@ class Map_0x370
     // A ternary, not an if (also in GetRoadBlockAtOrNull): its else block counts toward the 100+ blocks of AdvanceAlongRailway
     inline gmp_block_info* GetRoadBlockAt(Fix16& x, Fix16& y, Fix16& z)
     {
+#if defined(GTA2_PORT)
+        // Port: no block under a train off its rails (a network client's, as a faulty server has it)
+        return GetRoadBlockAtOrNull(x, y, z);
+#else
         gmp_block_info* pBlock = GetBlock(x.ToInt(), y.ToInt(), (z - kFpOne_6F6110).ToInt());
         return IS_SLOPE_IN_BLOCK_ABOVE(pBlock->mSlopeType) ? GetBlock(x.ToInt(), y.ToInt(), z.ToInt()) : pBlock;
+#endif
     }
 
     // As GetRoadBlockAt, writing straight into pBlock (the original keeps pBlock in a register
     // through both lookups, which a returned temporary doesn't give)
     inline void SetRoadBlockAt_4E6660(gmp_block_info*& pBlock, Fix16& x, Fix16& y, Fix16& z)
     {
+#if defined(GTA2_PORT)
+        SetRoadBlockAtOrNull_4E7190(pBlock, x, y, z); // Port: as in GetRoadBlockAt
+#else
         pBlock = GetBlock(x.ToInt(), y.ToInt(), (z - kFpOne_6F6110).ToInt());
         if (IS_SLOPE_IN_BLOCK_ABOVE(pBlock->mSlopeType))
         {
             pBlock = GetBlock(x.ToInt(), y.ToInt(), z.ToInt());
         }
+#endif
     }
 
     // As SetRoadBlockAt_4E6660, but copes with no block under (x, y, z)

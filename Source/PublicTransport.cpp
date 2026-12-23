@@ -180,6 +180,13 @@ void Train::ReassignTrainHead()
 
         gCar_BC_Pool->mPool.UnlinkFromActiveList(this->mCarriages[this->mWagonCount]);
 
+#if defined(GTA2_PORT)
+        // Port: an end without physics gets them again: a train left standing with no driver has given them back
+        // (Car::ServicePhysics)
+        this->mCarriages[0]->SetupOwnCarPhysicsAndSpriteBinding();
+        this->mCarriages[this->mWagonCount]->SetupOwnCarPhysicsAndSpriteBinding();
+#endif
+
         // AllocCarPhysics only allocates when there is no physics, so these guarded calls do nothing
         Car* pTrainCar = this->mCarriages[this->mWagonCount];
         if (pTrainCar->mPhysics)
@@ -218,6 +225,12 @@ void Train::ReassignTrainHead()
 
         pFirst->DeAllocateAI();
 
+#if defined(GTA2_PORT)
+        if (!this->mCarriages[0]->mDriver)
+        {
+            return; // Port: a train its player got out of has no driver
+        }
+#endif
         this->mCarriages[0]->SetDriverPedType(this->mCarriages[0]->mDriver->GetPedType());
     }
 }

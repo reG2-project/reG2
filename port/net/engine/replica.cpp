@@ -338,14 +338,18 @@ void ApplyCar(Pass& a, const EntityState& e)
             car->SetDriver(NULL);
         }
     }
-    // A car a player sits in follows the player (players.cpp), a train's its train; one being entered, the server
-    if (!a.playerIn.count(car) || car->IsTrainModel())
+    // A car a player sits in follows the player (players.cpp), a train's its train (on the rails: ApplyTrain); one being
+    // entered, the server
+    if (!a.playerIn.count(car) && !car->IsTrainModel())
     {
         const GridCheck check("moving a car", car);
         MoveCar(car, Raw(e.f[kCarX]), Raw(e.f[kCarY]), Raw(e.f[kCarZ]), Angle(e.f[kCarRot]));
     }
     SetCarPhysics(car, e); // a player's car too: its place came with the player
-    ApplyCarAi(car, e);
+    if (!car->IsTrainModel()) // its speed came with its train
+    {
+        ApplyCarAi(car, e);
+    }
     const bool wreckHereOnly = !SetCarState(car, e, fresh);
     if (wreckHereOnly && a.playerIn.count(car) && !a.referenced.count(car) && !car->IsTrainModel())
     {

@@ -3246,6 +3246,12 @@ Fix16 Map_0x370::GetForwardOffsetInBlock(Fix16 x, Fix16 y, Ang16 angle)
 MATCH_FUNC(0x4E5E90)
 bool Map_0x370::HasGreenArrowForPathDirection(gmp_block_info* pBlock, s32 direction, bool bDefault)
 {
+#if defined(GTA2_PORT)
+    if (!pBlock)
+    {
+        return false; // Port: no rail where there is no block (Map_0x370::GetRoadBlockAt)
+    }
+#endif
     // No default label (return bDefault after the switch). Cases 2 and 4 are ternaries: that lets VC6
     // cross-jump their calls into the neighbouring cases' calls like the original.
     switch (direction)
@@ -3280,6 +3286,12 @@ MATCH_FUNC(0x4E5FC0)
 s32 Map_0x370::GetArrowDirectionFromBlock(gmp_block_info* pBlock, bool bDontFlip)
 {
     s32 result = 0;
+#if defined(GTA2_PORT)
+    if (!pBlock)
+    {
+        return result; // Port: no arrow where there is no block (Map_0x370::GetRoadBlockAt)
+    }
+#endif
     if (gRouteFinder->HasBlockDesiredArrow(pBlock, green_or_red_3, RIGHT_4))
     {
         if (bDontFlip)
@@ -3502,7 +3514,11 @@ MATCH_FUNC(0x4E65A0)
 void Map_0x370::SnapZToRailway(Fix16 x, Fix16 y, Fix16* pZ, bool bDontFlip, bool bReverse)
 {
     gmp_block_info* pBlockAtPos = Map_0x370::GetBlock(x.ToInt(), y.ToInt(), (*pZ - kFpOne_6F6110).ToInt());
+#if defined(GTA2_PORT)
+    if (pBlockAtPos && IS_SLOPE_IN_BLOCK_ABOVE(pBlockAtPos->mSlopeType)) // Port: none under a train off its rails
+#else
     if (IS_SLOPE_IN_BLOCK_ABOVE(pBlockAtPos->mSlopeType))
+#endif
     {
         *pZ = FloorPlusOne(*pZ);
         pBlockAtPos = Map_0x370::GetBlock(x.ToInt(), y.ToInt(), (*pZ - kFpOne_6F6110).ToInt());
@@ -3517,6 +3533,9 @@ void Map_0x370::SnapZToRailway(Fix16 x, Fix16 y, Fix16* pZ, bool bDontFlip, bool
 
 // SetRoadBlockAt_4E6660 and StepOneBlock as do/while(0) macros: their extra blocks keep
 // AdvanceAlongRailway at the 100+ blocks VC6 needs to allocate its registers as the original.
+#if defined(GTA2_PORT)
+#define SET_ROAD_BLOCK_AT(pBlock, x, y, z) SetRoadBlockAt_4E6660(pBlock, x, y, z) // Port: it copes with no block there
+#else
 #define SET_ROAD_BLOCK_AT(pBlock, x, y, z) \
     do \
     { \
@@ -3526,6 +3545,7 @@ void Map_0x370::SnapZToRailway(Fix16 x, Fix16 y, Fix16* pZ, bool bDontFlip, bool
             pBlock = GetBlock((x).ToInt(), (y).ToInt(), (z).ToInt()); \
         } \
     } while (0)
+#endif
 
 #define STEP_ONE_BLOCK(pX, pY, dist, direction) \
     do \
