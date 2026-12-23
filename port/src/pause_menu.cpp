@@ -89,15 +89,16 @@ void UseFrontendStyle(bool registering)
     sGameTextures = gTextureCache_15D8;
     gGtx_0x106C = sStyle;
     gTextureCache_15D8 = sTextures;
+    // Also when it only draws: a letter the fonts lack gets its textures when first drawn (PortGlyphs::GetTexture).
+    sRegisterTexture = pgbh_RegisterTexture;
+    pgbh_RegisterTexture = RegisterTexture;
     if (registering)
     {
         sPaletteBase = sGameTextures->mPalCount;
         sRegisterPalette = pgbh_RegisterPalette;
         sFreePalette = pgbh_FreePalette;
-        sRegisterTexture = pgbh_RegisterTexture;
         pgbh_RegisterPalette = RegisterPalette;
         pgbh_FreePalette = FreePalette;
-        pgbh_RegisterTexture = RegisterTexture;
     }
 }
 
@@ -105,11 +106,11 @@ void UseGameStyle()
 {
     gGtx_0x106C = sGameStyle;
     gTextureCache_15D8 = sGameTextures;
+    pgbh_RegisterTexture = sRegisterTexture;
     if (pgbh_RegisterPalette == RegisterPalette)
     {
         pgbh_RegisterPalette = sRegisterPalette;
         pgbh_FreePalette = sFreePalette;
-        pgbh_RegisterTexture = sRegisterTexture;
     }
 }
 
