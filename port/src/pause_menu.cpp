@@ -661,6 +661,10 @@ static void DrawStats(f32 scale, f32 left, f32 top, f32 rowTop, f32 rowStep)
 // in room; with a scale, drawn by the HUD a little smaller.
 static f32 Transcript(f32 top, f32 room, f32 scale, f32 left, f32 menuTop)
 {
+    if (!gViewCamera)
+    {
+        return 0; // opened before the level's first picture: no brief was shown yet
+    }
     const f32 kSize = 0.85f;
     Hud_Brief& brief = gHud_2B00->mBrief;
     const Hud_Brief saved = brief;
