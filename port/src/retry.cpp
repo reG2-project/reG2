@@ -48,8 +48,8 @@ char_type sRetryFile[64];
 bool sJobToName;
 // LoadMissionScript loads that many base pointers of a job's script.
 const u32 kJobBasePointers = 0xC00 / sizeof(u16);
-// Steps left before the level's script is in its main loop: Residential's and Industrial's set the level up a command
-// a step, for about 130 and 100 steps.
+// Steps left at most before the level's script is in its main loop, where LevelSetUp ends them: Residential's and
+// Industrial's set the level up a command a step, for about 130 and 100 steps, Downtown's in a few steps.
 s32 sSetupIn;
 const s32 kSetupSteps = 150;
 // A checkpoint before a job the script launched itself (a final job, as the job before it ended) loads with the
@@ -342,6 +342,14 @@ bool LevelSettingUp()
     return sSetupIn > 0 && !PortSaves::Replaying();
 }
 
+void LevelSetUp()
+{
+    if (sSetupIn > 1)
+    {
+        sSetupIn = 1; // over with this step (AfterStep)
+    }
+}
+
 bool CanLaunchJob()
 {
     if (JobScriptRunning())
@@ -441,7 +449,8 @@ void AfterStep()
             ParkFrenzyCars();
         }
     }
-    if (sSetupIn > 0 && --sSetupIn == 0 && sRelaunch)
+    // The level's script waits while the game is paused.
+    if (!gGame_0x40->IsPaused() && sSetupIn > 0 && --sSetupIn == 0 && sRelaunch)
     {
         Relaunch();
     }

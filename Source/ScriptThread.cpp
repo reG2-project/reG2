@@ -6953,6 +6953,11 @@ void ScriptThread::PreExecOpCode()
             mExecFlag = 0;
             return;
         }
+        // Port: the level's thread goes round its main loop: the level is set up, its phones may answer (retry.hpp).
+        if (mInLevelStart && pCmd->mType == SCRCMD_GOTO)
+        {
+            PortRetry::LevelSetUp();
+        }
         // Port: a network client steps over what the server's script makes or changes for everyone (port/net)
         if (gPortScriptCommandRuns && !gPortScriptCommandRuns(pCmd->mType))
         {

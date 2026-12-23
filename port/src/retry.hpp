@@ -20,6 +20,8 @@ void BeforeStart(PortSaves::Checkpoint kind, const SCR_CMD_HEADER* pCmd = NULL);
 void JobLoaded(const SCR_CMD_HEADER* pCmd, u16 base);
 // ScriptManager::AnswerPhone: true while the level's script still sets the level up after it loads (no job starts).
 bool LevelSettingUp();
+// ScriptThread::PreExecOpCode: the level's script has reached its main loop, the level is set up.
+void LevelSetUp();
 // ScriptThread::launch_mission: false while a job's script runs, as a second one would be loaded over it.
 bool CanLaunchJob();
 // ScriptThread::launch_mission, once that thread runs the job's script.
