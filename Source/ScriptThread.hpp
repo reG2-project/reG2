@@ -20,9 +20,9 @@ class ScriptThread;
 class Hud_Arrow;
 class AttachedSprite;
 
-#if defined(GTA2_PORT_64BIT)
-// Port: 64-bit, the script file holds the objects its commands declare in 4-byte slots: a handle into a
-// table of pointers (port/docs/64bit.md).
+#if defined(GTA2_PORT)
+// Port: the script file holds the objects its commands declare in 4-byte slots: a handle into a table of
+// pointers (port/docs/64bit.md), which also tells an object that is gone from the next one in its place.
 #include "../port/src/ptr_slot.hpp"
 #define SCR_SLOT(type) PtrSlot32<type>
 #else

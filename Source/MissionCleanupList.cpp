@@ -41,6 +41,13 @@ MissionCleanupEntry* MissionCleanupList::allocate_next()
 MATCH_FUNC(0x502f80)
 void MissionCleanupList::push_type_1_car(Car* pCar)
 {
+#if defined(GTA2_PORT)
+    // Port: never made, its pool was full
+    if (!pCar)
+    {
+        return;
+    }
+#endif
     MissionCleanupEntry* pFree = allocate_next();
     if (pFree)
     {
@@ -55,6 +62,13 @@ void MissionCleanupList::push_type_1_car(Car* pCar)
 MATCH_FUNC(0x502fb0)
 void MissionCleanupList::push_type_3_ped(Ped* pPed)
 {
+#if defined(GTA2_PORT)
+    // Port: never made, its pool was full
+    if (!pPed)
+    {
+        return;
+    }
+#endif
     MissionCleanupEntry* pFree = allocate_next();
     if (pFree)
     {

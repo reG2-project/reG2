@@ -156,6 +156,9 @@ class PedPool
     // 9.6f 0x403890
     Ped* Allocate()
     {
+#if defined(GTA2_PORT)
+        mPool.PortLongestFreeFirst(); // Port: not the place of one who has only just been removed
+#endif
         return mPool.Allocate();
     }
 

@@ -56,6 +56,7 @@
 #include "ped_death_cause.hpp"
 #include "ped_graphic_type.hpp"
 #if defined(GTA2_PORT)
+#include "ObjectPool.hpp" // the sound that plays already (Handle_CREATE_SOUND)
 // Port: RETRY JOBS, the autosave at the area's end and the autosave's spawn.
 #include "../port/src/autosave.hpp"
 #include "../port/src/retry.hpp"
@@ -5734,15 +5735,6 @@ void ScriptThread::Handle_PUT_CAR_ON_TRAILER()
     SCR_POINTER* pDstCarPointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(pCmd->mTrailerCarIdx));
 
     Car* pDstCar = pDstCarPointer->mCar;
-#if defined(GTA2_PORT)
-    // Port: loading a save made after a trailer kill frenzy started deletes the frenzy car (DisableBasicKfsFromSave),
-    // and the original crashes here on the NULL car. gtamp.com 11.44 C1.
-    if (pDstCar == NULL || pCarPointer->mCar == NULL)
-    {
-        ScriptThread::Next(gBasePtr);
-        return;
-    }
-#endif
     if (pDstCar->mDespawnStatus != car_despawn_status::despawned_6)
     {
         if (pDstCar->IsTrailerCab())
@@ -5939,6 +5931,20 @@ MATCH_FUNC(0x50ed80)
 void ScriptThread::Handle_CREATE_SOUND()
 {
     SCR_POINTER* pPointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(gBasePtr->mIndex));
+#if defined(GTA2_PORT)
+    // Port: the variable's lasting sound, if it plays there already, goes on. "Sink or Swim!" starts the one at its crane
+    // in every step the taxi waits there: each was one more, and only the last was deleted in the end.
+    const SCR_SOUND_DECSET* pCmd = reinterpret_cast<SCR_SOUND_DECSET*>(gBasePtr);
+    const Object* pObjects = gObject_2C_Pool->mPool;
+    const Object* pPlaying = pPointer->mObj; // or any number the script file has there, before the first use
+    if (!pCmd->mPlayType && pPlaying >= pObjects && pPlaying < pObjects + GTA2_COUNTOF(gObject_2C_Pool->mPool) &&
+        pPlaying->mModel == objects::sound_object_type_1_278 && pPlaying->GetParam() == pCmd->mSoundId &&
+        pPlaying->mSprite->mXy.x == pCmd->mPos.x && pPlaying->mSprite->mXy.y == pCmd->mPos.y)
+    {
+        ScriptThread::Next(gBasePtr);
+        return;
+    }
+#endif
     ScriptThread::Handle_SOUND_DECSET(reinterpret_cast<SCR_SOUND_DECSET*>(gBasePtr), pPointer);
     ScriptThread::Next(gBasePtr);
 }
@@ -6936,6 +6942,186 @@ void ScriptThread::SCRCMD_SAVE_RESTORE_RESPECT()
     ScriptThread::Next(gBasePtr);
 }
 
+#if defined(GTA2_PORT)
+// Port: the person, car or object a script's variable names is gone (PtrSlot_Gone), or was never made: its pool was full
+static bool PortItemMissing(u16 variable)
+{
+    const SCR_POINTER* pPointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(variable));
+    return pPointer && !PtrSlot_Exists(pPointer->mChar.mHandle);
+}
+
+// Port: the command is an order to one that is missing, or a question about it. Not here: what makes, stores or deletes one, the
+// phones, what one that is gone still answers (a car's model, whether his objective passed) and what no script of the game uses
+static bool PortCommandMissesItem(ScriptThread* pThread, const SCR_CMD_HEADER* pCmd)
+{
+    const SCR_FOUR_PARAMS* pParams = static_cast<const SCR_FOUR_PARAMS*>(pCmd);
+    switch (pCmd->mType)
+    {
+        case SCRCMD_MAKE_CAR_DUMMY:
+        case SCRCMD_POINT_ARROW_AT:
+        case SCRCMD_IS_CHAR_IN_MODEL:
+        case SCRCMD_IS_CHAR_IN_ANY_CAR:
+        case SCRCMD_IS_CHAR_STOPPED:
+        case SCRCMD_IS_CHAR_STUNNED:
+        case SCRCMD_CHECK_HEALTH:
+        case SCRCMD_HAS_CHAR_DIED:
+        case SCRCMD_CHECK_CAR_DAMAGE:
+        case SCRCMD_CHECK_CAR_DRIVER:
+        case SCRCMD_SET_CHAR_OBJ1:
+        case SCRCMD_SET_CHAR_OBJ3:
+        case SCRCMD_GIVE_WEAPON1:
+        case SCRCMD_IS_CAR_IN_BLOCK:
+        case SCRCMD_ADD_SCORE1:
+        case SCRCMD_EXPLODE_ITEM:
+        case SCRCMD_LOCATE_CHAR_ANY:
+        case SCRCMD_LOCATE_CHAR_ONFOOT:
+        case SCRCMD_LOCATE_CHAR_BY_CAR:
+        case SCRCMD_STOP_LOCATE_CHAR_ANY:
+        case SCRCMD_STOP_LOCATE_CHAR_FOOT:
+        case SCRCMD_STOP_LOCATE_CHAR_CAR:
+        case SCRCMD_SET_THREAT_SEARCH:
+        case SCRCMD_SET_THREAT_REACT:
+        case SCRCMD_ADD_GROUP:
+        case SCRCMD_IS_CAR_WRECKED:
+        case SCRCMD_CHANGE_CAR_REMAP:
+        case SCRCMD_CHANGE_CHAR_REMAP:
+        case SCRCMD_CHECK_CAR_REMAP:
+        case SCRCMD_CHECK_CAR_BOTH:
+        case SCRCMD_IS_ITEM_ONSCREEN:
+        case SCRCMD_CLEAR_WANTED_LEVEL:
+        case SCRCMD_ALT_WANTED_LEVEL:
+        case SCRCMD_IS_CHAR_FIRE_ONSCREEN:
+        case SCRCMD_DRIVER_OUT_CAR:
+        case SCRCMD_SEND_CAR_TO_BLOCK:
+        case SCRCMD_GIVE_DRIVER_BRAKE:
+        case SCRCMD_SET_NO_COLLIDE:
+        case SCRCMD_CAR_DRIVE_AWAY:
+        case SCRCMD_IS_CHAR_FIRING_AREA:
+        case SCRCMD_CAR_WRECK_IN_LOCATION:
+        case SCRCMD_CAR_SUNK:
+        case SCRCMD_CAR_IN_AIR:
+        case SCRCMD_CHECK_NUM_LIVES:
+        case SCRCMD_CHECK_SCORE:
+        case SCRCMD_CHECK_MULT:
+        case SCRCMD_CHECK_RESPECT_GREATER:
+        case SCRCMD_CHECK_RESPECT_LESS:
+        case SCRCMD_CAR_DAMAGE_POS:
+        case SCRCMD_GET_PASSENGER_NUM:
+        case SCRCMD_CHAR_IN_AIR:
+        case SCRCMD_CHAR_SUNK:
+        case SCRCMD_ADD_PATROL_POINT:
+        case SCRCMD_CHECK_CAR_SPEED:
+        case SCRCMD_CHECK_RESPECT_IS:
+        case SCRCMD_IS_CHAR_IN_GANG:
+        case SCRCMD_CHECK_NUM_ALIVE:
+        case SCRCMD_SET_MIN_ALIVE:
+        case SCRCMD_SET_CHAR_SHOOT:
+        case SCRCMD_SET_CHAR_BRAVERY:
+        case SCRCMD_HAS_CAR_WEAPON:
+        case SCRCMD_IS_CHAR_IN_ZONE:
+        case SCRCMD_IS_CHAR_HORN:
+        case SCRCMD_CHECK_MAX_PASS:
+        case SCRCMD_CAR_GOT_DRIVER:
+        case SCRCMD_SPOTTED_PLAYER:
+        case SCRCMD_KILL_ALL_PASSENG:
+        case SCRCMD_IS_GROUP_IN_CAR:
+        case SCRCMD_PUNCHED_SOMEONE:
+        case SCRCMD_REMOVE_WEAPON:
+        case SCRCMD_ADD_CHAR_TO_GANG:
+        case SCRCMD_PARK:
+        case SCRCMD_GIVE_WEAPON2:
+        case SCRCMD_IS_CAR_CRUSHED:
+        case SCRCMD_CAR_IN_AREA:
+        case SCRCMD_CHANGE_CAR_LOCK:
+        case SCRCMD_PARK_NO_RESPAWN:
+        case SCRCMD_ADD_LIVES:
+        case SCRCMD_ADD_MULTIPLIER:
+        case SCRCMD_SET_CAR_GRAPHIC:
+        case SCRCMD_CARBOMB_ACTIVE:
+        case SCRCMD_CHAR_DRIVE_AGGR:
+        case SCRCMD_CHAR_DRIVE_SPEED:
+        case SCRCMD_GIVE_CAR_ALARM:
+        case SCRCMD_CAR_BULLETPROOF:
+        case SCRCMD_CAR_ROCKETPROOF:
+        case SCRCMD_CAR_FLAMEPROOF:
+        case SCRCMD_CHECK_HEADS:
+        case SCRCMD_IS_CHAR_ON_FIRE:
+        case SCRCMD_ADD_SCORE2:
+        case SCRCMD_CHAR_ARRESTED:
+        case SCRCMD_ONSCREEN_ACCURACY:
+        case SCRCMD_WARP_CHAR:
+        case SCRCMD_WEAP_HIT_CAR:
+        case SCRCMD_SET_GROUP_TYPE:
+        case SCRCMD_CHAR_DO_NOTHING:
+        case SCRCMD_EMERG_LIGHTS:
+        case SCRCMD_CHECK_OBJ_MODEL:
+        case SCRCMD_CHAR_INVINCIBLE:
+        case SCRCMD_PED_GRAPHIC:
+        case SCRCMD_ANY_WEAPON_HIT_CAR:
+        case SCRCMD_STOP_CAR_DRIVE:
+        case SCRCMD_IS_BUS_FULL:
+        case SCRCMD_KILL_CHAR:
+        case SCRCMD_SET_CAR_JAMMED:
+        case SCRCMD_SET_RUN_SPEED:
+        case SCRCMD_SET_STAY_IN_CAR:
+        case SCRCMD_SET_USE_CAR_WEAPON:
+        case SCRCMD_ADDSCORE_NO_MULT:
+        case SCRCMD_EXPLODE_LARGE1:
+        case SCRCMD_EXPLODE_SMALL1:
+        case SCRCMD_EXPLODE_NO_RING1:
+        case SCRCMD_SET_FAV_CAR:
+        case SCRCMD_GROUP_IN_AREA:
+        case SCRCMD_SET_CHAR_OCCUPATION:
+        case SCRCMD_SET_KF_WEAPON:
+        case SCRCMD_CLEAR_KF_WEAPON:
+        case SCRCMD_EMERG_LIGHTS_ON:
+        case SCRCMD_DESTROY_GROUP:
+        case SCRCMD_CHECK_CURRENT_WEAPON:
+        case SCRCMD_ALTER_WANTED_LEVEL:
+        case SCRCMD_DEATH_ARR_STATE:
+        case SCRCMD_LEVEL_END_ARROW1:
+        case SCRCMD_FORCE_CLEANUP:
+            return PortItemMissing(pParams->mUnsigned1);
+        case SCRCMD_CHECK_WEAPONHIT: // what hit someone is noted under his id, which his last state has
+            return !static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(pParams->mUnsigned1))->mChar;
+        case SCRCMD_IS_CHAR_IN_CAR:
+        case SCRCMD_CHAR_TO_DRIVE_CAR:
+        case SCRCMD_CHAR_TO_BACKDOOR:
+        case SCRCMD_ADD_CHAR_TO_GROUP:
+        case SCRCMD_REMOVE_CHAR:
+        case SCRCMD_IS_TRAILER_ATT:
+        case SCRCMD_IS_CAR_ON_TRAIL:
+        case SCRCMD_MAKE_LEADER:
+        case SCRCMD_BEEN_PUNCHED_BY:
+        case SCRCMD_REMOTE_CONTROL:
+        case SCRCMD_PUT_CAR_ON_TRAILER: // a loaded game lacks a trailer kill frenzy's car (DisableBasicKfsFromSave). gtamp.com 11.44 C1
+        case SCRCMD_LOC_SECOND_CHAR:
+        case SCRCMD_LOC_SEC_CHAR_CAR:
+        case SCRCMD_LOC_SEC_CHAR_ANY:
+            return PortItemMissing(pParams->mUnsigned1) || PortItemMissing(pParams->mUnsigned2);
+        case SCRCMD_SET_CHAR_OBJ2:
+        case SCRCMD_SET_CHAR_OBJ_FOLLOW:
+        {
+            // An objective on a person or car that is gone passes or fails, and the job waits for that. One on an object crashes
+            const SCR_POINTER* pTarget = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(pParams->mUnsigned3));
+            return PortItemMissing(pParams->mUnsigned1) ||
+                (PortItemMissing(pParams->mUnsigned3) &&
+                 (!pTarget->mChar || pThread->GetEntityTypeOfCommand(pTarget->mType) == script_entity_type::object_3));
+        }
+        case SCRCMD_SET_CHAR_RESPECT:
+        case SCRCMD_CHANGE_RESPECT:
+        case SCRCMD_CHANGE_GANG_RESP:
+            return PortItemMissing(pParams->mUnsigned3);
+        case SCRCMD_UPDATE_DOOR:
+            return PortItemMissing(pParams->mUnsigned2);
+        case SCRCMD_CHAR_INTO_CAR:
+            return PortItemMissing(static_cast<const SCR_CHAR_INTO_CAR*>(pCmd)->mCarIdx);
+        default:
+            return false;
+    }
+}
+#endif
+
 MATCH_FUNC(0x5108d0)
 void ScriptThread::PreExecOpCode()
 {
@@ -6956,6 +7142,37 @@ void ScriptThread::PreExecOpCode()
         // Port: a network client steps over what the server's script makes or changes for everyone (port/net)
         if (gPortScriptCommandRuns && !gPortScriptCommandRuns(pCmd->mType))
         {
+            ScriptThread::Next(gBasePtr);
+            return;
+        }
+        // Port: an order to someone or something missing does nothing. A question gets the answer its job goes on with: he is dead,
+        // the car is wrecked and where a crane or crusher waits for it, the object is the wreck a job asks for, and anything else is no
+        if (PortCommandMissesItem(this, pCmd))
+        {
+            switch (pCmd->mType)
+            {
+                case SCRCMD_IS_CHAR_STUNNED:
+                case SCRCMD_HAS_CHAR_DIED:
+                case SCRCMD_CHECK_CAR_DAMAGE:
+                case SCRCMD_IS_CAR_WRECKED:
+                case SCRCMD_CAR_SUNK:
+                case SCRCMD_CAR_DAMAGE_POS:
+                case SCRCMD_CHAR_SUNK:
+                case SCRCMD_IS_CAR_IN_BLOCK:
+                case SCRCMD_CHECK_OBJ_MODEL:
+                    mCondResult = true;
+                    break;
+                case SCRCMD_IS_ITEM_ONSCREEN:
+                case SCRCMD_ONSCREEN_ACCURACY: // jobs wait until they see a person or an object, and one until a car is out of sight
+                {
+                    const u8 kind = GetEntityTypeOfCommand(gScriptManager->GetBasePointer(gBasePtr->mIndex)->mType);
+                    mCondResult = kind == script_entity_type::char_1 || kind == script_entity_type::object_3;
+                    break;
+                }
+                default:
+                    mCondResult = false;
+                    break;
+            }
             ScriptThread::Next(gBasePtr);
             return;
         }

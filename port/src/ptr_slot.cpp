@@ -5,8 +5,7 @@
 
 namespace
 {
-// Handles are indices plus one, never released: the objects live in the game's pools, so the table
-// stays small.
+// Handles are indices plus one, released with the level only: its scripts name a few hundred objects.
 std::vector<void*>& Pointers()
 {
     static std::vector<void*> sPointers;
@@ -17,6 +16,13 @@ std::unordered_map<const void*, uint32_t>& Handles()
 {
     static std::unordered_map<const void*, uint32_t> sHandles;
     return sHandles;
+}
+
+// The last states of the objects that are gone.
+std::vector<std::vector<char>>& Copies()
+{
+    static std::vector<std::vector<char>> sCopies;
+    return sCopies;
 }
 } // namespace
 
@@ -49,4 +55,29 @@ void* PtrSlot_Pointer(uint32_t handle)
         return reinterpret_cast<void*>(static_cast<uintptr_t>(handle));
     }
     return Pointers()[handle - 1];
+}
+
+void PtrSlot_Gone(const void* p, size_t size)
+{
+    auto it = Handles().find(p);
+    if (it == Handles().end())
+    {
+        return; // no script names it
+    }
+    const char* bytes = static_cast<const char*>(p);
+    Copies().emplace_back(bytes, bytes + size);
+    Pointers()[it->second - 1] = Copies().back().data();
+    Handles().erase(it);
+}
+
+void PtrSlot_Clear()
+{
+    Pointers().clear();
+    Handles().clear();
+    Copies().clear();
+}
+
+bool PtrSlot_Exists(uint32_t handle)
+{
+    return Handles().count(PtrSlot_Pointer(handle)) != 0;
 }
