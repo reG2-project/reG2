@@ -163,6 +163,19 @@ enum
     k_spawn_cop = 5,
 };
 
+#if defined(GTA2_PORT)
+// Port: how many of the city's own peds have this occupation
+static u8 PortCountPeds(s32 occupation)
+{
+    u8 count = 0;
+    for (const Ped* pPed = gPedPool->GetFirstPed(); pPed; pPed = pPed->mpNext)
+    {
+        count += pPed->IsActive() && pPed->mOccupation == occupation && pPed->mPedType != ped_type::script_created_5;
+    }
+    return count;
+}
+#endif
+
 MATCH_FUNC(0x46E380)
 EXPORT void __stdcall SpawnPedestrianAt(Fix16 xpos, Fix16 ypos, Fix16 zpos, Ang16 rotation)
 {
@@ -170,6 +183,15 @@ EXPORT void __stdcall SpawnPedestrianAt(Fix16 xpos, Fix16 ypos, Fix16 zpos, Ang1
     if (!PortRoomForPeds(1 + kPortAmbientPedReserve, true, "an ambient ped"))
     {
         return;
+    }
+    if (!PortReplaying()) // a demo plays as recorded
+    {
+        // Port: counted afresh. The numbers kept a thief who had left the car he stole, whoever the paramedics had brought
+        // back and a patrolman who had joined an instant gang: no new one came for the rest of the level
+        gNumberMuggersSpawned = PortCountPeds(ped_ocupation_enum::mugger);
+        gNumberCarThiefsSpawned = PortCountPeds(ped_ocupation_enum::car_thief);
+        gNumberWalkingCopsSpawned = PortCountPeds(ped_ocupation_enum::walking_guard_29);
+        gNumberElvisLeadersSpawned = PortCountPeds(ped_ocupation_enum::elvis_leader);
     }
 #endif
     u8 kind = k_spawn_dummy;
