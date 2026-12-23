@@ -22,7 +22,7 @@ std::unique_ptr<net::engine::Scoreboard> gBoard;
 std::vector<net::engine::PlayerRow> gStandings;
 int gStandingsType;
 
-// In the HUD's 640x480 layout, centred on wide screens as one group (PortUiCentred)
+// In the HUD's 640x480 layout, in the middle of the screen as one group (PortUiGroup)
 const s32 kLeft = 40, kRight = 600, kTop = 96;
 const s32 kRowStep = 18;
 const s32 kNameX = kLeft + 12, kNameWidth = 150;
@@ -260,7 +260,7 @@ bool net::engine::DrawScoreboard()
         return false;
     }
     const Scoreboard& b = *gBoard;
-    PortUiCentred centred;
+    PortUiGroup centred(320, 240);
     const s32 headingsY = kTop + 60, rowsY = headingsY + kRowStep;
     const s32 hintY = rowsY + (s32)b.rows.size() * kRowStep + 4;
     const s32 bottom = b.hint.empty() ? hintY + 2 : hintY + kRowStep + 2;

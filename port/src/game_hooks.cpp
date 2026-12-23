@@ -89,42 +89,54 @@ s32 HudWidth(s32 width, s32 height)
     return width < max ? width : max;
 }
 
-// The 640 (or 480) wide layout scaled by the HUD scale, and what the safe area has beyond it: what lies
-// in the outer sixths of the layout stays at that edge of the safe area, the rest is centred with it. Larger than the
-// screen, its outer thirds stay at the edges: the top right's weapon, ammo and power-ups move as one.
+// The 640 (or 480) wide layout scaled by the HUD scale, and what the safe area has beyond it (less than nothing in height
+// where the layout is the larger one): what lies in the outer sixths of the layout stays at that edge of the safe area,
+// the rest is centred with it.
 f32 Offset(f32 pos, f32 layoutSize, s32 screenSize)
 {
     const f32 margin = screenSize * PortSettings::SafeArea();
     const f32 extra = screenSize - 2 * margin - layoutSize * ToF(gViewCamera->mUiScale);
-    const f32 edge = extra < 0 ? layoutSize / 3 : layoutSize / 6;
+    const f32 edge = layoutSize / 6;
     return margin + (pos < edge ? 0.0f : (pos > layoutSize - edge ? extra : extra / 2));
 }
 
-bool sCentred;
+// The PortUiGroup's anchor, negative without one: each position its own.
+f32 sGroupX = -1;
+f32 sGroupY = -1;
 
-// With sCentred, the centre anchor's offset in whole pixels from the left one's: where the layout fills the width,
-// the group draws exactly as when anchored left.
+// A group's offset in whole pixels from the left anchor's: where the layout fills the width, the group draws exactly as
+// when anchored left.
 f32 OffsetX(f32 anchor)
 {
     const s32 width = HudWidth(gViewCamera->mScreenPxWidth, gViewCamera->mScreenPxHeight);
     const s32 inset = (gViewCamera->mScreenPxWidth - width) / 2;
-    if (!sCentred)
+    if (sGroupX < 0)
     {
         return inset + Offset(anchor, 640.0f, width);
     }
     const f32 left = inset + Offset(0.0f, 640.0f, width);
-    return left + static_cast<s32>(Offset(320.0f, 640.0f, width) - left + inset);
+    return left + static_cast<s32>(Offset(sGroupX, 640.0f, width) - left + inset);
+}
+
+// In height only a group can be centred: what lies above y 300, down to the last of four timers, hangs from the top, the
+// briefs and the chat stand on the bottom. With a centred middle the ammo left the weapon and timers covered each other.
+f32 OffsetY(f32 y)
+{
+    const f32 anchor = sGroupY < 0 ? (y < 300 ? 0.0f : 480.0f) : sGroupY;
+    return Offset(anchor, 480.0f, gViewCamera->mScreenPxHeight);
 }
 } // namespace
 
-PortUiCentred::PortUiCentred()
+PortUiGroup::PortUiGroup(float x, float y) : mOuterX(sGroupX), mOuterY(sGroupY)
 {
-    sCentred = true;
+    sGroupX = x < 0 ? sGroupX : x;
+    sGroupY = y < 0 ? sGroupY : y;
 }
 
-PortUiCentred::~PortUiCentred()
+PortUiGroup::~PortUiGroup()
 {
-    sCentred = false;
+    sGroupX = mOuterX;
+    sGroupY = mOuterY;
 }
 
 Fix16 PortUiX(Fix16 x)
@@ -142,7 +154,7 @@ Fix16 PortUiY(Fix16 y)
     {
         return FromF(PortPauseMenu::PlaceUi(ToF(y), true));
     }
-    return FromF(ToF(y) * ToF(gViewCamera->mUiScale) + Offset(ToF(y), 480.0f, gViewCamera->mScreenPxHeight));
+    return FromF(ToF(y) * ToF(gViewCamera->mUiScale) + OffsetY(ToF(y)));
 }
 
 // Text centred in the layout stays centred; otherwise its start (left edge) or its end (right edge)
@@ -176,10 +188,10 @@ Fix16 PortHudUiScale(u32 width, u32 height)
     return scale < byWidth ? scale : byWidth;
 }
 
-Fix16 PortScreenUiScale()
+Fix16 PortScreenUiScale(const Camera* pCamera)
 {
-    const Fix16 byWidth = Fix16(gViewCamera->mScreenPxWidth) / 640;
-    const Fix16 byHeight = Fix16(gViewCamera->mScreenPxHeight) / 480;
+    const Fix16 byWidth = Fix16(pCamera->mScreenPxWidth) / 640;
+    const Fix16 byHeight = Fix16(pCamera->mScreenPxHeight) / 480;
     return byHeight < byWidth ? byHeight : byWidth;
 }
 

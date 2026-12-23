@@ -909,11 +909,12 @@ void Hud_Arrow::UpdateScreenPos()
     factor = kFpOne_7064C4 / ((kFpEight_7064E8 - mTargets.mCurrTarget->mAimZ) + pCamera->mCurPos.mZ);
     // multiply by 64
     Fix16& radius = mRadiusPos;
-    Fix16 projected_radius = ((radius * 64) / (pCamera->mScreenScale.x * factor)) * pCamera->mUiScale;
 #if defined(GTA2_PORT)
-    // Port: CAMERA ZOOM and CAR ZOOM scale mScreenScale but not these 64 pixels a block: taken back out, the arrow
-    // stops before a visible target at every zoom.
-    projected_radius = projected_radius * PortArrowZoom();
+    // Port: CAMERA ZOOM and CAR ZOOM scale mScreenScale but not these 64 pixels a block, HUD SCALE and SAFE AREA scale
+    // mUiScale but not the view: corrected for both, the arrow stops before a visible target at every setting.
+    Fix16 projected_radius = ((radius * 64) / (pCamera->mScreenScale.x * factor)) * PortScreenUiScale(pCamera) * PortArrowZoom();
+#else
+    Fix16 projected_radius = ((radius * 64) / (pCamera->mScreenScale.x * factor)) * pCamera->mUiScale;
 #endif
 
     Fix16 zpos_2;
@@ -3008,6 +3009,11 @@ MATCH_FUNC(0x5d5c80)
 void Hud_PlayerStats::DrawPlayerStats()
 {
     Player* pPlayer = gGame_0x40->mLocalPlayer;
+#if defined(GTA2_PORT)
+    // Port: widescreen HUD, all of it stays at the right edge, with the CLOCK beside it. A network game's has the other
+    // players on the left.
+    PortUiGroup right(bStartNetworkGame ? -1 : 640);
+#endif
 
     s16 ammo_idx = pPlayer->mCurrWeaponIdx;
     if (ammo_idx == -1)

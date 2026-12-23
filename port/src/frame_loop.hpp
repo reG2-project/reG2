@@ -63,7 +63,7 @@ class StepLocked
 // After a load or a new screen size: no backlog, nothing to interpolate from.
 void Reset();
 
-// SHOW FPS: the frames drawn per second, at the top right, under the health.
+// SHOW FPS: the frames drawn per second, at the right, under the weapon and the power-ups.
 void DrawFps();
 
 // The FRAME LIMIT setting changed.

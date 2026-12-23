@@ -289,6 +289,8 @@ void net::engine::DrawOverlay()
     {
         DrawStringScaled(gChatLines[i].text.data(), 8, chatY, gStyleTextFont);
     }
+    // From here on one group from the top: a round's results with the maps to vote for reach past the middle
+    PortUiGroup top(-1, 0);
     // The scoreboard instead of the panel, the announcement and the banner, which it would cover
     const bool board = DrawScoreboard();
     // The panel near the top (the HUD's score and wanted level are above it), the announcement under it
@@ -317,6 +319,7 @@ void net::engine::DrawOverlay()
     }
     if (gBanner[0] && !board)
     {
+        PortUiGroup middle(-1, 240);
         const s32 bw = Frontend::GetMaxTextWidth(gBanner, gStyleMessageFont);
         DrawStringScaled(gBanner, (w - bw) / 2, h / 2 - 24, gStyleMessageFont);
     }

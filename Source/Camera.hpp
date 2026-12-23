@@ -218,11 +218,21 @@ EXTERN_GLOBAL(Camera*, gViewCamera);
 Fix16 PortUiX(Fix16 x);
 Fix16 PortUiY(Fix16 y);
 Fix16 PortUiStringX(const wchar_t* pStr, Fix16 x, u16 font);
-// While one exists, every x position uses the centre anchor, so a group spanning the layout stays together.
-struct PortUiCentred
+// While one exists, every position uses its anchor in the 640x480 layout (x 320 the centre, 640 the right edge; y 0 the
+// top, 240 the middle; negative: as without it), so what belongs together stays together.
+struct PortUiGroup
 {
-    PortUiCentred();
-    ~PortUiCentred();
+    explicit PortUiGroup(float x, float y = -1.0f);
+    ~PortUiGroup();
+    float mOuterX; // the anchors before
+    float mOuterY;
+};
+// A group spanning the layout's width.
+struct PortUiCentred : PortUiGroup
+{
+    PortUiCentred() : PortUiGroup(320)
+    {
+    }
 };
 // The screen's width over that of a 4:3 screen of the same height (1 when not wider).
 Fix16 PortViewWidthFactor();
@@ -249,7 +259,7 @@ Fix16 PortCarCameraZoom(Fix16 zoom);
 // The HUD's scale on a screen of that size, with the HUD scale and safe area settings.
 Fix16 PortHudUiScale(u32 width, u32 height);
 // The 640x480 layout's scale that fits the screen, without the HUD settings.
-Fix16 PortScreenUiScale();
+Fix16 PortScreenUiScale(const Camera* pCamera = gViewCamera);
 #define UI_X(x) PortUiX(x)
 #define UI_Y(y) PortUiY(y)
 #define UI_STR_X(str, x, font) PortUiStringX(str, x, font)

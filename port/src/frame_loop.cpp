@@ -534,8 +534,8 @@ void DrawFps()
     }
     wchar_t text[32];
     PortSettings::Format(text, GTA2_COUNTOF(text), PortSettings::Translate(L"%u FPS"), sFps);
-    // Clear of the briefs along the bottom and of the power-ups' icons lower on the right.
-    DrawStringScaled(text, Fix16(636 - Frontend::GetMaxTextWidth(text, gDebugFont)), Fix16(48), gDebugFont);
+    // Clear of the briefs along the bottom and under the weapon, the power-ups and their number on the right.
+    DrawStringScaled(text, Fix16(636 - Frontend::GetMaxTextWidth(text, gDebugFont)), Fix16(152), gDebugFont);
 }
 
 u32 StepsBeforeDraw()

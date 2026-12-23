@@ -930,6 +930,10 @@ void Draw()
         DrawPosition(scale, briefRight, briefTop); // a network game has the ping there
     }
     UseGameStyle();
+    if (result == PortMenu::kLowered || result == PortMenu::kRaised)
+    {
+        gHud_2B00->RecalcTextLayout(); // a setting changed by the mouse measured the HUD's texts in the menu's fonts
+    }
     f32 rowTop;
     f32 rowStep;
     if (PortMenu::OnStatistics(&rowTop, &rowStep))
