@@ -17,6 +17,9 @@
 #include "input_bits.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/net_hooks.hpp" // gPortServer
+#include "winmain.hpp" // bStartNetworkGame
+
+bool port_ControlHeld(int control); // compat/src/pad.cpp
 #endif
 
 #define ATTRACT_COUNT 3
@@ -357,13 +360,13 @@ void InputDevices::flush_keyboard_and_gamepad()
     }
 #if defined(GTA2_PORT)
     // Port: keys stuck after Alt+Tab. The flushed events can hold key releases, so the held keys are read back from
-    // the keyboard.
+    // the keyboard, the second keys and the gamepad.
     BYTE keys[256];
     if (gKeyboardDevice && SUCCEEDED(gKeyboardDevice->GetDeviceState(sizeof(keys), keys)))
     {
         for (s32 input = 0; input < 12; input++)
         {
-            if (sControlDeviceType[input] == 0 && !(keys[sPlayerControlsBinding[input] & 0xFF] & 0x80))
+            if (sControlDeviceType[input] == 0 && !(keys[sPlayerControlsBinding[input] & 0xFF] & 0x80) && !port_ControlHeld(input))
             {
                 gInputRecorder.clear_input(input);
             }
@@ -470,7 +473,13 @@ void InputDevices::read_input_device(s32* input_bits, bool bApplyKeyboardControl
             }
 #endif
 
+#if defined(GTA2_PORT)
+            // Port: a network game goes on under the pause menu and a chat line, so a control let go there ends too
+            if (!gHud_2B00->IsInputKeyConsumed(sKeyboardDeviceData.dwOfs) ||
+                (bStartNetworkGame && !(sKeyboardDeviceData.dwData & 0x80)))
+#else
             if (!gHud_2B00->IsInputKeyConsumed(sKeyboardDeviceData.dwOfs))
+#endif
             {
                 // The pad fields are read directly: VC6 keeps them in edi/edx across the loop and
                 // reloads them after each set/clear call, as the original does
@@ -1170,6 +1179,14 @@ u32 InputRecorder_67F8B0::get_input_bits()
                 }
                 InputRecorder_67F8B0::replay_save(control_status);
             }
+#if defined(GTA2_PORT)
+            else
+            {
+                // Port: without the window's focus nothing is held: the player walked, drove or fired on by himself. The
+                // bits stay for its return, which drops those let go meanwhile (flush_keyboard_and_gamepad).
+                return 0;
+            }
+#endif
             break;
     }
 

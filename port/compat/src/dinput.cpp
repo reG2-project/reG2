@@ -505,6 +505,9 @@ void port_OnInputEvent(const SDL_Event& e)
                     pDev->Push(dik, 0);
                 }
             }
+            // In a game only flush_keyboard_and_gamepad asks for the state, on the return to the window: a press kept until
+            // then would show the key as still held
+            memset(pDev->mLatched, 0, sizeof(pDev->mLatched));
         }
         return;
     }

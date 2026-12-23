@@ -103,7 +103,7 @@ int port_GetAltBinding(int control);
 void port_SetAltBinding(int control, int code);
 int port_DefaultAltBinding(int control);
 // In game, a second key (and no control's key) reaches the game only as its control's key: the game reads
-// one key event per step.
+// one key event per step. True too for a control's own key let go while its second key or the gamepad holds it.
 bool port_AltKeyInGame(DWORD dik);
 // The layout's letter on the key at that DIK code's position (dinput.cpp), 0 if not a letter.
 int port_KeyLetter(int dik);

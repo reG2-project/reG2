@@ -69,6 +69,7 @@ int sAlt[kNumBindings];
 bool sAltRead;
 int sPad[kNumBindings]; // pad_<n>, read once: port_UpdatePad wants them several times a frame
 bool sPadRead;
+float sWheelTurn; // a touchpad or a fine wheel sends a notch in parts: they add up, as in the menus (mouse.cpp)
 int sWheelCode; // a wheel notch holds its control down for two steps
 unsigned sWheelUntil;
 SDL_Gamepad* sRumblePad; // shaking (port_Rumble) until sRumbleEnd, in SDL ticks
@@ -280,7 +281,11 @@ void Press(int control, bool down)
     {
         sHeldKey[control] = KeyFor(control);
     }
-    port_PushKey(sHeldKey[control], down);
+    // Let go with the control's own key still held: that key's release ends it.
+    if (down || !sKeyDown[sHeldKey[control]])
+    {
+        port_PushKey(sHeldKey[control], down);
+    }
 }
 
 void Tap(DWORD dik)
@@ -530,7 +535,8 @@ bool port_AltKeyInGame(DWORD dik)
     {
         if (Presses(i) && KeyFor(i) == dik)
         {
-            return false;
+            // Let go while the second key or the gamepad holds the control: Press ends that.
+            return !sKeyDown[dik] && sHeld[i] && sHeldKey[i] == dik;
         }
         alt = alt || (Presses(i) && port_GetAltBinding(i) == static_cast<int>(dik));
     }
@@ -679,9 +685,11 @@ void port_PadEvent(const SDL_Event& e)
             }
             break;
         case SDL_EVENT_MOUSE_WHEEL:
-            if (e.wheel.y != 0.0f)
+            sWheelTurn += e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y;
+            if (const int notches = static_cast<int>(sWheelTurn))
             {
-                const int code = (e.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y) > 0 ? kWheelUpCode : kWheelDownCode;
+                sWheelTurn -= notches;
+                const int code = notches > 0 ? kWheelUpCode : kWheelDownCode;
                 sCapturedKey = code;
                 if (port_GameRunning() && port_FrameCount() > sWheelUntil)
                 {
