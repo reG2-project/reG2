@@ -4398,6 +4398,11 @@ bool Ped::PoolUpdate()
         }
         else
         {
+#if defined(GTA2_PORT)
+            // Port: only the living speak, in the original the dead do too. They still count the timer and draw its random
+            // number, so demos and replays run as recorded.
+            if (!isDead())
+#endif
             SetVoiceEventIfNotOnFire(ped_voice_event::elvis_ambient_23);
             gElvisVoiceTimer = gRng.get_int(300) + 450;
         }
@@ -10891,6 +10896,14 @@ Sprite* Ped::GetSprite() const
     }
     else
     {
+#if defined(GTA2_PORT)
+        // Port: none without a body either. The player has no body and no car once the train he rides blows up, until he
+        // respawns, and the minimap asks for his sprite in between; the original reads the missing body.
+        if (!this->mGameObject)
+        {
+            return NULL;
+        }
+#endif
         return this->mGameObject->mSpritePtr;
     }
 }
