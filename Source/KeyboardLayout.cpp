@@ -49,7 +49,12 @@ void KeyboardLayout::ReadCfg(FILE* Stream, wchar_t* pOut)
     for (;;)
     {
         const wchar_t read_char = fgetc(Stream);
+#if defined(GTA2_PORT)
+        // Port: a file with fewer lines than keys. The original never found the end and wrote over the stack.
+        if (is_line_break_or_space(read_char) || feof(Stream))
+#else
         if (is_line_break_or_space(read_char))
+#endif
         {
             pOut[i] = 0;
             return;
@@ -112,6 +117,13 @@ void KeyboardLayout::LoadKbCfg()
     }
 #endif
     FILE* hConfigFile = fopen(FileName, "rt");
+#if defined(GTA2_PORT)
+    // Port: the western game data has no rus_kb.cfg. The original ends with an error there.
+    if (!hConfigFile)
+    {
+        hConfigFile = fopen("data\\keyboard\\eng_kb.cfg", "rt");
+    }
+#endif
     if (!hConfigFile)
     {
         FatalError(Gta2Error::KeyboardTypeFileOpenError, "C:\\Splitting\\Gta2\\Source\\keybrd.cpp", 187);
