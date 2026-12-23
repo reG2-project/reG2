@@ -541,6 +541,9 @@ class Car
     EXPORT void DoBrake();
     EXPORT void DoBrakeAndHandbrake();
     EXPORT void SetDriver(Ped* pNewDriver);
+#if defined(GTA2_PORT)
+    void PortChaserLeaves(Ped* pPed);
+#endif
     EXPORT void TriggerCarAlarm();
     EXPORT void SetDummyControl();
     EXPORT void StartLightFlashing();
