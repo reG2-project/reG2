@@ -2457,6 +2457,14 @@ void Player::ResetAuxCamera()
 MATCH_FUNC(0x569600)
 void Player::StartRemoteControl(Car* pCar)
 {
+#if defined(GTA2_PORT)
+    // Port: a player at that car's wheel gets out first. The original leaves him in and only takes its own driver out
+    // at the end: the car is then without a driver, gives its physics back, and the player's next input crashes.
+    if (pCar->mDriver == mPlayerPed)
+    {
+        mPlayerPed->PortLeaveCarNow();
+    }
+#endif
     mAuxPed = gPedManager->SpawnDriver(pCar);
 #if defined(GTA2_PORT)
     if (!mAuxPed)

@@ -9932,6 +9932,18 @@ void Ped::EnterCarStateMachine()
     }
 }
 
+#if defined(GTA2_PORT)
+// Port: what the exit key starts (Player::HandleControls), with the two steps that follow it done at once.
+void Ped::PortLeaveCarNow()
+{
+    SetObjective2(objectives_enum::no_obj_0);
+    SetObjective(objectives_enum::leave_car_36);
+    SetTargetObjectiveCar(mCar);
+    LeaveTargetObjectiveCar();
+    ExitCarStateMachine();
+}
+#endif
+
 MATCH_FUNC(0x46c250)
 void Ped::ExitCarStateMachine()
 {

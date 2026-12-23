@@ -347,6 +347,10 @@ class Ped
     EXPORT void AttackCar();
     EXPORT void AttackObject();
   public:
+#if defined(GTA2_PORT)
+    // Port: out of the car through its door in this very step.
+    void PortLeaveCarNow();
+#endif
     EXPORT Sprite* GetSprite() const;
     EXPORT void SetupFollower(const Ped* pToFollow, s32 weaponIdx);
     EXPORT bool CanBeRecruitedToGroup(const PedGroup* pGroup) const;
