@@ -8,7 +8,13 @@
 #include "rng.hpp"
 #include "crt_stubs.hpp"
 
+#if defined(GTA2_PORT)
+// Port: as many as there can be peds. With all of the original's 20 in use New returned NULL, which most of its callers
+// don't check
+DEFINE_GLOBAL_ARRAY(PedGroup, pedGroups, GTA2_COUNTOF(gPedPool->mPool.mPool), 0x67EF20);
+#else
 DEFINE_GLOBAL_ARRAY(PedGroup, pedGroups, 20, 0x67EF20);
+#endif
 DEFINE_STATIC_GLOBAL_INIT(Fix16, kNoNearestDistance, Fix16(0x270F00, 0), 0x67F60C);
 DEFINE_GLOBAL_INIT(Fix16, kFpTwo_67F608, Fix16(2), 0x67F608);
 DEFINE_GLOBAL(Fix16, kFpZero_67F610, 0x67F610);
@@ -1267,7 +1273,11 @@ void PedGroup::ResetAllGroups()
     ResetMemberCarDoor();
 
     PedGroup* pIter = pedGroups;
+#if defined(GTA2_PORT)
+    for (s32 i = 0; i < GTA2_COUNTOF_S(pedGroups); i++)
+#else
     for (s32 i = 0; i < 20; i++)
+#endif
     {
         pIter->Reset();
         pIter++;
@@ -1277,9 +1287,20 @@ void PedGroup::ResetAllGroups()
 MATCH_FUNC(0x4cb0d0)
 PedGroup* PedGroup::New()
 {
+#if defined(GTA2_PORT)
+    for (s32 i = 0; i < GTA2_COUNTOF_S(pedGroups); i++)
+#else
     for (s32 i = 0; i < 20; i++)
+#endif
     {
+#if defined(GTA2_PORT)
+        // Port: also one that nobody is in any more: its leader, alone in it, has joined another (scripts do that) or forgot
+        // it (Ped::ResetForPlayerRespawn), or it never got one (AmbulanceTask::SpawnParamedicCrew gives up after New)
+        const PedGroup& group = pedGroups[i];
+        if (!group.get_in_use() || (!group.mCount34 && (!group.mPedLeader || group.mPedLeader->mPedGroup != &group)))
+#else
         if (!pedGroups[i].get_in_use())
+#endif
         {
             pedGroups[i].Reset();
             pedGroups[i].set_in_use();
