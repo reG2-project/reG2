@@ -1,6 +1,7 @@
 #include "Player.hpp"
 #if defined(GTA2_PORT)
-// Port: the autosave's restore, TWIN STICK, the network players' HUD colours, the network game's kill cam and corpses.
+// Port: the autosave's restore, TWIN STICK, the network players' HUD colours, the network game's kill cam and corpses,
+// TAUNT REACTIONS.
 #include "../port/src/net_hooks.hpp"
 #include "char.hpp"
 #include "char_anim_state_more.hpp"
@@ -8,6 +9,7 @@
 #include "../port/src/saves.hpp"
 #include "../port/src/twin_stick.hpp"
 #include "../port/src/player_looks.hpp"
+#include "../port/src/taunt_reactions.hpp"
 #endif
 #include "car_shop_type.hpp"
 #include "hud_message_priority.hpp"
@@ -1657,6 +1659,8 @@ void Player::DoPedControlInputs(Ped* pPed)
 #if defined(GTA2_PORT)
     // Port: TWIN STICK controls on foot, after the original's.
     PortTwinStick::PedControls(this, pPed);
+    // Port: TAUNT REACTIONS, the peds around answer the burp or fart above.
+    PortTauntReactions::PedControls(pPed, pPed->mGameObject && mNowSpecial1Pressed && mSpecial1Changed && !mNowAttackPressed);
 #endif
 }
 

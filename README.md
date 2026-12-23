@@ -80,7 +80,7 @@ so report their bugs there.
 
 On first start, CHOOSE YOUR STYLE asks how you want to play. CLASSIC is the game as it was in 1999:
 same lighting, same controls, saves at churches only. ENHANCED turns on refined lights and shadows, the
-day and night cycle, twin stick controls, autosave, job retry and frenzy respawn. Nothing is forced: every extra below
+day and night cycle, twin stick controls, autosave, job retry, frenzy respawn and taunt reactions. Nothing is forced: every extra below
 can be turned on or off later in OPTIONS (start menu, or Escape in game), one by one.
 
 ![CHOOSE YOUR STYLE](docs/images/pc_welcome.png)
@@ -140,6 +140,10 @@ them, and the streets you have yet to visit stay dark. Zoom in, look around and 
 
 ![The map of Residential, partly explored](docs/images/pc_city_map.png)
 
+**Taunt reactions.** GAME > TAUNT REACTIONS: burp or fart (HORN OR TAUNT on foot) next to people and they answer it,
+the police with their own lines. Keep at it and they lose patience: a passer-by runs off at the third, cops and gang members
+come to punch you at the fifth (a cop's punch means BUSTED), and an armed gang member pulls his gun at the eighth.
+Single player only.
 **More languages.** On top of GTA2's English, French, German, Italian, Spanish and Japanese, reG2 is translated
 into Polish, Portuguese (Brazil and Portugal), Dutch, Russian, Ukrainian and Turkish.
 
