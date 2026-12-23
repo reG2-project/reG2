@@ -2716,6 +2716,11 @@ EXPORT bool __stdcall Start_NetworkGame(HINSTANCE hInstance)
     gGameSession.init();
     if (bStartNetworkGame)
     {
+#if defined(GTA2_PORT)
+        // Port: here a network game can follow a single player one. The bonus stage flag, which init() leaves as it is,
+        // gave every player one life: no corpse at a death and no view of it.
+        gGameSession.SetBonusStage(0);
+#endif
         HKEY hKey;
         if (!gRegistry.CreateNetworkRoot(&hKey))
         {

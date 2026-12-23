@@ -347,7 +347,7 @@ steps don't depend on it, an arena's world is the same tick by tick without it),
   which the snapshots carry (the world entity's; a client resimulates with the last it got). The cameras follow the same peds and cars on both ends, so they agree but for a misprediction; a player
   a snapshot moves more than 8 blocks (its first snapshot, a respawn) gets its camera there at once, as the server's.
 - **Joining and leaving** (`engine/slots.cpp`): a slot without a client is out of the game the way the game handles a
-  player who left (its ped walks on as a pedestrian). A joining client gets a new player ped at the next restart zone,
+  player who left (its ped walks on as a pedestrian, with an id of its own; its corpse, if it was dead, goes). A joining client gets a new player ped at the next restart zone,
   on a block nobody stands on ("Maps and players"), and an empty score. Snapshots carry the slots in the game, and clients mirror them. The others read "BOB joined",
   "BOB is back", "BOB left" or "BOB was kicked" (the server's notices).
 - **Idle when empty**: a server with nobody to play for (no client connected or connecting, no arena bot) runs no

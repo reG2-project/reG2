@@ -94,7 +94,14 @@ void net::engine::TakeOutOfGame(int slot)
         gTagGame.mFugitive = gTagGame.mFugitive == p ? NULL : gTagGame.mFugitive;
     }
     ForgetKillCams(slot); // a new player in the slot isn't the killer
+    EndDeath(p); // its corpse goes too: left as a pedestrian, it has the id 0, as every other dead player's
     p->Disconnect(); // keeps its ped pointer, as the game does: the HUD and camera of a local slot use it
+    if (p->mPlayerPed)
+    {
+        // The pedestrian it leaves had the slot's id, which the next player's gets too: a client takes no snapshot with
+        // an id in it twice
+        p->mPlayerPed->mId = gPedId++;
+    }
 }
 
 // No client in this slot at the game's start: the ped the map script made goes, not a pedestrian in a player's look

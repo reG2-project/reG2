@@ -188,14 +188,15 @@ void net::engine::StopNetworkGame()
 
 namespace
 {
-// winmain.cpp, a network game over: the next at once when the netcode changed the map
+// winmain.cpp, a network game over: the next at once when the netcode changed the map, unless the player left meanwhile
 bool NextNetworkGame()
 {
-    if (!gNextPending)
+    const bool next = gNextPending && !gLeftForMenu;
+    gNextPending = false;
+    if (!next)
     {
         return false;
     }
-    gNextPending = false;
     net::engine::PrintSoundDiag("the old game's end");
     // The game takes the map's files from its session, which Start_NetworkGame set once for the first game
     char path[260];
