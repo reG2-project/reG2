@@ -204,6 +204,14 @@ void Garage::GaragesService()
     u8 corner2;
     Fix16_Point car_pos;
 
+#if defined(GTA2_PORT)
+    // Port: a player who no longer drives the car (it blew up) has his controls back. The original gives them back only
+    // at the end, and only to whoever still drives it.
+    if (mState >= garage_state::pushing_2 && mDriver && mDriver->mPlayer && mParkingCar->mDriver != mDriver)
+    {
+        mDriver->mPlayer->EnableAllControls();
+    }
+#endif
     switch (mState)
     {
         case garage_state::waiting_for_car_1:
@@ -288,6 +296,15 @@ void Garage::GaragesService()
 
         case garage_state::pushing_2:
         {
+#if defined(GTA2_PORT)
+            // Port: the car may be gone here too, which the original does not check: a wreck that sticks in the doorway is
+            // removed once no player sees it.
+            if (!mParkingCar->mCarSprite)
+            {
+                mState = garage_state::park_finished_3;
+                return;
+            }
+#endif
             if (!mParkingCar->mPhysics)
             {
                 mParkingCar->SetupCarPhysicsAndSpriteBindingWithTrailer();

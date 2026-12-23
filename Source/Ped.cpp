@@ -12055,6 +12055,15 @@ bool Ped::IsNearestSpriteACar() const
 MATCH_FUNC(0x470200)
 void Ped::StartPedWalking(Fix16 xpos, Fix16 ypos, Fix16 zpos)
 {
+#if defined(GTA2_PORT)
+    // Port: whoever is on foot already (he got out just before a garage took over his car) is moved there. The original
+    // gives him a second body, and the first stays behind for good.
+    if (mGameObject)
+    {
+        mGameObject->Teleport(xpos, ypos, zpos);
+        return;
+    }
+#endif
     Ped::AllocCharB4(xpos, ypos, zpos);
     SetRemap(get_remap());
     if (mPedType == ped_type::player_2)

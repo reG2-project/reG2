@@ -5429,18 +5429,6 @@ void Car::UpdateLights()
 MATCH_FUNC(0x442170)
 bool Car::IsCarInConditionsToDespawn() const
 {
-#if defined(GTA2_PORT)
-    // Port: the kill cam looks away from a player's corpse, but a car it lies in stays as in the original, whose view
-    // never leaves it: Player::GetPlayerCar returns it (the car radio reads it)
-    for (u8 i = 0; i < gGame_0x40->mNumPlayers; i++)
-    {
-        Player* pPlayer = gGame_0x40->mPlayers[i];
-        if (pPlayer->mInUse && pPlayer->GetPlayerCar() == this)
-        {
-            return false;
-        }
-    }
-#endif
     Ped* pDriver = mDriver;
     if ((!pDriver || !pDriver->mPlayer) && !IsVisibleToAnyPlayer())
     {
@@ -5563,6 +5551,21 @@ void Car::ManageDespawning()
 MATCH_FUNC(0x4424c0)
 bool Car::UpdateCarDespawnStatus()
 {
+#if defined(GTA2_PORT)
+    // Port: a car a player's corpse lies in stays until the respawn: the camera and the car radio read it
+    // (Player::GetPlayerCar). The original removes one in a garage at once; others would go while the kill cam looks away.
+    if (mDespawnStatus == car_despawn_status::despawn_soon_3 || mDespawnStatus == car_despawn_status::despawn_pending_2)
+    {
+        for (u8 i = 0; i < gGame_0x40->mNumPlayers; i++)
+        {
+            Player* pPlayer = gGame_0x40->mPlayers[i];
+            if (pPlayer->mInUse && pPlayer->GetPlayerCar() == this)
+            {
+                return false;
+            }
+        }
+    }
+#endif
     switch (mDespawnStatus)
     {
         case car_despawn_status::despawn_soon_3:
