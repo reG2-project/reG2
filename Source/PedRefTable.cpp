@@ -5,6 +5,14 @@ DEFINE_GLOBAL(PedRefTable*, gPedRefTable_7F8, 0x703398);
 MATCH_FUNC(0x59b060)
 u8 PedRefTable::AllocForPed(s32 ped_id)
 {
+#if defined(GTA2_PORT)
+    // Port: no entry for id 0 (an arrested player's stand-in): with that id it counts as free, so the next one who fired
+    // got it too and lost it when the stand-in was removed
+    if (!ped_id)
+    {
+        return 0;
+    }
+#endif
     PedRef* pIter = &mEntries[1];
     for (u8 i = 1; i < GTA2_COUNTOF(mEntries); pIter++, i++)
     {

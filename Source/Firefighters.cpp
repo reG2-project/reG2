@@ -295,6 +295,11 @@ void Firefighter::Reset()
     this->mState = firefighter_state::idle_0;
     this->mbActive = 0;
     this->mCar = NULL;
+#if defined(GTA2_PORT)
+    // Port: the fireman too: the next call, called off before it had one, took away the orders of whoever had his place in
+    // the pool by then (deinit)
+    this->mPed = NULL;
+#endif
 }
 
 MATCH_FUNC(0x4a85f0)

@@ -866,7 +866,10 @@ void Ped::CopyStatsFromPed(const Ped* pSrc)
     mObjectiveTargetY = pSrc->mObjectiveTargetY;
     mObjectiveTargetZ = pSrc->mObjectiveTargetZ;
     mpObj2C = pSrc->mpObj2C;
+#if !defined(GTA2_PORT)
+    // Port: each keeps his own entry: it holds his id, which isn't copied, so a new leader's shots counted for the dead one
     mPedRefIdx = pSrc->mPedRefIdx;
+#endif
     mStoredPedState1 = pSrc->mStoredPedState1;
     mStoredPedState2 = pSrc->mStoredPedState2;
     mInvulnerability = pSrc->mInvulnerability;
@@ -1445,13 +1448,20 @@ void Ped::SpawnDriverRunAway(Car* pCar, Ped* pCarThief)
                 // Its draw is the car's (port/src/rand/owner.hpp): a shot that hits the car on one end only, often an
                 // unkeyed bullet, then leaves the game's stream alone
                 PortRand::Scope owner(pCar);
-#endif
-                Ped* pPed = gPedManager->SpawnRunAwayGuy();
-#if defined(GTA2_PORT)
+                // Port: only the traffic's dummy driver is replaced by a runaway. A real one (he took his stolen car back)
+                // runs himself: he was replaced too and sat on in the car, seen by no one
+                Ped* pPed = pCar->mDriver;
+                if (pPed->get_occupation() == ped_ocupation_enum::dummy_driver_4)
+                {
+                    pPed = gPedManager->SpawnRunAwayGuy();
+                }
                 if (!pPed)
                 {
                     return; // a full ped pool: the car keeps its dummy driver
                 }
+                pPed->SetPedType(ped_type::dummy_with_occupation_6);
+#else
+                Ped* pPed = gPedManager->SpawnRunAwayGuy();
 #endif
                 pPed->set_occupation(ped_ocupation_enum::scared_driver_50);
                 pCar->mDriver = pPed;
@@ -4073,6 +4083,10 @@ void Ped::ForceDoNothing()
             if (mCar->mAI->mRouteIdx > 0)
             {
                 gRouteFinder->CancelRoute(mCar->mAI->mRouteIdx);
+#if defined(GTA2_PORT)
+                // Port: the number is free for another car now; kept, this car would cancel that one's route later
+                mCar->mAI->mRouteIdx = -1;
+#endif
             }
         }
 
@@ -7390,6 +7404,9 @@ void Ped::KillCharAnyMeans()
                     if (route_idx > 0)
                     {
                         gRouteFinder->CancelRoute(route_idx);
+#if defined(GTA2_PORT)
+                        mCar->mAI->mRouteIdx = -1; // Port: as in ForceDoNothing
+#endif
                     }
                 }
                 if (mCar->mpChaseTask)
@@ -7420,6 +7437,9 @@ void Ped::KillCharAnyMeans()
                     if (route_idx > 0)
                     {
                         gRouteFinder->CancelRoute(route_idx);
+#if defined(GTA2_PORT)
+                        mCar->mAI->mRouteIdx = -1; // Port: as in ForceDoNothing
+#endif
                     }
                 }
                 if (mCar->mpChaseTask)

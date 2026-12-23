@@ -92,8 +92,8 @@ void net::engine::GuardPeds()
             ForceOutBesideCar(ped, car);
         }
     }
-    // Any other ped driving a car with another driver or none (Ped::HandleShootingAtCar seats a scared one over a dummy_3
-    // driver; two entries predicted into one tick): getting out, it clears that seat or reads no driver (Car::ClearDriver)
+    // Any other ped driving a car with another driver or none (two entries predicted into one tick): getting out, it
+    // clears that seat or reads no driver (Car::ClearDriver)
     for (Ped* p = gPedPool->mPool.mpPrev; p; p = p->mpNext)
     {
         Car* car = p->mCar;
