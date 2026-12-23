@@ -44,13 +44,19 @@ class CarChaseTask
 };
 GTA2_ASSERT_SIZEOF_ALWAYS(CarChaseTask, 0x40);
 
-// Fixed table of the 20 chase tasks
+// Fixed table of the chase tasks, 20 in the original
 class CarChaseTaskTable
 {
   public:
     enum
     {
+#if defined(GTA2_PORT)
+        // Port: with the original's 20 in use AllocateEntry returned NULL, which none of its callers checks. More cars
+        // than this never have a task at once; the loops count in a u8
+        k_max_entries = 255
+#else
         k_max_entries = 20
+#endif
     };
 
     EXPORT CarChaseTask* AllocateEntry();
@@ -71,6 +77,8 @@ class CarChaseTaskTable
 
     CarChaseTask mEntries[k_max_entries]; // 0x0
 };
+#if !defined(GTA2_PORT) // Port: more entries
 GTA2_ASSERT_SIZEOF_ALWAYS(CarChaseTaskTable, 0x500);
+#endif
 
 EXTERN_GLOBAL(CarChaseTaskTable*, gCarChaseTaskTable);

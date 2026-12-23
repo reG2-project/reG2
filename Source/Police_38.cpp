@@ -16,6 +16,9 @@
 #include "RouteFinder.hpp"
 #include "CarAI.hpp"
 #include "ped_graphic_type.hpp"
+#if defined(GTA2_PORT)
+#include <algorithm>
+#endif
 
 DEFINE_GLOBAL(Fix16, kFpZero_6FECE8, 0x6FECE8);
 DEFINE_STATIC_GLOBAL_INIT(Fix16, kFpTen, Fix16(10), 0x6FED54);
@@ -98,6 +101,16 @@ void PoliceCrew::RemoveFromPursuit()
         && mState != police_crew_state::patrol_1 
         && mState != police_crew_state::shutdown_6))
     {
+#if defined(GTA2_PORT)
+        // Port: AddToPursuit does not count a crew if the list is full, nor one still in its place there from the last pursuit.
+        // The original took it off all the same, and the number went from 0 to 255
+        PoliceCrew** pEnd = mpPursuitTarget->mCrews + mpPursuitTarget->mNumCrews;
+        if (std::find(mpPursuitTarget->mCrews, pEnd, this) == pEnd)
+        {
+            mState = police_crew_state::shutdown_6;
+            return;
+        }
+#endif
         u8 last_idx = mpPursuitTarget->mNumCrews - 1;
         PoliceCrew* pLastCrew = mpPursuitTarget->mCrews[last_idx];
         if (pLastCrew == this)

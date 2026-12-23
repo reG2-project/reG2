@@ -1090,6 +1090,13 @@ bool Police::TryAssignCarCrewToCriminal(Car* pCar, Ped* pCriminal)
         return false;
     }
 
+#if defined(GTA2_PORT)
+    // Port: a policeman on patrol can have lost his car. The original then took the first crew without one, and crashed
+    if (!pCar)
+    {
+        return false;
+    }
+#endif
     PoliceCrew* pCrew = FindCrewInCar(this, pCar);
     if (pCrew == NULL)
     {
@@ -1102,6 +1109,13 @@ bool Police::TryAssignCarCrewToCriminal(Car* pCar, Ped* pCriminal)
     }
 
     pPursuitTarget->mState = pursuit_state::active_3;
+#if defined(GTA2_PORT)
+    // Port: the crew stayed on the list of the one it was after until now
+    if (pCrew->mpPursuitTarget != pPursuitTarget)
+    {
+        pCrew->UnlinkFromPursuitTarget();
+    }
+#endif
     pCrew->mpPursuitTarget = pPursuitTarget;
     pCrew->mState = police_crew_state::pursue_or_chase_5;
     pCrew->AddToPursuit();
