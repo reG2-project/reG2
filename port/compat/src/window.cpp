@@ -17,6 +17,8 @@
     #include "../../src/touch_controls.hpp"
 #endif
 
+void __stdcall ApplyChangedScreenSettings(); // Source/winmain.cpp
+
 namespace
 {
 struct Window
@@ -46,6 +48,7 @@ Window* sMainWindow;
 #if defined(__ANDROID__)
 Uint64 sFocusLostAt; // 0 while focused
 #endif
+Uint64 sResizedAt; // the window changed size; a running game takes it once it settles
 bool sFullscreen; // as asked: SDL reports the change later, after a resize event
 int sCursorCount;
 
@@ -108,6 +111,7 @@ void Translate(const SDL_Event& e)
             {
                 port_SaveWindowSize(e.window.data1, e.window.data2);
             }
+            sResizedAt = SDL_GetTicks();
             port_UpdateGameResolution();
             break;
         case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
@@ -319,6 +323,14 @@ BOOL WINAPI PeekMessageA(MSG* pMsg, HWND, UINT, UINT, UINT flags)
 #endif
             port_UpdatePad();
         }
+#if !defined(__EMSCRIPTEN__) // port_WebYield does it
+        // The game reads its screen size when the window gets the focus: until then a resize would leave black bars.
+        if (sResizedAt && SDL_GetTicks() - sResizedAt >= 200 && port_GameRunning())
+        {
+            sResizedAt = 0;
+            ApplyChangedScreenSettings();
+        }
+#endif
 #if defined(__ANDROID__)
         // Away longer than turning the phone over takes (its focus comes back within a few tenths of a second)
         if (sFocusLostAt && SDL_GetTicks() - sFocusLostAt > 500)

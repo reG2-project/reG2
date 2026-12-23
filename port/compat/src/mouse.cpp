@@ -115,9 +115,10 @@ void port_MouseEndFrame()
         sCursorSet = true;
         port_SetGameCursor();
     }
-    // TWIN STICK aims with the mouse: kept in the window, the HUD's reticle in place of the cursor.
+    // TWIN STICK aims with the mouse: kept in the window, the HUD's reticle in place of the cursor. In every vehicle
+    // too, where a click attacks: outside the window it would go to another one.
     static bool sGrabbed;
-    const bool grab = port_GameRunning() && !port_MenuUsesMouse() && port_TwinStickAims();
+    const bool grab = port_GameRunning() && !port_MenuUsesMouse() && (port_TwinStickAims() || port_TwinStick() == 2);
     SDL_Window* pWindow = port_MainSDLWindow();
     if (grab != sGrabbed && pWindow)
     {
