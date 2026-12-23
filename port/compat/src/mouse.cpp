@@ -107,7 +107,7 @@ void port_MouseEndFrame()
     sMoved = false;
     sLeft = 0;
     sRight = 0;
-    sWheel = 0;
+    sWheel -= static_cast<int>(sWheel); // a touchpad or a fine wheel sends a notch in parts: they add up over the frames
 
     static bool sCursorSet;
     if (!sCursorSet)

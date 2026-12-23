@@ -176,11 +176,13 @@ bool HandleInput(f32 left, f32 top, f32 right, f32 bottom, f32 ui)
         down = port_MouseLeftDown();
     }
     const bool inside = mouseX >= left && mouseX < right && mouseY >= top && mouseY < bottom;
-    if (wheel && inside)
+    if (wheel)
     {
-        ZoomCity(static_cast<f32>(wheel), mouseX - centreX, mouseY - centreY, height);
+        // About the middle from beside the map.
+        ZoomCity(static_cast<f32>(wheel), inside ? mouseX - centreX : 0, inside ? mouseY - centreY : 0, height);
     }
-    if (down && (sCityDragging || inside))
+    // Only a press on the map: the button may still be down from what opened it.
+    if (down && (sCityDragging || (inside && leftClicks)))
     {
         if (sCityDragging)
         {
@@ -266,7 +268,7 @@ void DrawLabels(const View& v, const std::vector<Spot>& spots)
     for (const District& d : sDistricts)
     {
         f32 x, y, out;
-        if (sqrtf(d.mArea) * v.mPixelsPerBlock < 30.0f * fmaxf(v.mUi / 1.5f, 1.0f) || !ToScreen(v, d.mX, d.mY, 0.0f, 1.0f, &x, &y, &out))
+        if (d.mAcross * v.mPixelsPerBlock < 30.0f * fmaxf(v.mUi / 1.5f, 1.0f) || !ToScreen(v, d.mX, d.mY, 0.0f, 1.0f, &x, &y, &out))
         {
             continue;
         }

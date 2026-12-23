@@ -233,8 +233,9 @@ DISPLAY > MINIMAP, off by default and in both styles: it adds what the original 
   prints there (`,`, A and E on AZERTY); in pad mode the title has no key. The whole city on the left of a column
   with the key, the buttons and the controls, opened fitted to where the level is played (its largest stretch of
   land: a bonus level's island). The map's own colours, each gang's territory tinted and edged with the gang's
-  colour (its respect meter's pip, user sprite 70 plus its arrow colour); the districts' names once each (the
-  navigation zones of a name, at their area-weighted middle) on black, under the pins, phones, targets and player.
+  colour (its respect meter's pip, user sprite 70 plus its arrow colour); the names the game shows on entering a place
+  (a local navigation zone's before a navigation zone's), at the middle of each connected place, the smaller ones once
+  zoomed in, on black, under the pins, phones, targets and player.
   The key lists what the level has. Arrows, WASD, the left stick or the d-pad move it while held, or the mouse
   drags it; the wheel, Q and E, - and +, the right stick or the + and − buttons zoom (20 blocks across to the
   whole city); Space, C, the pad's X or the arrow button go back to the player. Enter or a click sets the

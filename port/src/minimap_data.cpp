@@ -451,7 +451,9 @@ void FindTurfs()
     }
 }
 
-// The districts: the navigation zones by name, each name once at the area-weighted middle of its zones.
+// The places as the game names them when the player walks in (Hud_MapZone::UpdateZoneName), block by block: a local
+// zone's name before a navigation zone's, the first zone of a kind before the later ones. Each connected place gets its
+// label at its middle.
 void FindDistricts()
 {
     sDistricts.clear();
@@ -459,38 +461,61 @@ void FindDistricts()
     {
         return;
     }
-    for (u16 i = 0; i < gMap_0x370->mpZones->mNumZones; i++)
+    const s32 kRow = kMapBlocks + 2; // a nameless border around the map
+    std::vector<wchar_t*> names(kRow * kRow);
+    for (const gmp_zone_type type : {Navigation_1, Local_Navigation_15})
     {
-        gmp_map_zone* pZone = gMap_0x370->GetZone(i);
-        wchar_t* pName = pZone && pZone->mZoneType == Navigation_1 && pZone->mW && pZone->mH ? pZone->get_zone_str() : NULL;
+        for (u16 i = gMap_0x370->mpZones->mNumZones; i-- > 0;)
+        {
+            gmp_map_zone* pZone = gMap_0x370->GetZone(i);
+            wchar_t* pName = pZone && pZone->mZoneType == type ? pZone->get_zone_str() : NULL;
+            if (!pName)
+            {
+                continue;
+            }
+            for (s32 y = pZone->mY; y < std::min(pZone->mY + pZone->mH, kMapBlocks); y++)
+            {
+                std::fill_n(&names[(y + 1) * kRow + pZone->mX + 1], std::min<s32>(pZone->mW, kMapBlocks - pZone->mX), pName);
+            }
+        }
+    }
+    for (s32 first = 0; first < kRow * kRow; first++)
+    {
+        wchar_t* pName = names[first];
         if (!pName)
         {
             continue;
         }
-        wchar_t name[48];
-        wcsncpy(name, gText_0x14->StrToUpper(pName), 47);
-        name[47] = 0;
-        const f32 area = static_cast<f32>(pZone->mW) * pZone->mH;
-        const f32 x = pZone->mX + pZone->mW / 2.0f, y = pZone->mY + pZone->mH / 2.0f;
-        size_t d = 0;
-        while (d < sDistricts.size() && wcscmp(sDistricts[d].mName, name))
+        District district = {};
+        wcsncpy(district.mName, pName, GTA2_COUNTOF(district.mName) - 1);
+        gText_0x14->StrToUpper(district.mName);
+        s32 left = kRow, right = 0, bottom = 0;
+        std::vector<s32> place = {first};
+        names[first] = NULL;
+        for (size_t i = 0; i < place.size(); i++)
         {
-            d++;
+            const s32 at = place[i], x = at % kRow, y = at / kRow;
+            left = std::min(left, x);
+            right = std::max(right, x);
+            bottom = std::max(bottom, y);
+            district.mX += x - 0.5f;
+            district.mY += y - 0.5f;
+            for (const s32 next : {at - 1, at + 1, at - kRow, at + kRow})
+            {
+                if (names[next] == pName)
+                {
+                    names[next] = NULL;
+                    place.push_back(next);
+                }
+            }
         }
-        if (d == sDistricts.size())
-        {
-            District district = {};
-            wcscpy(district.mName, name);
-            sDistricts.push_back(district);
-        }
-        District& district = sDistricts[d];
-        // A running weighted mean: the middle so far, moved toward this zone by its share of the area.
-        district.mArea += area;
-        district.mX += (x - district.mX) * area / district.mArea;
-        district.mY += (y - district.mY) * area / district.mArea;
+        district.mX /= place.size();
+        district.mY /= place.size();
+        district.mAcross = static_cast<f32>(place.size()) / (std::max(right - left, bottom - first / kRow) + 1);
+        sDistricts.push_back(district);
     }
     // The largest first: they keep their labels where names crowd.
-    std::sort(sDistricts.begin(), sDistricts.end(), [](const District& a, const District& b) { return a.mArea > b.mArea; });
+    std::sort(sDistricts.begin(), sDistricts.end(), [](const District& a, const District& b) { return a.mAcross > b.mAcross; });
 }
 
 // A pin, unless one of its kind is already within this many blocks: one for a garage's bays, a station's platforms.
