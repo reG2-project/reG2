@@ -86,6 +86,14 @@ void SpriteGrid::AddToRegionBuckets(Sprite* pSprite)
 {
     pSprite->UpdateCollisionBoundsIfNeeded();
     pSprite->mpCollisionShape->SetCurrentRect();
+#if defined(GTA2_PORT)
+    // Port: with no room for all its cells a sprite stays out of the grid, neither drawn nor hit. The original wrote through NULL
+    const s32 cells = (gSpriteGrid_bottom - gSpriteGrid_top + 1) * (gSpriteGrid_right - gSpriteGrid_left + 1);
+    if (!PortPool::RoomOrSkip(gGridSpriteLink_Pool->PortRoom(cells) && gGridCell_Pool->PortRoom(cells), "a sprite's place in the grid"))
+    {
+        return;
+    }
+#endif
     for (s32 y_pos = gSpriteGrid_top; y_pos <= gSpriteGrid_bottom; ++y_pos)
     {
         AddToRowBuckets(y_pos, pSprite);
@@ -567,6 +575,11 @@ void SpriteGrid::AddToSingleBucketAt(s32 x_pos, s32 y_pos, Sprite* pSprite)
     // Port: as in DoRemove.
     x_pos = x_pos < 0 ? 0 : x_pos > 255 ? 255 : x_pos;
     y_pos = y_pos < 0 ? 0 : y_pos > 255 ? 255 : y_pos;
+    // Port: as in AddToRegionBuckets
+    if (!PortPool::RoomOrSkip(gGridSpriteLink_Pool->PortRoom() && gGridCell_Pool->PortRoom(), "a sprite's place in the grid"))
+    {
+        return;
+    }
 #endif
     GridSpriteLink* pNewCollide = gGridSpriteLink_Pool->Allocate();
 
