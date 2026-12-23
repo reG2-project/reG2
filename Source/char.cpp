@@ -5768,6 +5768,20 @@ void Char::UpdateImmobilized()
     s16 tile_frac_y = 0;
 
     mpPed->ClearAttacking_403A40();
+#if defined(GTA2_PORT)
+    // Port: at the door of a car that is gone or just going (in a network game it can be the door of none): on its feet
+    // again, where the original goes on reading the car
+    if (mPedState2 == ped_state_2::ped2_at_car_door_17 && (!mTargetCar || mTargetCar->IsDespawning()))
+    {
+        mpPed->mPedState1 = ped_state_1::walking_0;
+        mpPed->mPedState2 = ped_state_2::ped2_walking_0;
+        mPedState1 = ped_state_1::walking_0;
+        mPedState2 = ped_state_2::ped2_walking_0;
+        mAnimationState = Char_Anim_state::Walking_0;
+        mStateInitPending = false;
+        return;
+    }
+#endif
     if (mStateInitPending == 1)
     {
         mStateInitPending = false;

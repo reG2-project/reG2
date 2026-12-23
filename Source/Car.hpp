@@ -1322,6 +1322,14 @@ class Car
     // FUNCTION: 96f 0x4215b0
     bool IsDespawning() const
     {
+#if defined(GTA2_PORT)
+        // Port: and once it is gone, until another car takes its place in the pool. The original's answer lasts one step:
+        // who still had an order for the car a step later read the sprite it no longer had.
+        if (mDespawnStatus == car_despawn_status::despawned_6)
+        {
+            return true;
+        }
+#endif
         return mDespawnStatus == car_despawn_status::despawning_5;
     }
 

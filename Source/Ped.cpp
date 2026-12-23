@@ -4343,6 +4343,17 @@ void Ped::UpdateCharB4()
         if (mPedState1 == ped_state_1::in_car_10)
         {
             mCar = pChar->Get_F84();
+#if defined(GTA2_PORT)
+            // Port: no one sits down in a wreck (but in a demo, which plays as recorded) or a car that is gone. A crew's new
+            // leader did, as he takes over the order to drive from the one who died at the wheel.
+            if (!mCar || mCar->IsDespawning() || (mCar->IsMaxDamage() && !PortReplaying()))
+            {
+                mCar = NULL;
+                ChangeNextPedState1(ped_state_1::walking_0);
+                ChangeNextPedState2(ped_state_2::ped2_walking_0);
+                return;
+            }
+#endif
             if (pChar->mObj2c.mP18)
             {
                 pChar->mObj2c.DestroyAllSprites();
@@ -7307,7 +7318,11 @@ void Ped::KillCharOnFoot()
     {
         if (mStolenCar)
         {
+#if defined(GTA2_PORT)
+            if (mStolenCar->IsDespawning()) // Port: or gone
+#else
             if (mStolenCar->mDespawnStatus == car_despawn_status::despawning_5)
+#endif
             {
                 mStolenCar = NULL;
             }
@@ -7776,7 +7791,13 @@ void Ped::LeaveTargetObjectiveCar()
     else if (mCar)
     {
         Ped::SetObjective2(objectives_enum::leave_car_36);
+#if defined(GTA2_PORT)
+        // Port: the car he is in. A police crew's leader is told to leave the crew's car, and the crew has none once that
+        // is wrecked.
+        mTargetToEnter = mCar;
+#else
         mTargetToEnter = mTargetObjectiveCar;
+#endif
     }
     else
     {
@@ -8837,7 +8858,11 @@ MATCH_FUNC(0x46a350)
 void Ped::FollowCarOnFootWithOffset()
 {
 
+#if defined(GTA2_PORT)
+    if (mTargetObjectiveCar->IsDespawning()) // Port: or gone
+#else
     if (mTargetObjectiveCar->mDespawnStatus == car_despawn_status::despawning_5)
+#endif
     {
         this->mObjectiveStatus = objective_status::failed_2;
     }

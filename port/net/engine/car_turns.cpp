@@ -78,7 +78,7 @@ void UpdateCars()
     if (!net::CarOrder(motion, order))
     {
         // The pool's own walk (Pool::UpdatePool) through Update: after a tick in another order, a car can hold a hitter
-        // that came after it then and frees itself before it now (despawned_6, which CarAI::ManageCollisions reads on)
+        // that came after it then and frees itself before it now
         gCar_BC_Pool->mPool.field_X_count = 0;
         for (Car* c = gCar_BC_Pool->mPool.GetFirstUsed(); c;)
         {
