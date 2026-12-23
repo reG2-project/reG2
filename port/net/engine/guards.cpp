@@ -184,19 +184,25 @@ void net::engine::GuardPeds()
         {
             CancelPhase(p);
         }
-        // Jacking a driver with no car (the snapshot's removal, or the animation without the jack): Char::UpdateAnimState
-        // read it, unchecked
-        else if (body && !p->mCar && body->mAnimationState == Char_Anim_state::Carjacking_9 &&
-                 !(cars.count(body->mTargetCar) && body->mTargetCar->mCarSprite))
-        {
-            CancelPhase(p);
-        }
         // In any other state, a target car that is gone (the snapshot's removal; the game never clears it): a ped leaving
         // a car on foot looks for its door through it (Ped::FindUsableCarDoor), and read the freed car
         else if (body && body->mTargetCar && !cars.count(body->mTargetCar) && !carriages.count(body->mTargetCar) &&
                  s1 != ped_state_1::entering_train_5 && s1 != ped_state_1::immobilized_8)
         {
             body->mTargetCar = NULL;
+        }
+        // At a car's door with no car (the snapshot's removal, or its state without the car): the door's animations
+        // (Char::UpdateAnimState), a car-jack (Ped::MeleeAttackStateMachine) and a new objective, which shuts the door
+        // (Ped::SetObjective2), read it, unchecked
+        const s32 s2 = p->mPedState2;
+        const bool atDoor = (body && body->mAnimationState >= Char_Anim_state::Entering_Car_6 &&
+                             body->mAnimationState <= Char_Anim_state::Carjacking_9) ||
+                            s2 == ped_state_2::carjack_opening_door_8 || s2 == ped_state_2::carjack_pulling_out_9 ||
+                            ((s2 == ped_state_2::ped2_entering_a_car_6 || s2 == ped_state_2::ped2_getting_out_a_car_7) && !p->mTargetToEnter);
+        if (body && !p->mCar && !p->isDead() && atDoor &&
+            !((cars.count(body->mTargetCar) || carriages.count(body->mTargetCar)) && body->mTargetCar->mCarSprite))
+        {
+            CancelPhase(p);
         }
         if (p->mCar && !p->mGameObject &&
             (OnFootOnly(p->mObjective) || OnFootOnly(p->mInternalObjective)))

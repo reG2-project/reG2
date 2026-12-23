@@ -4041,7 +4041,11 @@ u8 sound_obj::ComputePan(Fix16 intensity, Fix16 x_offset) const
             offset = -x_offset;
         }
         s32 table_idx = (offset / half_width + Fix16(0x2000, 0)).ToInt();
+#if defined(GTA2_PORT)
+        if (table_idx > 63 || table_idx < 0) // Port: negative for a sound so far off that the division overflows
+#else
         if (table_idx > 63)
+#endif
         {
             table_idx = 63;
         }

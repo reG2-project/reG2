@@ -292,7 +292,8 @@ Car* LocalCar(uint32_t id, bool* pResolved)
 }
 
 // The targets the objectives' code reads without a check (Ped::KillCharOnFoot, FollowCarInCurrCar, FleeFromPedTillSafe,
-// WaitForTrain...): the server's ped always has them, so a state that lacks one isn't taken
+// WaitForTrain...): the server's ped always has them, so a state that lacks one isn't taken. Nor is one with steps on foot
+// for a ped without a char (in a car): they move it
 bool ObjectiveTargetsThere(const Ped* p, const net::EntityState& e)
 {
     using namespace objectives_enum;
@@ -301,6 +302,12 @@ bool ObjectiveTargetsThere(const Ped* p, const net::EntityState& e)
         case flee_char_on_foot_till_safe_2:
         case flee_char_on_foot_always_3:
         case goto_char_on_foot_16:
+            if (!p->mGameObject || !e.f[kPedRefs + kRefObjectivePed])
+            {
+                return false;
+            }
+            break;
+        case flee_char_always_once_car_stopped_6:
         case kill_char_any_means_19:
         case kill_char_on_foot_20:
         case punch_char_23:
@@ -310,16 +317,34 @@ bool ObjectiveTargetsThere(const Ped* p, const net::EntityState& e)
                 return false;
             }
             break;
+        case goto_area_on_foot_12:
+        case guard_spot_24:
+        case guard_area_25:
+        case wait_on_foot_26:
+        case call_police_car_54:
+            if (!p->mGameObject)
+            {
+                return false;
+            }
+            break;
+        case time_waited_in_car_31:
+        case leave_car_and_flee_34:
         case enter_car_as_driver_35:
         case enter_train_37:
         case leave_train_38:
-        case follow_car_on_foot_with_offset_56:
-        case destroy_car_59:
             if (!e.f[kCarRefs + kRefObjectiveCar])
             {
                 return false;
             }
             break;
+        case follow_car_on_foot_with_offset_56:
+        case destroy_car_59:
+            if (!p->mGameObject || !e.f[kCarRefs + kRefObjectiveCar])
+            {
+                return false;
+            }
+            break;
+        case leave_car_and_stop_33:
         case follow_car_in_car_55:
         case turret_put_out_car_fire_60:
             if (!e.f[kCarRefs + kRefObjectiveCar] || !p->mCar)
@@ -328,15 +353,28 @@ bool ObjectiveTargetsThere(const Ped* p, const net::EntityState& e)
             }
             break;
         case follow_char_in_car_10:
-        case patrol_in_car_43:
         case chase_char_in_car_52:
-        case fire_at_object_from_vehicle_57:
-        case tank_fire_at_player_61:
+            if (!p->mCar || !e.f[kPedRefs + kRefObjectivePed])
+            {
+                return false;
+            }
+            break;
+        case patrol_in_car_43:
             if (!p->mCar)
             {
                 return false;
             }
             break;
+        case tank_fire_at_player_61:
+            if (!p->mCar || !p->mCar->mAttachments.GetSpriteForModel(objects::tank_cannon_148))
+            {
+                return false;
+            }
+            break;
+        case patrol_on_foot_42:
+        case fire_at_object_from_vehicle_57:
+        case destroy_object_58:
+            return false; // the route or object isn't sent
     }
     switch (e.f[kFirst + kInternalObjective])
     {
@@ -347,16 +385,42 @@ bool ObjectiveTargetsThere(const Ped* p, const net::EntityState& e)
         case stay_close_to_char_11:
         case punch_char_23:
         case pull_driver_out_32:
-            if (!e.f[kPedRefs + kRefInternalPed])
+            if (!p->mGameObject || !e.f[kPedRefs + kRefInternalPed])
             {
                 return false;
             }
             break;
+        case kill_char_on_foot_20: // no body needed (Ped::AttackTargetStateMachine)
+            return e.f[kPedRefs + kRefInternalPed];
+        case goto_area_on_foot_12:
+        case walk_to_point_17:
+        case wait_to_cross_y_backwards_44:
+        case wait_to_cross_x_forwards_45:
+        case wait_to_cross_y_forwards_46:
+        case wait_to_cross_x_backwards_47:
+        case crossing_road_48:
+            return p->mGameObject;
+        case walk_to_car_door_18:
+        case enter_car_as_driver_35:
+        case enter_train_37:
+        case destroy_car_59:
+            return p->mGameObject && e.f[kCarRefs + kRefTargetToEnter];
+        case leave_car_36:
+            return !p->mCar || p->mTargetToEnter; // out of a car: this game's own stays (ApplyPedState)
+        case leave_train_38:
+            return p->mCar ? p->mTargetToEnter != NULL : e.f[kCarRefs + kRefTargetToEnter] != 0;
+        case follow_car_on_foot_with_offset_56:
+            return p->mGameObject && e.f[kCarRefs + kRefObjectiveCar];
+        case chase_char_in_car_52:
+            return p->mCar && e.f[kPedRefs + kRefInternalPed];
+        case follow_path_points_15:
+        case destroy_object_58:
+            return false; // nor are these
         case wait_for_train_29:
         {
             bool ok;
             Car* car = LocalCar((uint32_t)e.f[kCarRefs + kRefTargetToEnter], &ok);
-            return car && gPublicTransport_181C->GetTrainFromCarExcludingLeadCar(car);
+            return p->mGameObject && car && gPublicTransport_181C->GetTrainFromCarExcludingLeadCar(car);
         }
     }
     return true;

@@ -801,7 +801,7 @@ What a network game trusts, and what it doesn't:
   `GTA2_NET_SNAPCHECK` runs the same check on its own world every tick, so a range too narrow for the game shows there), and refuses at
   the place it is applied what needs the game to check: a car model without a `car_info`, a remap beyond the style's,
   a trailer the game wouldn't hitch, an object without a definition, a station that isn't a train's, a ped state whose
-  objective lacks its target, a carjacking animation on foot. In port builds the map's lookups stay on the map
+  objective lacks its target or needs a ped on foot, a car door's animation without its car. In port builds the map's lookups stay on the map
   (`Map_0x370`'s `get_base`). `port/net/scripts/fuzz.sh` plays games whose client turns random fields of each
   snapshot into random values (`GTA2_NET_FUZZ`), best under AddressSanitizer (`-p res-6p` for trains: the only
   multiplayer map whose script makes some).

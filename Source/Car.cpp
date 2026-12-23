@@ -2050,7 +2050,14 @@ bool Car::HasSpriteZoom() const
 // Fix16_Point::GetLength_SqrtForced_43A240)
 static inline Fix16 GetLinearSpeed_43A240(CarPhysics* pPhysics)
 {
+#if defined(GTA2_PORT)
+    // Port: a speed whose square Fix16 can't hold came out negative, and the engine sound of a trailer, whose gears end at 0,
+    // divided by 0. A network game that puts cars into each other gives them such speeds.
+    const Fix16 speed = pPhysics->mLinvel1.GetLength_SqrtForced_43A240();
+    return speed < kFpZero_6777CC ? Fix16(362) : speed;
+#else
     return pPhysics->mLinvel1.GetLength_SqrtForced_43A240();
+#endif
 }
 
 MATCH_FUNC(0x43a240)
