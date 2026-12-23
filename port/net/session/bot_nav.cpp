@@ -382,7 +382,7 @@ uint32_t net::BotWalker::Walk(const BotView& v, uint32_t id, float x, float y, f
         player |= s.id == id && s.kind == BotView::Seen::kPlayer;
     }
     const size_t left = route.none ? (size_t)-2 : route.path.size();
-    if (mBest == (size_t)-1 || left + 2 <= mBest || (player && !route.none))
+    if (mBest == (size_t)-1 || (!route.none && (player || left + 2 <= mBest)))
     {
         mBest = left, mGoalSince = v.frame;
     }

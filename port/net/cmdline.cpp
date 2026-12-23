@@ -30,7 +30,7 @@ const char kUsage[] =
     "  --players N           player slots (1-" NET_STR(NET_MAX_PLAYERS) ", " NET_STR(NET_MAX_PLAYERS) "), on every map: pick maps made for as many\n"
     "  --gametype 1-3        frags, points, tag\n"
     "  --fraglimit N         10 (a points game's is money: 10000)\n"
-    "  --timelimit min       a round's time limit\n"
+    "  --timelimit min       a round's time limit, 136 at most\n"
     "  --tickms N            the simulation step, 33\n"
     "  --police [stars]      police on (off by default), up to 1 star or 1-6\n"
     "  --bots N              N bots on the server (hunter, soldier, rammer in turn); a person who joins takes one's place\n"
@@ -157,7 +157,7 @@ bool net::ParseOptions(std::vector<std::string>& args, NetOptions& o)
         }
         else if (a == "--timelimit" && more)
         {
-            sc.game.timeLimitMin = atoi(args[++i].c_str());
+            sc.game.timeLimitMin = std::min(atoi(args[++i].c_str()), 136); // the snapshots' seconds_left has 13 bits
         }
         else if (a == "--tickms" && more)
         {

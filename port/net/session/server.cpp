@@ -1033,6 +1033,10 @@ void net::Server::OnEvent(const TransportEvent& e)
             mRounds.Left(slot);
             Notice(-1, name + " left");
         }
+        if (Deserted())
+        {
+            mBanned.clear(); // the ticks that end them stand still from here on
+        }
     }
 }
 

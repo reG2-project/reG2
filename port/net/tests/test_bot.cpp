@@ -168,6 +168,19 @@ int main()
     target.x = 104.5f, target.y = 102.5f;
     CHECK(!net::ShotBlocker(v, 100.5f, 102.5f, target));
 
+    // A goal behind a wall with no way round it is given up after 3 s, though the walker gets along the wall
+    Open(m);
+    WallEast(m, 50, 0, N - 1);
+    LabelNavParts(m);
+    v.seen.clear();
+    v.x = 49.5f, v.y = 20.5f;
+    net::BotWalker cutOff;
+    for (v.frame = 1; v.frame <= 100; v.frame++, v.y += 0.05f)
+    {
+        cutOff.Walk(v, 0x03000001, 60.5f, 20.5f, 3.0f);
+    }
+    CHECK(cutOff.Skipped(0x03000001, v.frame));
+
     printf("net bot tests passed\n");
     return 0;
 }

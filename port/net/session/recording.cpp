@@ -212,7 +212,7 @@ void net::ClientRecorder::Frame(uint32_t frame, uint32_t rttMs, uint32_t input, 
     {
         return;
     }
-    if (mBytes >= kMaxRecordingBytes)
+    if (mBytes >= kMaxRecordingBytes || ferror(mFile)) // a full disk: what comes after a frame cut short can't be read
     {
         printf("net: the recording stops at frame %u (%llu MB)\n", frame, (unsigned long long)(mBytes >> 20));
         fclose(mFile);
@@ -316,7 +316,7 @@ void net::ServerRecorder::Frame(uint32_t tick, uint32_t check, const std::vector
     {
         return;
     }
-    if (mBytes >= kMaxRecordingBytes)
+    if (mBytes >= kMaxRecordingBytes || ferror(mFile)) // a full disk: what comes after a frame cut short can't be read
     {
         printf("net: the recording stops at tick %u (%llu MB)\n", tick, (unsigned long long)(mBytes >> 20));
         fclose(mFile);

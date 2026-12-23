@@ -36,7 +36,7 @@ where **Multiplayer** joins a server (below). The command line (`port/net/cmdlin
 
 | | Options |
 |---|---|
-| Server | `--port` (27920), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
+| Server | `--port` (27920), `--map <data/*.mmp>`, `--maps a,b,c` (a rotation; without either, every map of `data/` in turn by name, one `.mmp` of those sharing a `.gmp` and a `.sty`, the one made for the most players: the original's -2p to -6p of one map), `--players N` (1-10, 10: every map's slots), `--gametype 1-3` (frags, points, tag), `--fraglimit` (frags, 10; a points game's is money, 10000 as the original lobby's), `--timelimit` (minutes, 136 at most), `--tickms`, `--police [stars]` (off by default, as the lobby; up to the game's 1 star, or 1-6), `--traffic N` (ambient cars per player, 16), `--packets N` (a snapshot's parts at most, 4), `--interest blocks` (24 at zoom 0, scaled with `--zoom`: 27), `--zoom N` (every player's camera zoom, -5 to 5 as CAMERA ZOOM, -1) |
 | Round flow | `--minplayers N` (people in for a round to start: 2, 1 with bots on the server), `--warmup s` (60), `--results s` (15), `--votes start,map,kick` (or `none`), `--rounds on\|off` |
 | Arena | `--bots N` (N bots on the server for people to play against: hunter, soldier, rammer in turn, with the round flow), `--arena brain,...` (bots on the server itself, without the round flow unless `--rounds on`), `--ticks N` (the result printed and the server ended at tick N), `--seed N` |
 | Client | `--connect host[:port]`, `--name`, `--bot [brain]` (simple, carhop, pulse, rammer, soldier, hunter, `nn:<file>`), `--replay <file>` (a client's recording, or a server's: that server again, "Recordings") |
@@ -255,7 +255,7 @@ player's name, as far as all that fit agree; when several fit they show over the
    map change's pause, till that game's countdown.
 
 **Votes**: `/start` (end the warmup), `/map N` (change now; a round ends without a winner), `/kick NAME` (out, and the
-name turned away for 10 minutes). One at a time, open 20 s, decided by a majority of the people in the game (not
+name turned away for 10 minutes, or until the server is empty). One at a time, open 20 s, decided by a majority of the people in the game (not
 voting counts as no; the caller votes yes). Bots don't vote, nor choose the next map: an arena's, and a client's
 (`--bot`, its hello says so), are left out of the count and refused ("Bots don't vote"), and a client's can be kicked; Y or N while it shows (the keys that type them, so QWERTZ works), F1 for
 yes, or the pause menu's VOTE YES and VOTE NO. On a gamepad the warmup's and the vote's hints and notices point to the

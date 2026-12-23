@@ -92,7 +92,7 @@ At the top of the start script:
 |---|---|
 | `--gametype 1-3` | 1 frags (the default), 2 points, 3 tag |
 | `--fraglimit N` | frags to win a round, 10 (in a points game, money: 10000) |
-| `--timelimit min` | a round's time limit in minutes |
+| `--timelimit min` | a round's time limit in minutes, 136 at most |
 | `--police` | police on |
 | `--minplayers N` | people in for a round to start, 2 (1 with bots). It starts once they are all ready (F1) |
 | `--warmup s` | or this many seconds after they are in, 60 (0: only once all are ready) |
