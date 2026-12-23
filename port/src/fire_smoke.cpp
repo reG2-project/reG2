@@ -69,6 +69,7 @@ struct Emitter
     f32 mTarget, mLevel;
     f32 mPuffs, mEmbers; // puffs and embers due, in parts of the next one's share
     f32 mMoved; // blocks the fire moved since the last emission
+    s32 mLayer; // the fire's (PortView::LayerOf)
     u32 mSeed, mCount;
     bool mSeen;
 };
@@ -78,6 +79,7 @@ struct Puff
     f32 mX, mY, mZ;
     f64 mBorn;
     f32 mLife, mScale, mAlpha, mRise, mGlow;
+    s32 mLayer; // the fire's
     u32 mSeed;
     bool mBig;
 };
@@ -87,6 +89,7 @@ struct Ember
     f32 mX, mY, mZ, mVx, mVy, mVz;
     f64 mBorn;
     f32 mLife;
+    s32 mLayer; // the fire's
     u32 mSeed;
 };
 
@@ -338,6 +341,7 @@ void Track(const Explosion& explosion)
     pEmitter->mX = x;
     pEmitter->mY = y;
     pEmitter->mZ = pSprite->mZpos.ToFloat();
+    pEmitter->mLayer = PortView::LayerOf(pSprite);
     pEmitter->mTarget = target;
     pEmitter->mSeen = true;
 }
@@ -371,23 +375,26 @@ void Emit(Emitter& e, f64 now, f32 dt)
     {
         e.mPuffs -= share;
         const u32 n = e.mCount++;
-        if (sNumPuffs < kMaxPuffs)
+        if (sNumPuffs == kMaxPuffs)
         {
-            Puff& p = sPuffs[sNumPuffs++];
-            const f32 a = Hash(e.mSeed, n * 8) * 6.2831853f;
-            const f32 r = k.mSpread * sqrtf(Hash(e.mSeed, n * 8 + 1));
-            p.mX = e.mX + cosf(a) * r;
-            p.mY = e.mY + sinf(a) * r - FlameTip(k);
-            p.mZ = e.mZ + k.mHeight * (0.5f + Hash(e.mSeed, n * 8 + 5));
-            p.mBorn = now - e.mPuffs / (rate * gust);
-            p.mLife = k.mLife * (0.6f + 0.8f * Hash(e.mSeed, n * 8 + 2));
-            p.mBig = Hash(e.mSeed, n * 8 + 6) < k.mBig;
-            p.mScale = k.mScale * (p.mBig ? 0.7f + 0.4f * Hash(e.mSeed, n * 8 + 3) : 0.8f + 0.8f * Hash(e.mSeed, n * 8 + 3));
-            p.mAlpha = k.mAlpha * (0.75f + 0.25f * Hash(e.mSeed, n * 8 + 7)) * (burning ? 1.0f : 0.5f + 0.5f * e.mLevel);
-            p.mRise = kRise * (0.6f + 0.8f * Hash(e.mSeed ^ 0x55u, n));
-            p.mGlow = burning ? e.mLevel : 0.0f;
-            p.mSeed = e.mSeed ^ n * 0x27D4EB2Du;
+            memmove(&sPuffs[0], &sPuffs[1], (kMaxPuffs - 1) * sizeof(Puff)); // the oldest goes
+            sNumPuffs--;
         }
+        Puff& p = sPuffs[sNumPuffs++];
+        const f32 a = Hash(e.mSeed, n * 8) * 6.2831853f;
+        const f32 r = k.mSpread * sqrtf(Hash(e.mSeed, n * 8 + 1));
+        p.mX = e.mX + cosf(a) * r;
+        p.mY = e.mY + sinf(a) * r - FlameTip(k);
+        p.mZ = e.mZ + k.mHeight * (0.5f + Hash(e.mSeed, n * 8 + 5));
+        p.mBorn = now - e.mPuffs / (rate * gust);
+        p.mLife = k.mLife * (0.6f + 0.8f * Hash(e.mSeed, n * 8 + 2));
+        p.mBig = Hash(e.mSeed, n * 8 + 6) < k.mBig;
+        p.mScale = k.mScale * (p.mBig ? 0.7f + 0.4f * Hash(e.mSeed, n * 8 + 3) : 0.8f + 0.8f * Hash(e.mSeed, n * 8 + 3));
+        p.mAlpha = k.mAlpha * (0.75f + 0.25f * Hash(e.mSeed, n * 8 + 7)) * (burning ? 1.0f : 0.5f + 0.5f * e.mLevel);
+        p.mRise = kRise * (0.6f + 0.8f * Hash(e.mSeed ^ 0x55u, n));
+        p.mGlow = burning ? e.mLevel : 0.0f;
+        p.mLayer = e.mLayer;
+        p.mSeed = e.mSeed ^ n * 0x27D4EB2Du;
     }
     const f32 emberRate = burning ? k.mEmbers * e.mLevel : 0.0f;
     e.mEmbers += emberRate * dt;
@@ -395,22 +402,25 @@ void Emit(Emitter& e, f64 now, f32 dt)
     {
         e.mEmbers -= share;
         const u32 n = e.mCount++;
-        if (sNumEmbers < kMaxEmbers)
+        if (sNumEmbers == kMaxEmbers)
         {
-            Ember& m = sEmbers[sNumEmbers++];
-            const f32 a = Hash(e.mSeed, n * 8 + 5) * 6.2831853f;
-            const f32 r = k.mSpread * 0.7f * sqrtf(Hash(e.mSeed, n * 8 + 6));
-            const f32 speed = 0.4f + 0.6f * Hash(e.mSeed, n * 8 + 7);
-            m.mX = e.mX + cosf(a) * r;
-            m.mY = e.mY + sinf(a) * r;
-            m.mZ = e.mZ + k.mHeight * 0.5f;
-            m.mVx = cosf(a) * speed;
-            m.mVy = sinf(a) * speed;
-            m.mVz = 0.9f + 0.8f * Hash(e.mSeed, n * 8 + 3);
-            m.mBorn = now - e.mEmbers / emberRate;
-            m.mLife = 0.8f + 0.8f * Hash(e.mSeed, n * 8 + 1);
-            m.mSeed = e.mSeed ^ n * 0x165667B1u;
+            memmove(&sEmbers[0], &sEmbers[1], (kMaxEmbers - 1) * sizeof(Ember)); // the oldest goes
+            sNumEmbers--;
         }
+        Ember& m = sEmbers[sNumEmbers++];
+        const f32 a = Hash(e.mSeed, n * 8 + 5) * 6.2831853f;
+        const f32 r = k.mSpread * 0.7f * sqrtf(Hash(e.mSeed, n * 8 + 6));
+        const f32 speed = 0.4f + 0.6f * Hash(e.mSeed, n * 8 + 7);
+        m.mX = e.mX + cosf(a) * r;
+        m.mY = e.mY + sinf(a) * r;
+        m.mZ = e.mZ + k.mHeight * 0.5f;
+        m.mVx = cosf(a) * speed;
+        m.mVy = sinf(a) * speed;
+        m.mVz = 0.9f + 0.8f * Hash(e.mSeed, n * 8 + 3);
+        m.mBorn = now - e.mEmbers / emberRate;
+        m.mLife = 0.8f + 0.8f * Hash(e.mSeed, n * 8 + 1);
+        m.mLayer = e.mLayer;
+        m.mSeed = e.mSeed ^ n * 0x165667B1u;
     }
 }
 
@@ -437,7 +447,7 @@ void Corners(f32* pOut, f32 sx, f32 sy, f32 halfPx, f32 x, f32 y, f32 z, f32 hal
     }
 }
 
-// The frame's quads, lowest first, and where each layer's quads start (MapRenderer::Draw's layers 1 to 7).
+// The frame's quads by layer, lowest first in each, and where each layer's quads start (MapRenderer::Draw's layers 1 to 7).
 f32 sPuffCorners[kMaxPuffs * 28];
 u32 sPuffColours[kMaxPuffs];
 s32 sPuffStart[9];
@@ -445,10 +455,17 @@ f32 sEmberCorners[kMaxEmbers * 28];
 u32 sEmberColours[kMaxEmbers];
 s32 sEmberStart[9];
 
-s32 LayerOf(f32 z)
+// Its height's layer, but none under its fire's: on a slope that is one up, after the slope's own blocks.
+s32 LayerOf(s32 fire, f32 z)
 {
     const s32 layer = static_cast<s32>(floorf(z));
-    return layer < 1 ? 1 : (layer > 7 ? 7 : layer);
+    return layer < fire ? fire : (layer > 7 ? 7 : layer);
+}
+
+// Whether what is at height z in a layer is drawn over what is at height z2 in layer2: what is nearer the camera is.
+bool Over(s32 layer, f32 z, s32 layer2, f32 z2)
+{
+    return layer != layer2 ? layer > layer2 : z > z2;
 }
 
 // pStart[layer] .. pStart[layer + 1] are that layer's quads, for quads given by layer in ascending order.
@@ -468,6 +485,7 @@ void BuildPuffs(f64 now, bool trim)
 {
     // Lowest first, so that the wisps higher up, nearer the camera, cover them.
     static f32 sZ[kMaxPuffs];
+    static s32 sPuffLayers[kMaxPuffs];
     static s32 sOrder[kMaxPuffs];
     static s32 sLayers[kMaxPuffs];
     s32 n = 0;
@@ -476,8 +494,9 @@ void BuildPuffs(f64 now, bool trim)
         const Puff& p = sPuffs[i];
         const f32 u = Clamp01(static_cast<f32>(now - p.mBorn) / p.mLife);
         sZ[i] = p.mZ + p.mRise * p.mLife / 1.7f * (1.0f - powf(1.0f - u, 1.7f));
+        sPuffLayers[i] = LayerOf(p.mLayer, sZ[i]);
         s32 j = n++;
-        while (j > 0 && sZ[sOrder[j - 1]] > sZ[i])
+        while (j > 0 && Over(sPuffLayers[sOrder[j - 1]], sZ[sOrder[j - 1]], sPuffLayers[i], sZ[i]))
         {
             sOrder[j] = sOrder[j - 1];
             j--;
@@ -560,7 +579,7 @@ void BuildPuffs(f64 now, bool trim)
         Corners(&sPuffCorners[count * 28], sx, sy, half, x, y, z, size * 0.5f, spin, flip ? u0 + du : u0, v0, flip ? -du : du, dv,
                 cut ? part : NULL);
         sPuffColours[count] = a << 24 | r << 16 | g << 8 | b;
-        sLayers[count++] = LayerOf(z);
+        sLayers[count++] = sPuffLayers[sOrder[o]];
     }
     MarkLayers(sPuffStart, sLayers, count);
 }
@@ -572,6 +591,7 @@ void BuildEmbers(f64 now)
 {
     static s32 sOrder[kMaxEmbers];
     static f32 sZ[kMaxEmbers];
+    static s32 sEmberLayers[kMaxEmbers];
     static s32 sLayers[kMaxEmbers];
     s32 n = 0;
     for (s32 i = 0; i < sNumEmbers; i++)
@@ -579,8 +599,9 @@ void BuildEmbers(f64 now)
         const Ember& m = sEmbers[i];
         const f32 t = static_cast<f32>(now - m.mBorn);
         sZ[i] = m.mZ + m.mVz * t - 0.5f * kEmberLift * t * t;
+        sEmberLayers[i] = LayerOf(m.mLayer, sZ[i]);
         s32 j = n++;
-        while (j > 0 && sZ[sOrder[j - 1]] > sZ[i])
+        while (j > 0 && Over(sEmberLayers[sOrder[j - 1]], sZ[sOrder[j - 1]], sEmberLayers[i], sZ[i]))
         {
             sOrder[j] = sOrder[j - 1];
             j--;
@@ -609,7 +630,7 @@ void BuildEmbers(f64 now)
         Corners(&sEmberCorners[count * 28], left + size * 0.5f, top + size * 0.5f, size * 0.5f, x, y, z, texels / 128.0f, 0.0f, 0.0f, 0.0f,
                 1.0f, 1.0f);
         sEmberColours[count] = 0xFF000000u | rgb;
-        sLayers[count++] = LayerOf(z);
+        sLayers[count++] = sEmberLayers[sOrder[o]];
     }
     MarkLayers(sEmberStart, sLayers, count);
 }
