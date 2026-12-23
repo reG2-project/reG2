@@ -280,6 +280,13 @@ Ped* Ped_List::FindClosestPedInViewCone(Fix16 x, Fix16 y, Ang16 facing, Ang16 ha
 MATCH_FUNC(0x4715a0)
 void Ped_List::KillAndClearAllPeds()
 {
+#if defined(GTA2_PORT)
+    // Port: each off the list before he dies. Ped::Deallocate looks for him on it, and would free the entry in use here.
+    while (Ped* pPed = RemoveFirstPed())
+    {
+        pPed->Kill();
+    }
+#else
     PedListNode* pIter = mpFirstPed;
     while (pIter)
     {
@@ -290,11 +297,20 @@ void Ped_List::KillAndClearAllPeds()
     }
 
     mpFirstPed = NULL;
+#endif
 }
 
 MATCH_FUNC(0x4715e0)
 void Ped_List::KillAndClearAllPedsResetCarRef()
 {
+#if defined(GTA2_PORT)
+    // Port: as KillAndClearAllPeds
+    while (Ped* pPed = RemoveFirstPed())
+    {
+        pPed->Kill();
+        pPed->mCar = NULL;
+    }
+#else
     PedListNode* pIter = mpFirstPed;
     while (pIter)
     {
@@ -306,6 +322,7 @@ void Ped_List::KillAndClearAllPedsResetCarRef()
     }
 
     mpFirstPed = NULL;
+#endif
 }
 
 MATCH_FUNC(0x471630)

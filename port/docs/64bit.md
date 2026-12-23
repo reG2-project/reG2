@@ -23,7 +23,7 @@ draws on the CPU). macOS runs no 32-bit code, and Android would be plain arm64.
 
 `GTA2_PORT_64BIT` (`Source/Function.hpp`) is defined in port builds with 8-byte pointers. Every change
 in `Source/` is under it, or is a typedef or macro that is the original type on 32-bit targets
-(`gmp_column_word`, `collided_char_id`, `SCR_SLOT`).
+(`gmp_column_word`, `collided_char_id`).
 
 - Win32 types (`port/compat/include`): `DWORD`, `LONG` and `ULONG` stay 32 bits, as on 64-bit
   Windows; the `*_PTR` types follow the pointer size.
@@ -34,9 +34,12 @@ in `Source/` is under it, or is a typedef or macro that is the original type on 
   - `.sty`: the SPRX entries are read into wider entries; the delta buffer and container are sized
     for the target's pointers.
   - `.gxt`: the TKEY records are read into wider entries.
-  - `.scr`: the declaration commands keep their object in the 4 bytes at 0x8. On 64-bit targets
-    these slots are `PtrSlot32` (`port/src/ptr_slot.hpp`), a handle into a table of pointers, so
-    the script keeps its layout.
+  - `.scr`: the declaration commands keep their object in the 4 bytes at 0x8. These slots are
+    `PtrSlot32` (`port/src/ptr_slot.hpp`), a handle into a table of pointers, so the script keeps
+    its layout. 32-bit port builds have them too: a handle also stays with its ped, car or object
+    once that has left its pool (`PtrSlot_Gone` keeps its last state), and a script that asks
+    whether its character is dead is not answered by the next ped in his place. The table is
+    emptied with the level (`PtrSlot_Clear`).
   - `.gmp`: the column data are 4-byte words (`gmp_column_word`), not pointers.
 - Pointers the game keeps in 32-bit integers are pointer-sized on 64-bit targets: the car thread
   triggers' script command, NetPlay's buffers, the collided ped, the door's model id (shared with

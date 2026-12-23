@@ -66,6 +66,8 @@
 #include "ped_graphic_type.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/net_hooks.hpp" // the network game's hooks (port/docs/netcode.md)
+#include "../port/src/ptr_slot.hpp" // PtrSlot_Gone: the scripts' variables
+#include "EmergencyCrewPool.hpp"
 #endif
 
 // Modes of ChangePedStatesByMode: the ped_state_1/ped_state_2 pair each one sets
@@ -1278,6 +1280,21 @@ void Ped::PoolDeallocate()
         gChar_B4_Pool->DeAllocate(mGameObject);
         mGameObject = NULL;
     }
+#if defined(GTA2_PORT)
+    // Port: no crew and no group keeps him. The original's did, and took whoever got his place in the pool next for him:
+    // a mission's character lost his orders, or was removed with the crew.
+    for (EmergencyCrew& crew : gEmergencyCrewPool->mSlots)
+    {
+        if (crew.mPed == this)
+        {
+            crew.mPed = NULL;
+        }
+    }
+    PedGroup::PortForget(this);
+    // Port: a script's variable that names him keeps him as he was (dead). The original's names his place, and with it
+    // the next ped there: a mission waited for a stranger to die, or deleted him.
+    PtrSlot_Gone(this, sizeof(*this));
+#endif
 }
 
 MATCH_FUNC(0x45c350)
@@ -2683,6 +2700,12 @@ MATCH_FUNC(0x45eb60)
 void Ped::Deallocate()
 {
 #if defined(GTA2_PORT)
+    // Port: once. A script also deletes its character when he is dead and gone; whoever drove the car in his car's place
+    // by then lost the wheel. (A player killed in his car is inactive too, but has not been removed yet.)
+    if (!IsActive() && mLifetimeTimer != ped_lifetime::never_expires_99)
+    {
+        return;
+    }
     // Port: a network client's peds of the server go by the snapshots only (port/net/engine/replica.cpp)
     if (gPortPedMayGo && !gPortPedMayGo(this))
     {
@@ -2787,8 +2810,17 @@ void Ped::Deallocate()
 
     if (mCar)
     {
+#if defined(GTA2_PORT)
+        mCar->PortChaserLeaves(this);
+        // Port: off the car's list too. The original left a passenger on it, and the car, blown up or removed later, killed
+        // whichever new ped had his place in the pool by then (Car::KillContainedPeds).
+        mCar->mPassengersList.RemovePed_471240(this);
+#endif
         if (!mEnterCarAsPassenger)
         {
+#if defined(GTA2_PORT)
+            if (mCar->mDriver == this) // Port: the wheel stays with one who took it over (PedGroup::PromoteMemberToLeader)
+#endif
             mCar->mDriver = NULL; // whether or not this ped is the car's driver
             if (mPedType == ped_type::script_created_5)
             {
@@ -4485,6 +4517,14 @@ bool Ped::PoolUpdate()
     {
         mBf21C.bLosCheckedThisRound = false;
     }
+#if defined(GTA2_PORT)
+    // Port: a broken snapshot leaves a network client's ped without a body and without a car. The game read his car.
+    if (mBf21C.bActive && !mGameObject && !mCar)
+    {
+        Ped::Deallocate();
+        return false;
+    }
+#endif
     if (mBf21C.bActive == 1)
     {
         gRunPedThink = 1;
@@ -9941,7 +9981,11 @@ void Ped::ExitCarStateMachine()
     Fix16 char_y;
     this->mBf21C.bLeftVehicle = true;
 
+#if defined(GTA2_PORT)
+    if (mPedState2 == ped_state_2::ped2_driving_10 && mCar) // Port: a network client's ped can drive none (a broken snapshot)
+#else
     if (mPedState2 == ped_state_2::ped2_driving_10)
+#endif
     {
         if (this->mCar->mpChaseTask)
         {

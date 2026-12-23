@@ -78,6 +78,9 @@ class PedGroup
   public:
     EXPORT static void ResetAllGroups();
     EXPORT static PedGroup* New();
+#if defined(GTA2_PORT)
+    static void PortForget(Ped* pPed);
+#endif
     EXPORT PedGroup();
     EXPORT ~PedGroup();
 

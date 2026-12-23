@@ -56,6 +56,7 @@
 #include "ped_death_cause.hpp"
 #include "ped_graphic_type.hpp"
 #if defined(GTA2_PORT)
+#include "ObjectPool.hpp" // the sound that plays already (Handle_CREATE_SOUND)
 // Port: RETRY JOBS, the autosave at the area's end and the autosave's spawn.
 #include "../port/src/autosave.hpp"
 #include "../port/src/retry.hpp"
@@ -5939,6 +5940,20 @@ MATCH_FUNC(0x50ed80)
 void ScriptThread::Handle_CREATE_SOUND()
 {
     SCR_POINTER* pPointer = static_cast<SCR_POINTER*>(gScriptManager->GetBasePointer(gBasePtr->mIndex));
+#if defined(GTA2_PORT)
+    // Port: the variable's lasting sound, if it plays there already, goes on. "Sink or Swim!" starts the one at its crane
+    // in every step the taxi waits there: each was one more, and only the last was deleted in the end.
+    const SCR_SOUND_DECSET* pCmd = reinterpret_cast<SCR_SOUND_DECSET*>(gBasePtr);
+    const Object* pObjects = gObject_2C_Pool->mPool;
+    const Object* pPlaying = pPointer->mObj; // or any number the script file has there, before the first use
+    if (!pCmd->mPlayType && pPlaying >= pObjects && pPlaying < pObjects + GTA2_COUNTOF(gObject_2C_Pool->mPool) &&
+        pPlaying->mModel == objects::sound_object_type_1_278 && pPlaying->GetParam() == pCmd->mSoundId &&
+        pPlaying->mSprite->mXy.x == pCmd->mPos.x && pPlaying->mSprite->mXy.y == pCmd->mPos.y)
+    {
+        ScriptThread::Next(gBasePtr);
+        return;
+    }
+#endif
     ScriptThread::Handle_SOUND_DECSET(reinterpret_cast<SCR_SOUND_DECSET*>(gBasePtr), pPointer);
     ScriptThread::Next(gBasePtr);
 }

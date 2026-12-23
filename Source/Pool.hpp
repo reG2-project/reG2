@@ -135,6 +135,23 @@ class Pool
 
 #if defined(GTA2_PORT)
     PORT_POOL_ROOM_METHODS(mpStart)
+
+    // Port: for peds and cars, the place that has been free the longest (the last of the list) is the next one given out.
+    // The original's is the one freed last: who still asked there whether his target or his car is gone met a stranger.
+    void PortLongestFreeFirst()
+    {
+        PoolType** ppLast = &mpStart;
+        while (*ppLast && (*ppLast)->mpNext)
+        {
+            ppLast = &(*ppLast)->mpNext;
+        }
+        if (PoolType* pLast = *ppLast)
+        {
+            *ppLast = NULL;
+            pLast->mpNext = mpStart;
+            mpStart = pLast;
+        }
+    }
 #endif
 
     PoolType* Allocate()

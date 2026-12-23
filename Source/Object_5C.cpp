@@ -31,6 +31,7 @@
 #include "block_face.hpp"
 #if defined(GTA2_PORT)
 #include "../port/src/net_hooks.hpp" // gPortObjectMade
+#include "../port/src/ptr_slot.hpp" // PtrSlot_Gone: the scripts' variables
 
 // Room for the Object_3C and Object_8 that an object of this behaviour needs, besides those it has, and <reserve> more
 static bool PortRoomForBehavior(s32 behavior, bool has3C, bool has8, s32 reserve = 0)
@@ -182,6 +183,10 @@ void Object::PoolDeallocate()
         this->mSprite = NULL;
     }
     this->mId = 0;
+#if defined(GTA2_PORT)
+    // Port: a script's variable that names it keeps it as it was, not the next object in its place
+    PtrSlot_Gone(this, sizeof(*this));
+#endif
 }
 
 MATCH_FUNC(0x522250)

@@ -541,7 +541,11 @@ void EmergencyCrew::CleanupExpiredEntities()
             }
             else if (bAllOnFoot)
             {
+#if defined(GTA2_PORT)
+                if (this->mPed && this->mPed->mGameObject) // Port: the leader can be gone (Ped::PoolDeallocate)
+#else
                 if (this->mPed->mGameObject)
+#endif
                 {
                     this->mPhase = crew_phase::on_foot_0;
                 }
