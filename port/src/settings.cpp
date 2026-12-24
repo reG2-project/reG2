@@ -54,6 +54,7 @@ const Id kGameSettings[] = {kLanguage, kTextSpeed, kExplodingScores, kBlood,
 #if defined(GTA2_PORT_SDL)
                             kBloodEffects,
 #endif
+                            kProjectileSpeed,
 #if defined(GTA2_UPDATE_CHECK)
                             kUpdateCheck,
 #endif
@@ -103,7 +104,7 @@ namespace
 const wchar_t* const kNames[kCount] = {L"SOUND EFFECTS", L"MUSIC", L"3D SOUND", L"TEXT SPEED", L"LANGUAGE",
                                        L"FULL SCREEN", L"BRIGHTNESS", L"LIGHTING", L"EXPLODING SCORES", L"FRAME LIMIT",
                                        L"TRUE COLOUR", L"BLOOM", L"PIXEL LIGHTING", L"CAR HEADLIGHTS",
-                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS"};
+                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS", L"PROJECTILE SPEED"};
 const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN"};
 
 struct Language
@@ -408,6 +409,12 @@ const Translation kTranslations[] = {
     {L"FIRE EFFECTS", NULL, "r2_194", {L"EFFETS DE FEU", L"FEUEREFFEKTE", L"EFFETTI DEL FUOCO", L"EFECTOS DE FUEGO"}},
     {L"GUN EFFECTS", NULL, "r2_340", {L"EFFETS DES ARMES", L"WAFFENEFFEKTE", L"EFFETTI DELLE ARMI", L"EFECTOS DE ARMAS"}},
     {L"BLOOD EFFECTS", NULL, "r2_343", {L"EFFETS DE SANG", L"BLUTEFFEKTE", L"EFFETTI DEL SANGUE", L"EFECTOS DE SANGRE"}},
+    {L"PROJECTILE SPEED", NULL, "r2_346", {L"VITESSE DES PROJECTILES", L"PROJEKTILGESCHWINDIGKEIT", L"VELOCITÀ PROIETTILI", L"VELOCIDAD DE PROYECTILES"}},
+    {L"BULLETS FLY AT THIS SPEED, IN PERCENT OF THE ORIGINAL", NULL, "r2_347",
+     {L"LES BALLES VOLENT A CETTE VITESSE, EN POUR CENT DE L'ORIGINAL",
+      L"KUGELN FLIEGEN MIT DIESER GESCHWINDIGKEIT, IN PROZENT DES ORIGINALS",
+      L"I PROIETTILI VOLANO A QUESTA VELOCITÀ, IN PERCENTUALE DELL'ORIGINALE",
+      L"LAS BALAS VUELAN A ESTA VELOCIDAD, EN PORCENTAJE DEL ORIGINAL"}},
     {L"SOFT", NULL, "r2_195", {L"DOUCES", L"WEICH", L"MORBIDE", L"SUAVES"}},
     {L"PRESET", NULL, "r2_196", {L"PRESET", L"VOREINSTELLUNG", L"PRESET", L"PREAJUSTE"}},
     {L"CLASSIC", NULL, "r2_197", {L"CLASSIQUE", L"KLASSISCH", L"CLASSICO", L"CLÁSICO"}},
@@ -714,6 +721,8 @@ const char* ScreenName(Id id)
             return "port_gun_effects";
         case kBloodEffects:
             return "port_blood_effects";
+        case kProjectileSpeed:
+            return "projectile_speed";
         case kMinimap:
             return "port_minimap";
         case kMinimapOnly:
@@ -759,7 +768,7 @@ s32 ScreenDefault(Id id)
         return DefaultHudScale();
     }
 #endif
-    if (id == kHudScale || id == kTouchSize)
+    if (id == kHudScale || id == kTouchSize || id == kProjectileSpeed)
     {
         return 100;
     }
@@ -1548,6 +1557,8 @@ const wchar_t* Help(Id id)
             return L"SPENT CASINGS, AND SMOKE FROM A GUN AFTER A LONG BURST";
         case kBloodEffects:
             return L"CARS KEEP THE BLOOD OF THE PEDS THEY RUN OVER, AND TYRES, FEET AND SHOTS STAIN THE GROUND";
+        case kProjectileSpeed:
+            return L"BULLETS FLY AT THIS SPEED, IN PERCENT OF THE ORIGINAL";
         case kMinimap:
             return L"A MAP OF THE STREETS AROUND YOU, WITH JOBS AND TARGETS";
         case kMinimapOnly:
@@ -1638,6 +1649,16 @@ bool BloodEffects()
     return Screen(kBloodEffects) != 0;
 }
 
+s32 ProjectileSpeedPercent()
+{
+    return Clamp(Screen(kProjectileSpeed), 100, 400) / 10 * 10;
+}
+
+f32 ProjectileSpeed()
+{
+    return ProjectileSpeedPercent() / 100.0f;
+}
+
 // The original's max_frame_rate is not read: off, it ran the game as fast as the machine.
 s32 MaxFps()
 {
@@ -1701,6 +1722,11 @@ bool Range(Id id, s32* pMin, s32* pMax, s32* pValue)
             *pMin = kMinTouchOpacity / 10;
             *pMax = kMaxTouchOpacity / 10;
             *pValue = Clamp(Screen(id), kMinTouchOpacity, kMaxTouchOpacity) / 10;
+            return true;
+        case kProjectileSpeed:
+            *pMin = 10;
+            *pMax = 40;
+            *pValue = ProjectileSpeedPercent() / 10;
             return true;
         case kDayLength:
             *pMin = kMinDayLength;
@@ -1825,6 +1851,9 @@ void Value(Id id, wchar_t* pOut)
             break;
         case kSafeArea:
             swprintf(pOut, L"%d", SafeAreaPercent());
+            break;
+        case kProjectileSpeed:
+            swprintf(pOut, L"%d", ProjectileSpeedPercent());
             break;
         case kMinimapSkin:
             Format(pOut, kValueLength, L"%ls", Translate(kMinimapSkins[MinimapSkin()]));
@@ -2128,6 +2157,10 @@ void Change(Id id, s32 delta)
             gRegistry.Set_Screen_Setting(ScreenName(id),
                                          Clamp(Clamp(Screen(id), kMinTouchOpacity, kMaxTouchOpacity) / 10 * 10 + delta * 10,
                                                kMinTouchOpacity, kMaxTouchOpacity));
+            break;
+        case kProjectileSpeed:
+            gRegistry.Set_Screen_Setting(ScreenName(id),
+                                         Clamp(Clamp(Screen(id), 100, 400) / 10 * 10 + delta * 10, 100, 400));
             break;
         case kControls:
             sTwinStick = !TwinStick();
