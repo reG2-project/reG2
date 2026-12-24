@@ -125,7 +125,7 @@ bool FireEffects();
 bool GunEffects();
 // BLOOD EFFECTS: blood on cars, bloody tyre tracks and footprints, bullet stains (blood_effects.hpp).
 bool BloodEffects();
-// PROJECTILE SPEED: bullets and rockets' speed, in percent of the original (100).
+// PROJECTILE SPEED: bullets' speed, in percent of the original (100).
 s32 ProjectileSpeedPercent();
 f32 ProjectileSpeed();
 

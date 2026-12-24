@@ -37,8 +37,6 @@ static Fix16 PortScaledProjectileSpeed(Fix16 speed, s32 model)
 {
     switch (model)
     {
-        case objects::rocket_bullet_128:
-        case objects::invisible_rocket_159:
         case objects::shotgun_bullet_192:
         case objects::invisible_shotgun_bullet_193:
         case objects::machine_gun_bullet_254:
