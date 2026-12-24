@@ -67,7 +67,7 @@ const Id kGameSettings[] = {kLanguage, kTextSpeed, kExplodingScores, kBlood,
 const s32 kNumGameSettings = sizeof(kGameSettings) / sizeof(kGameSettings[0]);
 #if defined(GTA2_PORT_SDL)
 const Id kGraphicsSettings[] = {kPreset,
-                                kLightingGroup, kPerPixelLighting, kShadows, kAmbientOcclusion, kFireEffects, kGunEffects, kHeadlights,
+                                kLightingGroup, kPerPixelLighting, kShadows, kAmbientOcclusion, kFireEffects, kGunEffects, kBulletGlow, kHeadlights,
                                 kLightEffects, kBloom, kImageGroup, kTrueColour, kTextureFilter, kAntiAliasing};
 // On the web the page owns full screen, there are no display modes, the frames follow the browser's and
 // there is no OpenAL for 3D sound.
@@ -103,7 +103,7 @@ namespace
 const wchar_t* const kNames[kCount] = {L"SOUND EFFECTS", L"MUSIC", L"3D SOUND", L"TEXT SPEED", L"LANGUAGE",
                                        L"FULL SCREEN", L"BRIGHTNESS", L"LIGHTING", L"EXPLODING SCORES", L"FRAME LIMIT",
                                        L"TRUE COLOUR", L"BLOOM", L"PIXEL LIGHTING", L"CAR HEADLIGHTS",
-                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS"};
+                                       L"VSYNC", L"DISPLAY MODE", L"CAMERA ZOOM", L"HUD SCALE", L"SAFE AREA", L"LIGHT EFFECTS", L"TEXTURE FILTERING", L"ANTI-ALIASING", L"SHADOWS", L"PRESET", L"CYCLE LENGTH", L"START TIME", L"CLOCK", L"CONTROLS", L"AIM CAMERA", L"STRAFE ANIMATION", L"VIBRATION", L"BLOOD", L"CHECK FOR UPDATES", L"SHOW FPS", L"AUTOSAVE", L"RETRY JOBS", L"FRENZY RESPAWN", L"INFINITE LIVES", L"AMBIENT OCCLUSION", L"FIRE EFFECTS", L"CROSSHAIR", L"MINIMAP", L"MINIMAP ONLY", L"MINIMAP STYLE", L"CAR CAMERA", L"CAR ZOOM", L"TOUCH CONTROLS", L"SIZE", L"OPACITY", L"ASPECT RATIO", L"GUN EFFECTS", L"BLOOD EFFECTS", L"BULLET GLOW"};
 const wchar_t* const kGroupNames[kGroupsEnd - kCount - 1] = {L"SAVES", L"DIFFICULTY", L"TIME OF DAY", L"LIGHTING", L"IMAGE", L"SCREEN", L"VIEW", L"HUD", L"TOUCH SCREEN"};
 
 struct Language
@@ -408,6 +408,12 @@ const Translation kTranslations[] = {
     {L"FIRE EFFECTS", NULL, "r2_194", {L"EFFETS DE FEU", L"FEUEREFFEKTE", L"EFFETTI DEL FUOCO", L"EFECTOS DE FUEGO"}},
     {L"GUN EFFECTS", NULL, "r2_340", {L"EFFETS DES ARMES", L"WAFFENEFFEKTE", L"EFFETTI DELLE ARMI", L"EFECTOS DE ARMAS"}},
     {L"BLOOD EFFECTS", NULL, "r2_343", {L"EFFETS DE SANG", L"BLUTEFFEKTE", L"EFFETTI DEL SANGUE", L"EFECTOS DE SANGRE"}},
+    {L"BULLET GLOW", NULL, "r2_348", {L"LUEUR DES BALLES", L"KUGELN LEUCHTEN", L"BAGLIORE DEI COLPI", L"BRILLO DE BALAS"}},
+    {L"A GLOW AROUND BULLETS, SO THEY ARE EASIER TO SEE", NULL, "r2_349",
+     {L"UN HALO AUTOUR DES BALLES, POUR MIEUX LES VOIR",
+      L"EIN LEUCHTEN UM KUGELN, DAMIT MAN SIE BESSER SIEHT",
+      L"UN BAGLIORE INTORNO AI COLPI, PER VEDERLI MEGLIO",
+      L"UN BRILLO ALREDEDOR DE BALAS, PARA VERLAS MEJOR"}},
     {L"SOFT", NULL, "r2_195", {L"DOUCES", L"WEICH", L"MORBIDE", L"SUAVES"}},
     {L"PRESET", NULL, "r2_196", {L"PRESET", L"VOREINSTELLUNG", L"PRESET", L"PREAJUSTE"}},
     {L"CLASSIC", NULL, "r2_197", {L"CLASSIQUE", L"KLASSISCH", L"CLASSICO", L"CLÁSICO"}},
@@ -714,6 +720,8 @@ const char* ScreenName(Id id)
             return "port_gun_effects";
         case kBloodEffects:
             return "port_blood_effects";
+        case kBulletGlow:
+            return "port_bullet_glow";
         case kMinimap:
             return "port_minimap";
         case kMinimapOnly:
@@ -788,7 +796,7 @@ s32 Screen(Id id)
     // The page's ?nofx (web/site/app.js): the ENHANCED rendering passes off for this session, to compare frame rates.
     static const bool sNoFx = getenv("GTA2_NOFX") != NULL;
     if (sNoFx && (id == kPerPixelLighting || id == kShadows || id == kAmbientOcclusion || id == kFireEffects || id == kGunEffects ||
-                  id == kBloom || id == kAntiAliasing))
+                  id == kBulletGlow || id == kBloom || id == kAntiAliasing))
     {
         return 0;
     }
@@ -990,7 +998,7 @@ const s32 kEnhancedMsaa = 4;
 const PresetValue kPresetValues[] = {{kTrueColour, {0, 1}},   {kBloom, {0, 2}},        {kPerPixelLighting, {0, 1}},
                                      {kTextureFilter, {0, 2}}, {kAntiAliasing, {0, kEnhancedMsaa}}, {kShadows, {0, 1}},
                                      {kHeadlights, {0, 1}},    {kLightEffects, {0, 1}}, {kAmbientOcclusion, {0, 1}},
-                                     {kFireEffects, {0, 1}}, {kGunEffects, {0, 1}}, {kBloodEffects, {0, 1}}};
+                                     {kFireEffects, {0, 1}}, {kGunEffects, {0, 1}}, {kBloodEffects, {0, 1}}, {kBulletGlow, {0, 1}}};
 const s32 kNumPresetValues = sizeof(kPresetValues) / sizeof(kPresetValues[0]);
 
 // As the menu shows them: anti-aliasing at what the renderer can do, the others as their lines read them.
@@ -1019,7 +1027,7 @@ bool OtherPresetValuesEnhanced()
 {
     for (s32 i = 0; i < kNumPresetValues; i++)
     {
-        if (kPresetValues[i].mId != kAmbientOcclusion && kPresetValues[i].mId != kFireEffects && kPresetValues[i].mId != kGunEffects && kPresetValues[i].mId != kBloodEffects && kPresetValues[i].mId != kBloom && kPresetValues[i].mId != kAntiAliasing && PresetSetting(kPresetValues[i].mId) != PresetTarget(kPresetValues[i], kEnhanced))
+        if (kPresetValues[i].mId != kAmbientOcclusion && kPresetValues[i].mId != kFireEffects && kPresetValues[i].mId != kGunEffects && kPresetValues[i].mId != kBloodEffects && kPresetValues[i].mId != kBulletGlow && kPresetValues[i].mId != kBloom && kPresetValues[i].mId != kAntiAliasing && PresetSetting(kPresetValues[i].mId) != PresetTarget(kPresetValues[i], kEnhanced))
         {
             return false;
         }
@@ -1548,6 +1556,8 @@ const wchar_t* Help(Id id)
             return L"SPENT CASINGS, AND SMOKE FROM A GUN AFTER A LONG BURST";
         case kBloodEffects:
             return L"CARS KEEP THE BLOOD OF THE PEDS THEY RUN OVER, AND TYRES, FEET AND SHOTS STAIN THE GROUND";
+        case kBulletGlow:
+            return L"A GLOW AROUND BULLETS, SO THEY ARE EASIER TO SEE";
         case kMinimap:
             return L"A MAP OF THE STREETS AROUND YOU, WITH JOBS AND TARGETS";
         case kMinimapOnly:
@@ -1631,6 +1641,11 @@ bool FireEffects()
 bool GunEffects()
 {
     return Screen(kGunEffects) != 0;
+}
+
+bool BulletGlow()
+{
+    return Screen(kBulletGlow) != 0;
 }
 
 bool BloodEffects()
@@ -2022,6 +2037,7 @@ void Change(Id id, s32 delta)
         case kFireEffects:
         case kGunEffects:
         case kBloodEffects:
+        case kBulletGlow:
         case kMinimap:
         case kMinimapOnly:
             gRegistry.Set_Screen_Setting(ScreenName(id), Screen(id) ? 0 : 1);

@@ -1,4 +1,5 @@
 #include "lights.hpp"
+#include "bullet_glow.hpp"
 #include "Car.hpp"
 #include "CarInfoTable.hpp"
 #include "Char_Pool.hpp"
@@ -40,6 +41,7 @@ const u32 kRed = 0xFFFF5038;
 const u32 kFire = 0xFFFF9030;
 const u32 kElectric = 0xFF5080FF;
 const u32 kExhaust = 0xFFFFD8A0;
+const u32 kBullet = 0xFFFF8080;
 u8 sPixels[256 * 256];
 f32 sMinX, sMinY, sMaxX, sMaxY;
 // SmokeLights: AddLight's lights go to the smoke only, their intensity times this; 0 for the world's.
@@ -367,6 +369,39 @@ void Submit(s32 min_x, s32 min_y, s32 max_x, s32 max_y)
             const Sprite* pSprite = pObj->mSprite;
             AddLight(pSprite->mXy.x.ToFloat(), pSprite->mXy.y.ToFloat(), pSprite->mZpos.ToFloat(), 1.3f,
                      static_cast<s32>(90 * FlameNow(pObj->mId * 8u)), kExhaust);
+        }
+    }
+    if (PortSettings::BulletGlow())
+    {
+        for (Object* pObj = gObject_2C_Pool ? gObject_2C_Pool->GetFirstUsed() : NULL; pObj; pObj = pObj->mpNext)
+        {
+            if (!PortBulletGlow::IsTracerModel(pObj->mModel) || !pObj->mSprite)
+            {
+                continue;
+            }
+            const Sprite* pSprite = pObj->mSprite;
+            const f32 x = pSprite->mXy.x.ToFloat();
+            const f32 y = pSprite->mXy.y.ToFloat();
+            const f32 fx = Ang16::sine(pSprite->mRotation).ToFloat();
+            const f32 fy = Ang16::cosine(pSprite->mRotation).ToFloat();
+            const f32 len = PortBulletGlow::TrailLength(pSprite);
+            AddLight(x, y, pSprite->mZpos.ToFloat(), 1.1f, 55, kBullet);
+            if (len > 0.0f)
+            {
+                const f32 scale = fminf(len / PortBulletGlow::kTrailLength, 1.0f);
+                static const f32 kAt[] = {0.45f, 0.85f};
+                static const f32 kRadius[] = {0.9f, 0.7f};
+                static const s32 kIntensity[] = {38, 20};
+                for (s32 i = 0; i < 2; i++)
+                {
+                    const s32 intensity = static_cast<s32>(kIntensity[i] * scale);
+                    if (intensity > 0)
+                    {
+                        const f32 d = kAt[i] * len;
+                        AddLight(x - fx * d, y - fy * d, pSprite->mZpos.ToFloat(), kRadius[i], intensity, kBullet);
+                    }
+                }
+            }
         }
     }
     // Burning peds (Ped::SetOnFire attaches a fire_197 object, without a light).

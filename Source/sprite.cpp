@@ -31,6 +31,7 @@
 #if defined(GTA2_PORT)
 // Port: SHADOWS SOFT, the day and night cycle, TWIN STICK's strafe legs, HEAT HAZE's flames and BLOOD EFFECTS.
 #include "../port/src/blood_effects.hpp"
+#include "../port/src/bullet_glow.hpp"
 #include "../port/src/heat_haze.hpp"
 #include "../port/src/shadows.hpp"
 #include "Object_3C_Pool.hpp"
@@ -1305,6 +1306,7 @@ void Sprite::Draw()
 #if defined(GTA2_PORT)
     // Port: HEAT HAZE, a flame also goes into the heat mask.
     PortHeatHaze::HeatSprite(this);
+    PortBulletGlow::Draw(this);
     // Port: TWIN STICK strafe legs, the player's walk drawn with the legs toward the move and the torso at the aim.
     if (!PortTwinStick::DrawLegs(this, pTexture, Sprite::ComputeDrawFlags(), gSpriteVerts, 8))
 #endif
