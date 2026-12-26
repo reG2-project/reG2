@@ -12,7 +12,8 @@
   ],
   "start": {
     "program": ["reg2.exe", "reG2.app", "reG2-linux-x86_64.AppImage", "reg2"],
-    "env": { "GTA2_LOG_FILE": "{data}/reG2.log" }
+    "env": { "GTA2_LOG_FILE": "{data}/reG2.log" },
+    "opens": "game"
   },
   "prepare": {
     "program": ["reg2.exe", "reG2.app", "reG2-linux-x86_64.AppImage", "reg2"],
@@ -22,9 +23,9 @@
     "keeps_copy": true
   },
   "system": {
-    "windows": { "version": "10" },
-    "linux": { "glibc": "2.29" },
-    "macos": { "version": "11" }
+    "windows": { "version": "10", "minimum": { "gpu": "A graphics card with OpenGL 3.3, or Direct3D 11 for older ones such as Intel HD Graphics 2000 and 3000" } },
+    "linux": { "glibc": "2.29", "minimum": { "gpu": "A graphics card with OpenGL ES 3.0 or OpenGL 3.3" } },
+    "macos": { "version": "11", "graphics": { "opengl": "3.3" } }
   },
   "saves": ["{data}/player"],
   "config": [
