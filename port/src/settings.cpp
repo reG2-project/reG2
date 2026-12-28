@@ -551,6 +551,8 @@ const Translation kTranslations[] = {
     {L"YESTERDAY %d:%02d", NULL, "r2_324", {L"HIER %d:%02d", L"GESTERN %d:%02d", L"IERI %d:%02d", L"AYER %d:%02d"}},
     {L"WHEEL %ls", NULL, "r2_325", {L"MOLETTE %ls", L"RAD %ls", L"ROTELLA %ls", L"RUEDA %ls"}},
     {L"MOUSE %d", NULL, "r2_326", {L"SOURIS %d", L"MAUS %d", L"MOUSE %d", L"RATÓN %d"}},
+    {L"Wang Cars Found: %d/%d", NULL, "r2_344",
+     {L"Wang Cars trouvées: %d/%d", L"Wang Cars gefunden: %d/%d", L"Wang Cars trovate: %d/%d", L"Wang Cars encontrados: %d/%d"}},
 };
 const s32 kNumTranslations = sizeof(kTranslations) / sizeof(kTranslations[0]);
 

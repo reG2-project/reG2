@@ -12,6 +12,7 @@
 #include "InputRecorder_67F8B0.hpp"
 #include "Ped.hpp"
 #include "Player.hpp"
+#include "ScriptManager.hpp"
 #include "TextTable.hpp"
 #include "TextureCache.hpp"
 #include "cSampleManager.hpp"
@@ -335,6 +336,49 @@ s32 StatSections(u8* pSections)
     pause = saved;
     return count;
 }
+
+// Residential District's 8 hidden Wang Cars: ste.scr tracks each with a saved flag (base pointers 348 to 355 in both
+// the 9.6 and V10.3 scripts, port/docs/script_versions.md), restored from any save by LoadScriptCounters.
+const u16 kWangCarsFlagFirst = 348;
+const u16 kWangCarFirst = 166;
+const s32 kWangCarsTotal = 8;
+
+bool IsResidentialScript()
+{
+    if (!gScriptManager || gGameSession.IsBonusStage())
+    {
+        return false;
+    }
+    const char_type* pName = gScriptManager->mScrFileName;
+    return (pName[0] == 's' || pName[0] == 'S') && (pName[1] == 't' || pName[1] == 'T') &&
+        (pName[2] == 'e' || pName[2] == 'E') && pName[3] == 0;
+}
+
+bool WangCarsFound(s32* pFound)
+{
+    if (!IsResidentialScript())
+    {
+        return false;
+    }
+    s32 found = 0;
+    for (s32 i = 0; i < kWangCarsTotal; i++)
+    {
+        const SCR_CMD_HEADER* pCmd = gScriptManager->GetBasePointer(static_cast<u16>(kWangCarsFlagFirst + i));
+        if (!pCmd || (pCmd->mType != SCRCMD_COUNTER_SAVE && pCmd->mType != SCRCMD_COUNTER_SET_SAVE))
+        {
+            return false;
+        }
+        if (static_cast<const SCR_POINTER*>(pCmd)->mCounter != 0)
+        {
+            found++;
+        }
+    }
+    if (pFound)
+    {
+        *pFound = found;
+    }
+    return true;
+}
 } // namespace
 
 bool IsOpen()
@@ -478,7 +522,8 @@ bool HandleKey(s32 action, Player* pPlayer)
         }
 #endif
         u8 sections[7];
-        PortMenu::OfferStatistics(StatSections(sections));
+        const s32 statRows = StatSections(sections);
+        PortMenu::OfferStatistics(statRows ? statRows + (WangCarsFound(NULL) ? 1 : 0) : 0);
         f32 top;
         f32 room;
         PortMenu::OnTranscript(&top, &room);
@@ -633,6 +678,58 @@ f32 PlaceUi(f32 pos, bool y)
     return (y ? sStatTop : sStatLeft) + pos * sStatScale;
 }
 
+// One statistics row for Residential District's hidden Wang Cars, matching Hud_PauseScreen::DrawPause's layout
+// with the GT-A1 car sprite rotated 90 degrees clockwise (nose right) and scaled to row icon height.
+static void DrawWangCarsStat(s32 found, f32 scale)
+{
+    wchar_t text[96];
+    PortSettings::Format(text, GTA2_COUNTOF(text), PortSettings::Translate(L"Wang Cars Found: %d/%d"), found, kWangCarsTotal);
+    const s32 textWidth = Frontend::GetMaxTextWidth(text, static_cast<u16>(word_7064D8));
+    s32 textX = (640 - textWidth) / 2;
+    if (const car_info* pCarInfo = gGtx_0x106C->get_car_info_5AA3B0(car_model_enum::GT24640))
+    {
+        const s16 carSprite = static_cast<s16>(pCarInfo->sprite);
+        const u16 spriteIdx = gGtx_0x106C->GetSpriteTrueIndex(sprite_types_enum::car_2, carSprite);
+        const s32 bodyW = pCarInfo->w > 0 ? pCarInfo->w : gGtx_0x106C->get_sprite_width(spriteIdx);
+        const s32 bodyH = pCarInfo->h > 0 ? pCarInfo->h : gGtx_0x106C->get_sprite_height(spriteIdx);
+        if (bodyW > 0 && bodyH > 0)
+        {
+            const f32 kIconHeight = 16.0f;
+            const f32 iconScale = kIconHeight / static_cast<f32>(bodyW);
+            const s32 iconWidth = static_cast<s32>(bodyH * iconScale + 0.5f) + 10;
+            textX = (640 - iconWidth - textWidth) / 2;
+            s32 paletteType = palette_types_enum::sprites_2;
+            s16 palette = 0;
+            const SCR_CMD_HEADER* pCarCmd = gScriptManager->GetBasePointer(kWangCarFirst);
+            if (pCarCmd &&
+                (pCarCmd->mType == SCRCMD_CAR_DECSET_2D || pCarCmd->mType == SCRCMD_CAR_DECSET_3D ||
+                 pCarCmd->mType == SCRCMD_PARKED_CAR_DECSET_2D || pCarCmd->mType == SCRCMD_PARKED_CAR_DECSET_3D))
+            {
+                const SCR_CAR_DATA_DEC* pCar = reinterpret_cast<const SCR_CAR_DATA_DEC*>(pCarCmd);
+                if (pCar->mCarId == car_model_enum::GT24640 && pCar->mRemap >= 0 &&
+                    pCar->mRemap < gTextureCache_15D8->mCarRemapTextures.mRemapsPerSprite)
+                {
+                    paletteType = palette_types_enum::car_remaps_3;
+                    palette = pCar->mRemap;
+                }
+            }
+            DrawFigure(sprite_types_enum::car_2,
+                       carSprite,
+                       Fx(PlaceUi(static_cast<f32>(textX) + iconWidth * 0.5f, false)),
+                       Fx(PlaceUi(235.0f, true)),
+                       Ang16(1080),
+                       Fx(scale * iconScale),
+                       paletteType,
+                       palette,
+                       0,
+                       0,
+                       false);
+            textX += iconWidth;
+        }
+    }
+    DrawStringScaledPalette(text, Fix16(textX), 220, static_cast<u16>(word_7064D8), palette_types_enum::font_remaps_8, 6, 0, 0);
+}
+
 // One row per section from rowTop in the menu's layout, each centred as the original's pause screen draws it.
 static void DrawStats(f32 scale, f32 left, f32 top, f32 rowTop, f32 rowStep)
 {
@@ -651,6 +748,12 @@ static void DrawStats(f32 scale, f32 left, f32 top, f32 rowTop, f32 rowStep)
         sStatTop = top + (rowTop + i * rowStep - 220) * scale;
         pause.mCurrentPauseSection = sections[i];
         pause.DrawPause();
+    }
+    s32 wangCars = 0;
+    if (count > 0 && WangCarsFound(&wangCars))
+    {
+        sStatTop = top + (rowTop + count * rowStep - 220) * scale;
+        DrawWangCarsStat(wangCars, scale);
     }
     sDrawingStats = false;
     gViewCamera->mUiScale = hudScale;
