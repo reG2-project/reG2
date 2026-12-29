@@ -24,6 +24,16 @@ DWORD Dik(SDL_Scancode sc)
         // The system's Back gesture or button (SDL_HINT_ANDROID_TRAP_BACK_BUTTON).
         case SDL_SCANCODE_AC_BACK: return DIK_ESCAPE;
 #endif
+#if defined(GTA2_WEBOS)
+        // The LG remote: Back is Escape, the colour keys the game's default controls (OK is Return).
+        case SDL_SCANCODE_WEBOS_BACK: return DIK_ESCAPE;
+        case SDL_SCANCODE_WEBOS_RED: return DIK_LCONTROL;   // attack
+        case SDL_SCANCODE_WEBOS_GREEN: return DIK_RETURN;   // get in or out
+        case SDL_SCANCODE_WEBOS_YELLOW: return DIK_SPACE;   // jump, handbrake
+        case SDL_SCANCODE_WEBOS_BLUE: return DIK_X;         // next weapon
+        case SDL_SCANCODE_WEBOS_CH_UP: return DIK_Z;        // previous weapon
+        case SDL_SCANCODE_WEBOS_CH_DOWN: return DIK_TAB;    // special (horn)
+#endif
         case SDL_SCANCODE_1: return DIK_1;
         case SDL_SCANCODE_2: return DIK_2;
         case SDL_SCANCODE_3: return DIK_3;

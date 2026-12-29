@@ -1,0 +1,11 @@
+{
+  "id": "io.github.reg2-project.reg2",
+  "version": "@VERSION@",
+  "vendor": "reG2",
+  "type": "native",
+  "main": "reg2",
+  "title": "reG2",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#ffffff"
+}

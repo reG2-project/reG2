@@ -390,7 +390,12 @@ bool Update(Frontend* pFrontend)
             Load(kLogoPng, sizeof(kLogoPng), 0.5f, &sPictures[kLogoSlot]))
         {
             RoundCorners(&sPictures[kLogoSlot]);
+#if defined(GTA2_WEBOS)
+            // The TV's GPU: the original look first; ENHANCED is one press of Right away.
+            sSelected = PortSettings::kClassicStyle;
+#else
             sSelected = PortSettings::kEnhancedStyle;
+#endif
             sState = kShown;
             // Clicks made during the intro movie (on the web, the one that focuses the game) wait here: not a choice.
             f32 x;

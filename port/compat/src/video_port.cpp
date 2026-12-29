@@ -411,7 +411,7 @@ void port_UpdateGameResolution()
 {
     int w;
     int h;
-#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)
+#if defined(__EMSCRIPTEN__) || defined(__ANDROID__) || defined(GTA2_WEBOS)
     // The page's canvas (or the Android window) is the screen, full screen or not; the browser's screen size says nothing about it.
     int canvasW = 0;
     int canvasH = 0;

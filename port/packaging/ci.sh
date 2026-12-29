@@ -1,5 +1,5 @@
 #!/bin/sh
-# ci.sh <linux32|linux64|linuxarm64|mingw32|mingw64> <work dir>: one packaging job, run as root in a Debian 13 container
+# ci.sh <linux32|linux64|linuxarm64|mingw32|mingw64|webos> <work dir>: one packaging job, run as root in a Debian 13 container
 # (i386/debian:trixie for linux32, debian:trixie for the others, on an arm64 machine for linuxarm64), from the
 # repository's root.
 # <work dir>/dl holds the downloads and <work dir>/deps-<target> the libraries: both can be cached.
@@ -19,6 +19,8 @@ case $T in
     # GCC for OpenAL Soft (deps.sh); the rest builds with llvm-mingw.
     mingw32) PKGS="zip g++-mingw-w64-i686-posix" ;;
     mingw64) PKGS="zip unzip g++-mingw-w64-x86-64-posix" ;;
+    # clang against the webOS NDK; GCC from the NDK for OpenAL Soft; Node for LG's ares-package.
+    webos) PKGS="clang lld llvm nodejs npm" ;;
     *) echo "ci.sh: unknown target $T" >&2; exit 1 ;;
 esac
 apt-get install -y -qq --no-install-recommends $COMMON $PKGS > /dev/null
@@ -36,6 +38,19 @@ case $T in
         tar -xf "$W/dl/llvm-mingw-20261020-ucrt-ubuntu-22.04-x86_64.tar.xz" -C "$W/llvm-mingw" --strip-components=1
         export PATH="$W/llvm-mingw/bin:$PATH"
         ;;
+    webos)
+        sh "$HERE/fetch.sh" "$W/dl" openal-soft-1.25.2.tar.gz unshield-1.6.2.tar.gz libarchive-3.8.11.tar.xz \
+            zlib-1.3.2.tar.gz xz-5.8.4.tar.gz arm-webos-linux-gnueabi_sdk-buildroot.tar.gz SDL3-3.4.16-webos.6.tar.gz
+        # The NDK (about 1 GB unpacked), as llvm-mingw: not in the cached folders.
+        rm -rf "$W/webos-ndk"
+        mkdir -p "$W/webos-ndk"
+        tar -xf "$W/dl/arm-webos-linux-gnueabi_sdk-buildroot.tar.gz" -C "$W/webos-ndk" --strip-components=1
+        "$W/webos-ndk/relocate-sdk.sh" > /dev/null
+        export GTA2_WEBOS_NDK="$W/webos-ndk"
+        # LG's packager, pinned.
+        npm install --silent --no-fund --no-audit --prefix "$W/ares" @webos-tools/cli@3.2.6
+        export PATH="$W/ares/node_modules/.bin:$PATH"
+        ;;
 esac
 if [ ! -f "$W/deps-$T/.complete" ]; then
     rm -rf "$W/deps-$T" "$W/b_deps-$T"
@@ -51,6 +66,7 @@ case $T in
         sh "$HERE/appimage.sh" "$W/build-$T" "$W/deps-$T" "$W/dl/appimage-runtime-x86_64" "$W/out"
         sh "$HERE/server_package.sh" "$W/out/reG2-linux-x86_64.tar.gz" "$W/out"
         ;;
+    webos) sh "$HERE/webos_ipk.sh" "$W/build-$T" "$W/deps-$T" "$W/out" ;;
     mingw32) sh "$HERE/windows_zip.sh" "$W/build-$T" "$W/deps-$T" "$W/out" "$W/symbols" ;;
     mingw64)
         sh "$HERE/windows_zip.sh" "$W/build-$T" "$W/deps-$T" "$W/out" "$W/symbols"

@@ -9,4 +9,6 @@ xz-5.8.4.tar.gz https://github.com/tukaani-project/xz/releases/download/v5.8.4/x
 llvm-mingw-20261020-ucrt-ubuntu-22.04-x86_64.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/20261020/llvm-mingw-20261020-ucrt-ubuntu-22.04-x86_64.tar.xz 55064b60b991a1e1e8090b8c2f84e82b22cfe5903d12c159d65064cf5e8ae335
 angle-x64-2026-11-29.zip https://github.com/mmozeiko/build-angle/releases/download/2026-11-29/angle-x64-2026-11-29.zip f2dc99445f37f39e7d7d37a692ee46dd96fd663ffdce4d2695332d38f94073ad
 appimage-runtime-x86_64 https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+arm-webos-linux-gnueabi_sdk-buildroot.tar.gz https://github.com/openlgtv/buildroot-nc4/releases/download/webos-b17b4cc/arm-webos-linux-gnueabi_sdk-buildroot.tar.gz 1f69af43caac4b6898d8f0323c975be60af04abdd1e1c144773072b28c961c20
+SDL3-3.4.16-webos.6.tar.gz https://github.com/webosbrew/SDL-webOS/releases/download/release-3.4.16-webos.6/SDL3-3.4.16-webos.6.tar.gz f42e5c5e964b376161ca03349d580dd2cedf088c920a10263b5058b97bf25f5f
 "

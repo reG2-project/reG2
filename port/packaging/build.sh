@@ -1,8 +1,9 @@
 #!/bin/sh
-# build.sh <linux32|linux64|linuxarm64|mingw32|mingw64|macos> <deps prefix> <build dir>: the port, with the libraries
+# build.sh <linux32|linux64|linuxarm64|mingw32|mingw64|macos|webos> <deps prefix> <build dir>: the port, with the libraries
 # deps.sh installed. The Linux builds link against the system root of deps.sh, with the C++ runtime and SDL3 static,
 # and find libopenal.so.1 next to themselves (linux64 also in ../lib, the AppImage's layout). macos makes a universal
-# reg2.app (arm64 and x86_64). mingw64 fails on a 64-bit value truncated into a long, 32 bits on Windows and 64 on Linux.
+# reg2.app (arm64 and x86_64). webos links the C++ runtime statically too (the TVs' is older) and finds SDL3 in lib/
+# next to itself, libopenal.so.1 beside it (webos_ipk.sh). mingw64 fails on a 64-bit value truncated into a long, 32 bits on Windows and 64 on Linux.
 # $GTA2_VERSION, if set, is the version (a leading v is dropped: the tag v0.2.0 gives 0.2.0). $GTA2_COMMIT, if set, is
 # the git commit for a source tree git can't see (a container's), which the network game's join compares.
 set -eu
@@ -23,6 +24,11 @@ case $T in
         if [ "$T" = mingw64 ]; then
             set -- "$@" -DGTA2_WARN_SHORTEN=ON
         fi
+        ;;
+    webos)
+        set -- -DCMAKE_TOOLCHAIN_FILE="$HERE/webos-sysroot.cmake" -DCMAKE_PREFIX_PATH="$P" -DSDL3_DIR="$P/lib/cmake/SDL3" \
+            -DGTA2_WEBOS=ON -DGTA2_UPDATE_CHECK=OFF -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON '-DCMAKE_INSTALL_RPATH=$ORIGIN/lib' \
+            "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc -Wl,--disable-new-dtags -Wl,-z,now"
         ;;
     macos) set -- -DCMAKE_PREFIX_PATH="$P" -DSDL3_DIR="$P/lib/cmake/SDL3" "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" ;;
     *) echo "build.sh: unknown target $T" >&2; exit 1 ;;

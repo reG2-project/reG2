@@ -1,9 +1,10 @@
 #!/bin/sh
-# deps.sh <linux32|linux64|linuxarm64|mingw32|mingw64|macos> <downloads> <prefix> <build dir>: SDL3, OpenAL Soft,
+# deps.sh <linux32|linux64|linuxarm64|mingw32|mingw64|macos|webos> <downloads> <prefix> <build dir>: SDL3, OpenAL Soft,
 # unshield, libarchive, zlib and xz from the sources of versions.sh, installed into <prefix>, and for mingw64 ANGLE's
 # DLLs. SDL3 is static on Linux and Windows (it still loads X11, Wayland and the sound libraries at run time). linux32,
 # linux64 and linuxarm64 build them against the Debian 11 system root of sysroot.sh, made in <prefix>/sysroot; macos
-# as universal libraries (arm64 and x86_64) for MACOSX_DEPLOYMENT_TARGET.
+# as universal libraries (arm64 and x86_64) for MACOSX_DEPLOYMENT_TARGET. webos against the webOS NDK unpacked in
+# $GTA2_WEBOS_NDK (ci.sh), with SDL-webOS's prebuilt SDL3 (shared: it brings the TV's own input and window code).
 set -eu
 T=$1; DL=$2; P=$3; B=$4
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -21,6 +22,7 @@ case $T in
     mingw32) MINGW=i686-w64-mingw32 ;;
     mingw64) MINGW=x86_64-w64-mingw32 ;;
     macos) ARCHS="-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" ;;
+    webos) WEBOS=1 ;;
     *) echo "deps.sh: unknown target $T" >&2; exit 1 ;;
 esac
 
@@ -38,6 +40,10 @@ if [ "${MULTIARCH:-}" ]; then
     cmake -S "$B/SDL3-3.4.18" -B "$B/b_sdl3" $C -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF \
           -DSDL_INSTALL_DOCS=OFF -DSDL_JACK=OFF -DSDL_SNDIO=OFF -DWAYLAND_SCANNER="$B/wayland-scanner"
     ninja -C "$B/b_sdl3" -j"$J" install
+elif [ "${WEBOS:-}" ]; then
+    C="-G Ninja -DCMAKE_TOOLCHAIN_FILE=$HERE/webos-sysroot.cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$P
+       -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH=$P -DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+    tar -xf "$DL/SDL3-3.4.16-webos.6.tar.gz" -C "$P"
 elif [ "$T" = macos ]; then
     C="-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$P -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH=$P
        $ARCHS"
@@ -85,6 +91,13 @@ if [ "${MULTIARCH:-}" ]; then
     cmake -S "$B/openal-soft-1.25.2" -B "$B/b_openal" $AL_C $AL -DCMAKE_TOOLCHAIN_FILE="$HERE/$T-sysroot.cmake" \
           -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
           "-DCMAKE_SHARED_LINKER_FLAGS=$SRL -pthread -static-libstdc++ -Wl,-z,defs $B/glibc_compat.o"
+    ninja -C "$B/b_openal" -j"$J" install
+elif [ "${WEBOS:-}" ]; then
+    # The NDK's GCC, as on Linux. Its libatomic is linked in: the TVs have none.
+    cmake -S "$B/openal-soft-1.25.2" -B "$B/b_openal" $AL_C $AL \
+          -DCMAKE_TOOLCHAIN_FILE="$GTA2_WEBOS_NDK/share/buildroot/toolchainfile.cmake" -DHAVE_LIBATOMIC=OFF \
+          "-DCMAKE_CXX_STANDARD_LIBRARIES=-Wl,-Bstatic -latomic -Wl,-Bdynamic" \
+          "-DCMAKE_SHARED_LINKER_FLAGS=-pthread -static-libstdc++ -static-libgcc -Wl,-z,defs"
     ninja -C "$B/b_openal" -j"$J" install
 elif [ "$T" = macos ]; then
     # One build per architecture, joined by lipo: in a universal build its checks leave out SSE and NEON.
@@ -140,7 +153,11 @@ cat "$B/xz-5.8.4/COPYING" "$B/xz-5.8.4/COPYING.0BSD" > "$P/licenses/xz.txt"
 cp "$PORT/3rdParty/libbink/LICENSE" "$P/licenses/libbink.txt"
 cp "$PORT/LICENSE" "$P/licenses/reG2.txt"
 cp "$PORT/NOTICE" "$P/licenses/reG2-NOTICE.txt"
-cp "$B/SDL3-3.4.18/LICENSE.txt" "$P/licenses/SDL3.txt"
+if [ "${WEBOS:-}" ]; then
+    cp "$P/share/licenses/SDL3/LICENSE.txt" "$P/licenses/SDL3.txt"
+else
+    cp "$B/SDL3-3.4.18/LICENSE.txt" "$P/licenses/SDL3.txt"
+fi
 # ANGLE (upstream ANGLE built weekly by mmozeiko/build-angle, commit b81797b0): OpenGL ES 3.0 on Direct3D 11, for the
 # drivers without OpenGL 3.3 (renderer/sdl_gl_context.cpp). Its static C runtime needs no other DLL.
 if [ "$T" = mingw64 ]; then

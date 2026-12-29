@@ -5,6 +5,11 @@
 #include "install.hpp"
 
 #include <SDL3/SDL.h>
+#include <ctype.h>
+#include <string.h>
+#if defined(GTA2_WEBOS)
+#include <unistd.h>
+#endif
 #include <math.h>
 #include <algorithm>
 #include <stdlib.h>
@@ -113,7 +118,7 @@ public:
             return false;
         }
         port_SetWindowIcon(mWindow);
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(GTA2_WEBOS)
         // The window is the whole screen: the panel as large as fits, centred in what the system bars and cutout leave.
         int outW = 0, outH = 0, winW = 0, winH = 0;
         SDL_GetCurrentRenderOutputSize(mRenderer, &outW, &outH);
@@ -172,12 +177,38 @@ private:
     SDL_Renderer* mRenderer = NULL;
 };
 
+#if defined(GTA2_WEBOS)
+void WebOSShowHelp(const std::vector<std::string>& lines);
+#endif
+
 // A native message box; buttons are numbered from 0, closing it (or no message box) gives escapeButton.
 int Ask(SDL_MessageBoxFlags flags, const std::string& asked, const std::vector<const char*>& buttons,
         int returnButton, int escapeButton)
 {
     // Without the folder's path (Where), a message may end in empty lines.
     const std::string message = asked.substr(0, asked.find_last_not_of('\n') + 1);
+#if defined(GTA2_WEBOS)
+    // No message boxes on the TV: the text on the screen until a key, and its first choice taken back as "no".
+    {
+        SDL_Log("%s: %s", kTitle, message.c_str());
+        std::vector<std::string> lines = {"reG2", ""};
+        const std::string wrapped = Wrap(message, 50);
+        for (size_t start = 0; start <= wrapped.size();)
+        {
+            const size_t end = wrapped.find('\n', start);
+            lines.push_back(wrapped.substr(start, end == std::string::npos ? std::string::npos : end - start));
+            if (end == std::string::npos)
+            {
+                break;
+            }
+            start = end + 1;
+        }
+        lines.push_back("");
+        lines.push_back("Details: reG2.log in the app's folder. Press any key.");
+        WebOSShowHelp(lines);
+        return escapeButton;
+    }
+#endif
     if (!EnvSet("GTA2_NO_MESSAGEBOX"))
     {
         std::vector<SDL_MessageBoxButtonData> data;
@@ -466,11 +497,207 @@ void LogDataCheck(const char* what, const DataCheck& check)
     SDL_Log("%s: %s%s", what, state.c_str(), music.c_str());
 }
 // The questions until the game has its data: false to quit.
+#if defined(GTA2_WEBOS)
+// LG webOS mounts USB sticks at /tmp/usb/<device>/<partition>; /media/internal is the TV's own storage (scp, Pouch).
+// Looked at in that order: a GTA2 install folder (one holding data/), the data
+// folder itself, or an installer or archive whose name has "gta" in it, at the top of a stick or in a folder whose
+// name has "gta" in it. Folders first, as they need no unpacking. Empty if none; the ones found that the app may not
+// read go to *pUnreadable (the app runs as its own user: a file copied as root over SSH is often root's alone).
+std::string WebOSFindUsbSource(std::vector<std::string>* pUnreadable)
+{
+    std::error_code ec;
+    std::vector<fs::path> roots;
+    for (const char* top : {"/tmp/usb", "/media/usb", "/media/internal"})
+    {
+        for (const auto& dev : fs::directory_iterator(top, ec))
+        {
+            std::error_code ec2;
+            if (!dev.is_directory(ec2))
+            {
+                continue;
+            }
+            if (!strcmp(top, "/media/internal"))
+            {
+                break; // the TV's storage is one root itself, added below
+            }
+            bool parts = false;
+            for (const auto& part : fs::directory_iterator(dev.path(), ec2))
+            {
+                std::error_code ec3;
+                if (part.is_directory(ec3))
+                {
+                    roots.push_back(part.path());
+                    parts = true;
+                }
+            }
+            if (!parts)
+            {
+                roots.push_back(dev.path());
+            }
+        }
+        std::error_code ec2;
+        if (!strcmp(top, "/media/internal") && fs::is_directory(top, ec2))
+        {
+            roots.push_back(top);
+        }
+    }
+    const auto lower = [](std::string s) {
+        for (char& c : s)
+        {
+            c = (char)tolower((unsigned char)c);
+        }
+        return s;
+    };
+    std::vector<fs::path> unreadable;
+    const auto readable = [&unreadable](const fs::path& p) {
+        if (access(PathToUtf8(p).c_str(), R_OK) == 0)
+        {
+            return true;
+        }
+        unreadable.push_back(p);
+        return false;
+    };
+    const auto hasData = [&readable](const fs::path& dir) {
+        fs::path found;
+        return (FindNoCase(dir, "data/nyc.gci", &found) || FindNoCase(dir, "nyc.gci", &found)) && readable(found);
+    };
+    std::vector<fs::path> folders, files;
+    for (const fs::path& root : roots)
+    {
+        SDL_Log("webOS: looking in %s", PathToUtf8(root).c_str());
+        std::vector<fs::path> places = {root};
+        for (const auto& e : fs::directory_iterator(root, ec))
+        {
+            std::error_code ec2;
+            if (e.is_directory(ec2) && lower(PathToUtf8(e.path().filename())).find("gta") != std::string::npos)
+            {
+                places.push_back(e.path());
+            }
+        }
+        for (const fs::path& place : places)
+        {
+            if (hasData(place))
+            {
+                folders.push_back(place);
+            }
+            for (const auto& e : fs::directory_iterator(place, ec))
+            {
+                std::error_code ec2;
+                const std::string name = lower(PathToUtf8(e.path().filename()));
+                const std::string ext = lower(PathToUtf8(e.path().extension()));
+                if (e.is_directory(ec2) && name == "data" && place != root && hasData(e.path()))
+                {
+                    folders.push_back(place);
+                }
+                else if (e.is_regular_file(ec2) && name.find("gta") != std::string::npos &&
+                         (ext == ".exe" || ext == ".zip" || ext == ".7z" || ext == ".iso" || ext == ".rar" || ext == ".tar") &&
+                         readable(e.path()))
+                {
+                    files.push_back(e.path());
+                }
+            }
+        }
+    }
+    for (const fs::path& f : folders)
+    {
+        SDL_Log("webOS: GTA2 folder found: %s", PathToUtf8(f).c_str());
+    }
+    for (const fs::path& f : files)
+    {
+        SDL_Log("webOS: GTA2 installer or archive found: %s", PathToUtf8(f).c_str());
+    }
+    for (const fs::path& f : unreadable)
+    {
+        SDL_Log("webOS: found but not readable by the app: %s", PathToUtf8(f).c_str());
+        pUnreadable->push_back(PathToUtf8(f));
+    }
+    return !folders.empty() ? PathToUtf8(folders[0]) : !files.empty() ? PathToUtf8(files[0]) : std::string();
+}
+
+// What to copy to the stick, on the TV's screen, until a key is pressed or a minute has passed.
+void WebOSShowHelp(const std::vector<std::string>& lines)
+{
+    for (const std::string& line : lines)
+    {
+        SDL_Log("webOS help: %s", line.c_str());
+    }
+    const int w = 400, h = 16 + 12 * (int)lines.size();
+    SetupWindow win;
+    if (!win.Open(w, h))
+    {
+        return;
+    }
+    for (Uint64 start = SDL_GetTicks(); SDL_GetTicks() - start < 60000;)
+    {
+        SDL_Event e;
+        bool done = false;
+        while (SDL_PollEvent(&e))
+        {
+            done = done || e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED ||
+                   (e.type == SDL_EVENT_KEY_DOWN && SDL_GetTicks() - start > 1500) ||
+                   (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && SDL_GetTicks() - start > 1500);
+        }
+        if (done)
+        {
+            break;
+        }
+        for (size_t i = 0; i < lines.size(); i++)
+        {
+            win.Text(8, 8 + 12 * (float)i, lines[i], i == 0 ? 0x202020 : 0x404040);
+        }
+        win.Present(false);
+        SDL_Delay(16);
+    }
+}
+#endif
+
 bool SetupLoop(const std::string& gameDir)
 {
     // GTA2_SETUP_PATH: the folder or file to install from, instead of the first question and the dialog.
     const char* envPath = SDL_getenv("GTA2_SETUP_PATH");
     std::string path = envPath ? envPath : "";
+#if defined(GTA2_WEBOS)
+    // No dialogs on the TV: the stick is the source, installed from without asking.
+    if (path.empty())
+    {
+        std::vector<std::string> unreadable;
+        path = WebOSFindUsbSource(&unreadable);
+        if (path.empty() && !unreadable.empty())
+        {
+            std::vector<std::string> lines = {"reG2 FOR LG webOS", "", "Found, but the app may not read it:", ""};
+            for (size_t i = 0; i < unreadable.size() && i < 3; i++)
+            {
+                lines.push_back(unreadable[i]);
+            }
+            for (const char* line : {"", "The app does not run as root. A file copied as root", "(scp, SSH) is often root's alone: make it readable,",
+                                     "for example over SSH:", "", "  chmod 644 <the file>    (a folder: chmod -R a+rX)", "",
+                                     "Then start the app again. Press any key to close."})
+            {
+                lines.push_back(line);
+            }
+            WebOSShowHelp(lines);
+            return false;
+        }
+        if (path.empty())
+        {
+            WebOSShowHelp({"reG2 FOR LG webOS",
+                           "",
+                           "The game's files were not found on a USB stick",
+                           "or in /media/internal. This app holds no game data.",
+                           "Copy your own GTA2 for PC (the free 2004 release",
+                           "works) to a stick or to /media/internal:",
+                           "",
+                           "- the GTA2 folder that holds the data folder, or",
+                           "- the installer or a .zip, with GTA in its name,",
+                           "",
+                           "at the top or in a folder named GTA2. Then start",
+                           "the app again.",
+                           "",
+                           "Press any key to close."});
+            return false;
+        }
+    }
+#endif
     for (bool fromEnv = !path.empty();; fromEnv = false, path.clear())
     {
         const DataCheck check = CheckGameData(".");
@@ -608,6 +835,18 @@ fs::path GameFolder(const char* dataDir, bool* pPerUser, const char** pWhy)
         *pWhy = "RECOMPLAUNCHER_DATA";
         return PathFromUtf8(dir);
     }
+#if defined(GTA2_WEBOS)
+    // LG webOS: <app folder>/game (SDL's base path is the app's folder, its HOME), filled from a USB stick.
+    {
+        const char* pBase = SDL_GetBasePath();
+        *pPerUser = true;
+        *pWhy = "the app's folder";
+        const fs::path game = PathFromUtf8(std::string(pBase ? pBase : "./") + "game");
+        std::error_code made;
+        fs::create_directories(game, made);
+        return game;
+    }
+#endif
 #if defined(__ANDROID__)
     // The app's own storage (Android/data/<app id>/files), removed with the app; the setup fills it.
     const char* pStorage = SDL_GetAndroidExternalStoragePath();

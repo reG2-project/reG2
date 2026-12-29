@@ -56,6 +56,8 @@ endif()
 
 # Windows can also build with DMA's DLLs (DirectX renderer and video, Miles, Bink) next to the exe.
 option(GTA2_PORT_DIRECTX "Windows: use the original DirectX, Miles and Bink DLLs instead of SDL3" OFF)
+# LG webOS TVs (packaging/webos_ipk.sh): built against the webOS NDK's system root with packaging/webos-sysroot.cmake.
+option(GTA2_WEBOS "LG webOS TV build" OFF)
 
 # Stack canaries wherever the toolchain links them (Linux, MinGW's libmingwex, macOS): a network game feeds the game's
 # code what a server sends
@@ -273,6 +275,14 @@ else()
     endif()
     # reg2, not gta2: unpacked into a GTA2 folder, it must not replace the original's gta2.exe.
     set_target_properties(gta2 PROPERTIES OUTPUT_NAME reg2)
+    if(GTA2_WEBOS)
+        # LG webOS: the NDK's system root has no desktop GL headers (the bundled Khronos ones).
+        target_compile_definitions(gta2 PRIVATE GTA2_WEBOS)
+        target_compile_definitions(gta2setup PRIVATE GTA2_WEBOS)
+        target_compile_definitions(gta2gl PRIVATE GTA2_WEBOS)
+        target_include_directories(gta2 PRIVATE ${CMAKE_CURRENT_LIST_DIR}/renderer/khronos)
+        target_include_directories(gta2gl PRIVATE ${CMAKE_CURRENT_LIST_DIR}/renderer/khronos)
+    endif()
     if(ANDROID)
         set_target_properties(gta2 PROPERTIES OUTPUT_NAME main)
         target_link_libraries(gta2 PRIVATE android log)

@@ -1,9 +1,9 @@
 name: Port
 
 # The native port (port/). Each job runs a script of port/packaging, in a container on Linux, the same
-# command as a local run (port/README.md, Packages). Releases are 64-bit: Windows x64, Linux x86_64 (tarball
-# and AppImage), Linux aarch64 (tarball), Flatpak, macOS, Android (android.yml), and a dedicated server for Linux
-# x86_64 and Windows x64.
+# command as a local run (port/README.md, Packages). Releases: Windows x64, Linux x86_64 (tarball
+# and AppImage), Linux aarch64 (tarball), Flatpak, macOS, Android (android.yml), LG webOS (32-bit ARM .ipk), and a
+# dedicated server for Linux x86_64 and Windows x64.
 # A tag v<x.y.z> (pushed, or run on by release.yml) builds that version and drafts its release.
 on:
   push:
@@ -48,6 +48,11 @@ jobs:
             setarch: ''
             artifact: reG2-linux-aarch64
             smoke: debian:bullseye debian:bookworm ubuntu:24.04
+          # LG webOS TVs (32-bit ARM): the webOS NDK's system root and SDL-webOS, packed with LG's ares-package.
+          - target: webos
+            image: debian:trixie
+            setarch: ''
+            artifact: reG2-webos-arm
     name: ${{ matrix.target }}
     runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     steps:
