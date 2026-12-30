@@ -45,6 +45,17 @@ One APK for arm64 and 32-bit ARM: SDL's Android activity around the game built a
 SDL's dialogs, and touch controls. `android/deps.sh` builds the libraries with
 the NDK, then Gradle the APK; [android/README.md](android/README.md) has the steps.
 
+## LG webOS
+
+32-bit ARM LG TVs: the game built with clang against the webOS NDK's system root (glibc 2.12, GCC 12's C++ library
+linked in), with SDL-webOS's SDL 3 in the app's `lib/` and OpenAL Soft beside it (`GTA2_WEBOS`,
+`packaging/webos-sysroot.cmake`). Always full screen; the remote's Back is Escape and its colour keys the default
+controls; no message boxes, so the setup's questions and errors are drawn on the screen and `reG2.log` is written on
+every start. The game's folder is `<app folder>/game`, which the setup fills without asking from a GTA2 folder,
+installer or archive on a USB stick or in `/media/internal`. [packaging/webos/README.md](packaging/webos/README.md) is
+the package's README. Tested on webOS 5 (a 2020 TV): CLASSIC at the TV's 50 Hz, ENHANCED at 10 to 12 fps, so the
+welcome screen selects CLASSIC there.
+
 ## Linux
 
 Needs clang, lld, ninja, cmake, 32-bit SDL3 (`lib32-sdl3` on Arch), libarchive and unshield (see
@@ -402,6 +413,7 @@ docker run --rm -v $PWD:/src:ro -v $PWD/../work:/work -w /src debian:trixie sh p
 docker run --rm -v $PWD:/src:ro -v $PWD/../work:/work -w /src debian:trixie sh port/packaging/ci.sh mingw64 /work
 docker run --rm -v $PWD:/src:ro -v $PWD/../work:/work -w /src i386/debian:trixie linux32 sh port/packaging/ci.sh linux32 /work
 docker run --rm -v $PWD:/src:ro -v $PWD/../work:/work -w /src debian:trixie sh port/packaging/ci.sh mingw32 /work
+docker run --rm -v $PWD:/src:ro -v $PWD/../work:/work -w /src debian:trixie sh port/packaging/ci.sh webos /work
 # On an arm64 machine (an Apple Silicon Mac, GitHub's arm64 runner), whose debian:trixie is arm64:
 docker run --rm -v $PWD:/src:ro -v $PWD/../work:/work -w /src debian:trixie sh port/packaging/ci.sh linuxarm64 /work
 # A Linux package in a clean container; a GTA2 folder as a second argument also installs and plays the game.
@@ -414,7 +426,7 @@ docker run --rm $BWRAP -v $PWD/../fpwork/out:/out:ro -v $PWD/port/packaging:/p:r
     sh /p/flatpak_smoke_test.sh /out/reG2-linux-x86_64.flatpak
 ```
 
-The releases are 64-bit:
+The releases are 64-bit, but for the 32-bit ARM webOS TVs:
 
 - Windows: `reG2-windows-x64.zip`, with `reg2.exe` (SDL 3 linked in), `OpenAL32.dll`, ANGLE's
   `libEGL.dll` and `libGLESv2.dll`, this README and the libraries' licences. Built with llvm-mingw on UCRT, part of
@@ -427,6 +439,8 @@ The releases are 64-bit:
   so it uses the system's GPU driver. `packaging/linux/README-x86_64.md` is its README; `./reg2` says which
   libraries are missing.
 - Linux, portable, 64-bit ARM: `reG2-linux-aarch64.tar.gz`, the same package built for aarch64 on GitHub's arm64 runner, with `packaging/linux/README-aarch64.md` as its README.
+- LG webOS: `reG2-webos-arm.ipk` (`packaging/webos_ipk.sh`, LG's `ares-package`), for 32-bit ARM TVs, with
+  `packaging/webos/README.md` as its README.
 - Linux, AppImage: `reG2-linux-x86_64.AppImage`, the same build and libraries in an AppImage
   (`packaging/appimage.sh`, the type2 runtime), with its desktop file, icon and AppStream metainfo.
 - Linux, Flatpak: `reG2-linux-x86_64.flatpak`, a bundle of `packaging/flatpak/<app id>.yml`

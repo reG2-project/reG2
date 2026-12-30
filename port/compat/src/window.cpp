@@ -159,7 +159,7 @@ void port_SetFullscreen(HWND h, bool fullscreen)
 #if defined(__EMSCRIPTEN__)
     // The page owns full screen (web/site/app.js): its button, F11 and Alt+Enter.
     return;
-#elif defined(__ANDROID__)
+#elif defined(__ANDROID__) || defined(GTA2_WEBOS)
     // Always full screen, the system bars hidden: there is no window to go back to.
     fullscreen = true;
 #endif
@@ -195,7 +195,7 @@ HWND WINAPI CreateWindowExA(DWORD exStyle, LPCSTR className, LPCSTR title, DWORD
 #if defined(__EMSCRIPTEN__)
     // The canvas at the page's chosen pixel ratio (web/site/app.js sets devicePixelRatio).
     const SDL_WindowFlags density = SDL_WINDOW_HIGH_PIXEL_DENSITY;
-#elif defined(__ANDROID__)
+#elif defined(__ANDROID__) || defined(GTA2_WEBOS)
     const SDL_WindowFlags density = SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_FULLSCREEN;
 #else
     const SDL_WindowFlags density = 0;

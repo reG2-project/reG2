@@ -88,6 +88,9 @@ enum
     kWheelDownCode = 0x111,
 };
 void port_OpenGamepad();
+#if defined(GTA2_WEBOS)
+void port_WebOSLoadGamepadMappings();
+#endif
 bool port_PadMode(); // the gamepad gave the last input
 SDL_Gamepad* port_ActivePad(); // the last pad to give an input, NULL without one
 // Shakes the active pad, low and high its two motors from 0 to 1, unless a stronger shake plays; port_UpdatePad stops

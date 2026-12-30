@@ -74,6 +74,10 @@ const Id kGraphicsSettings[] = {kPreset,
 #if defined(__EMSCRIPTEN__)
 const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera, kHudGroup, kHudScale, kSafeArea,
                                kMinimap, kMinimapSkin, kMinimapOnly};
+#elif defined(GTA2_WEBOS)
+// LG webOS TV: always full screen at the display's mode, no touch screen; 3D sound through the bundled OpenAL Soft.
+const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
+                               kHudGroup, kHudScale, kSafeArea, kMinimap, kMinimapSkin, kMinimapOnly};
 #elif defined(__ANDROID__)
 // Android: always full screen at the display's mode, and no OpenAL for 3D sound.
 const Id kDisplaySettings[] = {kScreenGroup, kAspectRatio, kVsync, kFrameLimit, kShowFps, kViewGroup, kBrightness, kZoom, kCarZoom, kCarCamera,
@@ -982,7 +986,7 @@ struct PresetValue
     s32 mValue[2];
 };
 // Phones and the web: ENHANCED without anti-aliasing, 4x cost 2 ms a frame on an Adreno 630.
-#if defined(__ANDROID__) || defined(__EMSCRIPTEN__)
+#if defined(__ANDROID__) || defined(__EMSCRIPTEN__) || defined(GTA2_WEBOS)
 const s32 kEnhancedMsaa = 0;
 #else
 const s32 kEnhancedMsaa = 4;

@@ -63,9 +63,23 @@ static void EnterGameFolder(int argc, char** argv)
             dataDir = argv[++i];
         }
     }
+#if defined(GTA2_WEBOS)
+    // LG webOS: the remote's Back reaches the game (as Escape) instead of opening the launcher strip.
+    SDL_SetHint(SDL_HINT_WEBOS_ACCESS_POLICY_KEYS_BACK, "1");
+#endif
     // Before the setup's windows and the game's: on Linux the id matches the packages' desktop file.
     SDL_SetAppMetadata("reG2", GTA2_VERSION, GTA2_APP_ID);
     port_StartLog(argc, argv);
+#if defined(GTA2_WEBOS)
+    // The TV has no console and no message boxes: the log is always written (<app folder>/reG2.log), the last
+    // run's kept as reG2.previous.log.
+    if (const char* base = SDL_GetBasePath())
+    {
+        const std::string b = base;
+        rename((b + "reG2.log").c_str(), (b + "reG2.previous.log").c_str());
+    }
+    port_WriteLog();
+#endif
 #if defined(_WIN32)
     port_InstallCrashHandler();
 #endif
@@ -278,6 +292,9 @@ int main(int argc, char** argv)
     const int sdl = SDL_GetVersion();
     SDL_Log("SDL %d.%d.%d, video driver %s", SDL_VERSIONNUM_MAJOR(sdl), SDL_VERSIONNUM_MINOR(sdl), SDL_VERSIONNUM_MICRO(sdl),
             SDL_GetCurrentVideoDriver());
+#if defined(GTA2_WEBOS)
+    port_WebOSLoadGamepadMappings();
+#endif
     port_RegisterRenderer();
     port_InitTestInput();
 #if defined(__ANDROID__)
