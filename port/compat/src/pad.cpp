@@ -16,6 +16,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "port_platform.hpp"
+#if defined(GTA2_WEBOS)
+#include <string>
+#endif
 
 namespace
 {
@@ -375,6 +378,138 @@ bool port_LookFurther()
     return sKeyDown[DIK_LSHIFT] || r3 || (LtLooks() && CodeDown(10));
 }
 
+#if defined(GTA2_WEBOS)
+namespace
+{
+// Gamepad buttons pressed, in reG2.log: the first ones, to check a pad's mapping.
+int sButtonLogLeft = 40;
+
+// The mappings of a gamecontrollerdb.txt file. SDL-webOS's platform is "webOS", so the database's Linux lines (the
+// TV's kernel and input layer are Linux's) are taken as webOS's too; the other platforms' are left out.
+int AddWebOSMappings(const std::string& path)
+{
+    size_t size = 0;
+    char* pData = static_cast<char*>(SDL_LoadFile(path.c_str(), &size));
+    if (!pData)
+    {
+        return -1;
+    }
+    const std::string text(pData, size);
+    SDL_free(pData);
+    int added = 0;
+    for (size_t start = 0; start < text.size();)
+    {
+        size_t end = text.find('\n', start);
+        end = end == std::string::npos ? text.size() : end;
+        std::string line = text.substr(start, end - start);
+        start = end + 1;
+        if (!line.empty() && line.back() == '\r')
+        {
+            line.pop_back();
+        }
+        if (line.empty() || line[0] == '#')
+        {
+            continue;
+        }
+        const size_t onLinux = line.find("platform:Linux");
+        if (onLinux != std::string::npos)
+        {
+            line.replace(onLinux, strlen("platform:Linux"), "platform:webOS");
+        }
+        else if (line.find("platform:") == std::string::npos)
+        {
+            line += line.back() == ',' ? "platform:webOS" : ",platform:webOS";
+        }
+        if (line.find("platform:webOS") != std::string::npos && SDL_AddGamepadMapping(line.c_str()) >= 0)
+        {
+            added++;
+        }
+    }
+    return added;
+}
+
+// A joystick no mapping knows (an older USB pad, a flight stick, a pad in DirectInput mode): the common DirectInput
+// layout (Logitech, PlayStation-style), so that it plays; OPTIONS > CONTROLS rebinds its buttons.
+void AddGenericMapping(SDL_JoystickID id)
+{
+    SDL_Joystick* pJoy = SDL_OpenJoystick(id);
+    if (!pJoy)
+    {
+        SDL_Log("Joystick %u: cannot open it: %s", (unsigned)id, SDL_GetError());
+        return;
+    }
+    const int buttons = SDL_GetNumJoystickButtons(pJoy);
+    const int axes = SDL_GetNumJoystickAxes(pJoy);
+    const int hats = SDL_GetNumJoystickHats(pJoy);
+    SDL_CloseJoystick(pJoy);
+    if (buttons < 4 || (axes < 2 && hats < 1))
+    {
+        SDL_Log("Joystick %u: %d buttons, %d axes, %d hats: too few for a gamepad", (unsigned)id, buttons, axes, hats);
+        return;
+    }
+    char guid[64];
+    SDL_GUIDToString(SDL_GetJoystickGUIDForID(id), guid, sizeof(guid));
+    std::string name = SDL_GetJoystickNameForID(id) ? SDL_GetJoystickNameForID(id) : "Joystick";
+    for (char& c : name)
+    {
+        c = c == ',' ? ' ' : c;
+    }
+    static const char* const kButtons[] = {"x", "a", "b", "y", "leftshoulder", "rightshoulder", "lefttrigger", "righttrigger",
+                                           "back", "start", "leftstick", "rightstick"};
+    std::string mapping = std::string(guid) + "," + name;
+    for (int b = 0; b < buttons && b < (int)SDL_arraysize(kButtons); b++)
+    {
+        mapping += std::string(",") + kButtons[b] + ":b" + std::to_string(b);
+    }
+    mapping += axes >= 2 ? ",leftx:a0,lefty:a1" : "";
+    mapping += axes >= 4 ? ",rightx:a2,righty:a3" : "";
+    mapping += hats >= 1 ? ",dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8" : "";
+    mapping += ",platform:webOS";
+    SDL_Log("Joystick %u: no mapping known, a generic one (%d buttons, %d axes, %d hats): %s", (unsigned)id, buttons, axes, hats,
+            mapping.c_str());
+    if (SDL_AddGamepadMapping(mapping.c_str()) < 0)
+    {
+        SDL_Log("Joystick %u: the generic mapping was refused: %s", (unsigned)id, SDL_GetError());
+    }
+}
+
+void LogJoystickAdded(SDL_JoystickID id)
+{
+    char guid[64];
+    SDL_GUIDToString(SDL_GetJoystickGUIDForID(id), guid, sizeof(guid));
+    const char* name = SDL_GetJoystickNameForID(id);
+    const char* path = SDL_GetJoystickPathForID(id);
+    const bool gamepad = SDL_IsGamepad(id);
+    SDL_Log("Joystick %u added: %s, %04x:%04x, GUID %s, %s, %s", (unsigned)id, name ? name : "(no name)",
+            SDL_GetJoystickVendorForID(id), SDL_GetJoystickProductForID(id), guid, path ? path : "(no path)",
+            gamepad ? SDL_GetGamepadStringForType(SDL_GetGamepadTypeForID(id)) : "no gamepad mapping");
+    // Not the TV's own remotes and virtual pads (LG's names, vendors 0x270e and 0x270f).
+    const Uint16 vendor = SDL_GetJoystickVendorForID(id);
+    const bool tv = (name && (SDL_strncmp(name, "LG ", 3) == 0 || SDL_strncmp(name, "LGE ", 4) == 0)) || vendor == 0x270e ||
+        vendor == 0x270f;
+    if (!gamepad && !tv)
+    {
+        AddGenericMapping(id);
+    }
+}
+} // namespace
+
+// LG webOS: the bundled community database (next to the game), then the player's own, game/gamecontrollerdb.txt.
+void port_WebOSLoadGamepadMappings()
+{
+    const char* pBase = SDL_GetBasePath();
+    const std::string base = pBase ? pBase : "./";
+    for (const char* file : {"gamecontrollerdb.txt", "game/gamecontrollerdb.txt"})
+    {
+        const int added = AddWebOSMappings(base + file);
+        if (added >= 0)
+        {
+            SDL_Log("Gamepad mappings: %d from %s", added, file);
+        }
+    }
+}
+#endif
+
 // The gamepads not open yet, or only those whose name contains $GTA2_GAMEPAD.
 void port_OpenGamepad()
 {
@@ -388,6 +523,10 @@ void port_OpenGamepad()
         {
             if (SDL_Gamepad* pPad = SDL_OpenGamepad(pIds[i]))
             {
+#if defined(GTA2_WEBOS)
+                SDL_Log("Gamepad %u in use: %s (%s)", (unsigned)pIds[i], name ? name : "(no name)",
+                        SDL_GetGamepadStringForType(SDL_GetGamepadType(pPad)));
+#endif
                 for (int a = 0; a < SDL_GAMEPAD_AXIS_COUNT; a++)
                 {
                     sAxisLast[sNumGamepads][a] = SDL_GetGamepadAxis(pPad, static_cast<SDL_GamepadAxis>(a));
@@ -629,6 +768,14 @@ void port_PadEvent(const SDL_Event& e)
             memset(sKeyDown, 0, sizeof(sKeyDown));
             sButtonsDown = 0;
             break;
+#if defined(GTA2_WEBOS)
+        case SDL_EVENT_JOYSTICK_ADDED:
+            LogJoystickAdded(e.jdevice.which);
+            break;
+        case SDL_EVENT_JOYSTICK_REMOVED:
+            SDL_Log("Joystick %u removed", (unsigned)e.jdevice.which);
+            break;
+#endif
         case SDL_EVENT_GAMEPAD_ADDED:
             port_OpenGamepad();
             break;
@@ -648,6 +795,14 @@ void port_PadEvent(const SDL_Event& e)
             }
             break;
         case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+#if defined(GTA2_WEBOS)
+            if (sButtonLogLeft > 0)
+            {
+                sButtonLogLeft--;
+                SDL_Log("Gamepad %u button %s", (unsigned)e.gbutton.which,
+                        SDL_GetGamepadStringForButton(static_cast<SDL_GamepadButton>(e.gbutton.button)));
+            }
+#endif
             if (PadInput(e.gbutton.which))
             {
                 sMode = kPadMode;

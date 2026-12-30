@@ -25,6 +25,7 @@ chmod 644 "$A/libopenal.so.1" "$A/lib/libSDL3.so.0"
 llvm-objdump -T "$A/reg2" "$A/libopenal.so.1" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1
 sed "s/@VERSION@/${V:-0.0.0}/" "$HERE/webos/appinfo.json" > "$A/appinfo.json"
 cp "$HERE/webos/icon.png" "$HERE/webos/largeIcon.png" "$A/"
+cp "$P/share/gamecontrollerdb.txt" "$A/gamecontrollerdb.txt"
 cp "$HERE/webos/README.md" "$A/README.md"
 cp "$HERE/../README.md" "$A/README-port.md"
 cp "$P"/licenses/* "$A/licenses/"

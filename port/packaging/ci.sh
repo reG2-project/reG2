@@ -40,7 +40,8 @@ case $T in
         ;;
     webos)
         sh "$HERE/fetch.sh" "$W/dl" openal-soft-1.25.2.tar.gz unshield-1.6.2.tar.gz libarchive-3.8.11.tar.xz \
-            zlib-1.3.2.tar.gz xz-5.8.4.tar.gz arm-webos-linux-gnueabi_sdk-buildroot.tar.gz SDL3-3.4.16-webos.6.tar.gz
+            zlib-1.3.2.tar.gz xz-5.8.4.tar.gz arm-webos-linux-gnueabi_sdk-buildroot.tar.gz SDL3-3.4.16-webos.6.tar.gz \
+            gamecontrollerdb-ad97771.txt gamecontrollerdb-LICENSE-ad97771.txt
         # The NDK (about 1 GB unpacked), as llvm-mingw: not in the cached folders.
         rm -rf "$W/webos-ndk"
         mkdir -p "$W/webos-ndk"

@@ -11,4 +11,6 @@ angle-x64-2026-11-29.zip https://github.com/mmozeiko/build-angle/releases/downlo
 appimage-runtime-x86_64 https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
 arm-webos-linux-gnueabi_sdk-buildroot.tar.gz https://github.com/openlgtv/buildroot-nc4/releases/download/webos-b17b4cc/arm-webos-linux-gnueabi_sdk-buildroot.tar.gz 1f69af43caac4b6898d8f0323c975be60af04abdd1e1c144773072b28c961c20
 SDL3-3.4.16-webos.6.tar.gz https://github.com/webosbrew/SDL-webOS/releases/download/release-3.4.16-webos.6/SDL3-3.4.16-webos.6.tar.gz f42e5c5e964b376161ca03349d580dd2cedf088c920a10263b5058b97bf25f5f
+gamecontrollerdb-ad97771.txt https://raw.githubusercontent.com/mdqinc/SDL_GameControllerDB/ad9777100860e892d4970b7061e0efddd08f9f8a/gamecontrollerdb.txt c1f20cc2d80da42dcd056aaa95b4f1f1faa40eee7bb1bc8584b9633919b913b8
+gamecontrollerdb-LICENSE-ad97771.txt https://raw.githubusercontent.com/mdqinc/SDL_GameControllerDB/ad9777100860e892d4970b7061e0efddd08f9f8a/LICENSE 97f35b302b361680ec1e891e95d2d52097bb95abff361434916d99dc1305f127
 "

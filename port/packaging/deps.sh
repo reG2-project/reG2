@@ -44,6 +44,10 @@ elif [ "${WEBOS:-}" ]; then
     C="-G Ninja -DCMAKE_TOOLCHAIN_FILE=$HERE/webos-sysroot.cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$P
        -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH=$P -DCMAKE_POSITION_INDEPENDENT_CODE=ON"
     tar -xf "$DL/SDL3-3.4.16-webos.6.tar.gz" -C "$P"
+    # The community gamepad database (mdqinc/SDL_GameControllerDB), loaded by the game on the TV.
+    mkdir -p "$P/share" "$P/licenses"
+    cp "$DL/gamecontrollerdb-ad97771.txt" "$P/share/gamecontrollerdb.txt"
+    cp "$DL/gamecontrollerdb-LICENSE-ad97771.txt" "$P/licenses/SDL_GameControllerDB.txt"
 elif [ "$T" = macos ]; then
     C="-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$P -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_PREFIX_PATH=$P
        $ARCHS"

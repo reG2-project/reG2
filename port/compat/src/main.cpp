@@ -292,6 +292,9 @@ int main(int argc, char** argv)
     const int sdl = SDL_GetVersion();
     SDL_Log("SDL %d.%d.%d, video driver %s", SDL_VERSIONNUM_MAJOR(sdl), SDL_VERSIONNUM_MINOR(sdl), SDL_VERSIONNUM_MICRO(sdl),
             SDL_GetCurrentVideoDriver());
+#if defined(GTA2_WEBOS)
+    port_WebOSLoadGamepadMappings();
+#endif
     port_RegisterRenderer();
     port_InitTestInput();
 #if defined(__ANDROID__)

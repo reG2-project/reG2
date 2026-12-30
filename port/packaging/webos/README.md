@@ -21,7 +21,15 @@ CHOOSE YOUR STYLE has CLASSIC selected on the TV: ENHANCED's lights and shadows 
 
 ## Controls
 
-A gamepad works best (OPTIONS > CONTROLS). The remote also plays:
+A gamepad works best: a DualSense, DualShock 4, Xbox, Switch Pro, Logitech or other USB or Bluetooth pad, connected
+before or while the game runs (pair a Bluetooth pad in the TV's settings first). Pads come from SDL-webOS and the
+community database [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB), bundled as
+`gamecontrollerdb.txt`. A joystick neither knows gets a generic layout (DirectInput order: buttons 1 to 4 as X, A, B,
+Y); OPTIONS > CONTROLS rebinds its buttons, and a mapping of your own goes in `game/gamecontrollerdb.txt`
+(SDL's format; `platform:Linux` lines are taken too). `reG2.log` names every joystick, its mapping and the first
+buttons pressed.
+
+The remote also plays:
 
 | Remote | Game |
 | --- | --- |
@@ -40,4 +48,4 @@ A gamepad works best (OPTIONS > CONTROLS). The remote also plays:
 - `game/`: the game's files, the settings (`gta2_registry.ini`, `gta2gl.ini`) and the saves (`player/`).
   Removing or updating the app can remove them: copy `game/player` first.
 - `licenses/`: the licences of reG2 (AGPL 3.0 or later, with its NOTICE), SDL 3, OpenAL Soft (LGPL), libbink (LGPL,
-  the movies), and libarchive, unshield, zlib and xz, which the game links for its setup.
+  the movies), SDL_GameControllerDB, and libarchive, unshield, zlib and xz, which the game links for its setup.
